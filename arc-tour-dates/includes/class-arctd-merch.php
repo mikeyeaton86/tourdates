@@ -210,7 +210,7 @@ class ARCTD_Merch {
 				$html .= '<span class="arctd-merch__price">' . ( $sale ? '<s>' . esc_html( self::fmt( $was ) ) . '</s> ' : '' ) . '<b>' . esc_html( self::fmt( $price ) ) . '</b></span>';
 			}
 			if ( $url ) {
-				$html .= '<span class="arctd-btn arctd-btn--line arctd-merch__btn">' . esc_html__( 'Buy', 'arc-tour-dates' ) . ' <span aria-hidden="true">↗</span></span>';
+				$html .= '<span class="arctd-btn arctd-btn--line arctd-merch__btn">' . esc_html__( 'Buy', 'arc-tour-dates' ) . '</span>';
 			}
 			$html .= '</' . ( $url ? 'a' : 'div' ) . '></li>';
 		}

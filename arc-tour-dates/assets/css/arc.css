@@ -48,7 +48,7 @@
 
 /* Chips */
 .arctd-chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 16px; }
-.arctd-chip {
+.arctd-chip { white-space: nowrap; flex: none;
 	display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 14px; border-radius: var(--arctd-btn-radius); cursor: pointer;
 	border: 1px solid var(--arctd-line); background: transparent; color: var(--arctd-text); font-family: var(--arctd-font-btn); font-weight: 600; font-size: 14px;
 	transition: transform .15s, border-color .15s, background .15s;
@@ -117,7 +117,7 @@
 .arctd-venue { margin: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; font-weight: var(--arctd-head-weight); font-size: var(--arctd-size-venue); line-height: 1.2; font-family: var(--arctd-font-head); letter-spacing: var(--arctd-tracking); text-transform: var(--arctd-head-case); color: var(--arctd-text); }
 .arctd-venue a { text-decoration: none; }
 .arctd-venue a:hover { text-decoration: underline; text-underline-offset: 3px; }
-.arctd-tag { display: inline-flex; align-items: center; gap: 6px; padding: 3px 9px; border-radius: 999px; border: 1px solid var(--arctd-line); font-weight: 600; font-size: 12px; line-height: 1.3; font-family: var(--arctd-font-body); letter-spacing: 0; text-transform: none; color: var(--arctd-muted); }
+.arctd-tag { white-space: nowrap; display: inline-flex; align-items: center; gap: 6px; padding: 3px 9px; border-radius: 999px; border: 1px solid var(--arctd-line); font-weight: 600; font-size: 12px; line-height: 1.3; font-family: var(--arctd-font-body); letter-spacing: 0; text-transform: none; color: var(--arctd-muted); }
 .arctd-tag--fest { border-color: color-mix(in srgb, var(--arctd-fest) 50%, transparent); color: var(--arctd-fest); }
 .arctd-tag--secret { border-style: dashed; border-color: var(--arctd-secret); color: var(--arctd-secret); }
 .arctd-meta { margin: 4px 0 0; font-size: 14px; color: var(--arctd-muted); }
@@ -218,11 +218,14 @@
 @container arctd (max-width: 760px) {
 	.arctd-row { grid-template-columns: 64px minmax(0,1fr); gap: 10px 16px; }
 	.arctd-acts { grid-column: 2 / -1; justify-content: flex-start; }
+	.arctd-row .arctd-acts { flex-wrap: nowrap; }
+	.arctd-row .arctd-acts > * { flex: 1 1 0; min-width: 0; max-width: 200px; padding-left: 10px; padding-right: 10px; white-space: nowrap; }
 }
 @container arctd (max-width: 480px) {
 	.arctd-row { grid-template-columns: 54px minmax(0,1fr); }
 	.arctd-acts { grid-column: 1 / -1; }
 	.arctd-btn, .arctd-badge { min-width: 0; flex: 1 1 130px; }
+	.arctd-row .arctd-acts > * { flex: 1 1 0; max-width: none; }
 	.arctd-chips { flex-wrap: nowrap; overflow-x: auto; padding-bottom: 4px; }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -244,4 +247,4 @@ a.arctd-merch__card:hover .arctd-merch__img { transform: scale(1.05); }
 .arctd-merch__name { font-family: var(--arctd-font-head); font-weight: var(--arctd-head-weight); letter-spacing: var(--arctd-tracking); font-size: 17px; line-height: 1.25; }
 .arctd-merch__price { color: var(--arctd-text); }
 .arctd-merch__price s { color: var(--arctd-muted); margin-right: 4px; }
-.arctd-merch__btn { margin-top: auto; align-self: flex-start; min-width: 0; }
+.arctd-merch__btn { margin-top: auto; align-self: flex-start; min-width: 0; flex: none !important; }

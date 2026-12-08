@@ -159,7 +159,7 @@ class ARCTD_Render {
 		}
 		if ( 'out' === $s['status'] ) {
 			if ( $fest && $s['ticket_url'] ) {
-				return '<a class="arctd-btn arctd-btn--line" href="' . esc_url( $s['ticket_url'] ) . '" target="_blank" rel="noopener">' . esc_html__( 'Resale', 'arc-tour-dates' ) . ' <span aria-hidden="true">↗</span></a>';
+				return '<a class="arctd-btn arctd-btn--line" href="' . esc_url( $s['ticket_url'] ) . '" target="_blank" rel="noopener">' . esc_html__( 'Resale', 'arc-tour-dates' ) . '</a>';
 			}
 			return $big ? '' : '<a class="arctd-btn arctd-btn--line" href="' . esc_url( $s['url'] ) . '">' . esc_html__( 'Details', 'arc-tour-dates' ) . '</a>';
 		}
@@ -171,7 +171,7 @@ class ARCTD_Render {
 		} else {
 			$label = $big ? __( 'Buy tickets', 'arc-tour-dates' ) : __( 'Tickets', 'arc-tour-dates' );
 		}
-		return '<a class="arctd-btn" href="' . esc_url( $s['ticket_url'] ) . '" target="_blank" rel="noopener">' . esc_html( $label ) . ' <span aria-hidden="true">↗</span></a>';
+		return '<a class="arctd-btn" href="' . esc_url( $s['ticket_url'] ) . '" target="_blank" rel="noopener">' . esc_html( $label ) . '</a>';
 	}
 
 	/**
@@ -733,7 +733,7 @@ class ARCTD_Render {
 					</div>
 				<?php endif; ?>
 				<?php if ( $s['playlist'] ) : ?>
-					<p><a class="arctd-btn arctd-btn--line" href="<?php echo esc_url( $s['playlist'] ); ?>" target="_blank" rel="noopener"><?php esc_html_e( 'Play as playlist', 'arc-tour-dates' ); ?> <span aria-hidden="true">↗</span></a></p>
+					<p><a class="arctd-btn arctd-btn--line" href="<?php echo esc_url( $s['playlist'] ); ?>" target="_blank" rel="noopener"><?php esc_html_e( 'Play as playlist', 'arc-tour-dates' ); ?></a></p>
 				<?php endif; ?>
 				<?php echo self::gallery( $s ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in method. ?>
 			<?php endif; ?>
