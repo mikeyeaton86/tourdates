@@ -248,3 +248,36 @@ a.arctd-merch__card:hover .arctd-merch__img { transform: scale(1.05); }
 .arctd-merch__price { color: var(--arctd-text); }
 .arctd-merch__price s { color: var(--arctd-muted); margin-right: 4px; }
 .arctd-merch__btn { margin-top: auto; align-self: flex-start; min-width: 0; flex: none !important; }
+
+/* Swipe a date left for tickets (phones) */
+.arctd-row[data-arctd-swipe] { position: relative; overflow: hidden; touch-action: pan-y; }
+.arctd-row[data-arctd-swipe] > :not(.arctd-swipe-act) { transform: translateX(var(--arctd-sx, 0px)); }
+.arctd-row.is-anim > :not(.arctd-swipe-act) { transition: transform .4s cubic-bezier(.2,.8,.2,1); }
+.arctd-swipe-act {
+	position: absolute; top: 0; right: 0; bottom: 0; width: calc(var(--arctd-sx, 0px) * -1); overflow: hidden;
+	display: flex; align-items: center; justify-content: center; white-space: nowrap;
+	background: var(--arctd-btn-bg); color: var(--arctd-btn-text); font-family: var(--arctd-font-btn); font-weight: var(--arctd-btn-weight); text-transform: var(--arctd-btn-case); font-size: 15px;
+	opacity: 0; pointer-events: none;
+}
+.arctd-row.is-swiping .arctd-swipe-act { opacity: 1; }
+.arctd-row.is-anim .arctd-swipe-act { transition: width .4s cubic-bezier(.2,.8,.2,1), opacity .4s; }
+.arctd-row.is-armed .arctd-swipe-act { font-size: 17px; }
+
+/* More tours: fade and arrow on the scrolling tour buttons */
+.arctd-chipwrap { position: relative; }
+.arctd-chipwrap .arctd-chips { scrollbar-width: none; }
+.arctd-chipwrap .arctd-chips::-webkit-scrollbar { display: none; }
+.arctd-chipwrap::before, .arctd-chipwrap::after { content: ''; position: absolute; top: 0; bottom: 4px; width: 56px; pointer-events: none; opacity: 0; transition: opacity .25s; z-index: 1; }
+.arctd-chipwrap::before { left: 0; background: linear-gradient(90deg, var(--arctd-bg), transparent); }
+.arctd-chipwrap::after { right: 0; background: linear-gradient(270deg, var(--arctd-bg) 35%, transparent); }
+.arctd-chipwrap.has-less::before, .arctd-chipwrap.has-more::after { opacity: 1; }
+.arctd-chipmore {
+	position: absolute; right: 0; top: 50%; margin-top: -18px; width: 36px; height: 36px; border-radius: 50%; z-index: 2;
+	display: none; align-items: center; justify-content: center; padding: 0; cursor: pointer;
+	border: 1px solid var(--arctd-line); background: var(--arctd-surface); color: var(--arctd-text);
+	animation: arctd-nudge 1.6s ease-in-out 1s 3;
+}
+.arctd-chipwrap.has-more .arctd-chipmore { display: inline-flex; }
+.arctd-chipwrap .arctd-chips { margin-bottom: 16px; }
+@keyframes arctd-nudge { 0%, 100% { transform: translateX(0); } 50% { transform: translateX(4px); } }
+@media (prefers-reduced-motion: reduce) { .arctd-chipmore { animation: none; } .arctd-row.is-anim > *, .arctd-row.is-anim .arctd-swipe-act { transition: none; } }

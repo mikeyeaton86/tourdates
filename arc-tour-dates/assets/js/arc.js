@@ -597,9 +597,134 @@
 		} );
 	}
 
+	// Phones: swipe a date left to open its tickets. The buttons stay, so this is only a shortcut.
+	function initSwipe( row ) {
+		var link = row.querySelector( '.arctd-acts a.arctd-btn[target="_blank"]' );
+		if ( ! link || row.dataset.arctdSwipe ) {
+			return;
+		}
+		row.dataset.arctdSwipe = '1';
+		var act = document.createElement( 'span' );
+		act.className = 'arctd-swipe-act';
+		act.setAttribute( 'aria-hidden', 'true' );
+		act.textContent = link.textContent.trim();
+		row.appendChild( act );
+		var x0 = 0, y0 = 0, dx = 0, mode = '', w = 0, limit = 0;
+		function set( d, anim ) {
+			row.classList.toggle( 'is-anim', !! anim );
+			row.style.setProperty( '--arctd-sx', d + 'px' );
+			row.classList.toggle( 'is-swiping', d !== 0 );
+			row.classList.toggle( 'is-armed', -d >= limit );
+		}
+		row.addEventListener( 'touchstart', function ( e ) {
+			if ( e.touches.length !== 1 ) {
+				return;
+			}
+			x0 = e.touches[ 0 ].clientX;
+			y0 = e.touches[ 0 ].clientY;
+			dx = 0;
+			mode = '';
+			w = row.offsetWidth;
+			limit = Math.min( 140, w * 0.35 );
+		}, { passive: true } );
+		row.addEventListener( 'touchmove', function ( e ) {
+			var mx = e.touches[ 0 ].clientX - x0, my = e.touches[ 0 ].clientY - y0;
+			if ( ! mode ) {
+				if ( Math.abs( mx ) < 8 && Math.abs( my ) < 8 ) {
+					return;
+				}
+				mode = Math.abs( mx ) > Math.abs( my ) * 1.2 && mx < 0 ? 'x' : 'y';
+			}
+			if ( mode !== 'x' ) {
+				return;
+			}
+			e.preventDefault();
+			dx = Math.max( -w * 0.6, Math.min( 0, mx ) );
+			set( dx, false );
+		}, { passive: false } );
+		function end() {
+			if ( mode !== 'x' ) {
+				return;
+			}
+			var go = -dx >= limit;
+			mode = '';
+			set( 0, true );
+			if ( go ) {
+				window.open( link.href, '_blank', 'noopener' );
+			}
+		}
+		row.addEventListener( 'touchend', end );
+		row.addEventListener( 'touchcancel', function () {
+			dx = 0;
+			end();
+		} );
+	}
+
+	function initSwipeList( list ) {
+		if ( ! window.matchMedia || ! window.matchMedia( '(pointer: coarse)' ).matches ) {
+			return;
+		}
+		var rows = Array.prototype.slice.call( list.querySelectorAll( '.arctd-row' ) );
+		rows.forEach( initSwipe );
+		// Once per visit, the first swipeable date peeks left so fans learn the gesture.
+		var first = rows.filter( function ( r ) {
+			return r.dataset.arctdSwipe && r.offsetParent;
+		} )[ 0 ];
+		var seen = false;
+		try {
+			seen = sessionStorage.getItem( 'arctd_swipe_hint' ) === '1';
+			sessionStorage.setItem( 'arctd_swipe_hint', '1' );
+		} catch ( e ) {}
+		if ( ! first || seen || window.matchMedia( '(prefers-reduced-motion: reduce)' ).matches ) {
+			return;
+		}
+		setTimeout( function () {
+			first.classList.add( 'is-anim', 'is-swiping' );
+			first.style.setProperty( '--arctd-sx', '-84px' );
+			setTimeout( function () {
+				first.style.setProperty( '--arctd-sx', '0px' );
+				setTimeout( function () {
+					first.classList.remove( 'is-anim', 'is-swiping' );
+				}, 450 );
+			}, 1000 );
+		}, 1000 );
+	}
+
+	// Tour buttons that scroll sideways get a fade and an arrow at the edge, so fans know there are more.
+	function initChips( chips ) {
+		if ( chips.parentNode.classList.contains( 'arctd-chipwrap' ) ) {
+			return;
+		}
+		var box = document.createElement( 'div' );
+		box.className = 'arctd-chipwrap';
+		chips.parentNode.insertBefore( box, chips );
+		box.appendChild( chips );
+		var more = document.createElement( 'button' );
+		more.type = 'button';
+		more.className = 'arctd-chipmore';
+		more.setAttribute( 'aria-label', ( window.ARCTD && ARCTD.i18n && ARCTD.i18n.moreTours ) || 'More tours' );
+		more.innerHTML = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+		box.appendChild( more );
+		function check() {
+			var over = chips.scrollWidth > chips.clientWidth + 2;
+			box.classList.toggle( 'has-more', over && chips.scrollLeft + chips.clientWidth < chips.scrollWidth - 4 );
+			box.classList.toggle( 'has-less', over && chips.scrollLeft > 4 );
+		}
+		more.addEventListener( 'click', function () {
+			chips.scrollBy( { left: chips.clientWidth * 0.7, behavior: 'smooth' } );
+		} );
+		chips.addEventListener( 'scroll', check, { passive: true } );
+		window.addEventListener( 'resize', check );
+		window.addEventListener( 'load', check );
+		check();
+		setTimeout( check, 400 );
+	}
+
 	function boot() {
 		$$( document, '[data-arctd-photos]' ).forEach( initPhotos );
 		$$( document, '[data-arctd-list]' ).forEach( initList );
+		$$( document, '.arctd-chips' ).forEach( initChips );
+		$$( document, '.arctd-list' ).forEach( initSwipeList );
 		$$( document, '[data-arctd-code]' ).forEach( initCode );
 		$$( document, '[data-arctd-countdown]' ).forEach( initCountdown );
 		$$( document, '[data-arctd-going]' ).forEach( initGoing );

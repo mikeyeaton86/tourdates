@@ -41,6 +41,7 @@ class ARCTD_Render {
 					'result'    => __( '1 show', 'arc-tour-dates' ),
 					'none'      => __( 'No shows match these filters.', 'arc-tour-dates' ),
 					'wrongCode' => __( 'That code didn\'t work. Check it and try again.', 'arc-tour-dates' ),
+					'moreTours' => __( 'More tours', 'arc-tour-dates' ),
 					'onsale'    => __( 'On sale now', 'arc-tour-dates' ),
 					'going'     => __( 'You\'re going!', 'arc-tour-dates' ),
 					'days'      => __( 'd', 'arc-tour-dates' ),
