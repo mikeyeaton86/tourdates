@@ -31,6 +31,8 @@ require_once ARCTD_DIR . 'includes/class-arctd-rest.php';
 require_once ARCTD_DIR . 'includes/class-arctd-schema.php';
 require_once ARCTD_DIR . 'includes/class-arctd-calendar.php';
 require_once ARCTD_DIR . 'includes/class-arctd-blocks.php';
+require_once ARCTD_DIR . 'includes/class-arctd-merch.php';
+require_once ARCTD_DIR . 'includes/class-arctd-elementor.php';
 
 ARCTD_Settings::init();
 ARCTD_Post_Types::init();
@@ -40,6 +42,8 @@ ARCTD_REST::init();
 ARCTD_Schema::init();
 ARCTD_Calendar::init();
 ARCTD_Blocks::init();
+ARCTD_Merch::init();
+ARCTD_Elementor::init();
 
 register_activation_hook( __FILE__, array( 'ARCTD_Post_Types', 'activate' ) );
 register_deactivation_hook( __FILE__, 'flush_rewrite_rules' );

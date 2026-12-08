@@ -119,21 +119,22 @@ class ARCTD_Settings {
 	 */
 	public static function defaults() {
 		return array(
-			'artist'       => get_bloginfo( 'name' ),
-			'preset'       => 'stadium',
-			'colors'       => array(),
-			'font_head'    => '',
-			'font_body'    => '',
-			'font_btn'     => '',
-			'font_files'   => array(),
-			'style'        => array(),
-			'google_fonts' => 0,
-			'soldout'      => 'stamp',
-			'passcode'     => '',
-			'going'        => 1,
-			'filters'      => array_keys( self::filter_list() ),
-			'currency'     => '£',
-			'badge'        => 0,
+			'artist'         => get_bloginfo( 'name' ),
+			'preset'         => 'stadium',
+			'colors'         => array(),
+			'font_head'      => '',
+			'font_body'      => '',
+			'font_btn'       => '',
+			'font_files'     => array(),
+			'style'          => array(),
+			'google_fonts'   => 0,
+			'soldout'        => 'stamp',
+			'passcode'       => '',
+			'going'          => 1,
+			'filters'        => array_keys( self::filter_list() ),
+			'currency'       => '£',
+			'badge'          => 0,
+			'merch_discount' => 'percent',
 		);
 	}
 
@@ -166,7 +167,7 @@ class ARCTD_Settings {
 	 */
 	public static function color_groups() {
 		return array(
-			__( 'Page', 'arc-tour-dates' )                 => array(
+			__( 'Page', 'arc-tour-dates' )          => array(
 				'bg'      => __( 'Background', 'arc-tour-dates' ),
 				'surface' => __( 'Panels and menus', 'arc-tour-dates' ),
 				'text'    => __( 'Text', 'arc-tour-dates' ),
@@ -175,7 +176,7 @@ class ARCTD_Settings {
 				'accent'  => __( 'Highlights (months, links)', 'arc-tour-dates' ),
 				'accent2' => __( 'Focus ring', 'arc-tour-dates' ),
 			),
-			__( 'Buttons', 'arc-tour-dates' )              => array(
+			__( 'Buttons', 'arc-tour-dates' )       => array(
 				'btn_bg'       => __( 'Main button', 'arc-tour-dates' ),
 				'btn_text'     => __( 'Main button text', 'arc-tour-dates' ),
 				'btn_line_bg'  => __( 'Second button fill', 'arc-tour-dates' ),
@@ -187,7 +188,7 @@ class ARCTD_Settings {
 				'chip_bg'      => __( 'Selected tour button', 'arc-tour-dates' ),
 				'chip_text'    => __( 'Selected tour button text', 'arc-tour-dates' ),
 			),
-			__( 'Ticket badges', 'arc-tour-dates' )        => array(
+			__( 'Ticket badges', 'arc-tour-dates' ) => array(
 				'st_on'        => __( 'On sale', 'arc-tour-dates' ),
 				'st_pre'       => __( 'Pre-sale', 'arc-tour-dates' ),
 				'st_soon'      => __( 'Coming soon', 'arc-tour-dates' ),
@@ -197,10 +198,13 @@ class ARCTD_Settings {
 				'st_stamp'     => __( 'Sold out stamp', 'arc-tour-dates' ),
 				'st_cancelled' => __( 'Cancelled', 'arc-tour-dates' ),
 			),
-			__( 'Festivals and extras', 'arc-tour-dates' ) => array(
+			__( 'Festivals, merch and extras', 'arc-tour-dates' ) => array(
 				'fest'      => __( 'Festival colour', 'arc-tour-dates' ),
 				'fest_text' => __( 'Text on "We play" day', 'arc-tour-dates' ),
 				'secret'    => __( 'Secret shows', 'arc-tour-dates' ),
+				'merch_bg'  => __( 'Merch photo background', 'arc-tour-dates' ),
+				'sale'      => __( 'Merch discount tag', 'arc-tour-dates' ),
+				'sale_text' => __( 'Merch discount tag text', 'arc-tour-dates' ),
 			),
 		);
 	}
@@ -377,6 +381,9 @@ class ARCTD_Settings {
 			'fest'         => '#7AE582',
 			'fest_text'    => '#0A1033',
 			'secret'       => '#C9A8FF',
+			'merch_bg'     => $p['surface'],
+			'sale'         => '#FF6B6B',
+			'sale_text'    => '#FFFFFF',
 		);
 		foreach ( $overrides as $k => $v ) {
 			if ( isset( $base[ $k ] ) && sanitize_hex_color( $v ) ) {
@@ -505,17 +512,18 @@ class ARCTD_Settings {
 		$in  = is_array( $in ) ? $in : array();
 		$out = self::defaults();
 
-		$out['artist']       = isset( $in['artist'] ) ? sanitize_text_field( $in['artist'] ) : $out['artist'];
-		$out['preset']       = isset( $in['preset'] ) && array_key_exists( $in['preset'], self::presets() ) ? $in['preset'] : 'stadium';
-		$out['font_head']    = isset( $in['font_head'] ) ? preg_replace( '/[^A-Za-z0-9 \-]/', '', $in['font_head'] ) : '';
-		$out['font_body']    = isset( $in['font_body'] ) ? preg_replace( '/[^A-Za-z0-9 \-]/', '', $in['font_body'] ) : '';
-		$out['google_fonts'] = empty( $in['google_fonts'] ) ? 0 : 1;
-		$out['soldout']      = isset( $in['soldout'] ) && 'badge' === $in['soldout'] ? 'badge' : 'stamp';
-		$out['passcode']     = isset( $in['passcode'] ) ? sanitize_text_field( $in['passcode'] ) : '';
-		$out['going']        = empty( $in['going'] ) ? 0 : 1;
-		$out['currency']     = isset( $in['currency'] ) ? mb_substr( sanitize_text_field( $in['currency'] ), 0, 3 ) : '£';
-		$out['badge']        = empty( $in['badge'] ) ? 0 : 1;
-		$out['filters']      = isset( $in['filters'] ) ? array_values( array_intersect( array_keys( self::filter_list() ), (array) $in['filters'] ) ) : array();
+		$out['artist']         = isset( $in['artist'] ) ? sanitize_text_field( $in['artist'] ) : $out['artist'];
+		$out['preset']         = isset( $in['preset'] ) && array_key_exists( $in['preset'], self::presets() ) ? $in['preset'] : 'stadium';
+		$out['font_head']      = isset( $in['font_head'] ) ? preg_replace( '/[^A-Za-z0-9 \-]/', '', $in['font_head'] ) : '';
+		$out['font_body']      = isset( $in['font_body'] ) ? preg_replace( '/[^A-Za-z0-9 \-]/', '', $in['font_body'] ) : '';
+		$out['google_fonts']   = empty( $in['google_fonts'] ) ? 0 : 1;
+		$out['soldout']        = isset( $in['soldout'] ) && 'badge' === $in['soldout'] ? 'badge' : 'stamp';
+		$out['passcode']       = isset( $in['passcode'] ) ? sanitize_text_field( $in['passcode'] ) : '';
+		$out['going']          = empty( $in['going'] ) ? 0 : 1;
+		$out['currency']       = isset( $in['currency'] ) ? mb_substr( sanitize_text_field( $in['currency'] ), 0, 3 ) : '£';
+		$out['badge']          = empty( $in['badge'] ) ? 0 : 1;
+		$out['merch_discount'] = isset( $in['merch_discount'] ) && in_array( $in['merch_discount'], array( 'percent', 'amount', 'off' ), true ) ? $in['merch_discount'] : 'percent';
+		$out['filters']        = isset( $in['filters'] ) ? array_values( array_intersect( array_keys( self::filter_list() ), (array) $in['filters'] ) ) : array();
 
 		$out['font_btn'] = isset( $in['font_btn'] ) ? preg_replace( '/[^A-Za-z0-9 \-]/', '', $in['font_btn'] ) : '';
 

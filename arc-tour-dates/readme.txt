@@ -20,10 +20,12 @@ Arc lists your tour beautifully, for free.
 * A shop-style location dropdown and a filters panel: month, tickets, show type, venue size, accessibility, age and price.
 * A page for every show with times, an on-sale countdown, "I'm going", add to calendar and share.
 * Secret shows that appear when fans enter your passcode.
-* Past shows with set lists and encores.
-* Five style presets (Stadium Pop, Neon Arena, Velvet Playbill, Gig Poster, Daybreak). Change any colour or font.
+* Past shows with set lists, encores, a playlist link and a photo gallery.
+* Share cards fans can post to their stories.
+* Merch cards that link to your shop, with sale prices shown as % off or amount saved.
+* Five style presets (Stadium Pop, Neon Arena, Velvet Playbill, Gig Poster, Daybreak) as a starting point. Every colour, font and button style can be changed, including badge colours, the festival colour, button gradients, font sizes and your own uploaded fonts, with a live preview.
 * Google event listings (schema.org data) so your shows can appear in search.
-* A block, and the shortcode `[arc_tour_dates]`.
+* Blocks, Elementor widgets, and the shortcodes `[arc_tour_dates]` and `[arc_merch]`.
 
 = Arc Pro =
 

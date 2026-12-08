@@ -87,7 +87,7 @@ class ARCTD_Admin {
 	 */
 	public static function assets( $hook ) {
 		$screen = get_current_screen();
-		if ( $screen && ( ARCTD_Post_Types::SHOW === $screen->post_type || false !== strpos( $hook, 'arctd' ) ) ) {
+		if ( $screen && ( in_array( $screen->post_type, array( ARCTD_Post_Types::SHOW, ARCTD_Merch::TYPE ), true ) || false !== strpos( $hook, 'arctd' ) ) ) {
 			wp_enqueue_style( 'arctd-admin', ARCTD_URL . 'assets/css/admin.css', array(), ARCTD_VERSION );
 			wp_enqueue_style( 'wp-color-picker' );
 			$is_settings = false !== strpos( $hook, 'arctd-settings' );
@@ -523,6 +523,23 @@ class ARCTD_Admin {
 							<label class="arctd-inline"><input type="checkbox" name="<?php echo esc_attr( $name ); ?>[filters][]" value="<?php echo esc_attr( $k ); ?>" <?php checked( in_array( $k, (array) $s['filters'], true ) ); ?>> <?php echo esc_html( $label ); ?></label>
 						<?php endforeach; ?>
 						<p class="description"><?php esc_html_e( 'A filter only appears when your shows have more than one option for it.', 'arc-tour-dates' ); ?></p>
+					</td></tr>
+				</table>
+
+				<h2><?php esc_html_e( 'Merch', 'arc-tour-dates' ); ?></h2>
+				<table class="form-table" role="presentation">
+					<tr><th><label for="arctd-md"><?php esc_html_e( 'Discounts', 'arc-tour-dates' ); ?></label></th><td>
+						<select id="arctd-md" name="<?php echo esc_attr( $name ); ?>[merch_discount]">
+							<option value="percent" <?php selected( $s['merch_discount'], 'percent' ); ?>><?php esc_html_e( 'Show % off', 'arc-tour-dates' ); ?></option>
+							<option value="amount" <?php selected( $s['merch_discount'], 'amount' ); ?>><?php esc_html_e( 'Show amount saved', 'arc-tour-dates' ); ?></option>
+							<option value="off" <?php selected( $s['merch_discount'], 'off' ); ?>><?php esc_html_e( 'Only show the old price crossed out', 'arc-tour-dates' ); ?></option>
+						</select>
+						<p class="description">
+						<?php
+							/* translators: %s: shortcode */
+							printf( esc_html__( 'Add merch under Arc > Merch, then show it with the Arc merch block or %s. Selling through Shopify or WooCommerce? Arc Pro syncs your store.', 'arc-tour-dates' ), '<code>[arc_merch]</code>' );
+						?>
+						</p>
 					</td></tr>
 				</table>
 
