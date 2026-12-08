@@ -703,7 +703,7 @@
 		more.type = 'button';
 		more.className = 'arctd-chipmore';
 		more.setAttribute( 'aria-label', ( window.ARCTD && ARCTD.i18n && ARCTD.i18n.moreTours ) || 'More tours' );
-		more.innerHTML = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+		more.innerHTML = '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 		box.appendChild( more );
 		function check() {
 			var over = chips.scrollWidth > chips.clientWidth + 2;
