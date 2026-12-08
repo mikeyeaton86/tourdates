@@ -43,6 +43,8 @@ class ARCTD_Post_Types {
 			'age'        => 'choice:all,14,16,18',
 			'secret'     => 'bool',
 			'setlist'    => 'textarea',
+			'gallery'    => 'ids',
+			'playlist'   => 'url',
 		);
 	}
 
@@ -186,6 +188,8 @@ class ARCTD_Post_Types {
 				return is_numeric( $value ) ? (string) (float) $value : '';
 			case 'url':
 				return esc_url_raw( (string) $value );
+			case 'ids':
+				return implode( ',', array_filter( array_map( 'absint', explode( ',', (string) $value ) ) ) );
 			case 'bool':
 				return ! empty( $value );
 			case 'textarea':

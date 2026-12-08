@@ -47,6 +47,9 @@ class ARCTD_Render {
 					'hours'     => __( 'h', 'arc-tour-dates' ),
 					'mins'      => __( 'm', 'arc-tour-dates' ),
 					'secs'      => __( 's', 'arc-tour-dates' ),
+					'close'     => __( 'Close', 'arc-tour-dates' ),
+					'prev'      => __( 'Previous photo', 'arc-tour-dates' ),
+					'next'      => __( 'Next photo', 'arc-tour-dates' ),
 				),
 			)
 		);
@@ -66,23 +69,28 @@ class ARCTD_Render {
 			return;
 		}
 		$done = true;
-		$p    = ARCTD_Settings::palette();
 		$s    = ARCTD_Settings::get();
-		$css  = '.arctd{--arctd-bg:' . $p['bg'] . ';--arctd-surface:' . $p['surface'] . ';--arctd-text:' . $p['text'] . ';--arctd-muted:' . $p['muted'] . ';--arctd-accent:' . $p['accent'] . ';--arctd-accent2:' . $p['accent2'] . ';--arctd-line:' . $p['line'] . ';--arctd-grad:' . $p['grad'] . ';';
-		if ( $s['font_head'] ) {
-			$css .= "--arctd-font-head:'" . $s['font_head'] . "',sans-serif;";
-		}
-		if ( $s['font_body'] ) {
-			$css .= "--arctd-font-body:'" . $s['font_body'] . "',sans-serif;";
-		}
-		$css .= '}';
+		$css  = ARCTD_Settings::font_face_css() . '.arctd{' . ARCTD_Settings::css_vars() . '}';
 		wp_add_inline_style( 'arctd', $css );
-		if ( $s['google_fonts'] && ( $s['font_head'] || $s['font_body'] ) ) {
+		if ( $s['google_fonts'] && ( $s['font_head'] || $s['font_body'] || $s['font_btn'] ) ) {
 			$fams = array();
-			foreach ( array_unique( array_filter( array( $s['font_head'], $s['font_body'] ) ) ) as $f ) {
+			foreach ( array_unique( array_filter( array( $s['font_head'], $s['font_body'], $s['font_btn'] ) ) ) as $f ) {
+				if ( ! empty( $s['font_files'] ) && in_array(
+					$f,
+					array_map(
+						static function ( $k ) use ( $s ) {
+							return isset( $s['font_files'][ $k ] ) ? $s[ 'font_' . $k ] : ''; },
+						array( 'head', 'body', 'btn' )
+					),
+					true
+				) ) {
+					continue;
+				}
 				$fams[] = 'family=' . rawurlencode( $f ) . ':wght@400;600;700;800';
 			}
-			wp_enqueue_style( 'arctd-fonts', 'https://fonts.googleapis.com/css2?' . implode( '&', $fams ) . '&display=swap', array(), null ); // phpcs:ignore WordPress.WP.EnqueuedResourceVersion.MissingVersion
+			if ( $fams ) {
+				wp_enqueue_style( 'arctd-fonts', 'https://fonts.googleapis.com/css2?' . implode( '&', $fams ) . '&display=swap', array(), null );
+			} // phpcs:ignore WordPress.WP.EnqueuedResourceVersion.MissingVersion
 		}
 	}
 
@@ -241,7 +249,7 @@ class ARCTD_Render {
 	 */
 	public static function tag( $s ) {
 		if ( 'festival' === $s['type'] ) {
-			return '<span class="arctd-tag arctd-tag--fest"><i style="background:#7AE582"></i>' . esc_html__( 'Festival', 'arc-tour-dates' ) . '</span>';
+			return '<span class="arctd-tag arctd-tag--fest"><i style="background:var(--arctd-fest)"></i>' . esc_html__( 'Festival', 'arc-tour-dates' ) . '</span>';
 		}
 		if ( $s['tour'] ) {
 			$c = $s['tour']['color'] ? $s['tour']['color'] : 'var(--arctd-accent)';
@@ -273,7 +281,7 @@ class ARCTD_Render {
 		$past  = 'past' === $args['when'];
 
 		ob_start();
-		echo '<div class="arctd arctd-list" data-arctd-list>';
+		echo '<div class="arctd arctd-list ' . esc_attr( ARCTD_Settings::style_classes() ) . '" data-arctd-list>';
 
 		if ( $args['chips'] && ! $args['tour'] && ! $past ) {
 			echo self::chips( $shows ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in method.
@@ -359,7 +367,7 @@ class ARCTD_Render {
 			$html .= '<button type="button" class="arctd-chip" data-arctd-chip="' . esc_attr( $slug ) . '" aria-pressed="false"><i style="background:' . esc_attr( $c ) . '"></i>' . esc_html( $t['name'] ) . ' <span>' . (int) $t['n'] . '</span></button>';
 		}
 		if ( $fest ) {
-			$html .= '<button type="button" class="arctd-chip" data-arctd-chip="__fest" aria-pressed="false"><i style="background:#7AE582"></i>' . esc_html__( 'Festivals', 'arc-tour-dates' ) . ' <span>' . (int) $fest . '</span></button>';
+			$html .= '<button type="button" class="arctd-chip" data-arctd-chip="__fest" aria-pressed="false"><i style="background:var(--arctd-fest)"></i>' . esc_html__( 'Festivals', 'arc-tour-dates' ) . ' <span>' . (int) $fest . '</span></button>';
 		}
 		return $html . '</div>';
 	}
@@ -551,9 +559,74 @@ class ARCTD_Render {
 		self::enqueue();
 		$s = ARCTD_Show::get( get_the_ID() );
 		if ( $s['secret'] && ! $s['past'] && ! ARCTD_Show::unlocked() ) {
-			return '<div class="arctd arctd-single">' . self::passcode_form( 1 ) . '</div>';
+			return '<div class="arctd arctd-single ' . esc_attr( ARCTD_Settings::style_classes() ) . '">' . self::passcode_form( 1 ) . '</div>';
 		}
 		return self::single( $s ) . $content;
+	}
+
+	/**
+	 * Photo gallery for a past show.
+	 *
+	 * @param array $s Show.
+	 * @return string
+	 */
+	public static function gallery( $s ) {
+		$ids = array_filter( array_map( 'absint', explode( ',', (string) $s['gallery'] ) ) );
+		if ( ! $ids ) {
+			return '';
+		}
+		$html = '<div class="arctd-gallery"><h2>' . esc_html__( 'Photos', 'arc-tour-dates' ) . '</h2><ul class="arctd-photos" data-arctd-photos>';
+		foreach ( $ids as $id ) {
+			$full = wp_get_attachment_image_url( $id, 'large' );
+			if ( ! $full ) {
+				continue;
+			}
+			$credit = wp_get_attachment_caption( $id );
+			$html  .= '<li><a href="' . esc_url( $full ) . '" data-credit="' . esc_attr( $credit ) . '">' . wp_get_attachment_image( $id, 'medium_large', false, array( 'loading' => 'lazy' ) ) . '</a>' . ( $credit ? '<span class="arctd-credit">' . esc_html( $credit ) . '</span>' : '' ) . '</li>';
+		}
+		return $html . '</ul></div>';
+	}
+
+	/**
+	 * Data for the share card drawn in the browser.
+	 *
+	 * @param array $s Show.
+	 * @return array
+	 */
+	public static function card_data( $s ) {
+		$set  = ARCTD_Settings::get();
+		$pal  = ARCTD_Settings::palette();
+		$fest = 'festival' === $s['type'];
+		$day  = $fest && $s['play_date'] ? $s['play_date'] : $s['date'];
+		$data = array(
+			'artist'  => $set['artist'],
+			'kicker'  => $fest ? __( 'Festival', 'arc-tour-dates' ) : ( $s['tour'] ? $s['tour']['name'] : '' ),
+			'dot'     => $fest ? $pal['fest'] : ( $s['tour'] && $s['tour']['color'] ? $s['tour']['color'] : $pal['accent'] ),
+			'head'    => __( 'I\'m going', 'arc-tour-dates' ),
+			'venue'   => $s['title'],
+			'place'   => trim( $s['city'] . ( $s['country'] ? ', ' . $s['country'] : '' ), ', ' ),
+			'date'    => date_i18n( 'D j M Y', ARCTD_Show::ts( $day ) ),
+			'site'    => wp_parse_url( home_url(), PHP_URL_HOST ),
+			'photo'   => (string) get_the_post_thumbnail_url( $s['id'], 'large' ),
+			'mark'    => (bool) apply_filters( 'arctd_share_mark', true, $s ),
+			'bg'      => $pal['bg'],
+			'surface' => $pal['surface'],
+			'text'    => $pal['text'],
+			'muted'   => $pal['muted'],
+			'accent'  => $pal['accent'],
+			'grad'    => array( $pal['grad1'], $pal['grad2'], $pal['grad3'], $pal['grad4'] ),
+			'file'    => sanitize_file_name( $s['title'] ) . '.png',
+			'labels'  => array(
+				'title'    => __( 'Your share card', 'arc-tour-dates' ),
+				'share'    => __( 'Share', 'arc-tour-dates' ),
+				'download' => __( 'Download', 'arc-tour-dates' ),
+				'copy'     => __( 'Copy link', 'arc-tour-dates' ),
+				'copied'   => __( 'Link copied', 'arc-tour-dates' ),
+				'close'    => __( 'Close', 'arc-tour-dates' ),
+				'note'     => __( 'Post it to your story, or send it to whoever you\'re going with.', 'arc-tour-dates' ),
+			),
+		);
+		return apply_filters( 'arctd_card_data', $data, $s );
 	}
 
 	/**
@@ -598,7 +671,7 @@ class ARCTD_Render {
 
 		ob_start();
 		?>
-		<div class="arctd arctd-single">
+		<div class="arctd arctd-single <?php echo esc_attr( ARCTD_Settings::style_classes() ); ?>">
 			<p class="arctd-kicker"><?php echo self::tag( $s ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?><span><?php echo esc_html( $when ); ?></span></p>
 			<p class="arctd-place"><?php echo esc_html( trim( $s['city'] . ( $s['country'] ? ', ' . $s['country'] : '' ), ', ' ) ); ?></p>
 			<?php
@@ -624,7 +697,7 @@ class ARCTD_Render {
 					<?php endif; ?>
 					<a class="arctd-btn arctd-btn--line" href="<?php echo esc_url( ARCTD_Calendar::ics_url( $s['id'] ) ); ?>"><?php esc_html_e( 'Add to calendar', 'arc-tour-dates' ); ?></a>
 					<a class="arctd-btn arctd-btn--line" href="<?php echo esc_url( ARCTD_Calendar::google_url( $s ) ); ?>" target="_blank" rel="noopener"><?php esc_html_e( 'Google Calendar', 'arc-tour-dates' ); ?></a>
-					<button type="button" class="arctd-btn arctd-btn--line" data-arctd-share data-title="<?php echo esc_attr( $s['title'] ); ?>" data-url="<?php echo esc_url( $s['url'] ); ?>"><?php esc_html_e( 'Share', 'arc-tour-dates' ); ?></button>
+					<button type="button" class="arctd-btn arctd-btn--line" data-arctd-share data-title="<?php echo esc_attr( $s['title'] ); ?>" data-url="<?php echo esc_url( $s['url'] ); ?>" data-card="<?php echo esc_attr( wp_json_encode( self::card_data( $s ) ) ); ?>"><?php esc_html_e( 'Share card', 'arc-tour-dates' ); ?></button>
 				</div>
 				<?php
 				$acc = ARCTD_Show::access();
@@ -659,6 +732,10 @@ class ARCTD_Render {
 						<?php endif; ?>
 					</div>
 				<?php endif; ?>
+				<?php if ( $s['playlist'] ) : ?>
+					<p><a class="arctd-btn arctd-btn--line" href="<?php echo esc_url( $s['playlist'] ); ?>" target="_blank" rel="noopener"><?php esc_html_e( 'Play as playlist', 'arc-tour-dates' ); ?> <span aria-hidden="true">↗</span></a></p>
+				<?php endif; ?>
+				<?php echo self::gallery( $s ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in method. ?>
 			<?php endif; ?>
 			<?php if ( $set['badge'] && ! has_action( 'arctd_pro_loaded' ) ) : ?>
 				<?php echo self::made_with(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>

@@ -31,6 +31,53 @@ class ARCTD_Admin {
 		add_action( 'admin_notices', array( __CLASS__, 'badge_notice' ) );
 		add_action( 'admin_post_arctd_badge', array( __CLASS__, 'badge_answer' ) );
 		add_filter( 'plugin_action_links_' . plugin_basename( ARCTD_FILE ), array( __CLASS__, 'action_links' ) );
+		add_filter( 'upload_mimes', array( __CLASS__, 'font_mimes' ) );
+		add_filter( 'wp_check_filetype_and_ext', array( __CLASS__, 'font_filetype' ), 10, 3 );
+	}
+
+	/**
+	 * Font file types admins can upload, for custom fonts.
+	 *
+	 * @return array
+	 */
+	private static function font_types() {
+		return array(
+			'woff2' => 'font/woff2',
+			'woff'  => 'font/woff',
+			'ttf'   => 'font/ttf',
+			'otf'   => 'font/otf',
+		);
+	}
+
+	/**
+	 * Let admins upload font files.
+	 *
+	 * @param array $mimes Allowed types.
+	 * @return array
+	 */
+	public static function font_mimes( $mimes ) {
+		if ( current_user_can( 'manage_options' ) ) {
+			$mimes = array_merge( $mimes, self::font_types() );
+		}
+		return $mimes;
+	}
+
+	/**
+	 * Servers report font files under several MIME types, so trust the extension for admins.
+	 *
+	 * @param array  $data     File data.
+	 * @param string $file     Path.
+	 * @param string $filename File name.
+	 * @return array
+	 */
+	public static function font_filetype( $data, $file, $filename ) {
+		$ext   = strtolower( pathinfo( $filename, PATHINFO_EXTENSION ) );
+		$types = self::font_types();
+		if ( empty( $data['ext'] ) && isset( $types[ $ext ] ) && current_user_can( 'manage_options' ) ) {
+			$data['ext']  = $ext;
+			$data['type'] = $types[ $ext ];
+		}
+		return $data;
 	}
 
 	/**
@@ -43,7 +90,19 @@ class ARCTD_Admin {
 		if ( $screen && ( ARCTD_Post_Types::SHOW === $screen->post_type || false !== strpos( $hook, 'arctd' ) ) ) {
 			wp_enqueue_style( 'arctd-admin', ARCTD_URL . 'assets/css/admin.css', array(), ARCTD_VERSION );
 			wp_enqueue_style( 'wp-color-picker' );
-			wp_enqueue_script( 'arctd-admin', ARCTD_URL . 'assets/js/admin.js', array( 'wp-color-picker' ), ARCTD_VERSION, true );
+			$is_settings = false !== strpos( $hook, 'arctd-settings' );
+			if ( $is_settings || ( ARCTD_Post_Types::SHOW === $screen->post_type && 'post' === $screen->base ) ) {
+				wp_enqueue_media();
+			}
+			wp_enqueue_script( 'arctd-admin', ARCTD_URL . 'assets/js/admin.js', array( 'jquery', 'wp-color-picker' ), ARCTD_VERSION, true );
+			if ( $is_settings ) {
+				wp_enqueue_style( 'arctd', ARCTD_URL . 'assets/css/arc.css', array(), ARCTD_VERSION );
+				$palettes = array();
+				foreach ( array_keys( ARCTD_Settings::presets() ) as $key ) {
+					$palettes[ $key ] = ARCTD_Settings::palette( $key, array() );
+				}
+				wp_localize_script( 'arctd-admin', 'arctdAdmin', array( 'palettes' => $palettes ) );
+			}
 		}
 	}
 
@@ -65,6 +124,7 @@ class ARCTD_Admin {
 		add_meta_box( 'arctd_details', __( 'Show details', 'arc-tour-dates' ), array( __CLASS__, 'box_details' ), ARCTD_Post_Types::SHOW, 'normal', 'high' );
 		add_meta_box( 'arctd_tour', __( 'Tour', 'arc-tour-dates' ), array( __CLASS__, 'box_tour' ), ARCTD_Post_Types::SHOW, 'side' );
 		add_meta_box( 'arctd_setlist', __( 'Set list (after the show)', 'arc-tour-dates' ), array( __CLASS__, 'box_setlist' ), ARCTD_Post_Types::SHOW, 'normal' );
+		add_meta_box( 'arctd_gallery', __( 'Photos (after the show)', 'arc-tour-dates' ), array( __CLASS__, 'box_gallery' ), ARCTD_Post_Types::SHOW, 'normal' );
 	}
 
 	/**
@@ -178,6 +238,24 @@ class ARCTD_Admin {
 	public static function box_setlist( $post ) {
 		echo '<p class="arctd-hint">' . esc_html__( 'One song per line. Add a line with "Encore" before the encore songs.', 'arc-tour-dates' ) . '</p>';
 		printf( '<textarea name="arctd[setlist]" rows="8" style="width:100%%">%s</textarea>', esc_textarea( self::v( $post->ID, 'setlist' ) ) );
+		printf( '<p><label><strong>%s</strong><br><input type="url" name="arctd[playlist]" value="%s" placeholder="https://open.spotify.com/playlist/..." style="width:100%%"></label></p>', esc_html__( 'Playlist link (Spotify, Apple Music…)', 'arc-tour-dates' ), esc_attr( self::v( $post->ID, 'playlist' ) ) );
+	}
+
+	/**
+	 * Photo gallery box.
+	 *
+	 * @param WP_Post $post Post.
+	 */
+	public static function box_gallery( $post ) {
+		$ids = array_filter( array_map( 'absint', explode( ',', (string) self::v( $post->ID, 'gallery' ) ) ) );
+		echo '<p class="arctd-hint">' . esc_html__( 'Photos from the night, shown on the show page once it has passed. The image caption is used as the photo credit.', 'arc-tour-dates' ) . '</p>';
+		echo '<ul class="arctd-thumbs" data-arctd-thumbs>';
+		foreach ( $ids as $id ) {
+			echo '<li data-id="' . (int) $id . '">' . wp_get_attachment_image( $id, 'thumbnail' ) . '<button type="button" class="arctd-thumb-x" aria-label="' . esc_attr__( 'Remove photo', 'arc-tour-dates' ) . '">×</button></li>';
+		}
+		echo '</ul>';
+		printf( '<input type="hidden" name="arctd[gallery]" value="%s" data-arctd-gallery>', esc_attr( implode( ',', $ids ) ) );
+		printf( '<p><button type="button" class="button" data-arctd-addphotos data-title="%s" data-button="%s">%s</button></p>', esc_attr__( 'Photos from the night', 'arc-tour-dates' ), esc_attr__( 'Add to show', 'arc-tour-dates' ), esc_html__( 'Add photos', 'arc-tour-dates' ) );
 	}
 
 	/**
@@ -347,6 +425,17 @@ class ARCTD_Admin {
 		$name    = ARCTD_Settings::OPTION;
 		$presets = ARCTD_Settings::presets();
 		$pal     = ARCTD_Settings::palette();
+		$style   = wp_parse_args( (array) $s['style'], ARCTD_Settings::style_defaults() );
+		$fonts   = array(
+			'head' => __( 'Headlines', 'arc-tour-dates' ),
+			'body' => __( 'Text', 'arc-tour-dates' ),
+			'btn'  => __( 'Buttons', 'arc-tour-dates' ),
+		);
+		$sizes   = array(
+			'size_venue' => array( __( 'Venue name size', 'arc-tour-dates' ), 14, 48 ),
+			'size_date'  => array( __( 'Date number size', 'arc-tour-dates' ), 20, 72 ),
+			'size_body'  => array( __( 'Text size', 'arc-tour-dates' ), 12, 22 ),
+		);
 		?>
 		<div class="wrap arctd-wrap">
 			<h1><?php esc_html_e( 'Arc settings', 'arc-tour-dates' ); ?></h1>
@@ -356,44 +445,71 @@ class ARCTD_Admin {
 				printf( esc_html__( 'Add the tour list to any page with the Arc tour dates block, or the shortcode %s.', 'arc-tour-dates' ), '<code>[arc_tour_dates]</code>' );
 			?>
 			</p>
-			<form method="post" action="options.php">
+			<form method="post" action="options.php" class="arctd-settings" data-arctd-settings>
 				<?php settings_fields( 'arctd_settings_group' ); ?>
+				<div class="arctd-split">
+				<div class="arctd-split__form">
 				<h2><?php esc_html_e( 'Look', 'arc-tour-dates' ); ?></h2>
 				<table class="form-table" role="presentation">
 					<tr><th><label for="arctd-artist"><?php esc_html_e( 'Artist name', 'arc-tour-dates' ); ?></label></th><td><input id="arctd-artist" class="regular-text" name="<?php echo esc_attr( $name ); ?>[artist]" value="<?php echo esc_attr( $s['artist'] ); ?>"><p class="description"><?php esc_html_e( 'Used in show pages and Google event data.', 'arc-tour-dates' ); ?></p></td></tr>
 					<tr><th><?php esc_html_e( 'Preset', 'arc-tour-dates' ); ?></th><td class="arctd-presets">
 						<?php foreach ( $presets as $key => $p ) : ?>
-							<label class="arctd-preset"><input type="radio" name="<?php echo esc_attr( $name ); ?>[preset]" value="<?php echo esc_attr( $key ); ?>" <?php checked( $s['preset'], $key ); ?>><span style="background:<?php echo esc_attr( $p['bg'] ); ?>;color:<?php echo esc_attr( $p['text'] ); ?>"><i style="background:<?php echo esc_attr( $p['grad'] ); ?>"></i><?php echo esc_html( $p['label'] ); ?></span></label>
+							<label class="arctd-preset"><input type="radio" name="<?php echo esc_attr( $name ); ?>[preset]" value="<?php echo esc_attr( $key ); ?>" <?php checked( $s['preset'], $key ); ?>><span style="background:<?php echo esc_attr( $p['bg'] ); ?>;color:<?php echo esc_attr( $p['text'] ); ?>"><i style="background:linear-gradient(90deg,<?php echo esc_attr( $p['grad1'] . ',' . $p['grad2'] . ',' . $p['grad3'] . ',' . $p['grad4'] ); ?>)"></i><?php echo esc_html( $p['label'] ); ?></span></label>
 						<?php endforeach; ?>
+						<p class="description"><?php esc_html_e( 'A preset is a starting point. Every colour, font and button below can be changed.', 'arc-tour-dates' ); ?></p>
 					</td></tr>
-					<tr><th><?php esc_html_e( 'Colours', 'arc-tour-dates' ); ?></th><td>
-						<p class="description"><?php esc_html_e( 'Leave empty to use the preset colour.', 'arc-tour-dates' ); ?></p>
+				</table>
+
+				<h2><?php esc_html_e( 'Colours', 'arc-tour-dates' ); ?></h2>
+				<p class="description"><?php esc_html_e( 'Leave a colour empty to follow the preset.', 'arc-tour-dates' ); ?> <button type="button" class="button-link" data-arctd-reset><?php esc_html_e( 'Clear all my colours', 'arc-tour-dates' ); ?></button></p>
+				<?php foreach ( ARCTD_Settings::color_groups() as $group => $keys ) : ?>
+					<details class="arctd-group" open><summary><?php echo esc_html( $group ); ?></summary>
+						<div class="arctd-colors">
 						<?php
-						$labels = array(
-							'bg'      => __( 'Background', 'arc-tour-dates' ),
-							'surface' => __( 'Cards', 'arc-tour-dates' ),
-							'text'    => __( 'Text', 'arc-tour-dates' ),
-							'muted'   => __( 'Quiet text', 'arc-tour-dates' ),
-							'accent'  => __( 'Accent', 'arc-tour-dates' ),
-							'accent2' => __( 'Second accent', 'arc-tour-dates' ),
-							'line'    => __( 'Lines', 'arc-tour-dates' ),
-						);
-						foreach ( $labels as $k => $label ) :
+						foreach ( $keys as $k => $label ) :
 							$val = isset( $s['colors'][ $k ] ) ? $s['colors'][ $k ] : '';
 							?>
-							<p class="arctd-colorrow"><label><span><?php echo esc_html( $label ); ?></span> <input type="text" class="arctd-color" name="<?php echo esc_attr( $name ); ?>[colors][<?php echo esc_attr( $k ); ?>]" value="<?php echo esc_attr( $val ); ?>" data-default-color="<?php echo esc_attr( $pal[ $k ] ); ?>"></label></p>
+							<label class="arctd-colorrow"><span><?php echo esc_html( $label ); ?></span> <input type="text" class="arctd-color" data-key="<?php echo esc_attr( $k ); ?>" name="<?php echo esc_attr( $name ); ?>[colors][<?php echo esc_attr( $k ); ?>]" value="<?php echo esc_attr( $val ); ?>" data-default-color="<?php echo esc_attr( $pal[ $k ] ); ?>"></label>
 						<?php endforeach; ?>
-					</td></tr>
-					<tr><th><?php esc_html_e( 'Fonts', 'arc-tour-dates' ); ?></th><td>
-						<p><label><?php esc_html_e( 'Headlines', 'arc-tour-dates' ); ?> <input name="<?php echo esc_attr( $name ); ?>[font_head]" value="<?php echo esc_attr( $s['font_head'] ); ?>" placeholder="Inter Tight"></label>
-						<label><?php esc_html_e( 'Text', 'arc-tour-dates' ); ?> <input name="<?php echo esc_attr( $name ); ?>[font_body]" value="<?php echo esc_attr( $s['font_body'] ); ?>" placeholder="Inter"></label></p>
-						<p class="description"><?php esc_html_e( 'Empty uses your theme\'s fonts. Type a font name your theme already loads, or turn on Google Fonts below.', 'arc-tour-dates' ); ?></p>
-						<p><label><input type="checkbox" name="<?php echo esc_attr( $name ); ?>[google_fonts]" value="1" <?php checked( $s['google_fonts'] ); ?>> <?php esc_html_e( 'Load these fonts from Google Fonts', 'arc-tour-dates' ); ?></label></p>
+						</div>
+					</details>
+				<?php endforeach; ?>
+
+				<h2><?php esc_html_e( 'Fonts', 'arc-tour-dates' ); ?></h2>
+				<table class="form-table" role="presentation">
+					<?php foreach ( $fonts as $k => $label ) : ?>
+						<tr><th><label for="arctd-font-<?php echo esc_attr( $k ); ?>"><?php echo esc_html( $label ); ?></label></th><td>
+							<input id="arctd-font-<?php echo esc_attr( $k ); ?>" data-font="<?php echo esc_attr( $k ); ?>" class="regular-text" name="<?php echo esc_attr( $name ); ?>[font_<?php echo esc_attr( $k ); ?>]" value="<?php echo esc_attr( $s[ 'font_' . $k ] ); ?>" placeholder="<?php echo 'head' === $k ? 'Inter Tight' : 'Inter'; ?>">
+							<p class="arctd-fontfile">
+								<input type="url" class="regular-text" data-fontfile="<?php echo esc_attr( $k ); ?>" name="<?php echo esc_attr( $name ); ?>[font_files][<?php echo esc_attr( $k ); ?>]" value="<?php echo esc_attr( isset( $s['font_files'][ $k ] ) ? $s['font_files'][ $k ] : '' ); ?>" placeholder="<?php esc_attr_e( 'Font file URL (optional)', 'arc-tour-dates' ); ?>">
+								<button type="button" class="button" data-arctd-fontupload="<?php echo esc_attr( $k ); ?>" data-title="<?php esc_attr_e( 'Choose a font file', 'arc-tour-dates' ); ?>" data-button="<?php esc_attr_e( 'Use this font', 'arc-tour-dates' ); ?>"><?php esc_html_e( 'Upload font', 'arc-tour-dates' ); ?></button>
+							</p>
+						</td></tr>
+					<?php endforeach; ?>
+					<tr><th></th><td>
+						<p class="description"><?php esc_html_e( 'Empty uses your theme\'s fonts. To use your own font, give it a name above and upload a .woff2, .woff, .ttf or .otf file. Otherwise type a font your theme already loads, or turn on Google Fonts.', 'arc-tour-dates' ); ?></p>
+						<p><label><input type="checkbox" name="<?php echo esc_attr( $name ); ?>[google_fonts]" value="1" <?php checked( $s['google_fonts'] ); ?>> <?php esc_html_e( 'Load fonts without an uploaded file from Google Fonts', 'arc-tour-dates' ); ?></label></p>
 						<p class="description"><?php esc_html_e( 'This sends visitors\' IP addresses to Google when the tour list loads. Mention it in your privacy policy.', 'arc-tour-dates' ); ?></p>
 					</td></tr>
+					<?php foreach ( $sizes as $k => $sz ) : ?>
+						<tr><th><label for="arctd-<?php echo esc_attr( $k ); ?>"><?php echo esc_html( $sz[0] ); ?></label></th><td><input type="number" id="arctd-<?php echo esc_attr( $k ); ?>" class="small-text" data-style="<?php echo esc_attr( $k ); ?>" min="<?php echo esc_attr( $sz[1] ); ?>" max="<?php echo esc_attr( $sz[2] ); ?>" name="<?php echo esc_attr( $name ); ?>[style][<?php echo esc_attr( $k ); ?>]" value="<?php echo esc_attr( $style[ $k ] ); ?>"> px</td></tr>
+					<?php endforeach; ?>
+				</table>
+
+				<h2><?php esc_html_e( 'Buttons, badges and headlines', 'arc-tour-dates' ); ?></h2>
+				<table class="form-table" role="presentation">
+					<?php foreach ( ARCTD_Settings::style_options() as $k => $opt ) : ?>
+						<tr><th><label for="arctd-st-<?php echo esc_attr( $k ); ?>"><?php echo esc_html( $opt[0] ); ?></label></th><td>
+							<select id="arctd-st-<?php echo esc_attr( $k ); ?>" data-style="<?php echo esc_attr( $k ); ?>" name="<?php echo esc_attr( $name ); ?>[style][<?php echo esc_attr( $k ); ?>]">
+								<?php foreach ( $opt[1] as $v => $l ) : ?>
+									<option value="<?php echo esc_attr( $v ); ?>" <?php selected( (string) $style[ $k ], (string) $v ); ?>><?php echo esc_html( $l ); ?></option>
+								<?php endforeach; ?>
+							</select>
+						</td></tr>
+					<?php endforeach; ?>
 					<tr><th><?php esc_html_e( 'Sold out style', 'arc-tour-dates' ); ?></th><td>
-						<label><input type="radio" name="<?php echo esc_attr( $name ); ?>[soldout]" value="stamp" <?php checked( $s['soldout'], 'stamp' ); ?>> <?php esc_html_e( 'Bold stamp', 'arc-tour-dates' ); ?></label>&nbsp;&nbsp;
-						<label><input type="radio" name="<?php echo esc_attr( $name ); ?>[soldout]" value="badge" <?php checked( $s['soldout'], 'badge' ); ?>> <?php esc_html_e( 'Quiet badge', 'arc-tour-dates' ); ?></label>
+						<label><input type="radio" data-soldout name="<?php echo esc_attr( $name ); ?>[soldout]" value="stamp" <?php checked( $s['soldout'], 'stamp' ); ?>> <?php esc_html_e( 'Bold stamp', 'arc-tour-dates' ); ?></label>&nbsp;&nbsp;
+						<label><input type="radio" data-soldout name="<?php echo esc_attr( $name ); ?>[soldout]" value="badge" <?php checked( $s['soldout'], 'badge' ); ?>> <?php esc_html_e( 'Quiet badge', 'arc-tour-dates' ); ?></label>
 					</td></tr>
 					<tr><th><label for="arctd-cur"><?php esc_html_e( 'Currency for the price filter', 'arc-tour-dates' ); ?></label></th><td><input id="arctd-cur" class="small-text" name="<?php echo esc_attr( $name ); ?>[currency]" value="<?php echo esc_attr( $s['currency'] ); ?>"></td></tr>
 				</table>
@@ -415,7 +531,62 @@ class ARCTD_Admin {
 					<tr><th><?php esc_html_e( '"Made with Arc" badge', 'arc-tour-dates' ); ?></th><td><label><input type="checkbox" name="<?php echo esc_attr( $name ); ?>[badge]" value="1" <?php checked( $s['badge'] ); ?>> <?php esc_html_e( 'Show a small "Made with Arc" badge under the tour list', 'arc-tour-dates' ); ?></label><p class="description"><?php esc_html_e( 'Off unless you switch it on. It helps other artists find Arc. Thank you!', 'arc-tour-dates' ); ?></p></td></tr>
 				</table>
 				<?php submit_button(); ?>
+				</div>
+				<aside class="arctd-split__preview" aria-label="<?php esc_attr_e( 'Preview', 'arc-tour-dates' ); ?>">
+					<p class="arctd-preview-label"><?php esc_html_e( 'Live preview', 'arc-tour-dates' ); ?></p>
+					<?php self::preview_sample(); ?>
+				</aside>
+				</div>
 			</form>
+		</div>
+		<?php
+	}
+
+	/**
+	 * Sample tour list for the settings preview. Static markup that uses the real front-end CSS.
+	 */
+	private static function preview_sample() {
+		$stamp = 'stamp' === ARCTD_Settings::value( 'soldout' );
+		$rows  = array(
+			array( 'MAR', '14', 'Sat', 'Wembley Stadium', 'London, UK', 'on', __( 'On sale', 'arc-tour-dates' ), '' ),
+			array( 'MAR', '18', 'Wed', 'Ziggo Dome', 'Amsterdam, NL', 'near', __( '12% left', 'arc-tour-dates' ), '' ),
+			array( 'APR', '02', 'Thu', 'Madison Square Garden', 'New York, US', 'out', __( 'Sold out', 'arc-tour-dates' ), '' ),
+			array( 'JUN', '26', 'Fri', 'Glastonbury', 'Pilton, UK · Pyramid Stage', 'pre', __( 'Pre-sale', 'arc-tour-dates' ), 'fest' ),
+		);
+		?>
+		<style data-arctd-preview-fonts><?php echo ARCTD_Settings::font_face_css(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- built from sanitized URLs and names. ?></style>
+		<div class="arctd arctd-preview <?php echo esc_attr( ARCTD_Settings::style_classes() ); ?>" data-arctd-preview style="<?php echo esc_attr( ARCTD_Settings::css_vars() ); ?>">
+			<div class="arctd-chips"><button type="button" class="arctd-chip is-on"><?php esc_html_e( 'Everything', 'arc-tour-dates' ); ?></button><button type="button" class="arctd-chip"><?php esc_html_e( 'World tour', 'arc-tour-dates' ); ?></button><button type="button" class="arctd-chip"><?php esc_html_e( 'Festivals', 'arc-tour-dates' ); ?></button></div>
+			<ul class="arctd-list">
+				<?php foreach ( $rows as $r ) : ?>
+					<li class="arctd-row<?php echo $r[7] ? ' is-fest' : ''; ?>">
+						<span class="arctd-date"><span class="arctd-mon"><?php echo esc_html( $r[0] ); ?></span><span class="arctd-dnum"><?php echo esc_html( $r[1] ); ?></span><span class="arctd-dow"><?php echo esc_html( $r[2] ); ?></span></span>
+						<div class="arctd-main"><h3 class="arctd-venue"><a href="#"><?php echo esc_html( $r[3] ); ?></a>
+						<?php if ( $r[7] ) : ?>
+							<span class="arctd-tag arctd-tag--fest"><?php esc_html_e( 'Festival', 'arc-tour-dates' ); ?></span>
+						<?php elseif ( 'on' === $r[5] ) : ?>
+							<span class="arctd-tag arctd-tag--secret"><?php esc_html_e( 'Secret show', 'arc-tour-dates' ); ?></span>
+						<?php endif; ?>
+						</h3><p class="arctd-meta"><?php echo esc_html( $r[4] ); ?></p>
+						<?php if ( $r[7] ) : ?>
+							<div class="arctd-days"><span class="arctd-day">Wed</span><span class="arctd-day">Thu</span><span class="arctd-day is-play">Fri</span><span class="arctd-day">Sat</span></div>
+						<?php endif; ?>
+						</div>
+						<div class="arctd-acts">
+							<?php if ( 'near' === $r[5] ) : ?>
+								<span class="arctd-badge arctd-badge--near arctd-fill" style="--arctd-fill:88%"><span><?php echo esc_html( $r[6] ); ?></span></span>
+							<?php else : ?>
+								<span class="arctd-badge arctd-badge--<?php echo esc_attr( $r[5] ); ?><?php echo ( 'out' === $r[5] && $stamp ) ? ' arctd-stamp' : ''; ?>" <?php echo 'out' === $r[5] ? 'data-arctd-outbadge' : ''; ?>><span><?php echo esc_html( $r[6] ); ?></span></span>
+							<?php endif; ?>
+							<?php if ( 'out' === $r[5] ) : ?>
+								<a class="arctd-btn arctd-btn--line" href="#"><?php esc_html_e( 'Details', 'arc-tour-dates' ); ?></a>
+							<?php else : ?>
+								<a class="arctd-btn" href="#"><?php esc_html_e( 'Tickets', 'arc-tour-dates' ); ?></a>
+							<?php endif; ?>
+						</div>
+					</li>
+				<?php endforeach; ?>
+			</ul>
 		</div>
 		<?php
 	}
