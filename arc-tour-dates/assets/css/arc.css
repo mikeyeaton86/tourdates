@@ -155,7 +155,7 @@
 .arctd-fill::after { content: ""; position: absolute; top: 0; bottom: 0; left: var(--arctd-fill, 70%); width: 2px; background: var(--arctd-text); opacity: .8; animation: arctd-pulse 1.6s ease-in-out infinite; }
 @keyframes arctd-fill { from { width: 0; } }
 @keyframes arctd-pulse { 50% { opacity: .2; } }
-.arctd-stamp { --arctd-b: var(--arctd-st-stamp); border: 3px solid var(--arctd-b); color: var(--arctd-b); text-transform: uppercase; letter-spacing: .12em; transform: rotate(-4deg); font-weight: 800; }
+.arctd-stamp { --arctd-b: var(--arctd-st-stamp); border: 3px solid var(--arctd-b); color: var(--arctd-b); text-transform: uppercase; letter-spacing: .12em; font-weight: 800; }
 
 /* Passcode */
 .arctd-code { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 20px; padding: 18px; border-radius: 14px; border: 1px dashed var(--arctd-secret); background: color-mix(in srgb, var(--arctd-secret) 8%, transparent); }
