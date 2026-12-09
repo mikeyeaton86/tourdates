@@ -97,6 +97,10 @@
 			clearTimeout( timer );
 			timer = setTimeout( update, 30 );
 		}
+		$( '[data-gobotd-pvtoggle]' ).on( 'click', function () {
+			var $b = $( this ), small = $b.closest( '.gobotd-split__preview' ).toggleClass( 'is-small' ).hasClass( 'is-small' );
+			$b.attr( 'aria-expanded', String( ! small ) ).text( $b.data( small ? 'show' : 'hide' ) );
+		} );
 		$form.on( 'input change', 'input, select', schedule );
 		$form.on( 'click', '[data-gobotd-reset]', function () {
 			$form.find( '.gobotd-color' ).each( function () {

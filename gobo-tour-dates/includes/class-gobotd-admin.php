@@ -588,7 +588,7 @@ class GOBOTD_Admin {
 				<?php submit_button(); ?>
 				</div>
 				<aside class="gobotd-split__preview" aria-label="<?php esc_attr_e( 'Preview', 'gobo-tour-dates' ); ?>">
-					<p class="gobotd-preview-label"><?php esc_html_e( 'Live preview', 'gobo-tour-dates' ); ?></p>
+					<p class="gobotd-preview-label"><span><?php esc_html_e( 'Live preview', 'gobo-tour-dates' ); ?></span><button type="button" class="gobotd-pv-toggle" data-gobotd-pvtoggle aria-expanded="true" data-hide="<?php esc_attr_e( 'Hide', 'gobo-tour-dates' ); ?>" data-show="<?php esc_attr_e( 'Show', 'gobo-tour-dates' ); ?>"><?php esc_html_e( 'Hide', 'gobo-tour-dates' ); ?></button></p>
 					<?php self::preview_sample(); ?>
 				</aside>
 				</div>
