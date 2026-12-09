@@ -342,6 +342,7 @@
 			init( list );
 		} );
 	}
+	window.gobotdpNearBoot = boot;
 	if ( document.readyState === 'loading' ) {
 		document.addEventListener( 'DOMContentLoaded', function () {
 			setTimeout( boot, 0 );

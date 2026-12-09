@@ -184,9 +184,9 @@
 		window.fetch = function ( url ) {
 			var p = real.apply( this, arguments );
 			var u = typeof url === 'string' ? url : ( url && url.url ) || '';
-			if ( /\/(gobo\/v1\/going|gobo-pro\/v1\/(there|vote|setlist))/.test( u ) ) {
+			if ( /(?:^|[/:])(?:going|there)\/\d+|(?:^|[/:])(?:vote|setlist)(?:$|\?)/.test( u ) ) {
 				p.then( function ( r ) {
-					r.clone().json().then( function ( j ) {
+					( r.clone ? r.clone() : r ).json().then( function ( j ) {
 						if ( j && j.club ) {
 							update( j.club );
 						}
