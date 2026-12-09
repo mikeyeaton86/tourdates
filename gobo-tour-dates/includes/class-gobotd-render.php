@@ -206,12 +206,8 @@ class GOBOTD_Render {
 	 */
 	public static function meta_line( $s ) {
 		$parts = array( trim( $s['city'] . ( $s['country'] ? ', ' . $s['country'] : '' ), ', ' ) );
-		if ( 'festival' === $s['type'] ) {
-			if ( $s['play_date'] ) {
-				/* translators: %s: day the artist plays, e.g. Sat 26 Jun */
-				$parts[] = sprintf( __( 'Plays %s', 'gobo-tour-dates' ), date_i18n( 'D j M', GOBOTD_Show::ts( $s['play_date'] ) ) );
-			}
-		} else {
+		// Festivals show the day the artist plays in the "We play" chip instead.
+		if ( 'festival' !== $s['type'] ) {
 			if ( $s['time'] ) {
 				/* translators: %s: show time */
 				$parts[] = sprintf( __( 'Show %s', 'gobo-tour-dates' ), date_i18n( get_option( 'time_format' ), GOBOTD_Show::ts( $s['date'], $s['time'] ) ) );
@@ -224,22 +220,18 @@ class GOBOTD_Render {
 	}
 
 	/**
-	 * Festival day strip.
+	 * Festival "We play" chip: only the day the artist performs, not the whole festival.
 	 *
 	 * @param array  $s     Show.
 	 * @param string $extra Extra class.
 	 * @return string
 	 */
 	public static function day_strip( $s, $extra = '' ) {
-		$days = GOBOTD_Show::festival_days( $s );
-		if ( ! $days ) {
+		if ( 'festival' !== $s['type'] || ! $s['play_date'] ) {
 			return '';
 		}
-		$html = '<span class="gobotd-days ' . esc_attr( $extra ) . '">';
-		foreach ( $days as $d ) {
-			$html .= '<span class="gobotd-day' . ( $d['play'] ? ' is-play' : '' ) . '"><b>' . esc_html( $d['dow'] ) . '</b> ' . esc_html( $d['day'] ) . ( $d['play'] ? ' <i>' . esc_html__( 'We play', 'gobo-tour-dates' ) . '</i>' : '' ) . '</span>';
-		}
-		return $html . '</span>';
+		$t = GOBOTD_Show::ts( $s['play_date'] );
+		return '<span class="gobotd-days ' . esc_attr( $extra ) . '"><span class="gobotd-day is-play"><b>' . esc_html( date_i18n( 'D', $t ) ) . '</b> ' . esc_html( date_i18n( 'j M', $t ) ) . ' <i>' . esc_html__( 'We play', 'gobo-tour-dates' ) . '</i></span></span>';
 	}
 
 	/**

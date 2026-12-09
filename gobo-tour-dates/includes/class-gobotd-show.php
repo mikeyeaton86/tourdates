@@ -272,30 +272,6 @@ class GOBOTD_Show {
 	}
 
 	/**
-	 * Festival days between start and end, with the play day marked.
-	 *
-	 * @param array $show Show.
-	 * @return array List of [label, day, is_play].
-	 */
-	public static function festival_days( $show ) {
-		if ( 'festival' !== $show['type'] || ! $show['date'] ) {
-			return array();
-		}
-		$days  = array();
-		$start = strtotime( $show['date'] . ' 12:00:00' );
-		$end   = $show['end_date'] ? strtotime( $show['end_date'] . ' 12:00:00' ) : $start;
-		for ( $t = $start, $i = 0; $t <= $end && $i < 14; $t += DAY_IN_SECONDS, $i++ ) {
-			$ymd    = gmdate( 'Y-m-d', $t );
-			$days[] = array(
-				'dow'  => date_i18n( 'D', $t ),
-				'day'  => date_i18n( 'j', $t ),
-				'play' => $ymd === $show['play_date'],
-			);
-		}
-		return $days;
-	}
-
-	/**
 	 * Local timestamp for a show date and time.
 	 *
 	 * @param string $date Y-m-d.

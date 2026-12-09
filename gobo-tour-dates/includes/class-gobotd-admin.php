@@ -586,7 +586,7 @@ class GOBOTD_Admin {
 						<?php endif; ?>
 						</h3><p class="gobotd-meta"><?php echo esc_html( $r[4] ); ?></p>
 						<?php if ( $r[7] ) : ?>
-							<div class="gobotd-days"><span class="gobotd-day">Wed</span><span class="gobotd-day">Thu</span><span class="gobotd-day is-play">Fri</span><span class="gobotd-day">Sat</span></div>
+							<div class="gobotd-days"><span class="gobotd-day is-play"><b>Fri</b> 26 Jun <i>We play</i></span></div>
 						<?php endif; ?>
 						</div>
 						<div class="gobotd-acts">
