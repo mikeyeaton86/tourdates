@@ -265,7 +265,7 @@ class GOBOTD_Settings {
 			'badge'          => 0,
 			'merch_discount' => 'percent',
 			'play_label'     => '',
-			'play_pos'       => 'after',
+			'play_pos'       => 'before',
 		);
 	}
 
@@ -702,7 +702,7 @@ class GOBOTD_Settings {
 		$out['badge']          = empty( $in['badge'] ) ? 0 : 1;
 		$out['merch_discount'] = isset( $in['merch_discount'] ) && in_array( $in['merch_discount'], array( 'percent', 'amount', 'off' ), true ) ? $in['merch_discount'] : 'percent';
 		$out['play_label']     = isset( $in['play_label'] ) ? mb_substr( sanitize_text_field( $in['play_label'] ), 0, 40 ) : '';
-		$out['play_pos']       = isset( $in['play_pos'] ) && 'before' === $in['play_pos'] ? 'before' : 'after';
+		$out['play_pos']       = isset( $in['play_pos'] ) && 'after' === $in['play_pos'] ? 'after' : 'before';
 		$out['filters']        = isset( $in['filters'] ) ? array_values( array_intersect( array_keys( self::filter_list() ), (array) $in['filters'] ) ) : array();
 
 		$out['font_btn'] = isset( $in['font_btn'] ) ? preg_replace( '/[^A-Za-z0-9 \-]/', '', $in['font_btn'] ) : '';
