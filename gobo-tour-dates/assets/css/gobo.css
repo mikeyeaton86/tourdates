@@ -324,6 +324,14 @@ a.gobotd-merch__card:hover .gobotd-merch__img { transform: scale(1.05); }
 .gobotd-toast .gobotd-btn { min-width: 0; min-height: 38px; padding: 0 16px; }
 .gobotd-toast .gobotd-link { color: var(--gobotd-muted); text-decoration: none; }
 @keyframes gobotd-toast { from { opacity: 0; transform: translate(-50%, 16px) scale(.97); } }
+/* Phones: I'm going becomes a small round pill in the row's top corner, beside the venue */
+@container gobotd (max-width: 480px) {
+	.gobotd-row:has(.gobotd-going) { position: relative; }
+	.gobotd-row:has(.gobotd-going) .gobotd-venue { padding-right: 64px; }
+	.gobotd-row .gobotd-going { position: absolute; top: 16px; right: 10px; margin: 0; height: 30px; padding: 0 10px 0 6px; gap: 5px; }
+	.gobotd-row .gobotd-going [data-gobotd-going-label] { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+	.gobotd-row .gobotd-going b { font-size: 12px; }
+}
 @media (max-width: 520px) {
 	.gobotd-toast { flex-wrap: wrap; }
 	.gobotd-toast p { flex-basis: calc(100% - 40px); }
