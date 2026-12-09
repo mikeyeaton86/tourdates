@@ -482,6 +482,8 @@ class GOBOTDP_Map {
 			'fit'       => __( 'Show all dates', 'gobo-tour-dates-pro' ),
 			'hint'      => __( 'Click the globe, then scroll or pinch to zoom', 'gobo-tour-dates-pro' ),
 			'see'       => __( 'See show', 'gobo-tour-dates-pro' ),
+			/* translators: %d: number of dates */
+			'nDates'    => __( '%d dates', 'gobo-tour-dates-pro' ),
 			'map'       => __( 'Tour map', 'gobo-tour-dates-pro' ),
 			'show'      => __( 'Show', 'gobo-tour-dates-pro' ),
 			'shows'     => __( 'Shows', 'gobo-tour-dates-pro' ),

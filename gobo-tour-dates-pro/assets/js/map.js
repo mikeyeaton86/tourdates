@@ -426,7 +426,12 @@
 				return a.b.z - c.b.z;
 			} );
 			var pr = clamp( 3.6 * Math.sqrt( view.k ), 3.6, 6 );
+			clusters = group( vis );
 			vis.forEach( function ( p ) {
+				if ( p.cl ) {
+					p.h = null;
+					return;
+				}
 				var gr = ease( p.grow ), h = proj( p.v, ( p === picked || p === hover ? 30 : 22 ) / Rk * gr ), col = pinColour( p ), fade = region ? 1 : clamp( p.b.z * 8, 0, 1 );
 				p.h = h;
 				p.seen = fade > 0.4;
@@ -482,8 +487,113 @@
 					ctx.restore();
 				}
 			}
-			labels( vis, now );
+			clusters.forEach( function ( g ) {
+				drawCluster( g, now );
+			} );
+			labels( vis.filter( function ( p ) {
+				return ! p.cl;
+			} ).concat( clusters ), now );
 		}
+
+		// Dates that sit on top of each other become one bubble with a count; tap it to zoom in.
+		var clusters = [];
+		function group( vis ) {
+			var CR = narrow ? 26 : 22, out = [];
+			vis.forEach( function ( p ) {
+				p.cl = null;
+			} );
+			var order = vis.slice().sort( function ( a, b ) {
+				return a.iso < b.iso ? -1 : 1;
+			} );
+			order.forEach( function ( p ) {
+				if ( p.cl || p === picked || p === hover ) {
+					return;
+				}
+				var m = order.filter( function ( q ) {
+					return ! q.cl && q !== picked && q !== hover && Math.pow( q.b.x - p.b.x, 2 ) + Math.pow( q.b.y - p.b.y, 2 ) < CR * CR;
+				} );
+				if ( m.length < 2 ) {
+					return;
+				}
+				var g = { members: m, v: [ 0, 0, 0 ], z: 0, cl: null, seen: false };
+				m.forEach( function ( q ) {
+					q.cl = g;
+					g.v[ 0 ] += q.v[ 0 ];
+					g.v[ 1 ] += q.v[ 1 ];
+					g.v[ 2 ] += q.v[ 2 ];
+					g.z = Math.max( g.z, q.b.z );
+				} );
+				var n = Math.hypot( g.v[ 0 ], g.v[ 1 ], g.v[ 2 ] ) || 1;
+				g.v = [ g.v[ 0 ] / n, g.v[ 1 ] / n, g.v[ 2 ] / n ];
+				var cities = [];
+				m.forEach( function ( q ) {
+					if ( cities.indexOf( q.city ) < 0 ) {
+						cities.push( q.city );
+					}
+				} );
+				g.city = cities[ 0 ] + ( cities.length > 1 ? ' +' + ( cities.length - 1 ) : '' );
+				g.date = ( L.nDates || '%d dates' ).replace( '%d', m.length );
+				g.iso = m[ 0 ].iso;
+				out.push( g );
+			} );
+			return out;
+		}
+		function drawCluster( g, now ) {
+			var b = proj( g.v, 0 ), h = proj( g.v, ( g === hoverCl ? 30 : 24 ) / Rk ), fade = region ? 1 : clamp( g.z * 8, 0, 1 );
+			g.b = b;
+			g.h = h;
+			g.seen = fade > 0.4;
+			var txt = String( g.members.length ), r = ( txt.length > 1 ? 12 : 10 ) * ( g === hoverCl ? 1.15 : 1 );
+			ctx.globalAlpha = fade;
+			ctx.strokeStyle = rgba( C.muted, 0.6 );
+			ctx.lineWidth = 1.2;
+			ctx.beginPath();
+			ctx.moveTo( b.x, b.y );
+			ctx.lineTo( h.x, h.y );
+			ctx.stroke();
+			var rg = ctx.createLinearGradient( h.x - r, h.y - r, h.x + r, h.y + r );
+			rg.addColorStop( 0, rgba( C.g1 ) );
+			rg.addColorStop( 0.33, rgba( C.g2 ) );
+			rg.addColorStop( 0.66, rgba( C.g3 ) );
+			rg.addColorStop( 1, rgba( C.g4 ) );
+			ctx.fillStyle = rgba( C.bg, 0.92 );
+			ctx.beginPath();
+			ctx.arc( h.x, h.y, r, 0, Math.PI * 2 );
+			ctx.fill();
+			ctx.strokeStyle = rg;
+			ctx.lineWidth = 2;
+			ctx.stroke();
+			ctx.fillStyle = rgba( C.text );
+			ctx.font = '700 11px ' + font;
+			ctx.textAlign = 'center';
+			ctx.textBaseline = 'middle';
+			ctx.fillText( txt, h.x, h.y + 0.5 );
+			ctx.textAlign = 'left';
+			ctx.globalAlpha = 1;
+		}
+		function hitCluster( x, y, slop ) {
+			var best = null, bd = slop * slop;
+			clusters.forEach( function ( g ) {
+				if ( ! g.seen || ! g.h ) {
+					return;
+				}
+				var d = Math.pow( g.h.x - x, 2 ) + Math.pow( g.h.y - y, 2 );
+				if ( d < bd ) {
+					bd = d;
+					best = g;
+				}
+			} );
+			return best;
+		}
+		function openCluster( g ) {
+			var ll = latLng( g.v ), far = 0;
+			g.members.forEach( function ( q ) {
+				far = Math.max( far, Math.acos( clamp( dot( g.v, q.v ), -1, 1 ) ) );
+			} );
+			var want = region ? view.k * 2.2 : Math.max( view.k * 1.8, 0.3 / Math.sin( Math.max( far, 0.01 ) * 1.3 ) );
+			flyTo( ll[ 0 ] - tiltOff(), ll[ 1 ], Math.min( want, kMax ), 800 );
+		}
+		var hoverCl = null;
 		function strokeRoute( upto, style, width ) {
 			ctx.strokeStyle = style;
 			ctx.lineWidth = width;
@@ -517,20 +627,32 @@
 				return rank( b ) - rank( a ) || ( a.iso < b.iso ? -1 : 1 );
 			} );
 			function rank( p ) {
-				return ( p === picked || p === hover ? 4 : 0 ) + ( p === next ? 2 : 0 );
+				return ( p === picked || p === hover || p === hoverCl ? 4 : 0 ) + ( p === next || ( p.members && p.members.indexOf( next ) > -1 ) ? 2 : 0 ) + ( p.members ? 1 : 0 );
 			}
 			var alpha = reduce ? 1 : clamp( ( now - labelIn ) / 500, 0, 1 );
 			if ( ! alpha ) {
 				return;
 			}
 			var dots = order.map( function ( p ) {
-				return [ p.h.x - 6, p.h.y - 6, p.h.x + 6, p.h.y + 6, p ];
+				var d = p.members ? 12 : 6;
+				return [ p.h.x - d, p.h.y - d, p.h.x + d, p.h.y + d, p ];
 			} );
 			function clash( b, self ) {
 				return boxes.some( function ( o ) {
 					return b[ 0 ] < o[ 2 ] && b[ 2 ] > o[ 0 ] && b[ 1 ] < o[ 3 ] && b[ 3 ] > o[ 1 ];
 				} ) || dots.some( function ( o ) {
 					return o[ 4 ] !== self && b[ 0 ] < o[ 2 ] && b[ 2 ] > o[ 0 ] && b[ 1 ] < o[ 3 ] && b[ 3 ] > o[ 1 ];
+				} );
+			}
+			// Keep labels off the big numbers and the next show.
+			if ( ! mini ) {
+				var sr = stage.getBoundingClientRect();
+				[ '.gobotdp-map__stats', '.gobotdp-map__next', '.gobotdp-map__play' ].forEach( function ( sel ) {
+					var el = box.querySelector( sel );
+					if ( el && ! el.hidden && el.offsetParent ) {
+						var r = el.getBoundingClientRect();
+						boxes.push( [ r.left - sr.left - 8, r.top - sr.top - 6, r.right - sr.left + 8, r.bottom - sr.top + 6 ] );
+					}
 				} );
 			}
 			ctx.textBaseline = 'middle';
@@ -544,7 +666,15 @@
 				var right = [ x + 10, y - 8, x + 10 + w, y + 8 ], left = [ x - 10 - w, y - 8, x - 10, y + 8 ];
 				var fitsR = right[ 2 ] < W - 6, fitsL = left[ 0 ] > 6;
 				var flip = ( ! fitsR && fitsL ) || ( fitsL && clash( right, p ) && ! clash( left, p ) );
-				var b = flip ? left : right, must = p === picked || p === hover;
+				var off = p.members ? 16 : 10;
+				if ( p.members ) {
+					right = [ x + off, y - 8, x + off + w, y + 8 ];
+					left = [ x - off - w, y - 8, x - off, y + 8 ];
+					fitsR = right[ 2 ] < W - 6;
+					fitsL = left[ 0 ] > 6;
+					flip = ( ! fitsR && fitsL ) || ( fitsL && clash( right, p ) && ! clash( left, p ) );
+				}
+				var b = flip ? left : right, must = p === picked || p === hover || p === hoverCl;
 				if ( ! must && ( ! ( flip ? fitsL : fitsR ) || clash( b, p ) ) ) {
 					return;
 				}
@@ -653,7 +783,7 @@
 			request();
 		}
 		// Point the globe at the middle of the visible dates, zoomed so they all fit.
-		function fit( ms ) {
+		function fit( ms, all ) {
 			if ( mini && pins[ 0 ] ) {
 				// Close in on the venue: its country around it, or the globe turned to face it.
 				var mk = 1.5;
@@ -692,6 +822,26 @@
 			on.forEach( function ( p ) {
 				far = Math.max( far, Math.acos( clamp( dot( c, p.v ), -1, 1 ) ) );
 			} );
+			var nx = nextShow();
+			if ( nx && ! all && ! mini && on.length > 6 ) {
+				// Open on the next show's part of the world, close enough to read the cities.
+				var leg = on.filter( function ( p ) {
+					return Math.acos( clamp( dot( nx.v, p.v ), -1, 1 ) ) < 0.42;
+				} ), lc = [ 0, 0, 0 ], lf = 0;
+				leg.forEach( function ( p ) {
+					lc[ 0 ] += p.v[ 0 ];
+					lc[ 1 ] += p.v[ 1 ];
+					lc[ 2 ] += p.v[ 2 ];
+				} );
+				var ln = Math.hypot( lc[ 0 ], lc[ 1 ], lc[ 2 ] ) || 1;
+				lc = [ lc[ 0 ] / ln, lc[ 1 ] / ln, lc[ 2 ] / ln ];
+				leg.forEach( function ( p ) {
+					lf = Math.max( lf, Math.acos( clamp( dot( lc, p.v ), -1, 1 ) ) );
+				} );
+				var lll = latLng( lc );
+				flyTo( lll[ 0 ] - tiltOff() * 0.5, lll[ 1 ], ( narrow ? clamp( 0.45 / Math.sin( Math.max( lf, 0.08 ) + 0.12 ), 1.4, 1.9 ) : clamp( 0.55 / Math.sin( Math.max( lf, 0.08 ) + 0.12 ), 1.8, 2.6 ) ), ms );
+				return;
+			}
 			var ll = latLng( c ), k = clamp( 0.7 / Math.sin( Math.min( far + 0.1, 1.5 ) ), 1, 1.4 );
 			flyTo( ll[ 0 ] - tiltOff(), ll[ 1 ], k, ms );
 		}
@@ -887,9 +1037,15 @@
 			var openRow = null;
 			pins.forEach( function ( p ) {
 				var row = rowOf( p ), meta = row && row.querySelector( '.gobotd-meta' );
-				if ( ! meta || row.querySelector( '.gobotdp-rowmap-btn' ) ) {
+				if ( ! meta || row.gobotdpRow ) {
 					return;
 				}
+				// A cached or saved copy of the page can carry a button with nothing behind it.
+				var stale = row.querySelector( '.gobotdp-rowmap-btn' );
+				if ( stale ) {
+					stale.parentNode.removeChild( stale );
+				}
+				row.gobotdpRow = true;
 				var b = document.createElement( 'button' );
 				b.type = 'button';
 				b.className = 'gobotdp-rowmap-btn';
@@ -1094,7 +1250,7 @@
 		} );
 		ui.querySelector( '[data-fit]' ).addEventListener( 'click', function () {
 			stop();
-			fit( 700 );
+			fit( 700, true );
 		} );
 
 		// Wheel and trackpad: pinch always zooms; scrolling zooms once the map has been clicked,
@@ -1141,10 +1297,11 @@
 			var at = pos( e );
 			if ( ! ptrs[ e.pointerId ] ) {
 				if ( e.pointerType === 'mouse' ) {
-					var hv = hit( at[ 0 ], at[ 1 ], 14 );
-					if ( hv !== hover ) {
+					var hv = hit( at[ 0 ], at[ 1 ], 14 ), hc = hv ? null : hitCluster( at[ 0 ], at[ 1 ], 16 );
+					if ( hv !== hover || hc !== hoverCl ) {
 						hover = hv;
-						stage.style.cursor = hv ? 'pointer' : '';
+						hoverCl = hc;
+						stage.style.cursor = hv || hc ? 'pointer' : '';
 						request();
 					}
 				}
@@ -1200,8 +1357,11 @@
 			if ( e.type === 'pointercancel' ) {
 				return;
 			}
-			var p = hit( at[ 0 ], at[ 1 ], e.pointerType === 'touch' ? 24 : 16 );
-			if ( p ) {
+			var p = hit( at[ 0 ], at[ 1 ], e.pointerType === 'touch' ? 24 : 16 ), g = p ? null : hitCluster( at[ 0 ], at[ 1 ], e.pointerType === 'touch' ? 26 : 18 );
+			if ( g ) {
+				closeCard();
+				openCluster( g );
+			} else if ( p ) {
 				pick( p, false, false );
 			} else {
 				closeCard();

@@ -9,7 +9,7 @@
 .gobotdp-map__sr button:focus { position: fixed; }
 
 /* The numbers: Swiss poster type in the empty space beside the globe */
-.gobotdp-map__meta { position: absolute; left: clamp(20px, 3.6cqw, 44px); top: clamp(20px, 3.6cqw, 44px); bottom: 76px; width: min(34%, 340px); display: flex; flex-direction: column; justify-content: space-between; pointer-events: none; }
+.gobotdp-map__meta { z-index: 1; position: absolute; left: clamp(20px, 3.6cqw, 44px); top: clamp(20px, 3.6cqw, 44px); bottom: 76px; width: min(34%, 340px); display: flex; flex-direction: column; justify-content: space-between; pointer-events: none; }
 .gobotdp-map__stats { display: flex; flex-direction: column; gap: clamp(12px, 2cqw, 24px); }
 .gobotdp-map__stat[hidden], .gobotdp-map__next[hidden] { display: none; }
 .gobotdp-map__stat b { display: block; font-family: var(--gobotd-font-head); font-weight: var(--gobotd-head-weight, 800); font-size: clamp(40px, 8.4cqw, 96px); line-height: .86; letter-spacing: -0.045em; font-variant-numeric: tabular-nums; }
@@ -22,6 +22,8 @@
 .gobotdp-map__next:focus-visible { outline: 2px solid var(--gobotd-accent); outline-offset: 4px; }
 
 /* Phones: the numbers sit in a row above the globe */
+.gobotdp-map__meta::before { content: ""; position: absolute; z-index: -1; pointer-events: none; left: calc(-1 * clamp(20px, 3.6cqw, 44px)); top: calc(-1 * clamp(20px, 3.6cqw, 44px)); bottom: -76px; width: 150%; background: linear-gradient(90deg, var(--gobotd-bg) 0%, color-mix(in srgb, var(--gobotd-bg) 82%, transparent) 55%, transparent); }
+.gobotdp-map.is-narrow .gobotdp-map__meta::before { left: -18px; right: -18px; top: -18px; bottom: -40px; width: auto; background: linear-gradient(180deg, var(--gobotd-bg) 0%, color-mix(in srgb, var(--gobotd-bg) 85%, transparent) 65%, transparent); }
 .gobotdp-map.is-narrow .gobotdp-map__meta { left: 18px; right: 18px; top: 18px; bottom: auto; width: auto; flex-direction: row; flex-wrap: wrap; align-items: flex-start; gap: 10px 18px; }
 .gobotdp-map.is-narrow .gobotdp-map__stats { flex-direction: row; gap: 14px; }
 .gobotdp-map.is-narrow .gobotdp-map__stat b { font-size: clamp(30px, 10.5vw, 52px); }
@@ -32,7 +34,7 @@
 .gobotdp-map.is-narrow .gobotdp-map__next b, .gobotdp-map.is-narrow .gobotdp-map__next em { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
 /* Controls */
-.gobotdp-map__ui { position: absolute; left: 12px; right: 12px; bottom: 12px; display: flex; justify-content: space-between; align-items: flex-end; pointer-events: none; }
+.gobotdp-map__ui { z-index: 2; position: absolute; left: 12px; right: 12px; bottom: 12px; display: flex; justify-content: space-between; align-items: flex-end; pointer-events: none; }
 .gobotdp-map__ui button { pointer-events: auto; font: 700 14px/1 var(--gobotd-font-btn); color: var(--gobotd-text); background: color-mix(in srgb, var(--gobotd-bg) 82%, transparent); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); border: 1px solid var(--gobotd-line); cursor: pointer; transition: transform .2s cubic-bezier(.2,1.4,.4,1), background .2s; }
 .gobotdp-map__ui button:hover { transform: translateY(-1px); background: var(--gobotd-bg); }
 .gobotdp-map__ui button:active { transform: scale(.95); }
@@ -45,10 +47,10 @@
 .gobotdp-map__zoom button + button { border-top: 0; }
 .gobotdp-map__zoom button:first-child { border-radius: 12px 12px 0 0; }
 .gobotdp-map__zoom button:last-child { border-radius: 0 0 12px 12px; }
-.gobotdp-map__hint { position: absolute; left: 50%; top: 14px; transform: translate(-50%, -6px); padding: 7px 12px; border-radius: 999px; background: var(--gobotd-text); color: var(--gobotd-bg); font-size: 13px; font-weight: 600; opacity: 0; pointer-events: none; transition: opacity .25s, transform .25s; white-space: nowrap; }
+.gobotdp-map__hint { z-index: 3; position: absolute; left: 50%; top: 14px; transform: translate(-50%, -6px); padding: 7px 12px; border-radius: 999px; background: var(--gobotd-text); color: var(--gobotd-bg); font-size: 13px; font-weight: 600; opacity: 0; pointer-events: none; transition: opacity .25s, transform .25s; white-space: nowrap; }
 .gobotdp-map.is-hinting .gobotdp-map__hint { opacity: .92; transform: translate(-50%, 0); }
 .gobotdp-map__card[hidden] { display: none; }
-.gobotdp-map__card { position: absolute; top: 16px; right: 16px; display: grid; gap: 4px; max-width: min(260px, calc(100% - 24px)); padding: 12px 14px; border-radius: 14px; background: var(--gobotd-bg); border: 1px solid var(--gobotd-line); box-shadow: 0 12px 30px rgba(0,0,0,.25); animation: gobotdp-card .35s cubic-bezier(.2,1.3,.4,1); }
+.gobotdp-map__card { z-index: 3; position: absolute; top: 16px; right: 16px; display: grid; gap: 4px; max-width: min(260px, calc(100% - 24px)); padding: 12px 14px; border-radius: 14px; background: var(--gobotd-bg); border: 1px solid var(--gobotd-line); box-shadow: 0 12px 30px rgba(0,0,0,.25); animation: gobotdp-card .35s cubic-bezier(.2,1.3,.4,1); }
 .gobotdp-map__card b { font: var(--gobotd-head-weight) 16px/1.2 var(--gobotd-font-head); letter-spacing: var(--gobotd-tracking); }
 .gobotdp-map__card span { font-size: 13px; color: var(--gobotd-muted); margin-bottom: 6px; }
 .gobotdp-map__card .gobotd-btn { justify-self: start; min-width: 0; height: 36px; padding: 0 14px; }
