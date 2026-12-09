@@ -62,6 +62,12 @@
 		canvas.setAttribute( 'aria-hidden', 'true' );
 		stage.appendChild( canvas );
 		var ctx = canvas.getContext( '2d' );
+		var starEl = document.createElement( 'div' );
+		starEl.className = 'gobotdp-map__star';
+		starEl.hidden = true;
+		starEl.setAttribute( 'aria-hidden', 'true' );
+		starEl.innerHTML = '<i></i><em><b></b><span></span></em>';
+		stage.appendChild( starEl );
 
 		// The numbers, in the empty space beside the globe.
 		var meta = document.createElement( 'div' );
@@ -665,43 +671,54 @@
 			}
 			ctx.textBaseline = 'middle';
 			ctx.lineJoin = 'round';
+			// The date in focus is bigger and gently pulses; every other city name steps back.
+			var focus = hover || hoverCl || picked || next, starOn = false;
 			order.forEach( function ( p ) {
-				ctx.font = '600 12px ' + font;
+				var star = !! focus && ( p === focus || ( p.members && p.members.indexOf( focus ) > -1 ) ), dim = !! focus && ! star;
+				var fc = star ? '700 16px ' : ( dim ? '500 11px ' : '600 12px ' ), fd = star ? '600 13px ' : ( dim ? '500 11px ' : '500 12px ' );
+				ctx.font = fc + font;
 				var wc = ctx.measureText( p.city ).width;
-				ctx.font = '500 12px ' + font;
-				var wd = ctx.measureText( p.date ).width, w = wc + 5 + wd;
-				var x = p.h.x, y = p.h.y;
-				var right = [ x + 10, y - 8, x + 10 + w, y + 8 ], left = [ x - 10 - w, y - 8, x - 10, y + 8 ];
+				ctx.font = fd + font;
+				var wd = ctx.measureText( p.date ).width, gap = star ? 7 : 5, w = wc + gap + wd, hh = star ? 11 : 8;
+				var x = p.h.x, y = p.h.y, off = p.members ? 16 : ( star ? 13 : 10 );
+				var right = [ x + off, y - hh, x + off + w, y + hh ], left = [ x - off - w, y - hh, x - off, y + hh ];
 				var fitsR = right[ 2 ] < W - 6, fitsL = left[ 0 ] > 6;
 				var flip = ( ! fitsR && fitsL ) || ( fitsL && clash( right, p ) && ! clash( left, p ) );
-				var off = p.members ? 16 : 10;
-				if ( p.members ) {
-					right = [ x + off, y - 8, x + off + w, y + 8 ];
-					left = [ x - off - w, y - 8, x - off, y + 8 ];
-					fitsR = right[ 2 ] < W - 6;
-					fitsL = left[ 0 ] > 6;
-					flip = ( ! fitsR && fitsL ) || ( fitsL && clash( right, p ) && ! clash( left, p ) );
-				}
-				var b = flip ? left : right, must = p === picked || p === hover || p === hoverCl;
+				var b = flip ? left : right, must = star || p === picked || p === hover || p === hoverCl;
 				if ( ! must && ( ! ( flip ? fitsL : fitsR ) || clash( b, p ) ) ) {
 					return;
 				}
 				boxes.push( b );
-				// The date in focus stays bright; every other city name steps back.
-				var focus = hover || hoverCl || picked || next, star = p === focus || ( p.members && p.members.indexOf( focus ) > -1 );
-				ctx.globalAlpha = alpha * ( star || ! focus ? 1 : 0.5 );
+				if ( star ) {
+					// Drawn as HTML on top, so it can pulse without redrawing the globe.
+					starOn = true;
+					starEl.style.transform = 'translate(' + Math.round( x ) + 'px,' + Math.round( y ) + 'px)';
+					starEl.style.opacity = alpha;
+					starEl.classList.toggle( 'is-left', !! flip );
+					starEl.classList.toggle( 'is-group', !! p.members );
+					starEl.style.setProperty( '--gobotdp-off', off + 'px' );
+					starEl.style.setProperty( '--gobotdp-pin', rgba( p.members ? C.accent : pinColour( p ) ) );
+					if ( starEl.k !== p.city + p.date ) {
+						starEl.k = p.city + p.date;
+						starEl.querySelector( 'b' ).textContent = p.city;
+						starEl.querySelector( 'span' ).textContent = p.date;
+					}
+					return;
+				}
+				ctx.globalAlpha = alpha * ( dim ? 0.4 : 1 );
 				ctx.lineWidth = 4;
 				ctx.strokeStyle = rgba( C.bg, 0.85 );
-				ctx.font = '600 12px ' + font;
+				ctx.font = fc + font;
 				ctx.fillStyle = rgba( C.text );
 				ctx.strokeText( p.city, b[ 0 ], y );
 				ctx.fillText( p.city, b[ 0 ], y );
-				ctx.font = '500 12px ' + font;
-				ctx.fillStyle = rgba( C.muted );
-				ctx.strokeText( p.date, b[ 0 ] + wc + 5, y );
-				ctx.fillText( p.date, b[ 0 ] + wc + 5, y );
+				ctx.font = fd + font;
+				ctx.fillStyle = star ? rgba( C.accent ) : rgba( C.muted );
+				ctx.strokeText( p.date, b[ 0 ] + wc + gap, y );
+				ctx.fillText( p.date, b[ 0 ] + wc + gap, y );
 				ctx.globalAlpha = 1;
 			} );
+			starEl.hidden = ! starOn;
 		}
 
 		// The loop: runs only while the map is on screen.
