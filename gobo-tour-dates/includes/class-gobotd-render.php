@@ -94,7 +94,7 @@ class GOBOTD_Render {
 			$atts,
 			'gobo_tour_dates'
 		);
-		return GOBOTD_Styles::wrap(
+		$html = GOBOTD_Styles::wrap(
 			$atts['style'],
 			function () use ( $atts ) {
 				return self::tour_list(
@@ -108,6 +108,13 @@ class GOBOTD_Render {
 				);
 			}
 		);
+		/**
+		 * Filters the tour list shortcode's HTML (add-ons use this, for example for A/B tests).
+		 *
+		 * @param string $html Output.
+		 * @param array  $atts Shortcode attributes.
+		 */
+		return apply_filters( 'gobotd_tour_list_output', $html, $atts );
 	}
 
 	/**
@@ -146,7 +153,7 @@ class GOBOTD_Render {
 		}
 		if ( 'out' === $s['status'] ) {
 			if ( $fest && $s['ticket_url'] ) {
-				return '<a class="gobotd-btn gobotd-btn--line" href="' . esc_url( $s['ticket_url'] ) . '" target="_blank" rel="noopener">' . esc_html__( 'Resale', 'gobo-tour-dates' ) . '</a>';
+				return '<a class="gobotd-btn gobotd-btn--line" href="' . esc_url( $s['ticket_url'] ) . '" target="_blank" rel="noopener" data-gobotd-ticket="' . (int) $s['id'] . '">' . esc_html__( 'Resale', 'gobo-tour-dates' ) . '</a>';
 			}
 			return $big ? '' : '<a class="gobotd-btn gobotd-btn--line" href="' . esc_url( $s['url'] ) . '">' . esc_html__( 'Details', 'gobo-tour-dates' ) . '</a>';
 		}
@@ -158,7 +165,7 @@ class GOBOTD_Render {
 		} else {
 			$label = $big ? __( 'Buy tickets', 'gobo-tour-dates' ) : __( 'Tickets', 'gobo-tour-dates' );
 		}
-		return '<a class="gobotd-btn" href="' . esc_url( $s['ticket_url'] ) . '" target="_blank" rel="noopener">' . esc_html( $label ) . '</a>';
+		return '<a class="gobotd-btn" href="' . esc_url( $s['ticket_url'] ) . '" target="_blank" rel="noopener" data-gobotd-ticket="' . (int) $s['id'] . '">' . esc_html( $label ) . '</a>';
 	}
 
 	/**

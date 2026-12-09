@@ -58,7 +58,7 @@ class GOBOTD_Blocks {
 				'look'    => '',
 			)
 		);
-		return GOBOTD_Styles::wrap(
+		$html = GOBOTD_Styles::wrap(
 			(string) $attrs['look'],
 			function () use ( $attrs ) {
 				return GOBOTD_Render::tour_list(
@@ -72,5 +72,7 @@ class GOBOTD_Blocks {
 				);
 			}
 		);
+		/** This filter is documented in includes/class-gobotd-render.php */
+		return apply_filters( 'gobotd_tour_list_output', $html, $attrs );
 	}
 }

@@ -1,0 +1,53 @@
+<?php
+/**
+ * Plugin Name:       Gobo Tour Dates Pro
+ * Plugin URI:        https://example.com/gobo
+ * Description:       Pro add-on for Gobo Tour Dates: A/B tests of your saved styles, with more Pro features to come. Removes all Gobo branding.
+ * Version:           0.1.0
+ * Requires at least: 6.5
+ * Requires PHP:      7.4
+ * Requires Plugins:  gobo-tour-dates
+ * Author:            Gobo
+ * License:           GPL-2.0-or-later
+ * License URI:       https://www.gnu.org/licenses/gpl-2.0.html
+ * Text Domain:       gobo-tour-dates-pro
+ * Domain Path:       /languages
+ *
+ * @package GoboTourDatesPro
+ */
+
+defined( 'ABSPATH' ) || exit;
+
+define( 'GOBOTDP_VERSION', '0.1.0' );
+define( 'GOBOTDP_FILE', __FILE__ );
+define( 'GOBOTDP_DIR', plugin_dir_path( __FILE__ ) );
+define( 'GOBOTDP_URL', plugin_dir_url( __FILE__ ) );
+
+require_once GOBOTDP_DIR . 'includes/class-gobotdp-ab.php';
+
+register_activation_hook( __FILE__, array( 'GOBOTDP_AB', 'install' ) );
+
+/**
+ * Start once Gobo Tour Dates (Lite) has loaded. Pro builds on it and does nothing without it.
+ */
+function gobotdp_boot() {
+	if ( ! class_exists( 'GOBOTD_Settings' ) || ! class_exists( 'GOBOTD_Styles' ) ) {
+		add_action( 'admin_notices', 'gobotdp_needs_lite' );
+		return;
+	}
+	// Tells Lite that Pro is here: Lite then hides its upgrade prompts and Gobo branding.
+	add_action( 'gobotd_pro_loaded', '__return_true' );
+	add_filter( 'gobotd_share_mark', '__return_false' );
+	GOBOTDP_AB::init();
+}
+add_action( 'plugins_loaded', 'gobotdp_boot', 20 );
+
+/**
+ * Notice when Lite is missing.
+ */
+function gobotdp_needs_lite() {
+	if ( ! current_user_can( 'activate_plugins' ) ) {
+		return;
+	}
+	echo '<div class="notice notice-error"><p>' . esc_html__( 'Gobo Tour Dates Pro needs the free Gobo Tour Dates plugin. Install and activate it, and Pro switches on.', 'gobo-tour-dates-pro' ) . '</p></div>';
+}

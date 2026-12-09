@@ -317,7 +317,7 @@ class GOBOTD_Styles {
 	 *
 	 * @param array $st Style.
 	 */
-	private static function enqueue_fonts( $st ) {
+	public static function enqueue_fonts( $st ) {
 		$s    = GOBOTD_Settings::get();
 		$fams = GOBOTD_Fonts::families( $s );
 		if ( ! $fams ) {
