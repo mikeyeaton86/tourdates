@@ -96,6 +96,7 @@
 		pins.forEach( function ( p ) {
 			p.v = unit( p.lat, p.lng );
 			p.on = true;
+			p.inArea = true;
 			p.grow = reduce ? 1 : 0;
 			var li = document.createElement( 'li' );
 			p.btn = document.createElement( 'button' );
@@ -152,11 +153,11 @@
 			if ( narrow ) {
 				cx = W / 2;
 				cy = H * 0.62;
-				R0 = Math.min( W * 0.36, H * 0.3 );
+				R0 = region ? Math.min( W * 0.46, H * 0.36 ) : Math.min( W * 0.36, H * 0.3 );
 			} else {
 				cx = W * 0.64;
 				cy = H * 0.5;
-				R0 = Math.min( H * 0.39, W * 0.25 );
+				R0 = region ? Math.min( H * 0.44, W * 0.3 ) : Math.min( H * 0.39, W * 0.25 );
 			}
 			request();
 		}
@@ -164,35 +165,73 @@
 		// The camera: centre longitude and latitude, and zoom.
 		var view = { l: 0, p: 0.5, k: 1 }, base = { l: 0, p: 0.5 };
 		var sl = 0, cl = 1, sp = 0, cp = 1, Rk = 1;
+		// A country or continent lies on a tilted plane seen in perspective; the world is a globe.
+		var region = null, ct = 1, st = 0, Dp = 1000;
 		function camera() {
 			sl = Math.sin( view.l );
 			cl = Math.cos( view.l );
 			sp = Math.sin( view.p );
 			cp = Math.cos( view.p );
 			Rk = R0 * view.k;
+			var tb = region ? 0.62 : 0;
+			ct = Math.cos( tb );
+			st = Math.sin( tb );
+			Dp = Math.max( W, H, 300 ) * 1.6;
+		}
+		function tiltOff() {
+			return region ? 0 : TILT;
 		}
 		// Screen x, y, depth, and whether it can be seen (a raised point can peek over the edge).
 		function proj( v, lift ) {
 			var f = 1 + ( lift || 0 ), X = v[ 0 ], Y = v[ 1 ], Z = v[ 2 ];
 			var x = ( -sl * X + cl * Y ) * f, t = cl * X + sl * Y, y = ( cp * Z - sp * t ) * f, z = ( sp * Z + cp * t ) * f;
-			return { x: cx + Rk * x, y: cy - Rk * y, z: z, vis: z > 0 || x * x + y * y > 1 };
+			if ( region ) {
+				var zz = z - 1, y2 = y * ct + zz * st, z2 = -y * st + zz * ct, k = Dp / ( Dp - Rk * z2 );
+				return { x: cx + Rk * x * k, y: cy - Rk * y2 * k, z: z, s: k, vis: z > 0 };
+			}
+			return { x: cx + Rk * x, y: cy - Rk * y, z: z, s: 1, vis: z > 0 || x * x + y * y > 1 };
 		}
 
 		// Land dots.
-		var DX = null, DY = null, DZ = null, lit = null, nDots = 0;
+		var DX = null, DY = null, DZ = null, lit = null, nDots = 0, gridStep = 0.9;
 		function world( data ) {
-			var d = data.d;
-			nDots = d.length / 2;
+			var ll = [], i, j;
+			if ( data.r ) {
+				// Rows of dots on a staggered grid (see tools/build-regions.js).
+				data.r.forEach( function ( row ) {
+					var lat = data.lat0 - ( row[ 0 ] + 0.5 ) * data.step, ls = data.step / Math.cos( lat * D2R ), off = ( row[ 0 ] & 1 ) * 0.5;
+					for ( j = 1; j < row.length; j += 2 ) {
+						for ( var c = row[ j ]; c < row[ j ] + row[ j + 1 ]; c++ ) {
+							ll.push( lat, data.lng0 + ( c + off ) * ls );
+						}
+					}
+				} );
+				gridStep = data.step;
+				region = { c: data.c, f: data.f };
+			} else {
+				for ( i = 0; i < data.d.length; i++ ) {
+					ll.push( data.d[ i ] / 10 );
+				}
+				gridStep = data.step || 0.9;
+			}
+			nDots = ll.length / 2;
 			DX = new Float32Array( nDots );
 			DY = new Float32Array( nDots );
 			DZ = new Float32Array( nDots );
 			lit = new Uint8Array( nDots );
-			for ( var i = 0; i < nDots; i++ ) {
-				var u = unit( d[ i * 2 ] / 10, d[ i * 2 + 1 ] / 10 );
+			for ( i = 0; i < nDots; i++ ) {
+				var u = unit( ll[ i * 2 ], ll[ i * 2 + 1 ] );
 				DX[ i ] = u[ 0 ];
 				DY[ i ] = u[ 1 ];
 				DZ[ i ] = u[ 2 ];
 			}
+			box.classList.toggle( 'is-region', !! region );
+			layout();
+			var rc = region ? unit( region.c[ 0 ], region.c[ 1 ] ) : null, reach = region ? Math.cos( Math.min( 80, region.f * 1.35 + 0.6 ) * D2R ) : -2;
+			pins.forEach( function ( p ) {
+				p.inArea = ! region || dot( p.v, rc ) >= reach;
+			} );
+			route();
 			light();
 			box.classList.add( 'is-loaded' );
 			entrance();
@@ -205,7 +244,7 @@
 			var on = pins.filter( function ( p ) {
 				return p.on;
 			} );
-			var c1 = Math.cos( 1.6 * D2R ), c2 = Math.cos( 3.4 * D2R );
+			var c1 = Math.cos( 1.8 * gridStep * D2R ), c2 = Math.cos( 3.8 * gridStep * D2R );
 			for ( var i = 0; i < nDots; i++ ) {
 				var best = -1;
 				for ( var j = 0; j < on.length; j++ ) {
@@ -222,14 +261,14 @@
 		var stops = [], arcs = [], prog = 0;
 		function route() {
 			stops = pins.filter( function ( p ) {
-				return p.on && ! p.fest;
+				return p.on && p.inArea && ! p.fest;
 			} ).sort( function ( a, b ) {
 				return a.iso < b.iso ? -1 : 1;
 			} );
 			arcs = [];
 			for ( var i = 1; i < stops.length; i++ ) {
 				var a = stops[ i - 1 ].v, b = stops[ i ].v, w = Math.acos( clamp( dot( a, b ), -1, 1 ) );
-				var hgt = 0.03 + 0.2 * w / Math.PI, n = Math.max( 8, Math.round( 10 + w * 40 ) ), pts = [];
+				var hgt = 0.01 + 0.2 * w, n = Math.max( 8, Math.round( 10 + w * 40 ) ), pts = [];
 				for ( var j = 0; j <= n; j++ ) {
 					var t = j / n;
 					pts.push( [ slerp( a, b, t ), hgt * Math.sin( Math.PI * t ) ] );
@@ -254,24 +293,37 @@
 			}
 
 			// Atmosphere and the sphere itself: barely there.
+			if ( region ) {
+				var rg = ctx.createRadialGradient( cx, cy, 0, cx, cy, Math.max( W, H ) * 0.6 );
+				rg.addColorStop( 0, rgba( C.accent, 0.08 ) );
+				rg.addColorStop( 1, rgba( C.accent, 0 ) );
+				ctx.fillStyle = rg;
+				ctx.fillRect( 0, 0, W, H );
+			}
 			var g = ctx.createRadialGradient( cx, cy, Rk, cx, cy, Rk * 1.3 );
 			g.addColorStop( 0, rgba( C.accent, 0.16 ) );
 			g.addColorStop( 0.3, rgba( C.accent, 0.06 ) );
 			g.addColorStop( 1, rgba( C.accent, 0 ) );
 			ctx.fillStyle = g;
-			ctx.fillRect( 0, 0, W, H );
+			if ( ! region ) {
+				ctx.fillRect( 0, 0, W, H );
+			}
 			ctx.beginPath();
 			ctx.arc( cx, cy, Rk, 0, Math.PI * 2 );
 			ctx.fillStyle = rgba( C.bg );
-			ctx.fill();
+			if ( ! region ) {
+				ctx.fill();
+			}
 			var s = ctx.createRadialGradient( cx - Rk * 0.35, cy - Rk * 0.4, Rk * 0.05, cx, cy, Rk );
 			s.addColorStop( 0, rgba( C.text, 0.045 ) );
 			s.addColorStop( 1, rgba( C.text, 0 ) );
-			ctx.fillStyle = s;
-			ctx.fill();
 			ctx.lineWidth = 1;
 			ctx.strokeStyle = rgba( C.text, 0.12 );
-			ctx.stroke();
+			if ( ! region ) {
+				ctx.fillStyle = s;
+				ctx.fill();
+				ctx.stroke();
+			}
 
 			// Land: one path per depth band, so the far side fades and shrinks like a real sphere.
 			if ( DX ) {
@@ -279,8 +331,17 @@
 				for ( b = 0; b < B * 3 + 1; b++ ) {
 					paths.push( new Path2D() );
 				}
-				var step = Rk * 0.9 * D2R, size = clamp( step * 0.52, 0.8, 9 ), back = view.k < 1.4;
-				for ( i = 0; i < nDots; i++ ) {
+				var step = Rk * gridStep * D2R, size = clamp( step * 0.52, 0.8, 9 ), back = view.k < 1.4 && ! region;
+				for ( i = 0; region && i < nDots; i++ ) {
+					var q = proj( [ DX[ i ], DY[ i ], DZ[ i ] ] );
+					if ( ! q.vis || q.x < -10 || q.y < -10 || q.x > W + 10 || q.y > H + 10 ) {
+						continue;
+					}
+					b = isFinite( q.s ) ? clamp( Math.floor( ( q.s - 0.78 ) / 0.42 * B ), 0, B - 1 ) : B - 1;
+					var qs = size * q.s;
+					paths[ b + B * lit[ i ] ].rect( q.x - qs / 2, q.y - qs / 2, qs, qs );
+				}
+				for ( i = 0; ! region && i < nDots; i++ ) {
 					var X = DX[ i ], Y = DY[ i ], Z = DZ[ i ];
 					var x = -sl * X + cl * Y, t = cl * X + sl * Y, y = cp * Z - sp * t, z = sp * Z + cp * t;
 					var px = cx + Rk * x, py = cy - Rk * y;
@@ -301,7 +362,7 @@
 				ctx.fill( paths[ B * 3 ] );
 				for ( b = 0; b < B; b++ ) {
 					var a = 0.18 + 0.82 * Math.pow( ( b + 0.5 ) / B, 0.8 );
-					ctx.fillStyle = rgba( C.muted, a * 0.5 );
+					ctx.fillStyle = rgba( C.muted, a * ( region ? 0.7 : 0.5 ) );
 					ctx.fill( paths[ b ] );
 					ctx.fillStyle = rgba( C.accent, a * 0.55 );
 					ctx.fill( paths[ b + B ] );
@@ -329,7 +390,7 @@
 			// Pins: thin stems standing out of the globe, nearest drawn last.
 			var vis = pins.filter( function ( p ) {
 				p.seen = false;
-				return p.on && p.grow > 0;
+				return p.on && p.inArea && p.grow > 0;
 			} ).map( function ( p ) {
 				p.b = proj( p.v, 0 );
 				return p;
@@ -340,7 +401,7 @@
 			} );
 			var pr = clamp( 3.6 * Math.sqrt( view.k ), 3.6, 6 );
 			vis.forEach( function ( p ) {
-				var gr = ease( p.grow ), h = proj( p.v, ( p === picked || p === hover ? 0.14 : 0.1 ) * gr ), col = pinColour( p ), fade = clamp( p.b.z * 8, 0, 1 );
+				var gr = ease( p.grow ), h = proj( p.v, ( p === picked || p === hover ? 30 : 22 ) / Rk * gr ), col = pinColour( p ), fade = region ? 1 : clamp( p.b.z * 8, 0, 1 );
 				p.h = h;
 				p.seen = fade > 0.4;
 				ctx.globalAlpha = fade;
@@ -515,7 +576,7 @@
 			} else if ( ! reduce && ! playing && ! drag ) {
 				// A slow sway, so the globe feels alive without spinning away from the dates.
 				var idle = clamp( ( now - lastTouch - 2500 ) / 3000, 0, 1 );
-				view.l = base.l + idle * Math.sin( ( now - driftFrom ) * 0.00016 ) * 0.1;
+				view.l = base.l + idle * Math.sin( ( now - driftFrom ) * 0.00016 ) * 0.1 / Math.max( 1, view.k );
 				busy = idle > 0 || busy;
 			}
 			pins.forEach( function ( p ) {
@@ -548,8 +609,9 @@
 		}
 		document.addEventListener( 'visibilitychange', request );
 
+		var kMin = 0.8, kMax = 6;
 		function flyTo( lat, lng, k, ms ) {
-			var a = { l: view.l, p: view.p, k: view.k }, b = { l: lng, p: clamp( lat, -1.2, 1.35 ), k: clamp( k, 0.8, 6 ) };
+			var a = { l: view.l, p: view.p, k: view.k }, b = { l: lng, p: clamp( lat, -1.2, 1.35 ), k: clamp( k, kMin, kMax ) };
 			var dl = b.l - a.l;
 			dl = ( ( dl + Math.PI ) % ( 2 * Math.PI ) + 2 * Math.PI ) % ( 2 * Math.PI ) - Math.PI;
 			inertia = null;
@@ -566,6 +628,15 @@
 		}
 		// Point the globe at the middle of the visible dates, zoomed so they all fit.
 		function fit( ms ) {
+			if ( region ) {
+				var rk = 0.95 / Math.sin( clamp( region.f, 0.2, 80 ) * D2R );
+				kMin = rk * 0.6;
+				kMax = rk * 5;
+				flyTo( region.c[ 0 ] * D2R, region.c[ 1 ] * D2R, rk, ms );
+				return;
+			}
+			kMin = 0.8;
+			kMax = 6;
 			var on = pins.filter( function ( p ) {
 				return p.on;
 			} );
@@ -585,7 +656,7 @@
 				far = Math.max( far, Math.acos( clamp( dot( c, p.v ), -1, 1 ) ) );
 			} );
 			var ll = latLng( c ), k = clamp( 0.7 / Math.sin( Math.min( far + 0.1, 1.5 ) ), 1, 1.4 );
-			flyTo( ll[ 0 ] - TILT, ll[ 1 ], k, ms );
+			flyTo( ll[ 0 ] - tiltOff(), ll[ 1 ], k, ms );
 		}
 
 		// The numbers beside the globe.
@@ -754,14 +825,14 @@
 				card.hidden = false;
 			}
 			if ( fly ) {
-				flyTo( p.lat * D2R - TILT, p.lng * D2R, view.k, 900 );
+				flyTo( p.lat * D2R - tiltOff(), p.lng * D2R, view.k, 900 );
 			}
 			request();
 		}
 		function hit( x, y, slop ) {
 			var best = null, bd = slop * slop;
 			pins.forEach( function ( p ) {
-				if ( ! p.on || ! p.seen || ! p.h ) {
+				if ( ! p.on || ! p.inArea || ! p.seen || ! p.h ) {
 					return;
 				}
 				var d = Math.pow( p.h.x - x, 2 ) + Math.pow( p.h.y - y, 2 );
@@ -795,7 +866,7 @@
 			box.classList.add( 'is-playing' );
 			playBtn.querySelector( '[data-playtext]' ).textContent = L.stop;
 			var LEG = reduce ? 900 : 1500, MOVE = reduce ? 1 : 1100, ts = performance.now() + 400, last = -1, legs = arcs.length;
-			flyTo( stops[ 0 ].lat * D2R - TILT, stops[ 0 ].lng * D2R, view.k, 500 );
+			flyTo( stops[ 0 ].lat * D2R - tiltOff(), stops[ 0 ].lng * D2R, view.k, 500 );
 			playStep = function ( now ) {
 				var e = now - ts;
 				if ( e < 0 ) {
@@ -829,7 +900,7 @@
 					var ll = latLng( at[ 0 ] ), dl = ll[ 1 ] - view.l;
 					dl = ( ( dl + Math.PI ) % ( 2 * Math.PI ) + 2 * Math.PI ) % ( 2 * Math.PI ) - Math.PI;
 					view.l += dl * 0.06;
-					view.p += ( clamp( ll[ 0 ] - TILT, -1.2, 1.35 ) - view.p ) * 0.06;
+					view.p += ( clamp( ll[ 0 ] - tiltOff(), -1.2, 1.35 ) - view.p ) * 0.06;
 					base.l = view.l;
 					base.p = view.p;
 				}
@@ -872,7 +943,7 @@
 			e.preventDefault();
 			tween = null;
 			lastTouch = performance.now();
-			view.k = clamp( view.k * Math.exp( -e.deltaY * ( e.ctrlKey ? 0.01 : 0.002 ) ), 0.8, 6 );
+			view.k = clamp( view.k * Math.exp( -e.deltaY * ( e.ctrlKey ? 0.01 : 0.002 ) ), kMin, kMax );
 			request();
 		}, { passive: false } );
 		document.addEventListener( 'pointerdown', function ( e ) {
@@ -931,7 +1002,7 @@
 				moved = true;
 				var a0 = start.ptrs[ ids[ 0 ] ], b0 = start.ptrs[ ids[ 1 ] ], a1 = ptrs[ ids[ 0 ] ], b1 = ptrs[ ids[ 1 ] ];
 				var f = Math.hypot( a1[ 0 ] - b1[ 0 ], a1[ 1 ] - b1[ 1 ] ) / Math.max( 1, Math.hypot( a0[ 0 ] - b0[ 0 ], a0[ 1 ] - b0[ 1 ] ) );
-				view.k = clamp( start.k * f, 0.8, 6 );
+				view.k = clamp( start.k * f, kMin, kMax );
 				vel = { l: 0, p: 0 };
 				request();
 			}
@@ -1013,6 +1084,7 @@
 			}
 		} );
 	}
+	window.gobotdpMapBoot = boot;
 	if ( document.readyState === 'loading' ) {
 		document.addEventListener( 'DOMContentLoaded', boot );
 	} else {

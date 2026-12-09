@@ -29,6 +29,15 @@
 								props.setAttributes( { showMap: v } );
 							},
 						} ),
+						props.attributes.showMap !== false && ( window.gobotdpAreas || [] ).length > 1 && el( c.SelectControl, {
+							label: __( 'Map area', 'gobo-tour-dates-pro' ),
+							help: __( 'The world as a 3D globe, or one continent or country on its own.', 'gobo-tour-dates-pro' ),
+							value: props.attributes.mapArea || '',
+							options: window.gobotdpAreas,
+							onChange: function ( v ) {
+								props.setAttributes( { mapArea: v } );
+							},
+						} ),
 						el( c.ToggleControl, {
 							label: __( 'Show the tour alerts sign-up', 'gobo-tour-dates-pro' ),
 							checked: props.attributes.showAlerts !== false,

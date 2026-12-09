@@ -61,3 +61,4 @@
 }
 .gobotdp-map.is-narrow .gobotdp-map__card { top: auto; right: 12px; left: 12px; bottom: 64px; max-width: none; }
 .gobotdp-map__ui button { box-shadow: none; }
+.gobotdp-map.is-narrow .gobotdp-map__zoom { display: none; }
