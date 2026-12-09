@@ -217,7 +217,13 @@ class GOBOTDP_Alerts {
 	 */
 	public static function single( $html, $s ) {
 		$set = self::settings();
-		if ( ! $set['alerts'] || ! empty( $s['past'] ) || ! in_array( $s['status'], array( 'soon', 'pre' ), true ) ) {
+		/**
+		 * Show the "Notify me" box on this show page.
+		 *
+		 * @param bool  $show Show it.
+		 * @param array $s    Show.
+		 */
+		if ( ! $set['alerts'] || ! empty( $s['past'] ) || ! in_array( $s['status'], array( 'soon', 'pre' ), true ) || ! apply_filters( 'gobotdp_alerts_show_box', true, $s ) ) {
 			return $html;
 		}
 		return $html . self::box( (int) $s['id'], '' );
@@ -317,7 +323,7 @@ class GOBOTDP_Alerts {
 	 * @param string $email Email.
 	 * @return object|null
 	 */
-	private static function fan( $email ) {
+	public static function fan( $email ) {
 		global $wpdb;
 		$t = self::tables();
 		return $wpdb->get_row( $wpdb->prepare( "SELECT * FROM {$t['fans']} WHERE email = %s", $email ) ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress.DB.DirectDatabaseQuery
@@ -436,7 +442,13 @@ class GOBOTDP_Alerts {
 						'confirmed' => current_time( 'mysql', true ),
 					),
 					array( 'id' => $fan->id )
-				); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+				); // phpcs:ignore WordPress.DB.DirectDatabaseQuery	$fan->status = 'confirmed';
+				/**
+				 * A fan confirmed their email.
+				 *
+				 * @param object $fan Fan row.
+				 */
+				do_action( 'gobotdp_fan_confirmed', $fan );
 			}
 			$state = 'confirmed';
 		} else {
@@ -458,9 +470,10 @@ class GOBOTDP_Alerts {
 	 * @param string $body  Paragraphs (plain text, blank lines between).
 	 * @param array  $show  Optional show for a card.
 	 * @param array  $btn   Optional [ label, url ].
+	 * @param string $code  Optional code to show big (presale codes).
 	 * @return string
 	 */
-	public static function render( $fan, $head, $body, $show = null, $btn = null ) {
+	public static function render( $fan, $head, $body, $show = null, $btn = null, $code = '' ) {
 		$p      = GOBOTD_Settings::palette();
 		$artist = GOBOTD_Settings::value( 'artist' );
 		$artist = $artist ? $artist : get_bloginfo( 'name' );
@@ -478,6 +491,12 @@ class GOBOTDP_Alerts {
 			$card .= '<p style="margin:4px 0 0;font-size:20px;font-weight:800;color:' . esc_attr( $p['text'] ) . '">' . esc_html( trim( $show['city'] . ( $show['country'] ? ', ' . $show['country'] : '' ), ', ' ) ) . '</p>';
 			$card .= '<p style="margin:2px 0 0;font-size:15px;color:' . esc_attr( $p['muted'] ) . '">' . esc_html( $show['title'] ) . '</p>';
 			$card .= '</td></tr></table>';
+		}
+		if ( '' !== $code ) {
+			$card .= '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:0 0 18px;border-radius:14px;border:2px dashed ' . esc_attr( $p['accent'] ) . '"><tr><td align="center" style="padding:18px">'
+				. '<p style="margin:0;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:' . esc_attr( $p['muted'] ) . '">' . esc_html__( 'Your code', 'gobo-tour-dates-pro' ) . '</p>'
+				. '<p style="margin:6px 0 0;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:30px;font-weight:800;letter-spacing:.12em;color:' . esc_attr( $p['text'] ) . '">' . esc_html( $code ) . '</p>'
+				. '</td></tr></table>';
 		}
 		$button = '';
 		if ( $btn ) {
@@ -633,7 +652,7 @@ class GOBOTDP_Alerts {
 				if ( ! $fan ) {
 					continue;
 				}
-				if ( self::mail( $fan, $job['subject'], self::render( $fan, $job['head'], $job['body'], $show, empty( $job['btn'] ) ? null : $job['btn'] ) ) ) {
+				if ( self::mail( $fan, $job['subject'], self::render( $fan, $job['head'], $job['body'], $show, empty( $job['btn'] ) ? null : $job['btn'], isset( $job['code'] ) ? (string) $job['code'] : '' ) ) ) {
 					++$job['sent'];
 				}
 				if ( 'onsale' === $job['kind'] && $show ) {
@@ -648,7 +667,9 @@ class GOBOTDP_Alerts {
 				}
 			}
 			if ( ! $job['fans'] ) {
-				self::log( $job, $job['sent'], 'sent' );
+				if ( empty( $job['quiet'] ) ) {
+					self::log( $job, $job['sent'], 'sent' );
+				}
 				unset( $jobs[ $i ] );
 			} else {
 				$jobs[ $i ] = $job;

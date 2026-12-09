@@ -39,7 +39,7 @@
 			}
 			btn.disabled = true;
 			say( t( 'sending' ) );
-			fetch( C.rest + 'alerts', {
+			fetch( C.rest + ( form.getAttribute( 'data-endpoint' ) || 'alerts' ), {
 				method: 'POST',
 				credentials: 'same-origin',
 				headers: { 'Content-Type': 'application/json' },
@@ -62,7 +62,8 @@
 						return;
 					}
 					var st = res.j && res.j.state;
-					say( st === 'watching' ? t( 'watching' ) : st === 'already' ? t( 'already' ) : t( 'check' ), 'done' );
+					var own = JSON.parse( form.getAttribute( 'data-msgs' ) || '{}' );
+					say( own[ st ] || ( st === 'watching' ? t( 'watching' ) : st === 'already' ? t( 'already' ) : t( 'check' ) ), 'done' );
 					form.classList.add( 'is-sent' );
 				} )
 				.catch( function () {
