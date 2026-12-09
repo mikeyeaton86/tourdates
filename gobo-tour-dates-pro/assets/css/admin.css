@@ -21,3 +21,23 @@
 .gobotdp-bar i { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #ff6b6b, #ffc93c, #4cc9f0, #7b3fd6); }
 .gobotdp-test__acts { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
 .gobotdp-since { margin-left: auto; color: #787c82; font-size: 12px; }
+
+/* Fan uploads */
+.gobotdp-tabs { margin: 14px 0 16px; }
+.gobotdp-fanlist { display: grid; gap: 14px; }
+.gobotdp-fan { margin: 0; }
+.gobotdp-fan__top { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px 16px; align-items: flex-start; }
+.gobotdp-fan__show { margin: 0; font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: .04em; color: #787c82; }
+.gobotdp-fan__by { margin: 2px 0 0; font-size: 14px; }
+.gobotdp-fan__acts { display: flex; flex-wrap: wrap; gap: 6px; }
+.gobotdp-danger.button { color: #b32d2e; border-color: #b32d2e; }
+.gobotdp-fan__text { margin: 12px 0 0; padding: 10px 14px; border-left: 3px solid #2271b1; background: #f6f7f7; font-size: 14px; }
+.gobotdp-fan__text p { margin: 0 0 6px; }
+.gobotdp-fan__photos { list-style: none; margin: 12px 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 8px; }
+.gobotdp-fan__photos li { margin: 0; }
+.gobotdp-fan__photos a { display: block; aspect-ratio: 1; border-radius: 8px; overflow: hidden; background: #f0f0f1; }
+.gobotdp-fan__photos img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.gobotdp-empty p { margin: 0; color: #50575e; }
+.gobotdp-fanset label { display: block; margin: 0 0 10px; }
+.gobotdp-fanset__row { display: flex; flex-wrap: wrap; gap: 8px 24px; margin: 0 0 10px; }
+.gobotdp-fanset__row label { margin: 0; }

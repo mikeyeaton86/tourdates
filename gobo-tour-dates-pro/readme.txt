@@ -26,6 +26,12 @@ Gobo finds each show on the map from its venue, city and country when you save i
 
 Hide the map on one list with `[gobo_tour_dates map="no"]`, or switch off "Show map" on the block.
 
+= Fan photos, memories and "I was there" =
+
+From show day, a show page asks "Were you there?". Fans can tap "I was there" and add their photos and a memory of the night. Nothing goes on your site until you approve it under Tour dates > Fan uploads, where a bubble shows how many are waiting. You choose how long uploads stay open after a show (30 days to start), how many photos a fan can add at once, and the largest file size. You can also get an email when new photos arrive.
+
+Photos are resized to 2400px and saved without hidden location data. Fans give only a first name, their IP address isn't kept, and they tick a box to confirm the photos are theirs. Memories are stored as WordPress comments of their own type, so WordPress's privacy export and erase tools include them.
+
 = No Gobo branding =
 
 With Pro active, the "Made with Gobo" badge, the mark on share cards and the upgrade prompts are gone.
