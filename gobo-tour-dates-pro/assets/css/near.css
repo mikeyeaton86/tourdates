@@ -1,0 +1,22 @@
+/* Gobo Pro: Near me and My shows. */
+.gobotdp-near__btn.is-on, .gobotdp-mine.is-on { border-color: transparent; background: linear-gradient(var(--gobotd-surface), var(--gobotd-surface)) padding-box, var(--gobotd-grad) border-box; border: 1.5px solid transparent; }
+.gobotdp-near__btn svg, .gobotdp-mine svg { flex: none; color: var(--gobotd-accent); }
+.gobotdp-near__btn.is-busy svg { animation: gobotdp-near-ping 1s ease-in-out infinite; }
+.gobotdp-mine b[data-n] { background: var(--gobotd-btn-bg); color: var(--gobotd-btn-text); border-radius: 999px; padding: 0 7px; font-size: 12px; }
+.gobotdp-near__menu { min-width: 300px; max-height: none; }
+.gobotdp-near__from { margin: 4px 8px 8px; font-size: 13px; font-weight: 600; color: var(--gobotd-text); }
+.gobotdp-near__form { display: flex; gap: 6px; padding: 0 4px; }
+.gobotdp-near__form .gobotd-input { flex: 1; min-width: 0; min-height: 38px; font-size: 14px; }
+.gobotdp-near__form .gobotd-btn { flex: none; width: auto; min-height: 38px; padding: 0 14px; font-size: 14px; }
+.gobotdp-near__msg { margin: 6px 8px 0; font-size: 13px; color: var(--gobotd-st-cancelled, #e55); }
+.gobotdp-near__msg:empty { display: none; }
+.gobotdp-near__me { margin-top: 4px; color: var(--gobotd-accent); font-weight: 600; }
+.gobotdp-near__r .gobotd-opt.is-on { background: color-mix(in srgb, var(--gobotd-accent) 16%, transparent); color: var(--gobotd-text); font-weight: 700; }
+.gobotdp-near__r .gobotd-opt.is-on span { color: var(--gobotd-text); }
+.gobotdp-near__off { display: block; margin: 6px 10px 2px; }
+.gobotdp-dist { display: inline-flex; align-items: center; padding: 2px 9px; border-radius: 999px; font-size: 12px; font-weight: 700; color: var(--gobotd-text); background: color-mix(in srgb, var(--gobotd-accent) 18%, transparent); animation: gobotdp-near-in .35s cubic-bezier(.2, .8, .2, 1); }
+.gobotdp-mine__hint[hidden] { display: none; }
+@keyframes gobotdp-near-ping { 50% { transform: translateY(-3px); } }
+@keyframes gobotdp-near-in { from { opacity: 0; transform: scale(.9); } }
+@media (max-width: 600px) { .gobotdp-near__menu { min-width: 0; width: 300px; } }
+@media (prefers-reduced-motion: reduce) { .gobotdp-dist, .gobotdp-near__btn.is-busy svg { animation: none; } }

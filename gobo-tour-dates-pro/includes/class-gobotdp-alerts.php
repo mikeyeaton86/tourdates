@@ -69,6 +69,8 @@ class GOBOTDP_Alerts {
 				'alerts_list'   => 1,
 				'votes'         => 1,
 				'sv'            => 1,
+				'f_near'        => 1,
+				'f_mine'        => 1,
 				'sv_songs'      => '',
 				'sv_picks'      => 3,
 				'sv_live'       => 1,
@@ -1192,6 +1194,8 @@ class GOBOTDP_Alerts {
 				<label><input type="checkbox" name="alerts" value="1" <?php checked( $set['alerts'] ); ?>> <?php esc_html_e( 'Turn on tour alerts', 'gobo-tour-dates-pro' ); ?></label>
 				<label><input type="checkbox" name="alerts_list" value="1" <?php checked( $set['alerts_list'] ); ?>> <?php esc_html_e( 'Show the sign-up box under the tour list (or place it anywhere with [gobo_alerts])', 'gobo-tour-dates-pro' ); ?></label>
 				<label><input type="checkbox" name="votes" value="1" <?php checked( $set['votes'] ); ?>> <?php esc_html_e( 'Let fans vote for their city under the tour list (or anywhere with [gobo_city_votes])', 'gobo-tour-dates-pro' ); ?></label>
+				<label><input type="checkbox" name="f_near" value="1" <?php checked( $set['f_near'] ); ?>> <?php esc_html_e( 'Add a "Near me" filter to the tour list', 'gobo-tour-dates-pro' ); ?></label>
+				<label><input type="checkbox" name="f_mine" value="1" <?php checked( $set['f_mine'] ); ?>> <?php esc_html_e( 'Add a "My shows" filter (the shows a fan said they\'re going to)', 'gobo-tour-dates-pro' ); ?></label>
 				<label><input type="checkbox" name="sv" value="1" <?php checked( $set['sv'] ); ?>> <?php esc_html_e( 'Let fans vote for songs on upcoming show pages', 'gobo-tour-dates-pro' ); ?></label>
 				<label><input type="checkbox" name="sv_live" value="1" <?php checked( $set['sv_live'] ); ?>> <?php esc_html_e( 'Show fans the song vote results after they vote', 'gobo-tour-dates-pro' ); ?></label>
 				<div class="gobotdp-fanset__row">
@@ -1286,7 +1290,7 @@ class GOBOTDP_Alerts {
 		} elseif ( 'settings' === $do ) {
 			$all = get_option( GOBOTDP_Map::OPTION, array() );
 			$all = is_array( $all ) ? $all : array();
-			foreach ( array( 'alerts', 'alerts_list', 'votes', 'sv', 'sv_live', 'alerts_new', 'alerts_onsale' ) as $k ) {
+			foreach ( array( 'alerts', 'alerts_list', 'votes', 'sv', 'sv_live', 'f_near', 'f_mine', 'alerts_new', 'alerts_onsale' ) as $k ) {
 				$all[ $k ] = empty( $_POST[ $k ] ) ? 0 : 1;
 			}
 			$all['alerts_km']   = isset( $_POST['alerts_km'] ) ? min( 2000, max( 5, absint( $_POST['alerts_km'] ) ) ) : 100;
