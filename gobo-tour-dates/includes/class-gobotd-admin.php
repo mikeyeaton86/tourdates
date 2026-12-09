@@ -536,8 +536,8 @@ class GOBOTD_Admin {
 					<tr><th><label for="gobotd-playlabel"><?php esc_html_e( 'Festival play day label', 'gobo-tour-dates' ); ?></label></th><td>
 						<input id="gobotd-playlabel" class="regular-text" maxlength="40" data-playlabel name="<?php echo esc_attr( $name ); ?>[play_label]" value="<?php echo esc_attr( $s['play_label'] ); ?>" placeholder="<?php esc_attr_e( 'We play', 'gobo-tour-dates' ); ?>">
 						<select data-playpos name="<?php echo esc_attr( $name ); ?>[play_pos]" aria-label="<?php esc_attr_e( 'Label position', 'gobo-tour-dates' ); ?>">
-							<option value="after" <?php selected( $s['play_pos'], 'after' ); ?>><?php esc_html_e( 'After the date', 'gobo-tour-dates' ); ?></option>
 							<option value="before" <?php selected( $s['play_pos'], 'before' ); ?>><?php esc_html_e( 'Before the date', 'gobo-tour-dates' ); ?></option>
+							<option value="after" <?php selected( $s['play_pos'], 'after' ); ?>><?php esc_html_e( 'After the date', 'gobo-tour-dates' ); ?></option>
 						</select>
 						<p class="description"><?php esc_html_e( 'Shown on festival listings next to the day you perform, for example "On stage" or "Our set". Leave empty for "We play".', 'gobo-tour-dates' ); ?></p>
 					</td></tr>
