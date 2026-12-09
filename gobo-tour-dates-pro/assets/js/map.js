@@ -1199,6 +1199,7 @@
 						}, reduce ? 0 : 350 );
 					}
 					openRow = null;
+					list.classList.remove( 'gobotdp-spot' );
 				}
 				if ( was ) {
 					return;
@@ -1238,6 +1239,7 @@
 					btn.setAttribute( 'aria-expanded', 'true' );
 				}
 				openRow = row;
+				list.classList.add( 'gobotdp-spot' );
 				boot();
 				wrap.getBoundingClientRect();
 				wrap.classList.add( 'is-in' );
