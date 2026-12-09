@@ -529,6 +529,11 @@ class GOBOTD_Admin {
 							</select>
 						</td></tr>
 					<?php endforeach; ?>
+					<tr><th><label for="gobotd-gangle"><?php esc_html_e( 'Gradient angle', 'gobo-tour-dates' ); ?></label></th><td>
+						<input type="range" id="gobotd-gangle" min="0" max="360" step="5" data-style="grad_angle" name="<?php echo esc_attr( $name ); ?>[style][grad_angle]" value="<?php echo esc_attr( $style['grad_angle'] ); ?>"> <output data-gobotd-gangle><?php echo esc_html( $style['grad_angle'] ); ?>°</output>
+						<span class="gobotd-gradbar" data-gobotd-gradbar></span>
+						<p class="description"><?php esc_html_e( 'The gradient uses Gradient colours 1–4 under Buttons. It shows on the second button\'s outline, and on the main button if you choose a gradient fill.', 'gobo-tour-dates' ); ?></p>
+					</td></tr>
 					<tr><th><?php esc_html_e( 'Sold out style', 'gobo-tour-dates' ); ?></th><td>
 						<label><input type="radio" data-soldout name="<?php echo esc_attr( $name ); ?>[soldout]" value="stamp" <?php checked( $s['soldout'], 'stamp' ); ?>> <?php esc_html_e( 'Bold stamp', 'gobo-tour-dates' ); ?></label>&nbsp;&nbsp;
 						<label><input type="radio" data-soldout name="<?php echo esc_attr( $name ); ?>[soldout]" value="badge" <?php checked( $s['soldout'], 'badge' ); ?>> <?php esc_html_e( 'Quiet badge', 'gobo-tour-dates' ); ?></label>

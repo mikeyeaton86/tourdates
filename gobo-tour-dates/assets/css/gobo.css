@@ -33,6 +33,7 @@
 	background: linear-gradient(var(--gobotd-btn-line-bg), var(--gobotd-btn-line-bg)) padding-box, var(--gobotd-grad) border-box;
 	border: 2px solid transparent; color: var(--gobotd-btn-line-txt) !important;
 }
+.gobotd--fill-gradient .gobotd-btn:not(.gobotd-btn--line), .gobotd--fill-gradient .gobotd-swipe-act { background: var(--gobotd-grad); }
 .gobotd--line-solid .gobotd-btn--line { background: var(--gobotd-btn-line-bg); border-color: var(--gobotd-grad1); }
 .gobotd--line-filled .gobotd-btn--line { background: var(--gobotd-grad1); border-color: var(--gobotd-grad1); }
 .gobotd-btn::after { content: ""; position: absolute; inset: 0; background: linear-gradient(110deg, transparent 30%, rgba(255,255,255,.35) 50%, transparent 70%); transform: translateX(-120%); transition: transform .6s ease; }

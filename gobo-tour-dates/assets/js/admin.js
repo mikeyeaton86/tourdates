@@ -45,9 +45,16 @@
 				if ( /^#[0-9a-f]{3,6}$/i.test( v ) ) { pal[ k ] = v; }
 			} );
 			$.each( pal, function ( k, v ) { css += '--gobotd-' + k.replace( /_/g, '-' ) + ':' + v + ';'; } );
-			css += '--gobotd-grad:linear-gradient(120deg,' + pal.grad1 + ',' + pal.grad2 + ' 35%,' + pal.grad3 + ' 70%,' + pal.grad4 + ');';
 			var st = {};
 			$form.find( '[data-style]' ).each( function () { st[ $( this ).data( 'style' ) ] = $( this ).val(); } );
+			var n = Math.max( 2, Math.min( 4, parseInt( st.grad_count, 10 ) || 4 ) ), stops = [], grad;
+			for ( var g = 1; g <= n; g++ ) {
+				stops.push( pal[ 'grad' + ( n === 2 && g === 2 ? 4 : g ) ] + ' ' + Math.round( ( g - 1 ) / ( n - 1 ) * 100 ) + '%' );
+			}
+			grad = 'linear-gradient(' + ( parseInt( st.grad_angle, 10 ) || 0 ) + 'deg,' + stops.join( ',' ) + ')';
+			css += '--gobotd-grad:' + grad + ';';
+			$( '[data-gobotd-gradbar]' ).css( 'background', grad.replace( /\(\d+deg/, '(90deg' ) );
+			$( '[data-gobotd-gangle]' ).text( ( parseInt( st.grad_angle, 10 ) || 0 ) + '°' );
 			css += '--gobotd-btn-radius:' + RADIUS[ st.btn_shape ] + ';--gobotd-btn-h:' + SIZE[ st.btn_size ] + ';';
 			css += '--gobotd-btn-minw:' + ( st.btn_width === 'equal' ? '150px' : '0px' ) + ';';
 			css += '--gobotd-btn-case:' + ( st.btn_case === 'upper' ? 'uppercase' : 'none' ) + ';--gobotd-btn-weight:' + st.btn_weight + ';';
@@ -68,7 +75,7 @@
 				}
 			} );
 			$pv.attr( 'style', css );
-			$pv.attr( 'class', 'gobotd gobotd-preview gobotd--line-' + st.btn_line + ' gobotd--hover-' + st.btn_hover + ' gobotd--badge-' + st.badge_fill );
+			$pv.attr( 'class', 'gobotd gobotd-preview gobotd--line-' + st.btn_line + ' gobotd--hover-' + st.btn_hover + ' gobotd--badge-' + st.badge_fill + ' gobotd--fill-' + st.btn_fill );
 			$( 'style[data-gobotd-preview-fonts]' ).text( faces );
 			$pv.find( '.gobotd-day.is-play' ).each( function () {
 				var lab = $( this ).find( '[data-gobotd-playlabel]' ), dt = $( this ).find( '[data-gobotd-playdate]' ), txt = $.trim( val( '[data-playlabel]' ) );

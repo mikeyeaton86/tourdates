@@ -47,3 +47,5 @@
 .gobotd-colors .gobotd-colorrow > span { width: auto; }
 .gobotd-fontfile { display: flex; gap: 6px; flex-wrap: wrap; margin: 6px 0 0; }
 .gobotd-preview .gobotd-list { margin: 0; padding: 0; }
+
+.gobotd-gradbar { display: block; height: 14px; max-width: 320px; border-radius: 99px; margin-top: 8px; background: var(--gobotd-grad, linear-gradient(90deg, #ccc, #eee)); }

@@ -295,10 +295,10 @@ class GOBOTD_Settings {
 				'btn_text'     => __( 'Main button text', 'gobo-tour-dates' ),
 				'btn_line_bg'  => __( 'Second button fill', 'gobo-tour-dates' ),
 				'btn_line_txt' => __( 'Second button text', 'gobo-tour-dates' ),
-				'grad1'        => __( 'Outline colour 1', 'gobo-tour-dates' ),
-				'grad2'        => __( 'Outline colour 2', 'gobo-tour-dates' ),
-				'grad3'        => __( 'Outline colour 3', 'gobo-tour-dates' ),
-				'grad4'        => __( 'Outline colour 4', 'gobo-tour-dates' ),
+				'grad1'        => __( 'Gradient colour 1', 'gobo-tour-dates' ),
+				'grad2'        => __( 'Gradient colour 2', 'gobo-tour-dates' ),
+				'grad3'        => __( 'Gradient colour 3', 'gobo-tour-dates' ),
+				'grad4'        => __( 'Gradient colour 4', 'gobo-tour-dates' ),
 				'chip_bg'      => __( 'Selected tour button', 'gobo-tour-dates' ),
 				'chip_text'    => __( 'Selected tour button text', 'gobo-tour-dates' ),
 			),
@@ -336,6 +336,21 @@ class GOBOTD_Settings {
 					'pill'    => __( 'Pill', 'gobo-tour-dates' ),
 					'rounded' => __( 'Rounded', 'gobo-tour-dates' ),
 					'square'  => __( 'Square', 'gobo-tour-dates' ),
+				),
+			),
+			'btn_fill'    => array(
+				__( 'Main button fill', 'gobo-tour-dates' ),
+				array(
+					'solid'    => __( 'Solid colour', 'gobo-tour-dates' ),
+					'gradient' => __( 'Gradient', 'gobo-tour-dates' ),
+				),
+			),
+			'grad_count'  => array(
+				__( 'Gradient colours', 'gobo-tour-dates' ),
+				array(
+					'2' => __( '2 colours', 'gobo-tour-dates' ),
+					'3' => __( '3 colours', 'gobo-tour-dates' ),
+					'4' => __( '4 colours', 'gobo-tour-dates' ),
 				),
 			),
 			'btn_line'    => array(
@@ -436,6 +451,9 @@ class GOBOTD_Settings {
 	public static function style_defaults() {
 		return array(
 			'btn_shape'   => 'pill',
+			'btn_fill'    => 'solid',
+			'grad_count'  => '4',
+			'grad_angle'  => 120,
 			'btn_line'    => 'gradient',
 			'btn_size'    => 'm',
 			'btn_width'   => 'equal',
@@ -523,7 +541,7 @@ class GOBOTD_Settings {
 		foreach ( $pal as $k => $v ) {
 			$css .= '--gobotd-' . str_replace( '_', '-', $k ) . ':' . $v . ';';
 		}
-		$css   .= '--gobotd-grad:linear-gradient(120deg,' . $pal['grad1'] . ',' . $pal['grad2'] . ' 35%,' . $pal['grad3'] . ' 70%,' . $pal['grad4'] . ');';
+		$css   .= '--gobotd-grad:' . self::gradient( $pal, $st ) . ';';
 		$radius = array(
 			'pill'    => '999px',
 			'rounded' => '12px',
@@ -575,7 +593,23 @@ class GOBOTD_Settings {
 	 */
 	public static function style_classes() {
 		$st = wp_parse_args( (array) self::value( 'style' ), self::style_defaults() );
-		return 'gobotd--line-' . $st['btn_line'] . ' gobotd--hover-' . $st['btn_hover'] . ' gobotd--badge-' . $st['badge_fill'];
+		return 'gobotd--line-' . $st['btn_line'] . ' gobotd--hover-' . $st['btn_hover'] . ' gobotd--badge-' . $st['badge_fill'] . ' gobotd--fill-' . $st['btn_fill'];
+	}
+
+	/**
+	 * The gradient: 2 to 4 of the gradient colours, evenly spread, at the chosen angle.
+	 *
+	 * @param array $pal Palette.
+	 * @param array $st  Style settings.
+	 * @return string CSS linear-gradient().
+	 */
+	public static function gradient( $pal, $st ) {
+		$n     = max( 2, min( 4, (int) $st['grad_count'] ) );
+		$stops = array();
+		for ( $i = 1; $i <= $n; $i++ ) {
+			$stops[] = $pal[ 'grad' . ( 2 === $n && 2 === $i ? 4 : $i ) ] . ' ' . round( ( $i - 1 ) / ( $n - 1 ) * 100 ) . '%';
+		}
+		return 'linear-gradient(' . ( (int) $st['grad_angle'] % 361 ) . 'deg,' . implode( ',', $stops ) . ')';
 	}
 
 	/**
@@ -666,6 +700,7 @@ class GOBOTD_Settings {
 			'size_venue' => array( 14, 48 ),
 			'size_date'  => array( 20, 72 ),
 			'size_body'  => array( 12, 22 ),
+			'grad_angle' => array( 0, 360 ),
 		) as $k => $range ) {
 			if ( isset( $in['style'][ $k ] ) && '' !== $in['style'][ $k ] ) {
 				$out['style'][ $k ] = max( $range[0], min( $range[1], absint( $in['style'][ $k ] ) ) );
