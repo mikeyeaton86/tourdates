@@ -634,61 +634,330 @@
 		}
 	}
 
-	/* ---------- Photo lightbox ---------- */
+	/* ---------- Photo lightbox ----------
+	 * Opens by growing out of the tapped photo, swipes between photos (following the finger),
+	 * and closes by shrinking back into its photo, or by flicking the photo up or down.
+	 */
 	function initPhotos( ul ) {
 		var links = $$( ul, 'a' );
 		links.forEach( function ( a, i ) {
 			a.addEventListener( 'click', function ( e ) {
 				e.preventDefault();
-				var idx = i, last = document.activeElement;
-				var m = document.createElement( 'div' );
-				m.className = 'gobotd gobotd-modal gobotd-lb';
-				m.setAttribute( 'role', 'dialog' );
-				m.setAttribute( 'aria-modal', 'true' );
-				m.innerHTML = '<figure><img alt=""><figcaption></figcaption></figure><button type="button" class="gobotd-x" data-a="prev">‹</button><button type="button" class="gobotd-x" data-a="next">›</button><button type="button" class="gobotd-x" data-a="close">×</button>';
-				var img = m.querySelector( 'img' ), cap = m.querySelector( 'figcaption' );
-				m.querySelector( '[data-a="prev"]' ).setAttribute( 'aria-label', t( 'prev' ) );
-				m.querySelector( '[data-a="next"]' ).setAttribute( 'aria-label', t( 'next' ) );
-				m.querySelector( '[data-a="close"]' ).setAttribute( 'aria-label', t( 'close' ) );
-				var show = function ( n ) {
-					idx = ( n + links.length ) % links.length;
-					img.src = links[ idx ].href;
-					var th = links[ idx ].querySelector( 'img' );
-					img.alt = th ? th.alt : '';
-					cap.textContent = links[ idx ].getAttribute( 'data-credit' ) || '';
-				};
-				var close = function () {
-					m.remove();
-					document.removeEventListener( 'keydown', key );
-					if ( last ) {
-						last.focus();
-					}
-				};
-				var key = function ( ev ) {
-					if ( ev.key === 'Escape' ) {
-						close();
-					} else if ( ev.key === 'ArrowLeft' ) {
-						show( idx - 1 );
-					} else if ( ev.key === 'ArrowRight' ) {
-						show( idx + 1 );
-					}
-				};
-				m.addEventListener( 'click', function ( ev ) {
-					var act = ev.target.getAttribute && ev.target.getAttribute( 'data-a' );
-					if ( act === 'prev' ) {
-						show( idx - 1 );
-					} else if ( act === 'next' ) {
-						show( idx + 1 );
-					} else if ( act === 'close' || ev.target === m ) {
-						close();
-					}
-				} );
-				document.addEventListener( 'keydown', key );
-				show( idx );
-				document.body.appendChild( m );
-				m.querySelector( '[data-a="close"]' ).focus();
+				openLightbox( links, i );
 			} );
 		} );
+	}
+	function openLightbox( links, start ) {
+		var reduce = window.matchMedia && window.matchMedia( '(prefers-reduced-motion: reduce)' ).matches;
+		var EASE = 'cubic-bezier(.2,.8,.2,1)', n = links.length, idx = start, last = document.activeElement, busy = false;
+		var m = document.createElement( 'div' );
+		m.className = 'gobotd gobotd-lb';
+		m.setAttribute( 'role', 'dialog' );
+		m.setAttribute( 'aria-modal', 'true' );
+		m.innerHTML = '<div class="gobotd-lb__bg"></div><div class="gobotd-lb__track"></div>' +
+			'<div class="gobotd-lb__top"><span class="gobotd-lb__count" aria-live="polite"></span><button type="button" class="gobotd-lb__btn" data-a="close"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M3.5 3.5l9 9M12.5 3.5l-9 9" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button></div>' +
+			'<button type="button" class="gobotd-lb__btn gobotd-lb__nav" data-a="prev"><svg viewBox="0 0 16 16" width="18" height="18" aria-hidden="true"><path d="M10 3L5 8l5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>' +
+			'<button type="button" class="gobotd-lb__btn gobotd-lb__nav" data-a="next"><svg viewBox="0 0 16 16" width="18" height="18" aria-hidden="true"><path d="M6 3l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>' +
+			'<div class="gobotd-lb__foot"><p class="gobotd-lb__cap"></p><div class="gobotd-lb__strip"></div></div>';
+		var bg = m.querySelector( '.gobotd-lb__bg' ), track = m.querySelector( '.gobotd-lb__track' ), strip = m.querySelector( '.gobotd-lb__strip' );
+		var count = m.querySelector( '.gobotd-lb__count' ), cap = m.querySelector( '.gobotd-lb__cap' );
+		m.querySelector( '[data-a="prev"]' ).setAttribute( 'aria-label', t( 'prev' ) );
+		m.querySelector( '[data-a="next"]' ).setAttribute( 'aria-label', t( 'next' ) );
+		m.querySelector( '[data-a="close"]' ).setAttribute( 'aria-label', t( 'close' ) );
+		if ( n < 2 ) {
+			m.classList.add( 'is-single' );
+		}
+		var slides = links.map( function ( a, i ) {
+			var f = document.createElement( 'figure' ), img = document.createElement( 'img' ), th = a.querySelector( 'img' );
+			f.className = 'gobotd-lb__slide';
+			img.alt = th ? th.alt : '';
+			img.draggable = false;
+			f.appendChild( img );
+			track.appendChild( f );
+			var b = document.createElement( 'button' );
+			b.type = 'button';
+			b.className = 'gobotd-lb__thumb';
+			b.setAttribute( 'aria-label', ( i + 1 ) + ' / ' + n );
+			if ( th ) {
+				b.style.backgroundImage = 'url("' + ( th.currentSrc || th.src ).replace( /"/g, '%22' ) + '")';
+			}
+			b.addEventListener( 'click', function () {
+				go( i );
+			} );
+			strip.appendChild( b );
+			return img;
+		} );
+		// Load a photo and its neighbours; the thumbnail stands in until the full size arrives.
+		function load( i ) {
+			if ( i < 0 || i >= n || slides[ i ].dataset.loaded ) {
+				return;
+			}
+			var th = links[ i ].querySelector( 'img' ), img = slides[ i ];
+			img.dataset.loaded = '1';
+			if ( th ) {
+				img.src = th.currentSrc || th.src;
+			}
+			var full = new Image();
+			full.onload = function () {
+				img.src = full.src;
+			};
+			full.src = links[ i ].href;
+		}
+		function place( dx, animate ) {
+			track.style.transition = animate && ! reduce ? 'transform .55s ' + EASE : 'none';
+			track.style.transform = 'translate3d(calc(' + ( -idx * 100 ) + '% + ' + ( dx || 0 ) + 'px),0,0)';
+		}
+		function label() {
+			count.textContent = ( idx + 1 ) + ' / ' + n;
+			cap.textContent = links[ idx ].getAttribute( 'data-credit' ) || '';
+			$$( strip, '.gobotd-lb__thumb' ).forEach( function ( b, i ) {
+				b.classList.toggle( 'is-on', i === idx );
+				if ( i === idx ) {
+					b.setAttribute( 'aria-current', 'true' );
+					if ( strip.scrollWidth > strip.clientWidth ) {
+						strip.scrollTo( { left: b.offsetLeft - ( strip.clientWidth - b.offsetWidth ) / 2, behavior: reduce ? 'auto' : 'smooth' } );
+					}
+				} else {
+					b.removeAttribute( 'aria-current' );
+				}
+			} );
+			load( idx );
+			load( idx + 1 );
+			load( idx - 1 );
+		}
+		function go( i ) {
+			if ( busy || i < 0 || i >= n ) {
+				place( 0, true );
+				return;
+			}
+			idx = i;
+			place( 0, true );
+			label();
+		}
+		// The photo grows out of (and back into) its thumbnail.
+		function rectOf( el ) {
+			var r = el.getBoundingClientRect();
+			return { x: r.left, y: r.top, w: r.width, h: r.height };
+		}
+		function target( i ) {
+			var img = slides[ i ], th = links[ i ].querySelector( 'img' );
+			var iw = img.naturalWidth || ( th && th.naturalWidth ) || 4, ih = img.naturalHeight || ( th && th.naturalHeight ) || 3;
+			var box = rectOf( img.parentNode ), cs = getComputedStyle( img.parentNode );
+			var pl = parseFloat( cs.paddingLeft ) || 0, pr = parseFloat( cs.paddingRight ) || 0, pt = parseFloat( cs.paddingTop ) || 0, pb = parseFloat( cs.paddingBottom ) || 0;
+			box = { x: box.x + pl, y: box.y + pt, w: box.w - pl - pr, h: box.h - pt - pb };
+			var k = Math.min( box.w / iw, box.h / ih, 1 / 0 );
+			return { x: box.x + ( box.w - iw * k ) / 2, y: box.y + ( box.h - ih * k ) / 2, w: iw * k, h: ih * k };
+		}
+		function fly( from, to, src, ms, radius ) {
+			var c = document.createElement( 'img' );
+			c.className = 'gobotd-lb__fly';
+			c.src = src;
+			c.alt = '';
+			m.appendChild( c );
+			var kf = [ { left: from.x + 'px', top: from.y + 'px', width: from.w + 'px', height: from.h + 'px', borderRadius: radius[ 0 ] },
+				{ left: to.x + 'px', top: to.y + 'px', width: to.w + 'px', height: to.h + 'px', borderRadius: radius[ 1 ] } ];
+			var anim = c.animate ? c.animate( kf, { duration: ms, easing: EASE, fill: 'forwards' } ) : null;
+			return new Promise( function ( done ) {
+				if ( ! anim ) {
+					done( c );
+					return;
+				}
+				anim.onfinish = function () {
+					done( c );
+				};
+			} );
+		}
+		function visible( el ) {
+			var r = el.getBoundingClientRect();
+			return r.width && r.bottom > 0 && r.top < window.innerHeight && r.right > 0 && r.left < window.innerWidth;
+		}
+		function fade( el, a, b, ms ) {
+			if ( el.animate ) {
+				el.animate( [ { opacity: a }, { opacity: b } ], { duration: ms, easing: 'ease', fill: 'forwards' } );
+			} else {
+				el.style.opacity = b;
+			}
+		}
+		function open() {
+			document.body.appendChild( m );
+			document.documentElement.classList.add( 'gobotd-lb-open' );
+			place( 0, false );
+			label();
+			m.querySelector( '[data-a="close"]' ).focus( { preventScroll: true } );
+			var th = links[ idx ].querySelector( 'img' );
+			if ( reduce || ! th || ! visible( th ) ) {
+				m.classList.add( 'is-in' );
+				return;
+			}
+			busy = true;
+			m.classList.add( 'is-flying' );
+			fade( bg, 0, 1, 450 );
+			var from = rectOf( th );
+			th.style.visibility = 'hidden';
+			fly( from, target( idx ), th.currentSrc || th.src, 520, [ '12px', '14px' ] ).then( function ( c ) {
+				th.style.visibility = '';
+				m.classList.remove( 'is-flying' );
+				m.classList.add( 'is-in' );
+				busy = false;
+				requestAnimationFrame( function () {
+					c.parentNode.removeChild( c );
+				} );
+			} );
+		}
+		function close( fromRect ) {
+			if ( busy ) {
+				return;
+			}
+			busy = true;
+			document.removeEventListener( 'keydown', key );
+			var th = links[ idx ].querySelector( 'img' ), img = slides[ idx ];
+			var finish = function () {
+				document.documentElement.classList.remove( 'gobotd-lb-open' );
+				if ( m.parentNode ) {
+					m.parentNode.removeChild( m );
+				}
+				if ( th ) {
+					th.style.visibility = '';
+				}
+				if ( last && last.focus ) {
+					last.focus( { preventScroll: true } );
+				}
+			};
+			if ( reduce || ! th ) {
+				finish();
+				return;
+			}
+			if ( ! visible( th ) ) {
+				th.scrollIntoView( { block: 'center' } );
+			}
+			var from = fromRect || rectOf( img );
+			m.classList.remove( 'is-in' );
+			m.classList.add( 'is-flying' );
+			img.style.visibility = 'hidden';
+			th.style.visibility = 'hidden';
+			fade( bg, getComputedStyle( bg ).opacity, 0, 380 );
+			fly( from, rectOf( th ), img.currentSrc || img.src, 420, [ '14px', '12px' ] ).then( finish );
+		}
+		var key = function ( ev ) {
+			if ( ev.key === 'Escape' ) {
+				close();
+			} else if ( ev.key === 'ArrowLeft' ) {
+				go( idx - 1 );
+			} else if ( ev.key === 'ArrowRight' ) {
+				go( idx + 1 );
+			} else if ( ev.key === 'Tab' ) {
+				// Keep focus inside the lightbox.
+				var f = $$( m, 'button' ).filter( function ( b ) {
+					return b.offsetParent !== null;
+				} ), first = f[ 0 ], end = f[ f.length - 1 ];
+				if ( ev.shiftKey && document.activeElement === first ) {
+					ev.preventDefault();
+					end.focus();
+				} else if ( ! ev.shiftKey && document.activeElement === end ) {
+					ev.preventDefault();
+					first.focus();
+				}
+			}
+		};
+		m.addEventListener( 'click', function ( ev ) {
+			var b = ev.target.closest && ev.target.closest( '[data-a]' ), act = b && b.getAttribute( 'data-a' );
+			if ( act === 'prev' ) {
+				go( idx - 1 );
+			} else if ( act === 'next' ) {
+				go( idx + 1 );
+			} else if ( act === 'close' ) {
+				close();
+			} else if ( ! moved && ( ev.target === bg || ev.target.classList.contains( 'gobotd-lb__slide' ) ) ) {
+				close();
+			}
+		} );
+		// Drag: sideways to change photo, up or down to dismiss.
+		var sx = 0, sy = 0, axis = '', moved = false, down = false, t0 = 0, W = 1;
+		track.addEventListener( 'pointerdown', function ( ev ) {
+			if ( busy || ( ev.pointerType === 'mouse' && ev.button !== 0 ) ) {
+				return;
+			}
+			down = true;
+			moved = false;
+			axis = '';
+			sx = ev.clientX;
+			sy = ev.clientY;
+			t0 = performance.now();
+			W = track.clientWidth || 1;
+		} );
+		window.addEventListener( 'pointermove', drag );
+		window.addEventListener( 'pointerup', release );
+		window.addEventListener( 'pointercancel', release );
+		function drag( ev ) {
+			if ( ! down ) {
+				return;
+			}
+			var dx = ev.clientX - sx, dy = ev.clientY - sy;
+			if ( ! axis && Math.abs( dx ) + Math.abs( dy ) > 8 ) {
+				axis = Math.abs( dx ) > Math.abs( dy ) ? 'x' : 'y';
+				moved = true;
+				try {
+					track.setPointerCapture( ev.pointerId );
+				} catch ( err ) {}
+			}
+			if ( axis === 'x' ) {
+				// Resist at the ends.
+				var edge = ( idx === 0 && dx > 0 ) || ( idx === n - 1 && dx < 0 );
+				place( edge ? dx * 0.3 : dx, false );
+			} else if ( axis === 'y' ) {
+				var k = Math.min( 1, Math.abs( dy ) / ( window.innerHeight * 0.6 ) );
+				slides[ idx ].parentNode.style.transform = 'translate3d(' + dx * 0.4 + 'px,' + dy + 'px,0) scale(' + ( 1 - k * 0.25 ) + ')';
+				bg.style.opacity = 1 - k * 0.85;
+				m.classList.add( 'is-dragging' );
+			}
+		}
+		function release( ev ) {
+			if ( ! down ) {
+				return;
+			}
+			down = false;
+			var dx = ev.clientX - sx, dy = ev.clientY - sy, v = ( axis === 'x' ? dx : dy ) / Math.max( 1, performance.now() - t0 );
+			if ( axis === 'x' ) {
+				if ( dx < -W * 0.18 || v < -0.5 ) {
+					go( idx + 1 );
+				} else if ( dx > W * 0.18 || v > 0.5 ) {
+					go( idx - 1 );
+				} else {
+					place( 0, true );
+				}
+			} else if ( axis === 'y' ) {
+				m.classList.remove( 'is-dragging' );
+				var img = slides[ idx ];
+				if ( Math.abs( dy ) > 110 || Math.abs( v ) > 0.6 ) {
+					var r = rectOf( img );
+					img.parentNode.style.transform = '';
+					close( r );
+				} else {
+					img.parentNode.style.transition = reduce ? 'none' : 'transform .45s ' + EASE;
+					img.parentNode.style.transform = '';
+					bg.style.transition = 'opacity .35s ease';
+					bg.style.opacity = '';
+					setTimeout( function () {
+						img.parentNode.style.transition = '';
+						bg.style.transition = '';
+					}, 460 );
+				}
+			}
+			setTimeout( function () {
+				moved = false;
+			}, 0 );
+		}
+		var cleanup = new MutationObserver( function () {
+			if ( ! m.isConnected ) {
+				window.removeEventListener( 'pointermove', drag );
+				window.removeEventListener( 'pointerup', release );
+				window.removeEventListener( 'pointercancel', release );
+				cleanup.disconnect();
+			}
+		} );
+		cleanup.observe( document.body, { childList: true } );
+		document.addEventListener( 'keydown', key );
+		open();
 	}
 
 	// Phones: swipe a date left to open its tickets. The buttons stay, so this is only a shortcut.
