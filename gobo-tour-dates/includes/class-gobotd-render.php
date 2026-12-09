@@ -531,6 +531,13 @@ class GOBOTD_Render {
 			'age'     => $s['age'] ? $s['age'] : 'all',
 			'price'   => '' === (string) $s['price_from'] ? '' : (string) (float) $s['price_from'],
 		);
+		/**
+		 * Data attributes on a tour list row (add-ons can add their own).
+		 *
+		 * @param array $attr Attributes, without the data- prefix.
+		 * @param array $s    Show.
+		 */
+		$attr = (array) apply_filters( 'gobotd_row_attr', $attr, $s );
 		$data = '';
 		foreach ( $attr as $k => $v ) {
 			$data .= ' data-' . $k . '="' . esc_attr( $v ) . '"';
@@ -780,6 +787,15 @@ class GOBOTD_Render {
 				<p class="gobotd-times"><?php echo esc_html( trim( $times, ' ·' ) ); ?></p><?php endif; ?>
 			<?php echo self::day_strip( $s, 'gobotd-days--big' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
 
+			<?php
+			/**
+			 * Sections at the top of a show page, under its heading (used by add-ons).
+			 *
+			 * @param string $html Extra HTML.
+			 * @param array  $s    Show.
+			 */
+			echo apply_filters( 'gobotd_single_top', '', $s ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- add-ons escape their own output.
+			?>
 			<?php if ( ! $s['past'] ) : ?>
 				<div class="gobotd-acts gobotd-acts--big"><?php echo self::badge( $s ) . self::cta( $s, true ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></div>
 				<?php if ( $s['onsale'] && ( 'soon' === $s['status'] || 'pre' === $s['status'] ) ) : ?>
