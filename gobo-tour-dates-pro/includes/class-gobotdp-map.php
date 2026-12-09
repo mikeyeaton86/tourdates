@@ -49,6 +49,8 @@ class GOBOTDP_Map {
 			array(
 				'map'      => 1,
 				'map_area' => 'world',
+				'map_rows' => 1,
+				'map_unit' => 'km',
 			)
 		);
 	}
@@ -136,6 +138,22 @@ class GOBOTDP_Map {
 			'south-america' => array( 'SA' ),
 			'oceania'       => array( 'OC' ),
 		);
+	}
+
+	/**
+	 * The display name of an area ("Canada", "Europe"), or empty for the world.
+	 *
+	 * @param string $area Area id.
+	 * @return string
+	 */
+	public static function area_name( $area ) {
+		$area = self::clean_area( $area );
+		foreach ( array_merge( self::areas()['continents'], self::areas()['countries'] ) as $c ) {
+			if ( $c[0] === $area ) {
+				return 'GB' === $area ? __( 'the UK', 'gobo-tour-dates-pro' ) : ( 'US' === $area ? __( 'the USA', 'gobo-tour-dates-pro' ) : $c[1] );
+			}
+		}
+		return '';
 	}
 
 	/**
@@ -470,8 +488,17 @@ class GOBOTDP_Map {
 			'country'   => __( 'Country', 'gobo-tour-dates-pro' ),
 			'countries' => __( 'Countries', 'gobo-tour-dates-pro' ),
 			'next'      => __( 'Next show', 'gobo-tour-dates-pro' ),
+			'showMap'   => __( 'Map', 'gobo-tour-dates-pro' ),
+			/* translators: %s: country or continent */
+			'datesIn'   => __( 'Dates in %s', 'gobo-tour-dates-pro' ),
+			/* translators: %s: country or continent */
+			'dateIn'    => __( 'Date in %s', 'gobo-tour-dates-pro' ),
+			'city'      => __( 'City', 'gobo-tour-dates-pro' ),
+			'cities'    => __( 'Cities', 'gobo-tour-dates-pro' ),
+			'km'        => __( 'km travelled', 'gobo-tour-dates-pro' ),
+			'mi'        => __( 'miles travelled', 'gobo-tour-dates-pro' ),
 		);
-		return '<div class="gobotd gobotdp-map ' . esc_attr( $classes ) . '" data-gobotdp-map data-area="' . esc_attr( self::clean_area( $area ) ) . '" data-continents="' . esc_attr( wp_json_encode( self::continent_codes() ) ) . '" data-world="' . esc_url( self::area_url( $area ) ) . '" data-pins="' . esc_attr( wp_json_encode( $pins ) ) . '" data-labels="' . esc_attr( wp_json_encode( $labels ) ) . '" role="region" aria-label="' . esc_attr( $labels['map'] ) . '"><div class="gobotdp-map__stage" data-stage></div></div>';
+		return '<div class="gobotd gobotdp-map ' . esc_attr( $classes ) . '" data-gobotdp-map' . ( self::settings()['map_rows'] ? ' data-rowmap' : '' ) . ' data-regions="' . esc_url( GOBOTDP_URL . 'assets/data/regions/' ) . '%s.json?v=' . esc_attr( GOBOTDP_VERSION ) . '" data-area="' . esc_attr( self::clean_area( $area ) ) . '" data-area-name="' . esc_attr( self::area_name( $area ) ) . '" data-unit="' . esc_attr( self::settings()['map_unit'] ) . '" data-continents="' . esc_attr( wp_json_encode( self::continent_codes() ) ) . '" data-world="' . esc_url( self::area_url( $area ) ) . '" data-pins="' . esc_attr( wp_json_encode( $pins ) ) . '" data-labels="' . esc_attr( wp_json_encode( $labels ) ) . '" role="region" aria-label="' . esc_attr( $labels['map'] ) . '"><div class="gobotdp-map__stage" data-stage></div></div>';
 	}
 
 	/**
@@ -537,6 +564,8 @@ class GOBOTDP_Map {
 		$all             = get_option( self::OPTION, array() );
 		$all             = is_array( $all ) ? $all : array();
 		$all['map']      = empty( $_POST['map'] ) ? 0 : 1;
+		$all['map_rows'] = empty( $_POST['map_rows'] ) ? 0 : 1;
+		$all['map_unit'] = isset( $_POST['map_unit'] ) && 'mi' === $_POST['map_unit'] ? 'mi' : 'km';
 		$all['map_area'] = self::clean_area( isset( $_POST['map_area'] ) ? sanitize_text_field( wp_unslash( $_POST['map_area'] ) ) : 'world' );
 		update_option( self::OPTION, $all );
 		wp_safe_redirect( admin_url( 'edit.php?post_type=' . GOBOTD_Post_Types::SHOW . '&page=gobotdp-map&saved=1' ) );
@@ -581,7 +610,9 @@ class GOBOTDP_Map {
 				<input type="hidden" name="action" value="gobotdp_map_save">
 				<?php wp_nonce_field( 'gobotdp_map_save' ); ?>
 				<table class="form-table" role="presentation">
-					<tr><th><?php esc_html_e( 'Show the map', 'gobo-tour-dates-pro' ); ?></th><td><label><input type="checkbox" name="map" value="1" <?php checked( $set['map'] ); ?>> <?php esc_html_e( 'Above upcoming tour lists', 'gobo-tour-dates-pro' ); ?></label></td></tr>
+					<tr><th><?php esc_html_e( 'Show the map', 'gobo-tour-dates-pro' ); ?></th><td><label><input type="checkbox" name="map" value="1" <?php checked( $set['map'] ); ?>> <?php esc_html_e( 'Above upcoming tour lists', 'gobo-tour-dates-pro' ); ?></label><br>
+						<label><input type="checkbox" name="map_rows" value="1" <?php checked( $set['map_rows'] ); ?>> <?php esc_html_e( 'Fans can open a date in the list to see its own map underneath', 'gobo-tour-dates-pro' ); ?></label>
+						<p class="description"><?php esc_html_e( 'On computers, pointing at a date in the list also turns the map to it.', 'gobo-tour-dates-pro' ); ?></p></td></tr>
 					<tr><th><label for="gobotdp-area"><?php esc_html_e( 'Map area', 'gobo-tour-dates-pro' ); ?></label></th><td>
 						<select id="gobotdp-area" name="map_area" data-gobotdp-areas data-labels="<?php echo esc_attr( wp_json_encode( $picker ) ); ?>" data-urls="<?php echo esc_attr( wp_json_encode( $urls ) ); ?>">
 							<?php foreach ( self::area_options() as $group => $items ) : ?>
@@ -594,6 +625,7 @@ class GOBOTDP_Map {
 						</select>
 						<p class="description"><?php esc_html_e( 'The world shows as a 3D globe. A continent or a single country shows on its own, tilted in 3D, with nothing else around it. You can set a different area on one list with [gobo_tour_dates map_area="GB"] or map_area="europe", or in the block settings.', 'gobo-tour-dates-pro' ); ?></p>
 					</td></tr>
+					<tr><th><?php esc_html_e( 'Distance', 'gobo-tour-dates-pro' ); ?></th><td><label><input type="radio" name="map_unit" value="km" <?php checked( 'km', $set['map_unit'] ); ?>> <?php esc_html_e( 'Kilometres', 'gobo-tour-dates-pro' ); ?></label> &nbsp; <label><input type="radio" name="map_unit" value="mi" <?php checked( 'mi', $set['map_unit'] ); ?>> <?php esc_html_e( 'Miles', 'gobo-tour-dates-pro' ); ?></label><p class="description"><?php esc_html_e( 'The map shows how far the tour travels between the dates on it.', 'gobo-tour-dates-pro' ); ?></p></td></tr>
 				</table>
 				<?php submit_button(); ?>
 			</form>

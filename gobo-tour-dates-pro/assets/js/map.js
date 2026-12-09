@@ -54,7 +54,9 @@
 		var pins = JSON.parse( box.getAttribute( 'data-pins' ) || '[]' );
 		var L = JSON.parse( box.getAttribute( 'data-labels' ) || '{}' );
 		var stage = box.querySelector( '[data-stage]' );
-		var list = box.parentNode.querySelector( '.gobotd-list' ) || document.querySelector( '.gobotd-list' );
+		// A small map inside an opened list row shows just that one show.
+		var mini = box.hasAttribute( 'data-mini' );
+		var list = mini ? null : ( box.parentNode.querySelector( '.gobotd-list' ) || document.querySelector( '.gobotd-list' ) );
 		var canvas = document.createElement( 'canvas' );
 		canvas.className = 'gobotdp-map__canvas';
 		canvas.setAttribute( 'aria-hidden', 'true' );
@@ -64,7 +66,7 @@
 		// The numbers, in the empty space beside the globe.
 		var meta = document.createElement( 'div' );
 		meta.className = 'gobotdp-map__meta';
-		meta.innerHTML = '<div class="gobotdp-map__stats"><div class="gobotdp-map__stat"><b data-shows>0</b><span data-shows-l></span></div><div class="gobotdp-map__stat" data-cbox><b data-countries>0</b><span data-countries-l></span></div></div>' +
+		meta.innerHTML = '<div class="gobotdp-map__stats"><div class="gobotdp-map__stat"><b data-shows>0</b><span data-shows-l></span></div><div class="gobotdp-map__stat" data-cbox><b data-countries>0</b><span data-countries-l></span></div><div class="gobotdp-map__stat" data-kbox><b data-km>0</b><span data-km-l></span></div></div>' +
 			'<button type="button" class="gobotdp-map__next" data-next><span data-next-l></span><b data-next-v></b><em data-next-w></em></button>';
 		box.appendChild( meta );
 		meta.querySelector( '[data-next-l]' ).textContent = L.next;
@@ -150,7 +152,11 @@
 			canvas.style.height = H + 'px';
 			narrow = W < 640;
 			box.classList.toggle( 'is-narrow', narrow );
-			if ( narrow ) {
+			if ( mini ) {
+				cx = W / 2;
+				cy = H * 0.55;
+				R0 = region ? Math.min( W * 0.4, H * 0.4 ) : Math.min( W * 0.34, H * 0.4 );
+			} else if ( narrow ) {
 				cx = W / 2;
 				cy = H * 0.62;
 				R0 = region ? Math.min( W * 0.46, H * 0.36 ) : Math.min( W * 0.36, H * 0.3 );
@@ -247,7 +253,11 @@
 			} );
 			route();
 			light();
+			stats();
 			box.classList.add( 'is-loaded' );
+			if ( mini ) {
+				picked = pins[ 0 ] || null;
+			}
 			entrance();
 		}
 		// Land near a show glows faintly in the accent colour.
@@ -272,7 +282,7 @@
 		}
 
 		// The route joins the visible shows (not festivals) in date order.
-		var stops = [], arcs = [], prog = 0;
+		var stops = [], arcs = [], prog = 0, routeKm = 0;
 		function route() {
 			stops = pins.filter( function ( p ) {
 				return p.on && p.inArea && ! p.fest;
@@ -280,9 +290,11 @@
 				return a.iso < b.iso ? -1 : 1;
 			} );
 			arcs = [];
+			routeKm = 0;
 			for ( var i = 1; i < stops.length; i++ ) {
 				var a = stops[ i - 1 ].v, b = stops[ i ].v, w = Math.acos( clamp( dot( a, b ), -1, 1 ) );
-				var hgt = 0.01 + 0.2 * w, n = Math.max( 8, Math.round( 10 + w * 40 ) ), pts = [];
+				routeKm += w * 6371;
+				var hgt = 0.01 + 0.2 * Math.min( w, 0.7 ), n = Math.max( 8, Math.round( 10 + w * 40 ) ), pts = [];
 				for ( var j = 0; j <= n; j++ ) {
 					var t = j / n;
 					pts.push( [ slerp( a, b, t ), hgt * Math.sin( Math.PI * t ) ] );
@@ -480,7 +492,7 @@
 				var pts = arcs[ i ], last = Math.min( 1, upto - i ) * ( pts.length - 1 ), pen = false;
 				for ( var j = 0; j <= Math.ceil( last ); j++ ) {
 					var q = j > last ? along( i + last / ( pts.length - 1 ) ) : pts[ j ], pt = proj( q[ 0 ], q[ 1 ] );
-					if ( ! pt.vis ) {
+					if ( region ? ! pt.vis : proj( q[ 0 ], 0 ).z < 0.02 ) {
 						pen = false;
 						continue;
 					}
@@ -642,6 +654,17 @@
 		}
 		// Point the globe at the middle of the visible dates, zoomed so they all fit.
 		function fit( ms ) {
+			if ( mini && pins[ 0 ] ) {
+				// Close in on the venue: its country around it, or the globe turned to face it.
+				var mk = 1.5;
+				if ( region ) {
+					mk = 2.6 * 0.95 / Math.sin( clamp( region.f, 0.2, 80 ) * D2R );
+					kMin = mk * 0.3;
+					kMax = mk * 4;
+				}
+				flyTo( pins[ 0 ].lat * D2R - tiltOff(), pins[ 0 ].lng * D2R, mk, ms );
+				return;
+			}
 			if ( region ) {
 				var rk = 0.95 / Math.sin( clamp( region.f, 0.2, 80 ) * D2R );
 				kMin = rk * 0.6;
@@ -677,46 +700,60 @@
 		function nextShow() {
 			var n = null;
 			pins.forEach( function ( p ) {
-				if ( p.on && ( ! n || p.iso < n.iso ) ) {
+				if ( p.on && p.inArea && ( ! n || p.iso < n.iso ) ) {
 					n = p;
 				}
 			} );
 			return n;
 		}
-		var counts = { shows: 0, countries: 0 };
+		var counts = { shows: 0, countries: 0, km: 0 };
+		var big = window.Intl && Intl.NumberFormat ? new Intl.NumberFormat( document.documentElement.lang || undefined, { notation: 'compact', maximumFractionDigits: 1 } ) : null;
+		var big0 = big ? new Intl.NumberFormat( document.documentElement.lang || undefined, { notation: 'compact', maximumFractionDigits: 0 } ) : null;
+		function fmt( key, v ) {
+			v = Math.round( v );
+			return 'km' === key && big && v >= 100000 ? big0.format( v ) : 'km' === key && big && v >= 10000 ? big.format( v ) : ( 'km' === key && v >= 1000 ? v.toLocaleString() : String( v ) );
+		}
 		function count( key, to ) {
 			var el = meta.querySelector( '[data-' + key + ']' ), from = counts[ key ], ts = performance.now();
 			counts[ key ] = to;
 			if ( reduce || from === to ) {
-				el.textContent = to;
+				el.textContent = fmt( key, to );
 				return;
 			}
 			( function step( now ) {
 				var k = ease( clamp( ( now - ts ) / 900, 0, 1 ) );
-				el.textContent = Math.round( from + ( to - from ) * k );
+				el.textContent = fmt( key, from + ( to - from ) * k );
 				if ( k < 1 ) {
 					requestAnimationFrame( step );
 				}
 			} )( ts );
 		}
+		// The numbers describe the map on show: the world, one continent or one country.
 		function stats() {
 			var on = pins.filter( function ( p ) {
-				return p.on;
-			} ), seen = {}, nc = 0, has = false;
+				return p.on && p.inArea;
+			} ), seen = {}, nc = 0, has = false, one = region && /^[A-Z]{2}$/.test( box.getAttribute( 'data-area' ) || '' );
 			on.forEach( function ( p ) {
-				if ( p.country ) {
+				// On a country map count its cities; otherwise count countries.
+				var key = one ? ( p.city || '' ).toLowerCase() : ( p.country || '' ).toLowerCase();
+				if ( key ) {
 					has = true;
-					if ( ! seen[ p.country.toLowerCase() ] ) {
-						seen[ p.country.toLowerCase() ] = 1;
+					if ( ! seen[ key ] ) {
+						seen[ key ] = 1;
 						nc++;
 					}
 				}
 			} );
+			var name = box.getAttribute( 'data-area-name' ) || '';
 			count( 'shows', on.length );
 			count( 'countries', nc );
-			meta.querySelector( '[data-shows-l]' ).textContent = 1 === on.length ? L.show : L.shows;
-			meta.querySelector( '[data-countries-l]' ).textContent = 1 === nc ? L.country : L.countries;
+			meta.querySelector( '[data-shows-l]' ).textContent = region && name && L.datesIn ? ( 1 === on.length ? L.dateIn : L.datesIn ).replace( '%s', name ) : ( 1 === on.length ? L.show : L.shows );
+			meta.querySelector( '[data-countries-l]' ).textContent = one ? ( 1 === nc ? L.city : L.cities ) : ( 1 === nc ? L.country : L.countries );
 			meta.querySelector( '[data-cbox]' ).hidden = ! has;
+			var mi = 'mi' === box.getAttribute( 'data-unit' );
+			count( 'km', routeKm * ( mi ? 0.621371 : 1 ) );
+			meta.querySelector( '[data-km-l]' ).textContent = ( mi ? L.mi : L.km ) || '';
+			meta.querySelector( '[data-kbox]' ).hidden = routeKm < 1;
 			var n = nextShow(), nb = meta.querySelector( '[data-next]' );
 			nb.hidden = ! n;
 			if ( n ) {
@@ -804,6 +841,124 @@
 				clearTimeout( sync.t );
 				sync.t = setTimeout( sync, 30 );
 			} ).observe( list, { subtree: true, attributes: true, attributeFilter: [ 'hidden' ] } );
+		}
+
+		var hoverRow = null, hoverT = null, backT = null;
+		if ( list && window.matchMedia && window.matchMedia( '(hover: hover) and (pointer: fine)' ).matches ) {
+			list.addEventListener( 'mouseover', function ( e ) {
+				var row = e.target.closest && e.target.closest( '.gobotd-row' );
+				if ( ! row || row === hoverRow ) {
+					return;
+				}
+				hoverRow = row;
+				clearTimeout( hoverT );
+				clearTimeout( backT );
+				hoverT = setTimeout( function () {
+					var id = Number( row.getAttribute( 'data-id' ) ), p = pins.filter( function ( q ) {
+						return q.id === id && q.on && q.inArea;
+					} )[ 0 ];
+					if ( ! p || playing ) {
+						return;
+					}
+					card.hidden = true;
+					pick( p, true, ! region );
+					if ( region ) {
+						request();
+					}
+				}, 120 );
+			} );
+			list.addEventListener( 'mouseleave', function () {
+				hoverRow = null;
+				clearTimeout( hoverT );
+				clearTimeout( backT );
+				backT = setTimeout( function () {
+					if ( playing || ! picked || ! card.hidden ) {
+						return;
+					}
+					closeCard();
+					fit( 900 );
+				}, 900 );
+			} );
+		}
+
+		// Open a date in the list to see its own small map underneath (artist can switch this off).
+		var regionsUrl = box.getAttribute( 'data-regions' ) || '';
+		if ( list && box.hasAttribute( 'data-rowmap' ) ) {
+			var openRow = null;
+			pins.forEach( function ( p ) {
+				var row = rowOf( p ), meta = row && row.querySelector( '.gobotd-meta' );
+				if ( ! meta || row.querySelector( '.gobotdp-rowmap-btn' ) ) {
+					return;
+				}
+				var b = document.createElement( 'button' );
+				b.type = 'button';
+				b.className = 'gobotdp-rowmap-btn';
+				b.setAttribute( 'aria-expanded', 'false' );
+				b.innerHTML = '<svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><path d="M8 14.5s4.5-4.2 4.5-8a4.5 4.5 0 0 0-9 0c0 3.8 4.5 8 4.5 8z" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="8" cy="6.5" r="1.6" fill="currentColor"/></svg><span></span>';
+				b.querySelector( 'span' ).textContent = L.showMap || 'Map';
+				meta.appendChild( b );
+				row.classList.add( 'has-rowmap' );
+				b.addEventListener( 'click', function ( e ) {
+					e.stopPropagation();
+					toggleRow( row, p );
+				} );
+				row.addEventListener( 'click', function ( e ) {
+					if ( e.target.closest( 'a, button, input, select, label, .gobotdp-rowmap' ) ) {
+						return;
+					}
+					toggleRow( row, p );
+				} );
+			} );
+			var toggleRow = function ( row, p ) {
+				var was = openRow === row;
+				if ( openRow ) {
+					var old = openRow, box2 = old.querySelector( '.gobotdp-rowmap' ), btn2 = old.querySelector( '.gobotdp-rowmap-btn' );
+					old.classList.remove( 'is-open' );
+					if ( btn2 ) {
+						btn2.setAttribute( 'aria-expanded', 'false' );
+					}
+					if ( box2 ) {
+						box2.classList.remove( 'is-in' );
+						setTimeout( function () {
+							if ( box2.parentNode ) {
+								box2.parentNode.removeChild( box2 );
+							}
+						}, reduce ? 0 : 350 );
+					}
+					openRow = null;
+				}
+				if ( was ) {
+					return;
+				}
+				var cc = p.cc && p.cc[ 0 ], url = cc && regionsUrl ? regionsUrl.replace( '%s', cc ) : box.getAttribute( 'data-world' );
+				var wrap = document.createElement( 'div' );
+				wrap.className = 'gobotdp-rowmap';
+				var m = document.createElement( 'div' );
+				m.className = box.className.replace( /\bis-[a-z-]+/g, '' ) + ' gobotdp-map--mini';
+				m.setAttribute( 'data-gobotdp-map', '' );
+				m.setAttribute( 'data-mini', '' );
+				m.setAttribute( 'data-world', url );
+				m.setAttribute( 'data-area', cc && regionsUrl ? cc : 'world' );
+				m.setAttribute( 'data-pins', JSON.stringify( [ { id: p.id, lat: p.lat, lng: p.lng, city: p.city, venue: p.venue, date: p.date, iso: p.iso, status: p.status, fest: p.fest, country: p.country, cc: p.cc, url: p.url } ] ) );
+				m.setAttribute( 'data-labels', box.getAttribute( 'data-labels' ) );
+				m.setAttribute( 'role', 'img' );
+				m.setAttribute( 'aria-label', p.venue + ', ' + p.city );
+				m.innerHTML = '<div class="gobotdp-map__stage" data-stage></div>';
+				var inner = document.createElement( 'div' );
+				inner.className = 'gobotdp-rowmap__in';
+				inner.appendChild( m );
+				wrap.appendChild( inner );
+				row.appendChild( wrap );
+				row.classList.add( 'is-open' );
+				var btn = row.querySelector( '.gobotdp-rowmap-btn' );
+				if ( btn ) {
+					btn.setAttribute( 'aria-expanded', 'true' );
+				}
+				openRow = row;
+				boot();
+				wrap.getBoundingClientRect();
+				wrap.classList.add( 'is-in' );
+			};
 		}
 
 		// Picking a pin: a small card, and the row lights up in the list.
