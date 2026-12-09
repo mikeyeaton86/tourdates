@@ -1,0 +1,61 @@
+/* Gobo Pro tour map. Every colour comes from the Gobo design settings. */
+.gobotdp-map, .gobotd.gobotdp-map { position: relative; margin: 0 0 18px; padding: 0; border-radius: var(--gobotd-radius, 20px); overflow: hidden; background: color-mix(in srgb, var(--gobotd-bg) 88%, var(--gobotd-text)); color: var(--gobotd-text); font-family: var(--gobotd-font-body); isolation: isolate; }
+.gobotdp-map__stage { position: relative; aspect-ratio: 16 / 8; min-height: 260px; touch-action: none; cursor: grab; user-select: none; -webkit-user-select: none; }
+.gobotdp-map__stage.is-dragging { cursor: grabbing; }
+@media (max-width: 700px) { .gobotdp-map__stage { aspect-ratio: 4 / 3.4; } }
+.gobotdp-map__svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.gobotdp-map__land { opacity: 0; transition: opacity .8s ease; }
+.gobotdp-map.is-loaded .gobotdp-map__land { opacity: 1; }
+.gobotdp-map__shape { fill: var(--gobotd-surface); }
+.gobotdp-map__borders { stroke: var(--gobotd-line); stroke-width: .8; }
+.gobotdp-map__route { stroke-width: 2.5; stroke-linecap: round; opacity: .95; }
+.gobotdp-g1 { stop-color: var(--gobotd-grad1); } .gobotdp-g2 { stop-color: var(--gobotd-grad2); } .gobotdp-g3 { stop-color: var(--gobotd-grad3); } .gobotdp-g4 { stop-color: var(--gobotd-grad4); }
+.gobotdp-map__runner { fill: var(--gobotd-text); stroke: var(--gobotd-bg); stroke-width: 0; filter: drop-shadow(0 0 6px var(--gobotd-accent)); }
+
+/* Pins: status-coloured dots, festivals as rounded squares, no numbers */
+.gobotdp-pin { cursor: pointer; outline: none; --pc: var(--gobotd-st-on); }
+.gobotdp-pin.is-pre { --pc: var(--gobotd-st-pre); }
+.gobotdp-pin.is-soon { --pc: var(--gobotd-st-soon); }
+.gobotdp-pin.is-near { --pc: var(--gobotd-st-near); }
+.gobotdp-pin.is-out, .gobotdp-pin.is-cancelled { --pc: var(--gobotd-st-out); }
+.gobotdp-pin.is-fest { --pc: var(--gobotd-fest); }
+.gobotdp-pin__dot { fill: var(--pc); stroke: var(--gobotd-bg); stroke-width: 2.5; transition: transform .25s cubic-bezier(.2,1.4,.4,1); }
+.gobotdp-pin__halo { fill: var(--pc); opacity: 0; transform-box: fill-box; transform-origin: center; }
+.gobotdp-pin:hover .gobotdp-pin__dot, .gobotdp-pin:focus-visible .gobotdp-pin__dot, .gobotdp-pin.is-picked .gobotdp-pin__dot { transform: scale(1.35); }
+.gobotdp-pin.is-picked .gobotdp-pin__halo { animation: gobotdp-pulse 1.4s ease-out infinite; }
+.gobotdp-pin:focus-visible .gobotdp-pin__halo { opacity: .35; }
+@keyframes gobotdp-pulse { from { opacity: .45; transform: scale(.6); } to { opacity: 0; transform: scale(2.2); } }
+.gobotdp-pin__label { font: 600 12px/1 var(--gobotd-font-body); fill: var(--gobotd-text); paint-order: stroke; stroke: color-mix(in srgb, var(--gobotd-bg) 88%, var(--gobotd-text)); stroke-width: 4px; stroke-linejoin: round; pointer-events: none; transition: opacity .25s; }
+.gobotdp-pin__date { fill: var(--gobotd-muted); font-weight: 500; }
+.gobotdp-map.is-loaded .gobotdp-pin { animation: gobotdp-drop .6s cubic-bezier(.2,1.4,.4,1) backwards; }
+@keyframes gobotdp-drop { from { opacity: 0; } }
+
+/* Controls */
+.gobotdp-map__ui { position: absolute; left: 12px; right: 12px; bottom: 12px; display: flex; justify-content: space-between; align-items: flex-end; pointer-events: none; }
+.gobotdp-map__ui button { pointer-events: auto; font: 700 14px/1 var(--gobotd-font-btn); color: var(--gobotd-text); background: color-mix(in srgb, var(--gobotd-bg) 82%, transparent); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); border: 1px solid var(--gobotd-line); cursor: pointer; transition: transform .2s cubic-bezier(.2,1.4,.4,1), background .2s; }
+.gobotdp-map__ui button:hover { transform: translateY(-1px); background: var(--gobotd-bg); }
+.gobotdp-map__ui button:active { transform: scale(.95); }
+.gobotdp-map__play { display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 16px 0 12px; border-radius: var(--gobotd-btn-radius, 999px); }
+.gobotdp-map__playicon { width: 18px; height: 18px; border-radius: 50%; background: var(--gobotd-grad); position: relative; }
+.gobotdp-map__playicon::after { content: ""; position: absolute; left: 7px; top: 5px; border-left: 6px solid var(--gobotd-bg); border-top: 4px solid transparent; border-bottom: 4px solid transparent; }
+.gobotdp-map.is-playing .gobotdp-map__playicon::after { left: 6px; top: 6px; border: 0; width: 6px; height: 6px; background: var(--gobotd-bg); }
+.gobotdp-map__zoom { display: flex; flex-direction: column; border-radius: 12px; overflow: hidden; pointer-events: auto; }
+.gobotdp-map__zoom button { width: 38px; height: 36px; display: grid; place-items: center; border-radius: 0; font-size: 18px; }
+.gobotdp-map__zoom button + button { border-top: 0; }
+.gobotdp-map__zoom button:first-child { border-radius: 12px 12px 0 0; }
+.gobotdp-map__zoom button:last-child { border-radius: 0 0 12px 12px; }
+.gobotdp-map__hint { position: absolute; left: 50%; top: 14px; transform: translate(-50%, -6px); padding: 7px 12px; border-radius: 999px; background: var(--gobotd-text); color: var(--gobotd-bg); font-size: 13px; font-weight: 600; opacity: 0; pointer-events: none; transition: opacity .25s, transform .25s; white-space: nowrap; }
+.gobotdp-map.is-hinting .gobotdp-map__hint { opacity: .92; transform: translate(-50%, 0); }
+.gobotdp-map__card[hidden] { display: none; }
+.gobotdp-map__card { position: absolute; top: 12px; left: 12px; display: grid; gap: 4px; max-width: min(260px, calc(100% - 24px)); padding: 12px 14px; border-radius: 14px; background: var(--gobotd-bg); border: 1px solid var(--gobotd-line); box-shadow: 0 12px 30px rgba(0,0,0,.25); animation: gobotdp-card .35s cubic-bezier(.2,1.3,.4,1); }
+.gobotdp-map__card b { font: var(--gobotd-head-weight) 16px/1.2 var(--gobotd-font-head); letter-spacing: var(--gobotd-tracking); }
+.gobotdp-map__card span { font-size: 13px; color: var(--gobotd-muted); margin-bottom: 6px; }
+.gobotdp-map__card .gobotd-btn { justify-self: start; min-width: 0; height: 36px; padding: 0 14px; }
+@keyframes gobotdp-card { from { opacity: 0; transform: translateY(-6px) scale(.97); } }
+
+/* The list row for the picked pin */
+.gobotd-row.is-mapped { background: color-mix(in srgb, var(--gobotd-accent) 12%, transparent); box-shadow: inset 3px 0 0 var(--gobotd-accent); }
+
+@media (prefers-reduced-motion: reduce) {
+	.gobotdp-map *, .gobotdp-map__card { animation: none !important; transition: none !important; }
+}
