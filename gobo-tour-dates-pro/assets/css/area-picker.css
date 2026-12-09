@@ -1,0 +1,45 @@
+/* Gobo Pro map area picker */
+.gobotdp-ap { position: relative; display: inline-block; width: min(380px, 100%); font: 500 14px/1.3 -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", system-ui, sans-serif; color: #12131a; --ap-accent: var(--wp-admin-theme-color, #4f46e5); }
+.gobotdp-ap__btn { width: 100%; display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 8px 14px 8px 10px; border-radius: 14px; border: 1px solid rgba(18, 19, 26, .14); background: #fff; color: inherit; font: inherit; text-align: left; cursor: pointer; box-shadow: 0 1px 2px rgba(18, 19, 26, .05); transition: border-color .15s, box-shadow .15s, transform .15s; }
+.gobotdp-ap__btn:hover { border-color: rgba(18, 19, 26, .28); }
+.gobotdp-ap__btn:focus-visible, .gobotdp-ap.is-open .gobotdp-ap__btn { outline: none; border-color: var(--ap-accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--ap-accent) 22%, transparent); }
+.gobotdp-ap__btn .gobotdp-ap__flag { width: 34px; height: 34px; border-radius: 10px; background: #f3f3f7; display: grid; place-items: center; font-size: 20px; flex: none; }
+.gobotdp-ap__txt { display: grid; gap: 1px; flex: 1; min-width: 0; }
+.gobotdp-ap__txt b { font-weight: 650; font-size: 15px; letter-spacing: -.01em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.gobotdp-ap__txt small { font-size: 12px; color: #6b6d7a; }
+.gobotdp-ap__chev { color: #6b6d7a; transition: transform .2s; flex: none; }
+.gobotdp-ap.is-open .gobotdp-ap__chev { transform: rotate(180deg); }
+.gobotdp-ap__pop[hidden] { display: none; }
+.gobotdp-ap__pop { position: absolute; z-index: 100000; top: calc(100% + 8px); left: 0; width: max(100%, 360px); max-width: calc(100vw - 24px); border-radius: 18px; background: #fff; border: 1px solid rgba(18, 19, 26, .1); box-shadow: 0 24px 60px rgba(18, 19, 26, .18), 0 2px 8px rgba(18, 19, 26, .06); overflow: hidden; animation: gobotdp-ap-in .18s cubic-bezier(.2, 1, .3, 1); }
+@keyframes gobotdp-ap-in { from { opacity: 0; transform: translateY(-6px) scale(.98); } }
+.gobotdp-ap__head { display: flex; align-items: center; gap: 8px; padding: 10px 10px 10px 16px; border-bottom: 1px solid rgba(18, 19, 26, .08); color: #6b6d7a; }
+.gobotdp-ap__head input { flex: 1; min-width: 0; height: 36px; border: 0 !important; outline: 0; box-shadow: none !important; background: transparent; font: inherit; font-size: 15px; color: #12131a; padding: 0; }
+.gobotdp-ap__head input::-webkit-search-cancel-button { display: none; }
+.gobotdp-ap__x { width: 32px; height: 32px; border-radius: 50%; border: 0; background: #f3f3f7; color: #12131a; font-size: 18px; line-height: 1; cursor: pointer; flex: none; }
+.gobotdp-ap__body { max-height: min(420px, 60vh); overflow-y: auto; overscroll-behavior: contain; padding: 12px 8px 8px; }
+.gobotdp-ap__chips { display: flex; flex-wrap: wrap; gap: 6px; padding: 0 6px 10px; }
+.gobotdp-ap__chip { display: inline-flex; align-items: center; gap: 6px; height: 34px; padding: 0 12px 0 9px; border-radius: 999px; border: 1px solid rgba(18, 19, 26, .12); background: #fff; color: inherit; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; transition: background .12s, border-color .12s; }
+.gobotdp-ap__chip[hidden], .gobotdp-ap__opt[hidden], .gobotdp-ap__lbl[hidden], .gobotdp-ap__none[hidden] { display: none !important; }
+.gobotdp-ap__chip .gobotdp-ap__flag { font-size: 15px; }
+.gobotdp-ap__chip.is-active { border-color: rgba(18, 19, 26, .3); background: #f6f6f9; }
+.gobotdp-ap__chip.is-on { background: #12131a; border-color: #12131a; color: #fff; }
+.gobotdp-ap__lbl { margin: 4px 10px 6px; font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: #8a8c98; }
+.gobotdp-ap__list { list-style: none; margin: 0; padding: 0; }
+.gobotdp-ap__list .gobotdp-ap__opt { display: flex; align-items: center; gap: 12px; min-height: 42px; padding: 0 10px; border-radius: 10px; cursor: pointer; }
+.gobotdp-ap__list .gobotdp-ap__flag { font-size: 20px; width: 26px; text-align: center; flex: none; }
+.gobotdp-ap__list .is-active { background: #f3f3f7; }
+.gobotdp-ap__list .is-on { font-weight: 650; }
+.gobotdp-ap__list .is-on::after { content: ""; margin-left: auto; width: 6px; height: 11px; border: solid var(--ap-accent); border-width: 0 2px 2px 0; transform: rotate(45deg) translate(-2px, -2px); }
+.gobotdp-ap__none { margin: 16px 10px; color: #6b6d7a; text-align: center; }
+
+/* Phones: the list opens as a sheet from the bottom of the screen */
+@media (max-width: 600px) {
+	.gobotdp-ap { width: 100%; }
+	.gobotdp-ap.is-open::before { content: ""; position: fixed; inset: 0; z-index: 99999; background: rgba(10, 10, 20, .4); }
+	.gobotdp-ap__pop { position: fixed; top: auto; bottom: 0; left: 0; right: 0; width: auto; max-width: none; border-radius: 22px 22px 0 0; padding-bottom: env(safe-area-inset-bottom); animation-name: gobotdp-ap-up; }
+	.gobotdp-ap__body { max-height: 62vh; }
+	@keyframes gobotdp-ap-up { from { transform: translateY(40px); opacity: 0; } }
+}
+@media (prefers-reduced-motion: reduce) {
+	.gobotdp-ap__pop, .gobotdp-ap__chev { animation: none; transition: none; }
+}

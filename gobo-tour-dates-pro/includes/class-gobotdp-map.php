@@ -552,6 +552,18 @@ class GOBOTDP_Map {
 		self::register_assets();
 		wp_enqueue_style( 'gobotdp-map' );
 		wp_enqueue_script( 'gobotdp-map' );
+		wp_enqueue_style( 'gobotdp-area-picker', GOBOTDP_URL . 'assets/css/area-picker.css', array(), GOBOTDP_VERSION );
+		wp_enqueue_script( 'gobotdp-area-picker', GOBOTDP_URL . 'assets/js/area-picker.js', array(), GOBOTDP_VERSION, true );
+		$picker  = array(
+			'search'    => __( 'Search countries and continents', 'gobo-tour-dates-pro' ),
+			'close'     => __( 'Close', 'gobo-tour-dates-pro' ),
+			'countries' => __( 'Countries', 'gobo-tour-dates-pro' ),
+			'none'      => __( 'No matches', 'gobo-tour-dates-pro' ),
+			'world'     => __( 'World', 'gobo-tour-dates-pro' ),
+			'country'   => __( 'Country', 'gobo-tour-dates-pro' ),
+			'continent' => __( 'Continent', 'gobo-tour-dates-pro' ),
+			'globe'     => __( '3D globe', 'gobo-tour-dates-pro' ),
+		);
 		$preview = self::markup( '', $set['map_area'], GOBOTD_Settings::style_classes() );
 		$urls    = array();
 		foreach ( self::area_options() as $items ) {
@@ -571,7 +583,7 @@ class GOBOTDP_Map {
 				<table class="form-table" role="presentation">
 					<tr><th><?php esc_html_e( 'Show the map', 'gobo-tour-dates-pro' ); ?></th><td><label><input type="checkbox" name="map" value="1" <?php checked( $set['map'] ); ?>> <?php esc_html_e( 'Above upcoming tour lists', 'gobo-tour-dates-pro' ); ?></label></td></tr>
 					<tr><th><label for="gobotdp-area"><?php esc_html_e( 'Map area', 'gobo-tour-dates-pro' ); ?></label></th><td>
-						<select id="gobotdp-area" name="map_area" data-urls="<?php echo esc_attr( wp_json_encode( $urls ) ); ?>">
+						<select id="gobotdp-area" name="map_area" data-gobotdp-areas data-labels="<?php echo esc_attr( wp_json_encode( $picker ) ); ?>" data-urls="<?php echo esc_attr( wp_json_encode( $urls ) ); ?>">
 							<?php foreach ( self::area_options() as $group => $items ) : ?>
 								<optgroup label="<?php echo esc_attr( $group ); ?>">
 									<?php foreach ( $items as $id => $label ) : ?>
