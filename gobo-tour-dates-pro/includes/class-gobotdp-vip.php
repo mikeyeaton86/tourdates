@@ -25,7 +25,7 @@ class GOBOTDP_Vip {
 		add_action( 'add_meta_boxes', array( __CLASS__, 'meta_box' ) );
 		add_action( 'save_post_' . GOBOTD_Post_Types::SHOW, array( __CLASS__, 'save' ), 20 );
 		add_filter( 'gobotd_single_top', array( __CLASS__, 'section' ), 30, 2 );
-		add_filter( 'gobotd_row_tags', array( __CLASS__, 'row_tag' ), 10, 2 );
+		add_filter( 'gobotd_row_meta', array( __CLASS__, 'row_tag' ), 10, 2 );
 		add_action( 'wp_enqueue_scripts', array( __CLASS__, 'register_assets' ), 20 );
 	}
 
@@ -182,7 +182,7 @@ class GOBOTDP_Vip {
 	/* ---------------------------------------------------------------- Fans */
 
 	/**
-	 * A VIP tag on the list row when a show has packages on sale.
+	 * A "VIP packages" link in the row's details line when a show has packages on sale.
 	 *
 	 * @param string $html Earlier tags.
 	 * @param array  $s    Show.
@@ -195,7 +195,7 @@ class GOBOTDP_Vip {
 		foreach ( self::tiers( (int) $s['id'] ) as $t ) {
 			if ( in_array( $t['status'], array( 'on', 'low' ), true ) ) {
 				wp_enqueue_style( 'gobotdp-vip' );
-				return $html . '<span class="gobotd-tag gobotdp-tag--vip">' . esc_html__( 'VIP', 'gobo-tour-dates-pro' ) . '</span>';
+				return $html . '<a class="gobotdp-vip-link" href="' . esc_url( $s['url'] . '#gobotdp-vip' ) . '"><svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><path d="M8 1.8l1.8 3.7 4 .6-2.9 2.8.7 4L8 11l-3.6 1.9.7-4L2.2 6.1l4-.6z" fill="currentColor"/></svg>' . esc_html__( 'VIP packages', 'gobo-tour-dates-pro' ) . '</a>';
 			}
 		}
 		return $html;
@@ -215,7 +215,7 @@ class GOBOTDP_Vip {
 		}
 		wp_enqueue_style( 'gobotdp-vip' );
 		$st   = self::statuses();
-		$out  = '<section class="gobotdp-vip" aria-labelledby="gobotdp-vip-' . (int) $s['id'] . '">';
+		$out  = '<section class="gobotdp-vip" id="gobotdp-vip" aria-labelledby="gobotdp-vip-' . (int) $s['id'] . '">';
 		$out .= '<h2 class="gobotdp-vip__h" id="gobotdp-vip-' . (int) $s['id'] . '">' . esc_html__( 'VIP packages', 'gobo-tour-dates-pro' ) . '</h2>';
 		$out .= '<div class="gobotdp-vip__grid">';
 		foreach ( $tiers as $i => $t ) {

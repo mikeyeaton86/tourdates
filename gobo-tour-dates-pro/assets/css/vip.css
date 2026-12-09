@@ -16,8 +16,14 @@
 .gobotdp-vip__tier .gobotd-btn { flex: none; justify-content: center; margin-top: 4px; }
 .gobotdp-vip__tier .gobotd-btn.is-off { opacity: .5; cursor: default; pointer-events: none; }
 .gobotdp-vip__tier.is-out { opacity: .7; }
-/* VIP on the tour list. */
-.gobotdp-tag--vip { color: var(--gobotd-bg) !important; background: var(--gobotd-grad, var(--gobotd-accent)) !important; border-color: transparent !important; font-weight: 800; letter-spacing: .04em; }
-.gobotdp-tag--vip::before { display: none !important; }
+/* "VIP packages" in a list row's details line, styled like the Map button. */
+.gobotdp-vip-link { display: inline-flex; align-items: center; gap: 4px; margin-left: 8px; padding: 2px 9px 2px 7px; border-radius: 999px; font: 600 12px/1.4 var(--gobotd-font-body); vertical-align: 1px; white-space: nowrap; text-decoration: none !important; color: var(--gobotd-text); border: 1px solid transparent; background: linear-gradient(var(--gobotd-bg), var(--gobotd-bg)) padding-box, var(--gobotd-grad, var(--gobotd-accent)) border-box; transition: transform .15s, box-shadow .15s; }
+.gobotdp-vip-link svg { color: var(--gobotd-accent); }
+.gobotdp-vip-link:hover { transform: translateY(-1px); box-shadow: 0 6px 16px -8px color-mix(in srgb, var(--gobotd-accent) 70%, transparent); }
+.gobotdp-vip-link:focus-visible { outline: 2px solid var(--gobotd-accent); outline-offset: 2px; }
+/* Arriving from the list: the packages light up once. */
+.gobotdp-vip { scroll-margin-top: 90px; }
+.gobotdp-vip:target .gobotdp-vip__tier { animation: gobotdp-vip-in .6s cubic-bezier(.2, .8, .2, 1) both, gobotdp-vip-flash 1.6s ease .5s; animation-delay: calc(var(--i, 0) * 70ms), calc(.5s + var(--i, 0) * 70ms); }
+@keyframes gobotdp-vip-flash { 30% { box-shadow: 0 0 0 2px var(--gobotd-accent), 0 0 34px -6px color-mix(in srgb, var(--gobotd-accent) 60%, transparent); } }
 @keyframes gobotdp-vip-in { from { opacity: 0; transform: translateY(12px); } }
 @media (prefers-reduced-motion: reduce) { .gobotdp-vip__tier { animation: none; transition: none; } }
