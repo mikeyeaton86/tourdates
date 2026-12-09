@@ -89,10 +89,17 @@
 .gobotdp-rownav__btn:hover:not(:disabled) { border-color: var(--gobotd-accent); transform: translateY(-1px); }
 .gobotdp-rownav__btn:focus-visible { outline: 2px solid var(--gobotd-accent); outline-offset: -3px; }
 .gobotdp-rownav__btn:disabled { opacity: .35; cursor: default; }
-.gobotd-row.is-flash { animation: gobotdp-flash 1.6s ease-out; }
-@keyframes gobotdp-flash {
-	0% { box-shadow: inset 0 0 0 2px var(--gobotd-accent), 0 0 0 0 color-mix(in srgb, var(--gobotd-accent) 50%, transparent); background-color: color-mix(in srgb, var(--gobotd-accent) 16%, transparent); }
-	35% { box-shadow: inset 0 0 0 2px var(--gobotd-accent), 0 0 0 10px color-mix(in srgb, var(--gobotd-accent) 0%, transparent); }
-	100% { box-shadow: inset 0 0 0 0 transparent, 0 0 0 0 transparent; background-color: transparent; }
+.gobotdp-map__shot { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; transition: opacity .6s ease, transform .7s cubic-bezier(.2,.8,.2,1), filter .6s ease; }
+.gobotdp-map__shot.is-out { opacity: 0; transform: scale(1.08); filter: blur(6px); }
+.gobotd-row.is-arrive { animation: gobotdp-glow 1.3s cubic-bezier(.2,.8,.2,1); }
+.gobotd-row.is-arrive > :not(.gobotdp-rowmap) { animation: gobotdp-arrive .65s cubic-bezier(.2,.8,.2,1) both; }
+.gobotd-row.is-arrive--prev > :not(.gobotdp-rowmap) { --gobotdp-from: -14px; }
+.gobotd-row.is-arrive > :nth-child(2) { animation-delay: .04s; }
+.gobotd-row.is-arrive > :nth-child(3) { animation-delay: .08s; }
+@keyframes gobotdp-arrive { from { opacity: 0; transform: translateY(var(--gobotdp-from, 14px)); filter: blur(3px); } }
+@keyframes gobotdp-glow {
+	0% { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--gobotd-accent) 0%, transparent); }
+	25% { box-shadow: inset 0 0 0 1.5px var(--gobotd-accent), 0 0 32px -8px color-mix(in srgb, var(--gobotd-accent) 55%, transparent); }
+	100% { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--gobotd-accent) 0%, transparent); }
 }
-@media (prefers-reduced-motion: reduce) { .gobotdp-rowmap { transition: none; } .gobotd-row.is-flash { animation: none; outline: 2px solid var(--gobotd-accent); } }
+@media (prefers-reduced-motion: reduce) { .gobotdp-rowmap, .gobotdp-map__shot { transition: none; } .gobotd-row.is-arrive, .gobotd-row.is-arrive > * { animation: none !important; } }
