@@ -18,9 +18,9 @@ Find out which look sells more tickets. Save two or three styles in Gobo > Setti
 * Add `?gobo_style=style-b` to a page address to see a particular style without counting.
 * Use it with the block's "A/B test (Pro)" setting or `[gobo_tour_dates ab="Test name"]`.
 
-= Animated tour map =
+= 3D tour globe =
 
-A map of your tour sits above the tour list. Pins are coloured by ticket status, and festivals show as rounded squares. A route joins your shows in date order. The map follows the tour buttons and filters, so fans only see the dates they picked. Fans can zoom with the buttons, a pinch or a trackpad, drag to move around, and tap a pin to see the show. "Play the tour" travels the route stop by stop.
+A tilted 3D globe of your tour sits above the tour list, drawn as fine land dots in your own colours, with the number of shows, countries and your next show set large in the space beside it. Each show stands up from the globe as a thin pin coloured by ticket status (festivals are rounded squares), and the route arcs between them in your gradient. The globe follows the tour buttons and filters, so fans only see the dates they picked. Fans can drag to turn it, zoom with the buttons, a pinch or a trackpad, and tap a pin to see the show. "Play the tour" flies from stop to stop. Motion is switched off for visitors who ask their device for reduced motion.
 
 Gobo finds each show on the map from its venue, city and country when you save it, and you can type the exact spot under "Map location". To place shows you already have, use "Find them on the map" on the Shows screen. Place lookups use OpenStreetMap's Nominatim service and send only the venue, city and country.
 
@@ -56,4 +56,4 @@ More Pro features (map, alerts, fan features, merch shop sync, fan insights) are
 
 == Credits ==
 
-The world map is made from Natural Earth data (public domain) via the world-atlas package (ISC licence). Place search uses OpenStreetMap Nominatim, data © OpenStreetMap contributors (ODbL).
+The globe's land dots are made from Natural Earth data (public domain) via the world-atlas package (ISC licence). Place search uses OpenStreetMap Nominatim, data © OpenStreetMap contributors (ODbL).

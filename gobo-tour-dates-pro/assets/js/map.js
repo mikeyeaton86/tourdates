@@ -1,37 +1,53 @@
 /**
- * Gobo Pro tour map: vector world map, pins coloured by ticket status, the tour route, smooth
- * zoom and pan (mouse, trackpad, touch), and "Play the tour". It mirrors the tour list below:
- * dates hidden by tour buttons or filters disappear from the map too.
+ * Gobo Pro tour map: a tilted 3D globe of fine land dots, set off to one side so the numbers
+ * get the empty space. Shows stand up from the surface as thin pins coloured by ticket status,
+ * the tour route arcs between them, and "Play the tour" flies the camera from stop to stop.
+ * It mirrors the tour list below: dates hidden by tour buttons or filters leave the globe too.
+ * Every colour and font is read from the Gobo design settings, so Customize changes it live.
  */
 ( function () {
 	'use strict';
 
-	var NS = 'http://www.w3.org/2000/svg';
-	// Must match tools/build-world.js.
-	var W = 2000, LAT_MIN = -58, LAT_MAX = 83;
-	function merc( lat ) {
-		return Math.log( Math.tan( Math.PI / 4 + lat * Math.PI / 360 ) );
-	}
-	var YMAX = merc( LAT_MAX ), YMIN = merc( LAT_MIN ), H = Math.round( W * ( YMAX - YMIN ) / ( 2 * Math.PI ) );
-	function project( lat, lng ) {
-		lat = Math.max( LAT_MIN, Math.min( LAT_MAX, lat ) );
-		return [ ( lng + 180 ) / 360 * W, ( YMAX - merc( lat ) ) / ( YMAX - YMIN ) * H ];
-	}
+	var D2R = Math.PI / 180;
+	// The camera looks from a little south of the dates, so the pins lean up and the globe reads as 3D.
+	var TILT = 16 * D2R;
 	var reduce = window.matchMedia && window.matchMedia( '(prefers-reduced-motion: reduce)' ).matches;
 	var worldCache = {};
 
-	function svg( tag, attrs, parent ) {
-		var n = document.createElementNS( NS, tag );
-		Object.keys( attrs || {} ).forEach( function ( k ) {
-			n.setAttribute( k, attrs[ k ] );
-		} );
-		if ( parent ) {
-			parent.appendChild( n );
-		}
-		return n;
-	}
 	function ease( t ) {
 		return t < 0.5 ? 4 * t * t * t : 1 - Math.pow( -2 * t + 2, 3 ) / 2;
+	}
+	function clamp( v, a, b ) {
+		return Math.max( a, Math.min( b, v ) );
+	}
+	function unit( lat, lng ) {
+		var p = lat * D2R, l = lng * D2R, c = Math.cos( p );
+		return [ c * Math.cos( l ), c * Math.sin( l ), Math.sin( p ) ];
+	}
+	function dot( a, b ) {
+		return a[ 0 ] * b[ 0 ] + a[ 1 ] * b[ 1 ] + a[ 2 ] * b[ 2 ];
+	}
+	function slerp( a, b, t ) {
+		var w = Math.acos( clamp( dot( a, b ), -1, 1 ) ), s = Math.sin( w );
+		if ( s < 1e-6 ) {
+			return a.slice();
+		}
+		var p = Math.sin( ( 1 - t ) * w ) / s, q = Math.sin( t * w ) / s;
+		return [ a[ 0 ] * p + b[ 0 ] * q, a[ 1 ] * p + b[ 1 ] * q, a[ 2 ] * p + b[ 2 ] * q ];
+	}
+	function latLng( v ) {
+		return [ Math.asin( clamp( v[ 2 ], -1, 1 ) ), Math.atan2( v[ 1 ], v[ 0 ] ) ];
+	}
+	// Colours come back from the browser as rgb() or color(srgb ...); keep them as numbers.
+	function parse( str ) {
+		var n = ( str.match( /-?[\d.]+(e-?\d+)?/g ) || [ '0', '0', '0' ] ).map( Number );
+		if ( /^color\(/.test( str ) ) {
+			return [ n[ 0 ] * 255, n[ 1 ] * 255, n[ 2 ] * 255, n.length > 3 ? n[ 3 ] : 1 ];
+		}
+		return [ n[ 0 ], n[ 1 ], n[ 2 ], n.length > 3 ? n[ 3 ] : 1 ];
+	}
+	function rgba( c, a ) {
+		return 'rgba(' + Math.round( c[ 0 ] ) + ',' + Math.round( c[ 1 ] ) + ',' + Math.round( c[ 2 ] ) + ',' + ( c[ 3 ] * ( a === undefined ? 1 : a ) ) + ')';
 	}
 
 	function init( box ) {
@@ -39,25 +55,28 @@
 		var L = JSON.parse( box.getAttribute( 'data-labels' ) || '{}' );
 		var stage = box.querySelector( '[data-stage]' );
 		var list = box.parentNode.querySelector( '.gobotd-list' ) || document.querySelector( '.gobotd-list' );
-		var root = svg( 'svg', { class: 'gobotdp-map__svg', role: 'img', 'aria-label': L.map || 'Tour map' }, stage );
-		var defs = svg( 'defs', {}, root );
-		var grad = svg( 'linearGradient', { id: 'gobotdp-g-' + Math.random().toString( 36 ).slice( 2 ), gradientUnits: 'userSpaceOnUse' }, defs );
-		[ 1, 2, 3, 4 ].forEach( function ( n, i ) {
-			svg( 'stop', { offset: ( i / 3 * 100 ) + '%', class: 'gobotdp-g' + n }, grad );
-		} );
-		var gLand = svg( 'g', { class: 'gobotdp-map__land' }, root );
-		var route = svg( 'path', { class: 'gobotdp-map__route', fill: 'none', stroke: 'url(#' + grad.id + ')', 'vector-effect': 'non-scaling-stroke' }, root );
-		var gPins = svg( 'g', { class: 'gobotdp-map__pins' }, root );
-		var runner = svg( 'circle', { class: 'gobotdp-map__runner', r: 7 }, root );
-		runner.style.display = 'none';
+		var canvas = document.createElement( 'canvas' );
+		canvas.className = 'gobotdp-map__canvas';
+		canvas.setAttribute( 'aria-hidden', 'true' );
+		stage.appendChild( canvas );
+		var ctx = canvas.getContext( '2d' );
+
+		// The numbers, in the empty space beside the globe.
+		var meta = document.createElement( 'div' );
+		meta.className = 'gobotdp-map__meta';
+		meta.innerHTML = '<div class="gobotdp-map__stats"><div class="gobotdp-map__stat"><b data-shows>0</b><span data-shows-l></span></div><div class="gobotdp-map__stat" data-cbox><b data-countries>0</b><span data-countries-l></span></div></div>' +
+			'<button type="button" class="gobotdp-map__next" data-next><span data-next-l></span><b data-next-v></b><em data-next-w></em></button>';
+		box.appendChild( meta );
+		meta.querySelector( '[data-next-l]' ).textContent = L.next;
 
 		// Controls.
 		var ui = document.createElement( 'div' );
 		ui.className = 'gobotdp-map__ui';
 		ui.innerHTML = '<button type="button" class="gobotdp-map__play" data-play><span class="gobotdp-map__playicon" aria-hidden="true"></span><span data-playtext></span></button>' +
-			'<div class="gobotdp-map__zoom"><button type="button" data-zin aria-label="">+</button><button type="button" data-zout aria-label="">−</button><button type="button" data-fit aria-label=""><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M2 6V2h4M10 2h4v4M14 10v4h-4M6 14H2v-4" fill="none" stroke="currentColor" stroke-width="1.8"/></svg></button></div>';
+			'<div class="gobotdp-map__zoom"><button type="button" data-zin aria-label="">+</button><button type="button" data-zout aria-label="">−</button><button type="button" data-fit aria-label=""><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><circle cx="8" cy="8" r="5.5" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="8" cy="8" r="1.6" fill="currentColor"/></svg></button></div>';
 		box.appendChild( ui );
-		ui.querySelector( '[data-playtext]' ).textContent = L.play;
+		var playBtn = ui.querySelector( '[data-play]' );
+		playBtn.querySelector( '[data-playtext]' ).textContent = L.play;
 		ui.querySelector( '[data-zin]' ).setAttribute( 'aria-label', L.zoomIn );
 		ui.querySelector( '[data-zout]' ).setAttribute( 'aria-label', L.zoomOut );
 		ui.querySelector( '[data-fit]' ).setAttribute( 'aria-label', L.fit );
@@ -70,88 +89,482 @@
 		card.hidden = true;
 		box.appendChild( card );
 
-		// Pins.
+		// Pins, plus a hidden button for each so keyboards and screen readers can reach them.
+		var sr = document.createElement( 'ul' );
+		sr.className = 'gobotdp-map__sr';
+		box.appendChild( sr );
 		pins.forEach( function ( p ) {
-			var xy = project( p.lat, p.lng );
-			p.x = xy[ 0 ];
-			p.y = xy[ 1 ];
-			p.g = svg( 'g', { class: 'gobotdp-pin is-' + p.status + ( p.fest ? ' is-fest' : '' ), tabindex: 0, role: 'button', 'aria-label': p.venue + ', ' + p.city + ', ' + p.date }, gPins );
-			svg( 'circle', { class: 'gobotdp-pin__halo', r: 13 }, p.g );
-			if ( p.fest ) {
-				svg( 'rect', { class: 'gobotdp-pin__dot', x: -6.5, y: -6.5, width: 13, height: 13, rx: 3.5 }, p.g );
-			} else {
-				svg( 'circle', { class: 'gobotdp-pin__dot', r: 6.5 }, p.g );
-			}
-			var t = svg( 'text', { class: 'gobotdp-pin__label', x: 12, y: 4 }, p.g );
-			var c = svg( 'tspan', { class: 'gobotdp-pin__city' }, t );
-			c.textContent = p.city + ' ';
-			var d = svg( 'tspan', { class: 'gobotdp-pin__date' }, t );
-			d.textContent = p.date;
-			p.label = t;
+			p.v = unit( p.lat, p.lng );
 			p.on = true;
-			p.g.addEventListener( 'click', function ( e ) {
-				e.stopPropagation();
-				pick( p );
+			p.grow = reduce ? 1 : 0;
+			var li = document.createElement( 'li' );
+			p.btn = document.createElement( 'button' );
+			p.btn.type = 'button';
+			p.btn.textContent = p.venue + ', ' + p.city + ', ' + p.date;
+			p.btn.addEventListener( 'click', function () {
+				pick( p, false, true );
 			} );
-			p.g.addEventListener( 'keydown', function ( e ) {
-				if ( e.key === 'Enter' || e.key === ' ' ) {
-					e.preventDefault();
-					pick( p );
-				}
-			} );
-			p.g.addEventListener( 'mouseenter', function () {
-				p.hover = true;
-				labels();
-			} );
-			p.g.addEventListener( 'mouseleave', function () {
-				p.hover = false;
-				labels();
-			} );
+			li.appendChild( p.btn );
+			sr.appendChild( li );
 		} );
 
-		// View box state.
-		var vb = { x: 0, y: 0, w: W, h: H }, anim = null;
-		function aspect() {
-			return Math.max( 0.3, stage.clientHeight / Math.max( 1, stage.clientWidth ) );
-		}
-		function clamp( v ) {
-			var a = aspect();
-			v.w = Math.max( 18, Math.min( W * 1.15, v.w ) );
-			v.h = v.w * a;
-			v.x = Math.max( -v.w * 0.4, Math.min( W - v.w * 0.6, v.x ) );
-			v.y = Math.max( -v.h * 0.4, Math.min( H - v.h * 0.6, v.y ) );
-			return v;
-		}
-		function draw() {
-			root.setAttribute( 'viewBox', vb.x + ' ' + vb.y + ' ' + vb.w + ' ' + vb.h );
-			var s = vb.w / Math.max( 1, stage.clientWidth );
-			pins.forEach( function ( p ) {
-				p.g.setAttribute( 'transform', 'translate(' + p.x + ' ' + p.y + ') scale(' + s + ')' );
+		// Colours and type from the design settings.
+		var probe = document.createElement( 'i' );
+		probe.style.display = 'none';
+		box.appendChild( probe );
+		var C = {}, font = 'sans-serif', sig = '';
+		var VARS = { text: 'text', muted: 'muted', accent: 'accent', bg: 'bg', line: 'line', g1: 'grad1', g2: 'grad2', g3: 'grad3', g4: 'grad4', on: 'st-on', pre: 'st-pre', soon: 'st-soon', near: 'st-near', out: 'st-out', fest: 'fest' };
+		function readColours() {
+			var s = '';
+			Object.keys( VARS ).forEach( function ( k ) {
+				probe.style.color = 'var(--gobotd-' + VARS[ k ] + ')';
+				var c = getComputedStyle( probe ).color;
+				s += c;
+				C[ k ] = parse( c );
 			} );
-			if ( runner.style.display !== 'none' ) {
-				runner.setAttribute( 'r', 7 * s );
+			font = getComputedStyle( box ).fontFamily || font;
+			s += font;
+			if ( s !== sig ) {
+				sig = s;
+				return true;
 			}
-			labels();
+			return false;
 		}
-		function go( to, ms ) {
-			to = clamp( { x: to.x, y: to.y, w: to.w, h: to.h } );
-			if ( anim ) {
-				cancelAnimationFrame( anim );
+		function pinColour( p ) {
+			if ( p.fest ) {
+				return C.fest;
 			}
-			if ( reduce || ! ms ) {
-				vb = to;
-				draw();
+			return C[ { pre: 'pre', soon: 'soon', near: 'near', out: 'out', cancelled: 'out' }[ p.status ] || 'on' ];
+		}
+
+		// Geometry.
+		var dpr = 1, W = 0, H = 0, cx = 0, cy = 0, R0 = 1, narrow = false;
+		function layout() {
+			W = stage.clientWidth;
+			H = stage.clientHeight;
+			dpr = Math.min( 2, window.devicePixelRatio || 1 );
+			canvas.width = Math.round( W * dpr );
+			canvas.height = Math.round( H * dpr );
+			canvas.style.width = W + 'px';
+			canvas.style.height = H + 'px';
+			narrow = W < 640;
+			box.classList.toggle( 'is-narrow', narrow );
+			if ( narrow ) {
+				cx = W / 2;
+				cy = H * 0.62;
+				R0 = Math.min( W * 0.36, H * 0.3 );
+			} else {
+				cx = W * 0.64;
+				cy = H * 0.5;
+				R0 = Math.min( H * 0.39, W * 0.25 );
+			}
+			request();
+		}
+
+		// The camera: centre longitude and latitude, and zoom.
+		var view = { l: 0, p: 0.5, k: 1 }, base = { l: 0, p: 0.5 };
+		var sl = 0, cl = 1, sp = 0, cp = 1, Rk = 1;
+		function camera() {
+			sl = Math.sin( view.l );
+			cl = Math.cos( view.l );
+			sp = Math.sin( view.p );
+			cp = Math.cos( view.p );
+			Rk = R0 * view.k;
+		}
+		// Screen x, y, depth, and whether it can be seen (a raised point can peek over the edge).
+		function proj( v, lift ) {
+			var f = 1 + ( lift || 0 ), X = v[ 0 ], Y = v[ 1 ], Z = v[ 2 ];
+			var x = ( -sl * X + cl * Y ) * f, t = cl * X + sl * Y, y = ( cp * Z - sp * t ) * f, z = ( sp * Z + cp * t ) * f;
+			return { x: cx + Rk * x, y: cy - Rk * y, z: z, vis: z > 0 || x * x + y * y > 1 };
+		}
+
+		// Land dots.
+		var DX = null, DY = null, DZ = null, lit = null, nDots = 0;
+		function world( data ) {
+			var d = data.d;
+			nDots = d.length / 2;
+			DX = new Float32Array( nDots );
+			DY = new Float32Array( nDots );
+			DZ = new Float32Array( nDots );
+			lit = new Uint8Array( nDots );
+			for ( var i = 0; i < nDots; i++ ) {
+				var u = unit( d[ i * 2 ] / 10, d[ i * 2 + 1 ] / 10 );
+				DX[ i ] = u[ 0 ];
+				DY[ i ] = u[ 1 ];
+				DZ[ i ] = u[ 2 ];
+			}
+			light();
+			box.classList.add( 'is-loaded' );
+			entrance();
+		}
+		// Land near a show glows faintly in the accent colour.
+		function light() {
+			if ( ! lit ) {
 				return;
 			}
-			var from = { x: vb.x, y: vb.y, w: vb.w }, t0 = performance.now();
-			( function step( now ) {
-				var k = ease( Math.min( 1, ( now - t0 ) / ms ) );
-				vb = { x: from.x + ( to.x - from.x ) * k, y: from.y + ( to.y - from.y ) * k, w: from.w + ( to.w - from.w ) * k };
-				vb.h = vb.w * aspect();
-				draw();
-				anim = k < 1 ? requestAnimationFrame( step ) : null;
-			} )( t0 );
+			var on = pins.filter( function ( p ) {
+				return p.on;
+			} );
+			var c1 = Math.cos( 1.6 * D2R ), c2 = Math.cos( 3.4 * D2R );
+			for ( var i = 0; i < nDots; i++ ) {
+				var best = -1;
+				for ( var j = 0; j < on.length; j++ ) {
+					var v = on[ j ].v, dd = DX[ i ] * v[ 0 ] + DY[ i ] * v[ 1 ] + DZ[ i ] * v[ 2 ];
+					if ( dd > best ) {
+						best = dd;
+					}
+				}
+				lit[ i ] = best > c1 ? 2 : ( best > c2 ? 1 : 0 );
+			}
 		}
+
+		// The route joins the visible shows (not festivals) in date order.
+		var stops = [], arcs = [], prog = 0;
+		function route() {
+			stops = pins.filter( function ( p ) {
+				return p.on && ! p.fest;
+			} ).sort( function ( a, b ) {
+				return a.iso < b.iso ? -1 : 1;
+			} );
+			arcs = [];
+			for ( var i = 1; i < stops.length; i++ ) {
+				var a = stops[ i - 1 ].v, b = stops[ i ].v, w = Math.acos( clamp( dot( a, b ), -1, 1 ) );
+				var hgt = 0.03 + 0.2 * w / Math.PI, n = Math.max( 8, Math.round( 10 + w * 40 ) ), pts = [];
+				for ( var j = 0; j <= n; j++ ) {
+					var t = j / n;
+					pts.push( [ slerp( a, b, t ), hgt * Math.sin( Math.PI * t ) ] );
+				}
+				arcs.push( pts );
+			}
+		}
+		function along( q ) {
+			var i = clamp( Math.floor( q ), 0, arcs.length - 1 ), pts = arcs[ i ], f = clamp( q - i, 0, 1 ) * ( pts.length - 1 );
+			var j = Math.min( pts.length - 2, Math.floor( f ) ), t = f - j;
+			return [ slerp( pts[ j ][ 0 ], pts[ j + 1 ][ 0 ], t ), pts[ j ][ 1 ] + ( pts[ j + 1 ][ 1 ] - pts[ j ][ 1 ] ) * t ];
+		}
+
+		// Drawing.
+		var picked = null, hover = null, playing = false, runner = null, t0 = performance.now();
+		function draw( now ) {
+			camera();
+			ctx.setTransform( dpr, 0, 0, dpr, 0, 0 );
+			ctx.clearRect( 0, 0, W, H );
+			if ( ! C.text ) {
+				return;
+			}
+
+			// Atmosphere and the sphere itself: barely there.
+			var g = ctx.createRadialGradient( cx, cy, Rk, cx, cy, Rk * 1.3 );
+			g.addColorStop( 0, rgba( C.accent, 0.16 ) );
+			g.addColorStop( 0.3, rgba( C.accent, 0.06 ) );
+			g.addColorStop( 1, rgba( C.accent, 0 ) );
+			ctx.fillStyle = g;
+			ctx.fillRect( 0, 0, W, H );
+			ctx.beginPath();
+			ctx.arc( cx, cy, Rk, 0, Math.PI * 2 );
+			ctx.fillStyle = rgba( C.bg );
+			ctx.fill();
+			var s = ctx.createRadialGradient( cx - Rk * 0.35, cy - Rk * 0.4, Rk * 0.05, cx, cy, Rk );
+			s.addColorStop( 0, rgba( C.text, 0.045 ) );
+			s.addColorStop( 1, rgba( C.text, 0 ) );
+			ctx.fillStyle = s;
+			ctx.fill();
+			ctx.lineWidth = 1;
+			ctx.strokeStyle = rgba( C.text, 0.12 );
+			ctx.stroke();
+
+			// Land: one path per depth band, so the far side fades and shrinks like a real sphere.
+			if ( DX ) {
+				var B = 5, paths = [], i, b;
+				for ( b = 0; b < B * 3 + 1; b++ ) {
+					paths.push( new Path2D() );
+				}
+				var step = Rk * 0.9 * D2R, size = clamp( step * 0.52, 0.8, 9 ), back = view.k < 1.4;
+				for ( i = 0; i < nDots; i++ ) {
+					var X = DX[ i ], Y = DY[ i ], Z = DZ[ i ];
+					var x = -sl * X + cl * Y, t = cl * X + sl * Y, y = cp * Z - sp * t, z = sp * Z + cp * t;
+					var px = cx + Rk * x, py = cy - Rk * y;
+					if ( px < -10 || py < -10 || px > W + 10 || py > H + 10 ) {
+						continue;
+					}
+					if ( z <= 0 ) {
+						if ( back && z < -0.2 ) {
+							paths[ B * 3 ].rect( px - 0.5, py - 0.5, 1, 1 );
+						}
+						continue;
+					}
+					b = Math.min( B - 1, Math.floor( z * B ) );
+					var sz = size * ( 0.55 + 0.45 * z );
+					paths[ b + B * lit[ i ] ].rect( px - sz / 2, py - sz / 2, sz, sz );
+				}
+				ctx.fillStyle = rgba( C.muted, 0.07 );
+				ctx.fill( paths[ B * 3 ] );
+				for ( b = 0; b < B; b++ ) {
+					var a = 0.18 + 0.82 * Math.pow( ( b + 0.5 ) / B, 0.8 );
+					ctx.fillStyle = rgba( C.muted, a * 0.5 );
+					ctx.fill( paths[ b ] );
+					ctx.fillStyle = rgba( C.accent, a * 0.55 );
+					ctx.fill( paths[ b + B ] );
+					ctx.fillStyle = rgba( C.accent, a );
+					ctx.fill( paths[ b + B * 2 ] );
+				}
+			}
+
+			// The route, in the gradient colours, drawn on as it arrives.
+			if ( arcs.length ) {
+				var f0 = proj( stops[ 0 ].v ), f1 = proj( stops[ stops.length - 1 ].v );
+				var lg = ctx.createLinearGradient( f0.x, f0.y, f1.x + ( f1.x === f0.x ? 1 : 0 ), f1.y );
+				lg.addColorStop( 0, rgba( C.g1 ) );
+				lg.addColorStop( 0.33, rgba( C.g2 ) );
+				lg.addColorStop( 0.66, rgba( C.g3 ) );
+				lg.addColorStop( 1, rgba( C.g4 ) );
+				ctx.lineCap = 'round';
+				ctx.lineJoin = 'round';
+				if ( playing ) {
+					strokeRoute( arcs.length, rgba( C.text, 0.14 ), 1 );
+				}
+				strokeRoute( prog, lg, 1.8 );
+			}
+
+			// Pins: thin stems standing out of the globe, nearest drawn last.
+			var vis = pins.filter( function ( p ) {
+				p.seen = false;
+				return p.on && p.grow > 0;
+			} ).map( function ( p ) {
+				p.b = proj( p.v, 0 );
+				return p;
+			} ).filter( function ( p ) {
+				return p.b.z > -0.02;
+			} ).sort( function ( a, c ) {
+				return a.b.z - c.b.z;
+			} );
+			var pr = clamp( 3.6 * Math.sqrt( view.k ), 3.6, 6 );
+			vis.forEach( function ( p ) {
+				var gr = ease( p.grow ), h = proj( p.v, ( p === picked || p === hover ? 0.14 : 0.1 ) * gr ), col = pinColour( p ), fade = clamp( p.b.z * 8, 0, 1 );
+				p.h = h;
+				p.seen = fade > 0.4;
+				ctx.globalAlpha = fade;
+				ctx.fillStyle = rgba( col, 0.35 );
+				ctx.beginPath();
+				ctx.ellipse( p.b.x, p.b.y, 3.2, 3.2 * Math.max( 0.25, p.b.z ), 0, 0, Math.PI * 2 );
+				ctx.fill();
+				ctx.strokeStyle = rgba( col, 0.7 );
+				ctx.lineWidth = 1.2;
+				ctx.beginPath();
+				ctx.moveTo( p.b.x, p.b.y );
+				ctx.lineTo( h.x, h.y );
+				ctx.stroke();
+				if ( p === picked ) {
+					var ph = ( ( now - t0 ) % 1600 ) / 1600;
+					ctx.strokeStyle = rgba( col, 0.6 * ( 1 - ph ) );
+					ctx.lineWidth = 1.5;
+					ctx.beginPath();
+					ctx.arc( h.x, h.y, pr + 2 + ph * 16, 0, Math.PI * 2 );
+					ctx.stroke();
+				}
+				var r = pr * ( p === picked || p === hover ? 1.4 : 1 ) * ( 0.4 + 0.6 * gr );
+				ctx.fillStyle = rgba( col );
+				ctx.strokeStyle = rgba( C.bg );
+				ctx.lineWidth = 1.5;
+				ctx.beginPath();
+				if ( p.fest ) {
+					if ( ctx.roundRect ) {
+						ctx.roundRect( h.x - r, h.y - r, r * 2, r * 2, r * 0.45 );
+					} else {
+						ctx.rect( h.x - r, h.y - r, r * 2, r * 2 );
+					}
+				} else {
+					ctx.arc( h.x, h.y, r, 0, Math.PI * 2 );
+				}
+				ctx.fill();
+				ctx.stroke();
+				ctx.globalAlpha = 1;
+			} );
+
+			// The dot that travels the tour.
+			if ( runner ) {
+				var rp = proj( runner[ 0 ], runner[ 1 ] );
+				if ( rp.vis ) {
+					ctx.save();
+					ctx.shadowColor = rgba( C.accent );
+					ctx.shadowBlur = 14;
+					ctx.fillStyle = rgba( C.text );
+					ctx.beginPath();
+					ctx.arc( rp.x, rp.y, 4.5, 0, Math.PI * 2 );
+					ctx.fill();
+					ctx.restore();
+				}
+			}
+			labels( vis, now );
+		}
+		function strokeRoute( upto, style, width ) {
+			ctx.strokeStyle = style;
+			ctx.lineWidth = width;
+			ctx.beginPath();
+			for ( var i = 0; i < arcs.length && i < upto; i++ ) {
+				var pts = arcs[ i ], last = Math.min( 1, upto - i ) * ( pts.length - 1 ), pen = false;
+				for ( var j = 0; j <= Math.ceil( last ); j++ ) {
+					var q = j > last ? along( i + last / ( pts.length - 1 ) ) : pts[ j ], pt = proj( q[ 0 ], q[ 1 ] );
+					if ( ! pt.vis ) {
+						pen = false;
+						continue;
+					}
+					if ( pen ) {
+						ctx.lineTo( pt.x, pt.y );
+					} else {
+						ctx.moveTo( pt.x, pt.y );
+						pen = true;
+					}
+				}
+			}
+			ctx.stroke();
+		}
+
+		// City and date beside each pin, skipping any that would collide.
+		var labelIn = 0;
+		function labels( vis, now ) {
+			var boxes = [], next = nextShow();
+			var order = vis.filter( function ( p ) {
+				return p.seen;
+			} ).sort( function ( a, b ) {
+				return rank( b ) - rank( a ) || ( a.iso < b.iso ? -1 : 1 );
+			} );
+			function rank( p ) {
+				return ( p === picked || p === hover ? 4 : 0 ) + ( p === next ? 2 : 0 );
+			}
+			var alpha = reduce ? 1 : clamp( ( now - labelIn ) / 500, 0, 1 );
+			if ( ! alpha ) {
+				return;
+			}
+			var dots = order.map( function ( p ) {
+				return [ p.h.x - 6, p.h.y - 6, p.h.x + 6, p.h.y + 6, p ];
+			} );
+			function clash( b, self ) {
+				return boxes.some( function ( o ) {
+					return b[ 0 ] < o[ 2 ] && b[ 2 ] > o[ 0 ] && b[ 1 ] < o[ 3 ] && b[ 3 ] > o[ 1 ];
+				} ) || dots.some( function ( o ) {
+					return o[ 4 ] !== self && b[ 0 ] < o[ 2 ] && b[ 2 ] > o[ 0 ] && b[ 1 ] < o[ 3 ] && b[ 3 ] > o[ 1 ];
+				} );
+			}
+			ctx.textBaseline = 'middle';
+			ctx.lineJoin = 'round';
+			order.forEach( function ( p ) {
+				ctx.font = '600 12px ' + font;
+				var wc = ctx.measureText( p.city ).width;
+				ctx.font = '500 12px ' + font;
+				var wd = ctx.measureText( p.date ).width, w = wc + 5 + wd;
+				var x = p.h.x, y = p.h.y;
+				var right = [ x + 10, y - 8, x + 10 + w, y + 8 ], left = [ x - 10 - w, y - 8, x - 10, y + 8 ];
+				var fitsR = right[ 2 ] < W - 6, fitsL = left[ 0 ] > 6;
+				var flip = ( ! fitsR && fitsL ) || ( fitsL && clash( right, p ) && ! clash( left, p ) );
+				var b = flip ? left : right, must = p === picked || p === hover;
+				if ( ! must && ( ! ( flip ? fitsL : fitsR ) || clash( b, p ) ) ) {
+					return;
+				}
+				boxes.push( b );
+				ctx.globalAlpha = alpha;
+				ctx.lineWidth = 4;
+				ctx.strokeStyle = rgba( C.bg, 0.85 );
+				ctx.font = '600 12px ' + font;
+				ctx.fillStyle = rgba( C.text );
+				ctx.strokeText( p.city, b[ 0 ], y );
+				ctx.fillText( p.city, b[ 0 ], y );
+				ctx.font = '500 12px ' + font;
+				ctx.fillStyle = rgba( C.muted );
+				ctx.strokeText( p.date, b[ 0 ] + wc + 5, y );
+				ctx.fillText( p.date, b[ 0 ] + wc + 5, y );
+				ctx.globalAlpha = 1;
+			} );
+		}
+
+		// The loop: runs only while the map is on screen.
+		var inView = true, raf = null, need = true, tween = null, inertia = null, lastTouch = 0, driftFrom = 0;
+		function request() {
+			need = true;
+			if ( ! raf ) {
+				raf = requestAnimationFrame( frame );
+			}
+		}
+		function frame( now ) {
+			raf = null;
+			var busy = false;
+			if ( tween ) {
+				var k = ease( clamp( ( now - tween.t ) / tween.ms, 0, 1 ) );
+				view.l = tween.a.l + tween.dl * k;
+				view.p = tween.a.p + ( tween.b.p - tween.a.p ) * k;
+				view.k = tween.a.k + ( tween.b.k - tween.a.k ) * k;
+				base.l = view.l;
+				base.p = view.p;
+				if ( k >= 1 ) {
+					tween = null;
+					driftFrom = now;
+				}
+				busy = true;
+			} else if ( inertia ) {
+				view.l += inertia.l;
+				view.p = clamp( view.p + inertia.p, -1.2, 1.35 );
+				base.l = view.l;
+				base.p = view.p;
+				inertia.l *= 0.93;
+				inertia.p *= 0.93;
+				if ( Math.abs( inertia.l ) + Math.abs( inertia.p ) < 0.0002 ) {
+					inertia = null;
+					driftFrom = now;
+				}
+				busy = true;
+			} else if ( ! reduce && ! playing && ! drag ) {
+				// A slow sway, so the globe feels alive without spinning away from the dates.
+				var idle = clamp( ( now - lastTouch - 2500 ) / 3000, 0, 1 );
+				view.l = base.l + idle * Math.sin( ( now - driftFrom ) * 0.00016 ) * 0.1;
+				busy = idle > 0 || busy;
+			}
+			pins.forEach( function ( p ) {
+				if ( p.grow < 1 && p.growAt !== undefined ) {
+					p.grow = clamp( ( now - p.growAt ) / 600, 0, 1 );
+					busy = true;
+				}
+			} );
+			if ( playing || picked || prog < arcs.length || now - labelIn < 600 ) {
+				busy = true;
+			}
+			if ( playStep ) {
+				playStep( now );
+			}
+			if ( need || busy ) {
+				need = false;
+				draw( now );
+			}
+			if ( busy && inView && ! document.hidden ) {
+				raf = requestAnimationFrame( frame );
+			}
+		}
+		if ( 'IntersectionObserver' in window ) {
+			new IntersectionObserver( function ( e ) {
+				inView = e[ 0 ].isIntersecting;
+				if ( inView ) {
+					request();
+				}
+			} ).observe( box );
+		}
+		document.addEventListener( 'visibilitychange', request );
+
+		function flyTo( lat, lng, k, ms ) {
+			var a = { l: view.l, p: view.p, k: view.k }, b = { l: lng, p: clamp( lat, -1.2, 1.35 ), k: clamp( k, 0.8, 6 ) };
+			var dl = b.l - a.l;
+			dl = ( ( dl + Math.PI ) % ( 2 * Math.PI ) + 2 * Math.PI ) % ( 2 * Math.PI ) - Math.PI;
+			inertia = null;
+			if ( reduce || ! ms ) {
+				view.l = base.l = a.l + dl;
+				view.p = base.p = b.p;
+				view.k = b.k;
+				tween = null;
+				request();
+				return;
+			}
+			tween = { a: a, b: b, dl: dl, ms: ms, t: performance.now() };
+			request();
+		}
+		// Point the globe at the middle of the visible dates, zoomed so they all fit.
 		function fit( ms ) {
 			var on = pins.filter( function ( p ) {
 				return p.on;
@@ -159,109 +572,127 @@
 			if ( ! on.length ) {
 				on = pins;
 			}
-			var x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+			var c = [ 0, 0, 0 ];
 			on.forEach( function ( p ) {
-				x0 = Math.min( x0, p.x );
-				y0 = Math.min( y0, p.y );
-				x1 = Math.max( x1, p.x );
-				y1 = Math.max( y1, p.y );
+				c[ 0 ] += p.v[ 0 ];
+				c[ 1 ] += p.v[ 1 ];
+				c[ 2 ] += p.v[ 2 ];
 			} );
-			var a = aspect(), w = Math.max( 60, ( x1 - x0 ) * 1.35 ), h = Math.max( 60 * a, ( y1 - y0 ) * 1.5 );
-			if ( h / w > a ) {
-				w = h / a;
-			}
-			go( { x: ( x0 + x1 ) / 2 - w / 2, y: ( y0 + y1 ) / 2 - w * a / 2 + w * a * 0.04, w: w, h: w * a }, ms );
-		}
-		function zoomAt( f, cx, cy, ms ) {
-			var w = vb.w * f, a = aspect();
-			var x = cx - ( cx - vb.x ) * f, y = cy - ( cy - vb.y ) * f;
-			go( { x: x, y: y, w: w, h: w * a }, ms );
-		}
-		function toMap( clientX, clientY ) {
-			var r = stage.getBoundingClientRect();
-			return [ vb.x + ( clientX - r.left ) / r.width * vb.w, vb.y + ( clientY - r.top ) / r.height * vb.h ];
+			var n = Math.hypot( c[ 0 ], c[ 1 ], c[ 2 ] ) || 1;
+			c = [ c[ 0 ] / n, c[ 1 ] / n, c[ 2 ] / n ];
+			var far = 0;
+			on.forEach( function ( p ) {
+				far = Math.max( far, Math.acos( clamp( dot( c, p.v ), -1, 1 ) ) );
+			} );
+			var ll = latLng( c ), k = clamp( 0.7 / Math.sin( Math.min( far + 0.1, 1.5 ) ), 1, 1.4 );
+			flyTo( ll[ 0 ] - TILT, ll[ 1 ], k, ms );
 		}
 
-		// Labels: city and date, hidden where they would overlap (hovered and picked pins always show).
-		var picked = null;
-		function labels() {
-			var s = vb.w / Math.max( 1, stage.clientWidth ), boxes = [];
-			var order = pins.filter( function ( p ) {
-				return p.on;
-			} ).sort( function ( a, b ) {
-				return ( b === picked || b.hover ? 1 : 0 ) - ( a === picked || a.hover ? 1 : 0 ) || ( a.iso < b.iso ? -1 : 1 );
-			} );
+		// The numbers beside the globe.
+		function nextShow() {
+			var n = null;
 			pins.forEach( function ( p ) {
-				p.label.style.opacity = 0;
-			} );
-			var dots = order.map( function ( p ) {
-				var px = ( p.x - vb.x ) / s, py = ( p.y - vb.y ) / s;
-				return { p: p, b: [ px - 8, py - 8, px + 8, py + 8 ] };
-			} );
-			var clash = function ( b, self ) {
-				return boxes.some( function ( o ) {
-					return b[ 0 ] < o[ 2 ] && b[ 2 ] > o[ 0 ] && b[ 1 ] < o[ 3 ] && b[ 3 ] > o[ 1 ];
-				} ) || dots.some( function ( o ) {
-					return o.p !== self && b[ 0 ] < o.b[ 2 ] && b[ 2 ] > o.b[ 0 ] && b[ 1 ] < o.b[ 3 ] && b[ 3 ] > o.b[ 1 ];
-				} );
-			};
-			order.forEach( function ( p ) {
-				var px = ( p.x - vb.x ) / s, py = ( p.y - vb.y ) / s, cw = stage.clientWidth;
-				var w = ( p.city.length + p.date.length + 1 ) * 7.2 + 4;
-				// Right of the pin first, then left; never past the edge of the map.
-				var right = [ px + 10, py - 9, px + 10 + w, py + 9 ], left = [ px - 10 - w, py - 9, px - 10, py + 9 ];
-				var fitsR = right[ 2 ] < cw - 6, fitsL = left[ 0 ] > 6;
-				var flip = ( ! fitsR && fitsL ) || ( fitsL && clash( right, p ) && ! clash( left, p ) );
-				var b = flip ? left : right, must = p === picked || p.hover;
-				p.label.setAttribute( 'x', flip ? -12 : 12 );
-				p.label.setAttribute( 'text-anchor', flip ? 'end' : 'start' );
-				if ( must || ( ( flip ? fitsL : fitsR ) && ! clash( b, p ) ) ) {
-					p.label.style.opacity = 1;
-					boxes.push( b );
+				if ( p.on && ( ! n || p.iso < n.iso ) ) {
+					n = p;
 				}
 			} );
+			return n;
 		}
+		var counts = { shows: 0, countries: 0 };
+		function count( key, to ) {
+			var el = meta.querySelector( '[data-' + key + ']' ), from = counts[ key ], ts = performance.now();
+			counts[ key ] = to;
+			if ( reduce || from === to ) {
+				el.textContent = to;
+				return;
+			}
+			( function step( now ) {
+				var k = ease( clamp( ( now - ts ) / 900, 0, 1 ) );
+				el.textContent = Math.round( from + ( to - from ) * k );
+				if ( k < 1 ) {
+					requestAnimationFrame( step );
+				}
+			} )( ts );
+		}
+		function stats() {
+			var on = pins.filter( function ( p ) {
+				return p.on;
+			} ), seen = {}, nc = 0, has = false;
+			on.forEach( function ( p ) {
+				if ( p.country ) {
+					has = true;
+					if ( ! seen[ p.country.toLowerCase() ] ) {
+						seen[ p.country.toLowerCase() ] = 1;
+						nc++;
+					}
+				}
+			} );
+			count( 'shows', on.length );
+			count( 'countries', nc );
+			meta.querySelector( '[data-shows-l]' ).textContent = 1 === on.length ? L.show : L.shows;
+			meta.querySelector( '[data-countries-l]' ).textContent = 1 === nc ? L.country : L.countries;
+			meta.querySelector( '[data-cbox]' ).hidden = ! has;
+			var n = nextShow(), nb = meta.querySelector( '[data-next]' );
+			nb.hidden = ! n;
+			if ( n ) {
+				nb.querySelector( '[data-next-v]' ).textContent = n.venue;
+				nb.querySelector( '[data-next-w]' ).textContent = n.city + ' · ' + n.date;
+				nb.pin = n;
+			}
+		}
+		meta.querySelector( '[data-next]' ).addEventListener( 'click', function () {
+			if ( this.pin ) {
+				pick( this.pin, false, true );
+			}
+		} );
 
-		// The route joins the visible shows (not festivals) in date order.
-		var stops = [];
-		function drawRoute() {
-			stops = pins.filter( function ( p ) {
-				return p.on && ! p.fest;
-			} ).sort( function ( a, b ) {
+		// Entrance: the globe turns into place, pins rise one by one, then the route draws on.
+		function entrance() {
+			var now = performance.now();
+			if ( reduce ) {
+				prog = arcs.length;
+				fit( 0 );
+				request();
+				return;
+			}
+			var order = pins.slice().sort( function ( a, b ) {
 				return a.iso < b.iso ? -1 : 1;
 			} );
-			var d = '';
-			stops.forEach( function ( p, i ) {
-				if ( ! i ) {
-					d = 'M' + p.x + ' ' + p.y;
-					return;
-				}
-				var q = stops[ i - 1 ], mx = ( q.x + p.x ) / 2, my = ( q.y + p.y ) / 2, dist = Math.hypot( p.x - q.x, p.y - q.y );
-				d += ' Q' + mx + ' ' + ( my - dist * 0.18 ) + ' ' + p.x + ' ' + p.y;
+			order.forEach( function ( p, i ) {
+				p.grow = 0;
+				p.growAt = now + 500 + i * 45;
 			} );
-			route.setAttribute( 'd', d );
-			if ( stops.length ) {
-				grad.setAttribute( 'x1', stops[ 0 ].x );
-				grad.setAttribute( 'y1', stops[ 0 ].y );
-				grad.setAttribute( 'x2', stops[ stops.length - 1 ].x );
-				grad.setAttribute( 'y2', stops[ stops.length - 1 ].y );
+			labelIn = now + 700 + order.length * 45;
+			fit( 0 );
+			var to = { l: view.l, p: view.p, k: view.k };
+			view.l = base.l = to.l + 0.9;
+			view.p = base.p = to.p - 0.25;
+			view.k = to.k * 0.82;
+			flyTo( to.p, to.l, to.k, 1800 );
+			drawOn( 900, 1800 );
+		}
+		function drawOn( delay, ms ) {
+			if ( reduce ) {
+				prog = arcs.length;
+				request();
+				return;
 			}
-			if ( ! reduce && route.getTotalLength ) {
-				var len = route.getTotalLength();
-				route.style.transition = 'none';
-				route.style.strokeDasharray = len;
-				route.style.strokeDashoffset = len;
-				route.getBoundingClientRect();
-				route.style.transition = 'stroke-dashoffset 1.4s cubic-bezier(.6,0,.2,1) .25s';
-				route.style.strokeDashoffset = 0;
-			}
+			var ts = performance.now() + delay, total = arcs.length;
+			prog = 0;
+			( function step( now ) {
+				prog = total * ease( clamp( ( now - ts ) / ms, 0, 1 ) );
+				request();
+				if ( prog < total && ! playing ) {
+					requestAnimationFrame( step );
+				}
+			} )( performance.now() );
 		}
 
 		// Follow the list: rows hidden by tour buttons or filters hide their pins.
 		function rowOf( p ) {
 			return list ? list.querySelector( '.gobotd-row[data-id="' + p.id + '"]' ) : null;
 		}
-		function sync() {
+		function sync( first ) {
 			var changed = false;
 			pins.forEach( function ( p ) {
 				var r = rowOf( p ), on = ! r || ! r.hidden;
@@ -269,13 +700,18 @@
 					changed = true;
 					p.on = on;
 				}
-				p.g.style.display = p.on ? '' : 'none';
+				p.btn.parentNode.hidden = ! p.on;
 			} );
-			if ( changed ) {
+			if ( changed || first ) {
 				stop();
 				closeCard();
-				drawRoute();
-				fit( 700 );
+				route();
+				light();
+				stats();
+				if ( ! first ) {
+					drawOn( 300, 1000 );
+					fit( 900 );
+				}
 			}
 		}
 		if ( list ) {
@@ -289,19 +725,17 @@
 		function closeCard() {
 			card.hidden = true;
 			if ( picked ) {
-				picked.g.classList.remove( 'is-picked' );
 				var r = rowOf( picked );
 				if ( r ) {
 					r.classList.remove( 'is-mapped' );
 				}
 			}
 			picked = null;
-			labels();
+			request();
 		}
-		function pick( p, quiet ) {
+		function pick( p, quiet, fly ) {
 			closeCard();
 			picked = p;
-			p.g.classList.add( 'is-picked' );
 			var r = rowOf( p );
 			if ( r ) {
 				r.classList.add( 'is-mapped' );
@@ -319,69 +753,88 @@
 				card.append( b, s, a );
 				card.hidden = false;
 			}
-			labels();
-		}
-		root.addEventListener( 'click', function () {
-			if ( ! moved ) {
-				closeCard();
+			if ( fly ) {
+				flyTo( p.lat * D2R - TILT, p.lng * D2R, view.k, 900 );
 			}
-		} );
+			request();
+		}
+		function hit( x, y, slop ) {
+			var best = null, bd = slop * slop;
+			pins.forEach( function ( p ) {
+				if ( ! p.on || ! p.seen || ! p.h ) {
+					return;
+				}
+				var d = Math.pow( p.h.x - x, 2 ) + Math.pow( p.h.y - y, 2 );
+				if ( d < bd ) {
+					bd = d;
+					best = p;
+				}
+			} );
+			return best;
+		}
 
-		// Play the tour: a dot travels the route; each stop lights up on the map and in the list.
-		var playing = null;
-		var playBtn = ui.querySelector( '[data-play]' );
+		// Play the tour: the camera follows a dot from stop to stop; each stop lights up in the list.
+		var playStep = null;
 		function stop() {
 			if ( playing ) {
-				cancelAnimationFrame( playing );
+				prog = arcs.length;
 			}
-			playing = null;
-			runner.style.display = 'none';
+			playing = false;
+			playStep = null;
+			runner = null;
 			box.classList.remove( 'is-playing' );
 			playBtn.querySelector( '[data-playtext]' ).textContent = L.play;
+			request();
 		}
 		function play() {
 			if ( stops.length < 2 ) {
 				return;
 			}
 			closeCard();
+			playing = true;
 			box.classList.add( 'is-playing' );
 			playBtn.querySelector( '[data-playtext]' ).textContent = L.stop;
-			fit( 500 );
-			var len = route.getTotalLength(), dur = Math.min( 14000, 1600 * stops.length ), t0 = performance.now() + 500;
-			var marks = [];
-			// Where each stop sits along the path.
-			for ( var i = 0, n = 0; i <= 400; i++ ) {
-				var pt = route.getPointAtLength( len * i / 400 );
-				while ( n < stops.length && Math.hypot( pt.x - stops[ n ].x, pt.y - stops[ n ].y ) < Math.max( 2, vb.w / 300 ) ) {
-					marks[ n ] = i / 400;
-					n++;
+			var LEG = reduce ? 900 : 1500, MOVE = reduce ? 1 : 1100, ts = performance.now() + 400, last = -1, legs = arcs.length;
+			flyTo( stops[ 0 ].lat * D2R - TILT, stops[ 0 ].lng * D2R, view.k, 500 );
+			playStep = function ( now ) {
+				var e = now - ts;
+				if ( e < 0 ) {
+					return;
 				}
-			}
-			runner.style.display = '';
-			var last = -1;
-			( function step( now ) {
-				var k = Math.max( 0, Math.min( 1, ( now - t0 ) / dur ) );
-				var pt = route.getPointAtLength( len * ease( k ) );
-				runner.setAttribute( 'cx', pt.x );
-				runner.setAttribute( 'cy', pt.y );
-				runner.setAttribute( 'r', 7 * vb.w / Math.max( 1, stage.clientWidth ) );
-				for ( var j = stops.length - 1; j >= 0; j-- ) {
-					if ( marks[ j ] !== undefined && ease( k ) >= marks[ j ] - 0.002 ) {
-						if ( j !== last ) {
-							last = j;
-							pick( stops[ j ], true );
-						}
-						break;
-					}
-				}
-				playing = k < 1 ? requestAnimationFrame( step ) : null;
-				if ( ! playing ) {
+				var leg = Math.floor( e / LEG ), t = clamp( ( e - leg * LEG ) / MOVE, 0, 1 );
+				if ( leg >= legs ) {
+					prog = legs;
+					runner = null;
+					pick( stops[ legs ], true );
+					playStep = null;
 					setTimeout( function () {
-						stop();
-						closeCard();
+						if ( playing ) {
+							stop();
+							closeCard();
+							fit( 1000 );
+						}
 					}, 1200 );
+					return;
 				}
-			} )( performance.now() );
+				prog = leg + ease( t );
+				var at = along( prog );
+				runner = reduce ? null : at;
+				var stopNow = t >= 1 ? leg + 1 : leg;
+				if ( stopNow !== last ) {
+					last = stopNow;
+					pick( stops[ stopNow ], true );
+				}
+				if ( ! tween ) {
+					// Ease the camera towards the dot.
+					var ll = latLng( at[ 0 ] ), dl = ll[ 1 ] - view.l;
+					dl = ( ( dl + Math.PI ) % ( 2 * Math.PI ) + 2 * Math.PI ) % ( 2 * Math.PI ) - Math.PI;
+					view.l += dl * 0.06;
+					view.p += ( clamp( ll[ 0 ] - TILT, -1.2, 1.35 ) - view.p ) * 0.06;
+					base.l = view.l;
+					base.p = view.p;
+				}
+			};
+			request();
 		}
 		playBtn.addEventListener( 'click', function () {
 			if ( playing ) {
@@ -394,13 +847,14 @@
 
 		// Zoom buttons.
 		ui.querySelector( '[data-zin]' ).addEventListener( 'click', function () {
-			zoomAt( 0.6, vb.x + vb.w / 2, vb.y + vb.h / 2, 350 );
+			flyTo( view.p, view.l, view.k * 1.5, 350 );
 		} );
 		ui.querySelector( '[data-zout]' ).addEventListener( 'click', function () {
-			zoomAt( 1 / 0.6, vb.x + vb.w / 2, vb.y + vb.h / 2, 350 );
+			flyTo( view.p, view.l, view.k / 1.5, 350 );
 		} );
 		ui.querySelector( '[data-fit]' ).addEventListener( 'click', function () {
-			fit( 600 );
+			stop();
+			fit( 700 );
 		} );
 
 		// Wheel and trackpad: pinch always zooms; scrolling zooms once the map has been clicked,
@@ -416,86 +870,135 @@
 				return;
 			}
 			e.preventDefault();
-			var m = toMap( e.clientX, e.clientY );
-			var f = Math.exp( e.deltaY * ( e.ctrlKey ? 0.012 : 0.0022 ) );
-			zoomAt( f, m[ 0 ], m[ 1 ], 0 );
+			tween = null;
+			lastTouch = performance.now();
+			view.k = clamp( view.k * Math.exp( -e.deltaY * ( e.ctrlKey ? 0.01 : 0.002 ) ), 0.8, 6 );
+			request();
 		}, { passive: false } );
 		document.addEventListener( 'pointerdown', function ( e ) {
 			active = box.contains( e.target );
 			box.classList.toggle( 'is-active', active );
 		} );
 
-		// Drag to pan, two fingers to pinch.
-		var ptrs = {}, moved = false, startVb = null, startPts = null;
+		// Drag to turn the globe (with a little momentum), two fingers to pinch.
+		var ptrs = {}, drag = false, moved = false, start = null, vel = { l: 0, p: 0 }, lastMove = null;
+		function pos( e ) {
+			var r = stage.getBoundingClientRect();
+			return [ e.clientX - r.left, e.clientY - r.top ];
+		}
 		stage.addEventListener( 'pointerdown', function ( e ) {
-			ptrs[ e.pointerId ] = [ e.clientX, e.clientY ];
+			ptrs[ e.pointerId ] = pos( e );
 			stage.setPointerCapture( e.pointerId );
-			startVb = { x: vb.x, y: vb.y, w: vb.w, h: vb.h };
-			startPts = JSON.parse( JSON.stringify( ptrs ) );
+			start = { ptrs: JSON.parse( JSON.stringify( ptrs ) ), l: view.l, p: view.p, k: view.k };
+			drag = true;
 			moved = false;
+			tween = null;
+			inertia = null;
+			lastTouch = performance.now();
+			lastMove = { t: lastTouch, l: view.l, p: view.p };
 		} );
 		stage.addEventListener( 'pointermove', function ( e ) {
+			var at = pos( e );
 			if ( ! ptrs[ e.pointerId ] ) {
+				if ( e.pointerType === 'mouse' ) {
+					var hv = hit( at[ 0 ], at[ 1 ], 14 );
+					if ( hv !== hover ) {
+						hover = hv;
+						stage.style.cursor = hv ? 'pointer' : '';
+						request();
+					}
+				}
 				return;
 			}
-			ptrs[ e.pointerId ] = [ e.clientX, e.clientY ];
-			var ids = Object.keys( ptrs ), r = stage.getBoundingClientRect(), s = startVb.w / r.width;
-			if ( ids.length === 1 && startPts[ ids[ 0 ] ] ) {
-				var dx = ptrs[ ids[ 0 ] ][ 0 ] - startPts[ ids[ 0 ] ][ 0 ], dy = ptrs[ ids[ 0 ] ][ 1 ] - startPts[ ids[ 0 ] ][ 1 ];
+			ptrs[ e.pointerId ] = at;
+			var ids = Object.keys( ptrs ), now = performance.now();
+			lastTouch = now;
+			if ( ids.length === 1 && start.ptrs[ ids[ 0 ] ] ) {
+				var dx = at[ 0 ] - start.ptrs[ ids[ 0 ] ][ 0 ], dy = at[ 1 ] - start.ptrs[ ids[ 0 ] ][ 1 ];
 				if ( Math.abs( dx ) + Math.abs( dy ) > 4 ) {
 					moved = true;
 					stage.classList.add( 'is-dragging' );
 				}
 				if ( moved ) {
-					vb = clamp( { x: startVb.x - dx * s, y: startVb.y - dy * s, w: startVb.w, h: startVb.h } );
-					draw();
+					view.l = base.l = start.l - dx / Rk;
+					view.p = base.p = clamp( start.p + dy / Rk, -1.2, 1.35 );
+					var dt = Math.max( 1, now - lastMove.t );
+					vel = { l: ( view.l - lastMove.l ) / dt * 16, p: ( view.p - lastMove.p ) / dt * 16 };
+					lastMove = { t: now, l: view.l, p: view.p };
+					request();
 				}
-			} else if ( ids.length === 2 && startPts[ ids[ 0 ] ] && startPts[ ids[ 1 ] ] ) {
+			} else if ( ids.length === 2 && start.ptrs[ ids[ 0 ] ] && start.ptrs[ ids[ 1 ] ] ) {
 				moved = true;
-				var a0 = startPts[ ids[ 0 ] ], b0 = startPts[ ids[ 1 ] ], a1 = ptrs[ ids[ 0 ] ], b1 = ptrs[ ids[ 1 ] ];
-				var f = Math.hypot( a0[ 0 ] - b0[ 0 ], a0[ 1 ] - b0[ 1 ] ) / Math.max( 1, Math.hypot( a1[ 0 ] - b1[ 0 ], a1[ 1 ] - b1[ 1 ] ) );
-				var c0 = [ ( a0[ 0 ] + b0[ 0 ] ) / 2 - r.left, ( a0[ 1 ] + b0[ 1 ] ) / 2 - r.top ], c1 = [ ( a1[ 0 ] + b1[ 0 ] ) / 2 - r.left, ( a1[ 1 ] + b1[ 1 ] ) / 2 - r.top ];
-				var mx = startVb.x + c0[ 0 ] * s, my = startVb.y + c0[ 1 ] * s, w = startVb.w * f, s2 = w / r.width;
-				vb = clamp( { x: mx - c1[ 0 ] * s2, y: my - c1[ 1 ] * s2, w: w, h: w * aspect() } );
-				draw();
+				var a0 = start.ptrs[ ids[ 0 ] ], b0 = start.ptrs[ ids[ 1 ] ], a1 = ptrs[ ids[ 0 ] ], b1 = ptrs[ ids[ 1 ] ];
+				var f = Math.hypot( a1[ 0 ] - b1[ 0 ], a1[ 1 ] - b1[ 1 ] ) / Math.max( 1, Math.hypot( a0[ 0 ] - b0[ 0 ], a0[ 1 ] - b0[ 1 ] ) );
+				view.k = clamp( start.k * f, 0.8, 6 );
+				vel = { l: 0, p: 0 };
+				request();
 			}
 		} );
 		function up( e ) {
+			if ( ! ptrs[ e.pointerId ] ) {
+				return;
+			}
+			var at = ptrs[ e.pointerId ];
 			delete ptrs[ e.pointerId ];
-			startVb = { x: vb.x, y: vb.y, w: vb.w, h: vb.h };
-			startPts = JSON.parse( JSON.stringify( ptrs ) );
 			stage.classList.remove( 'is-dragging' );
-			setTimeout( function () {
-				moved = false;
-			}, 0 );
+			start = { ptrs: JSON.parse( JSON.stringify( ptrs ) ), l: view.l, p: view.p, k: view.k };
+			if ( Object.keys( ptrs ).length ) {
+				return;
+			}
+			drag = false;
+			lastTouch = performance.now();
+			if ( moved ) {
+				if ( ! reduce && performance.now() - lastMove.t < 80 && Math.abs( vel.l ) + Math.abs( vel.p ) > 0.002 ) {
+					inertia = vel;
+				}
+				driftFrom = performance.now();
+				request();
+				return;
+			}
+			if ( e.type === 'pointercancel' ) {
+				return;
+			}
+			var p = hit( at[ 0 ], at[ 1 ], e.pointerType === 'touch' ? 24 : 16 );
+			if ( p ) {
+				pick( p, false, false );
+			} else {
+				closeCard();
+			}
 		}
 		stage.addEventListener( 'pointerup', up );
 		stage.addEventListener( 'pointercancel', up );
-		stage.addEventListener( 'dblclick', function ( e ) {
-			var m = toMap( e.clientX, e.clientY );
-			zoomAt( 0.5, m[ 0 ], m[ 1 ], 400 );
+		stage.addEventListener( 'dblclick', function () {
+			flyTo( view.p, view.l, view.k * 1.6, 400 );
 		} );
 
-		window.addEventListener( 'resize', function () {
-			vb.h = vb.w * aspect();
-			draw();
-		} );
-
-		// Load the world, then show everything with an entrance.
-		function world( data ) {
-			svg( 'path', { d: data.land, class: 'gobotdp-map__shape' }, gLand );
-			svg( 'path', { d: data.borders, class: 'gobotdp-map__borders', fill: 'none', 'vector-effect': 'non-scaling-stroke' }, gLand );
-			box.classList.add( 'is-loaded' );
+		if ( 'ResizeObserver' in window ) {
+			new ResizeObserver( layout ).observe( stage );
+		} else {
+			window.addEventListener( 'resize', layout );
 		}
+		// Customize changes the colours without reloading the page: keep up with it.
+		setInterval( function () {
+			if ( inView && readColours() ) {
+				request();
+			}
+		}, 800 );
+
+		readColours();
+		layout();
+		sync( true );
+		fit( 0 );
 		var url = box.getAttribute( 'data-world' );
 		( worldCache[ url ] = worldCache[ url ] || fetch( url ).then( function ( r ) {
 			return r.json();
-		} ) ).then( world ).catch( function () {} );
-		vb = clamp( { x: 0, y: 0, w: W, h: W * aspect() } );
-		draw();
-		sync();
-		drawRoute();
-		fit( reduce ? 0 : 1100 );
+		} ) ).then( world ).catch( function () {
+			prog = arcs.length;
+			pins.forEach( function ( p ) {
+				p.grow = 1;
+			} );
+			request();
+		} );
 	}
 
 	function boot() {

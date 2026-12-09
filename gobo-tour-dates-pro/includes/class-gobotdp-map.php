@@ -1,10 +1,10 @@
 <?php
 /**
- * The animated tour map: a crisp vector world map above the tour list, with a pin for every
- * show, the tour's route, and "Play the tour". It follows the list: pick a tour or a filter
+ * The tour map: a tilted 3D globe of land dots above the tour list, with a pin standing up
+ * for every show, the tour's route arcing between them, and "Play the tour". It follows the list: pick a tour or a filter
  * and the map shows just those dates.
  *
- * The world map ships with the plugin (Natural Earth, public domain), so no map service is
+ * The globe's land dots ship with the plugin (Natural Earth, public domain), so no map service is
  * contacted when fans view it. Show locations are looked up once, when a show is saved,
  * using OpenStreetMap's Nominatim service.
  *
@@ -311,17 +311,18 @@ class GOBOTDP_Map {
 			}
 			$fest   = 'festival' === $s['type'];
 			$pins[] = array(
-				'id'     => (int) $s['id'],
-				'lat'    => (float) $lat,
-				'lng'    => (float) $lng,
-				'city'   => $s['city'],
-				'venue'  => $s['title'],
-				'date'   => date_i18n( 'j M', GOBOTD_Show::ts( $fest && $s['play_date'] ? $s['play_date'] : $s['date'] ) ),
-				'iso'    => $s['date'],
-				'status' => $s['status'],
-				'fest'   => $fest,
-				'tour'   => $fest ? '__fest' : ( $s['tour'] ? $s['tour']['slug'] : '' ),
-				'url'    => $s['url'],
+				'id'      => (int) $s['id'],
+				'lat'     => (float) $lat,
+				'lng'     => (float) $lng,
+				'city'    => $s['city'],
+				'country' => $s['country'],
+				'venue'   => $s['title'],
+				'date'    => date_i18n( 'j M', GOBOTD_Show::ts( $fest && $s['play_date'] ? $s['play_date'] : $s['date'] ) ),
+				'iso'     => $s['date'],
+				'status'  => $s['status'],
+				'fest'    => $fest,
+				'tour'    => $fest ? '__fest' : ( $s['tour'] ? $s['tour']['slug'] : '' ),
+				'url'     => $s['url'],
 			);
 		}
 		if ( ! $pins ) {
@@ -330,16 +331,21 @@ class GOBOTDP_Map {
 		wp_enqueue_style( 'gobotdp-map' );
 		wp_enqueue_script( 'gobotdp-map' );
 		$labels = array(
-			'play'    => __( 'Play the tour', 'gobo-tour-dates-pro' ),
-			'stop'    => __( 'Stop', 'gobo-tour-dates-pro' ),
-			'zoomIn'  => __( 'Zoom in', 'gobo-tour-dates-pro' ),
-			'zoomOut' => __( 'Zoom out', 'gobo-tour-dates-pro' ),
-			'fit'     => __( 'Show all dates', 'gobo-tour-dates-pro' ),
-			'hint'    => __( 'Click the map, then scroll or pinch to zoom', 'gobo-tour-dates-pro' ),
-			'see'     => __( 'See show', 'gobo-tour-dates-pro' ),
-			'map'     => __( 'Tour map', 'gobo-tour-dates-pro' ),
+			'play'      => __( 'Play the tour', 'gobo-tour-dates-pro' ),
+			'stop'      => __( 'Stop', 'gobo-tour-dates-pro' ),
+			'zoomIn'    => __( 'Zoom in', 'gobo-tour-dates-pro' ),
+			'zoomOut'   => __( 'Zoom out', 'gobo-tour-dates-pro' ),
+			'fit'       => __( 'Show all dates', 'gobo-tour-dates-pro' ),
+			'hint'      => __( 'Click the globe, then scroll or pinch to zoom', 'gobo-tour-dates-pro' ),
+			'see'       => __( 'See show', 'gobo-tour-dates-pro' ),
+			'map'       => __( 'Tour map', 'gobo-tour-dates-pro' ),
+			'show'      => __( 'Show', 'gobo-tour-dates-pro' ),
+			'shows'     => __( 'Shows', 'gobo-tour-dates-pro' ),
+			'country'   => __( 'Country', 'gobo-tour-dates-pro' ),
+			'countries' => __( 'Countries', 'gobo-tour-dates-pro' ),
+			'next'      => __( 'Next show', 'gobo-tour-dates-pro' ),
 		);
-		$map    = '<div class="gobotd gobotdp-map ' . esc_attr( isset( $m[1] ) ? $m[1] : '' ) . '" data-gobotdp-map data-world="' . esc_url( GOBOTDP_URL . 'assets/data/world.json?v=' . GOBOTDP_VERSION ) . '" data-pins="' . esc_attr( wp_json_encode( $pins ) ) . '" data-labels="' . esc_attr( wp_json_encode( $labels ) ) . '" role="region" aria-label="' . esc_attr( $labels['map'] ) . '"><div class="gobotdp-map__stage" data-stage></div></div>';
+		$map    = '<div class="gobotd gobotdp-map ' . esc_attr( isset( $m[1] ) ? $m[1] : '' ) . '" data-gobotdp-map data-world="' . esc_url( GOBOTDP_URL . 'assets/data/world-dots.json?v=' . GOBOTDP_VERSION ) . '" data-pins="' . esc_attr( wp_json_encode( $pins ) ) . '" data-labels="' . esc_attr( wp_json_encode( $labels ) ) . '" role="region" aria-label="' . esc_attr( $labels['map'] ) . '"><div class="gobotdp-map__stage" data-stage></div></div>';
 		return substr( $html, 0, $pos ) . $map . substr( $html, $pos );
 	}
 }
