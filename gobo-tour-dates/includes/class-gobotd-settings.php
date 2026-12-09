@@ -353,6 +353,14 @@ class GOBOTD_Settings {
 					'4' => __( '4 colours', 'gobo-tour-dates' ),
 				),
 			),
+			'scroll_fade' => array(
+				__( 'Fade dates while scrolling', 'gobo-tour-dates' ),
+				array(
+					'mobile' => __( 'On phones', 'gobo-tour-dates' ),
+					'always' => __( 'On all screens', 'gobo-tour-dates' ),
+					'off'    => __( 'Off', 'gobo-tour-dates' ),
+				),
+			),
 			'btn_line'    => array(
 				__( 'Second button style', 'gobo-tour-dates' ),
 				array(
@@ -454,6 +462,7 @@ class GOBOTD_Settings {
 			'btn_fill'    => 'solid',
 			'grad_count'  => '4',
 			'grad_angle'  => 120,
+			'scroll_fade' => 'mobile',
 			'btn_line'    => 'gradient',
 			'btn_size'    => 'm',
 			'btn_width'   => 'equal',
@@ -593,7 +602,7 @@ class GOBOTD_Settings {
 	 */
 	public static function style_classes() {
 		$st = wp_parse_args( (array) self::value( 'style' ), self::style_defaults() );
-		return 'gobotd--line-' . $st['btn_line'] . ' gobotd--hover-' . $st['btn_hover'] . ' gobotd--badge-' . $st['badge_fill'] . ' gobotd--fill-' . $st['btn_fill'];
+		return 'gobotd--line-' . $st['btn_line'] . ' gobotd--hover-' . $st['btn_hover'] . ' gobotd--badge-' . $st['badge_fill'] . ' gobotd--fill-' . $st['btn_fill'] . ' gobotd--fade-' . $st['scroll_fade'];
 	}
 
 	/**

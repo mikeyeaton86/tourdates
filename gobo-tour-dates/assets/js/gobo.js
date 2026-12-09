@@ -722,11 +722,61 @@
 		setTimeout( check, 400 );
 	}
 
+	// Dates fade back as they scroll off the top of the screen, and rise in from the bottom.
+	function initFade( list ) {
+		if ( list.dataset.gobotdFade || ! window.matchMedia || window.matchMedia( '(prefers-reduced-motion: reduce)' ).matches ) {
+			return;
+		}
+		list.dataset.gobotdFade = '1';
+		var mq = window.matchMedia( '(max-width: 700px)' ), ticking = false;
+		function on() {
+			var cl = list.closest( '.gobotd' ) ? list.closest( '.gobotd' ).classList : list.classList;
+			return cl.contains( 'gobotd--fade-always' ) || ( cl.contains( 'gobotd--fade-mobile' ) && mq.matches );
+		}
+		function clamp( x ) {
+			return x < 0 ? 0 : x > 1 ? 1 : x;
+		}
+		function run() {
+			ticking = false;
+			var rows = list.querySelectorAll( '.gobotd-row' ), vh = window.innerHeight, active = on();
+			for ( var i = 0; i < rows.length; i++ ) {
+				var r = rows[ i ], st = r.style;
+				if ( ! active ) {
+					r.classList.remove( 'is-fading' );
+					continue;
+				}
+				var b = r.getBoundingClientRect();
+				if ( b.bottom < -50 || b.top > vh + 50 ) {
+					continue;
+				}
+				var c = ( b.top + b.height / 2 ) / vh,
+					out = clamp( ( 0.28 - c ) / 0.33 ), // leaving at the top
+					inn = clamp( ( c - 0.9 ) / 0.2 ), // entering at the bottom
+					o = 1 - Math.max( out * 0.85, inn * 0.8 );
+				r.classList.add( 'is-fading' );
+				st.setProperty( '--gobotd-fo', o.toFixed( 3 ) );
+				st.setProperty( '--gobotd-fs', ( 1 - out * 0.07 ).toFixed( 4 ) );
+				st.setProperty( '--gobotd-fy', ( inn * 28 - out * 10 ).toFixed( 1 ) + 'px' );
+			}
+		}
+		function req() {
+			if ( ! ticking ) {
+				ticking = true;
+				window.requestAnimationFrame( run );
+			}
+		}
+		window.addEventListener( 'scroll', req, { passive: true } );
+		window.addEventListener( 'resize', req );
+		new window.MutationObserver( req ).observe( list, { childList: true, subtree: true, attributes: true, attributeFilter: [ 'hidden' ] } );
+		list.gobotdFade = req;
+		run();
+	}
 	function boot() {
 		$$( document, '[data-gobotd-photos]' ).forEach( initPhotos );
 		$$( document, '[data-gobotd-list]' ).forEach( initList );
 		$$( document, '.gobotd-chips' ).forEach( initChips );
 		$$( document, '.gobotd-list' ).forEach( initSwipeList );
+		$$( document, '.gobotd-list' ).forEach( initFade );
 		$$( document, '[data-gobotd-code]' ).forEach( initCode );
 		$$( document, '[data-gobotd-countdown]' ).forEach( initCountdown );
 		$$( document, '[data-gobotd-going]' ).forEach( initGoing );

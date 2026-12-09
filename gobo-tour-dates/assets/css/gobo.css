@@ -283,3 +283,7 @@ a.gobotd-merch__card:hover .gobotd-merch__img { transform: scale(1.05); }
 .gobotd-chipmore:focus-visible { outline: 2px solid var(--gobotd-accent2); outline-offset: -2px; border-radius: var(--gobotd-btn-radius); }
 @keyframes gobotd-nudge { 0%, 100% { transform: translateX(0); } 50% { transform: translateX(5px); } }
 @media (prefers-reduced-motion: reduce) { .gobotd-chipmore svg { animation: none; } .gobotd-row.is-anim > *, .gobotd-row.is-anim .gobotd-swipe-act { transition: none; } }
+
+/* Scroll fade: dates ease back as they leave the top of the screen and rise in at the bottom (set by gobo.js). */
+.gobotd-row.is-fading { opacity: var(--gobotd-fo, 1); transform: translateY(var(--gobotd-fy, 0px)) scale(var(--gobotd-fs, 1)); transform-origin: 50% 100%; will-change: opacity, transform; }
+@media (prefers-reduced-motion: reduce) { .gobotd-row.is-fading { opacity: 1; transform: none; } }
