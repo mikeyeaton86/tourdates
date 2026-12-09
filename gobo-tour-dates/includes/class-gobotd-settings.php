@@ -189,8 +189,8 @@ class GOBOTD_Settings {
 					'fest'      => '#7CFFB2',
 					'fest_text' => '#0A1A8C',
 					'st_pre'    => '#FFFFFF',
-					'st_near'   => '#FF5C5C',
-					'st_fill'   => '#FF5C5C',
+					'st_near'   => '#FFFFFF',
+					'st_fill'   => '#FFFFFF',
 					'st_stamp'  => '#FFE600',
 					'secret'    => '#FFE600',
 					'merch_bg'  => '#FFFFFF',
@@ -260,6 +260,11 @@ class GOBOTD_Settings {
 			'soldout'        => 'stamp',
 			'passcode'       => '',
 			'going'          => 1,
+			'going_list'     => 1,
+			'going_prompt'   => 1,
+			'going_text'     => '',
+			'card_photo'     => 0,
+			'card_photo_use' => 'fallback',
 			'filters'        => array_keys( self::filter_list() ),
 			'currency'       => '£',
 			'badge'          => 0,
@@ -379,6 +384,14 @@ class GOBOTD_Settings {
 					'off'    => __( 'Off', 'gobo-tour-dates' ),
 				),
 			),
+			'left_line'    => array(
+				__( '% left marker line', 'gobo-tour-dates' ),
+				array(
+					'rainbow' => __( 'Animated gradient', 'gobo-tour-dates' ),
+					'solid'   => __( 'Plain flicker', 'gobo-tour-dates' ),
+					'off'     => __( 'Off', 'gobo-tour-dates' ),
+				),
+			),
 			'merch_cutout' => array(
 				__( 'Merch photo backgrounds', 'gobo-tour-dates' ),
 				array(
@@ -488,6 +501,7 @@ class GOBOTD_Settings {
 			'grad_count'   => '4',
 			'grad_angle'   => 120,
 			'scroll_fade'  => 'mobile',
+			'left_line'    => 'rainbow',
 			'merch_cutout' => 'auto',
 			'btn_line'     => 'gradient',
 			'btn_size'     => 'm',
@@ -540,8 +554,8 @@ class GOBOTD_Settings {
 			'st_on'        => $p['accent'],
 			'st_pre'       => '#9D6BF0',
 			'st_soon'      => $p['muted'],
-			'st_near'      => '#FF6B6B',
-			'st_fill'      => '#FF6B6B',
+			'st_near'      => $p['accent2'],
+			'st_fill'      => $p['accent2'],
 			'st_out'       => $p['muted'],
 			'st_stamp'     => '#FF6B6B',
 			'st_cancelled' => '#FF6B6B',
@@ -628,7 +642,7 @@ class GOBOTD_Settings {
 	 */
 	public static function style_classes() {
 		$st = wp_parse_args( (array) self::value( 'style' ), self::style_defaults() );
-		return 'gobotd--line-' . $st['btn_line'] . ' gobotd--hover-' . $st['btn_hover'] . ' gobotd--badge-' . $st['badge_fill'] . ' gobotd--fill-' . $st['btn_fill'] . ' gobotd--fade-' . $st['scroll_fade'] . ( self::$use ? ' gobotd-s-' . self::$use[0] : '' );
+		return 'gobotd--line-' . $st['btn_line'] . ' gobotd--hover-' . $st['btn_hover'] . ' gobotd--badge-' . $st['badge_fill'] . ' gobotd--fill-' . $st['btn_fill'] . ' gobotd--fade-' . $st['scroll_fade'] . ' gobotd--leftline-' . $st['left_line'] . ( self::$use ? ' gobotd-s-' . self::$use[0] : '' );
 	}
 
 	/**
@@ -706,6 +720,11 @@ class GOBOTD_Settings {
 		$out['soldout']        = isset( $in['soldout'] ) && 'badge' === $in['soldout'] ? 'badge' : 'stamp';
 		$out['passcode']       = isset( $in['passcode'] ) ? sanitize_text_field( $in['passcode'] ) : '';
 		$out['going']          = empty( $in['going'] ) ? 0 : 1;
+		$out['going_list']     = empty( $in['going_list'] ) ? 0 : 1;
+		$out['going_prompt']   = empty( $in['going_prompt'] ) ? 0 : 1;
+		$out['card_photo']     = isset( $in['card_photo'] ) && wp_attachment_is_image( absint( $in['card_photo'] ) ) ? absint( $in['card_photo'] ) : 0;
+		$out['card_photo_use'] = isset( $in['card_photo_use'] ) && 'always' === $in['card_photo_use'] ? 'always' : 'fallback';
+		$out['going_text']     = isset( $in['going_text'] ) ? mb_substr( sanitize_text_field( $in['going_text'] ), 0, 160 ) : '';
 		$out['currency']       = isset( $in['currency'] ) ? mb_substr( sanitize_text_field( $in['currency'] ), 0, 3 ) : '£';
 		$out['badge']          = empty( $in['badge'] ) ? 0 : 1;
 		$out['merch_discount'] = isset( $in['merch_discount'] ) && in_array( $in['merch_discount'], array( 'percent', 'amount', 'off' ), true ) ? $in['merch_discount'] : 'percent';

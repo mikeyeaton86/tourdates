@@ -75,7 +75,7 @@
 				}
 			} );
 			$pv.attr( 'style', css );
-			$pv.attr( 'class', 'gobotd gobotd-preview gobotd--line-' + st.btn_line + ' gobotd--hover-' + st.btn_hover + ' gobotd--badge-' + st.badge_fill + ' gobotd--fill-' + st.btn_fill );
+			$pv.attr( 'class', 'gobotd gobotd-preview gobotd--line-' + st.btn_line + ' gobotd--hover-' + st.btn_hover + ' gobotd--badge-' + st.badge_fill + ' gobotd--fill-' + st.btn_fill + ' gobotd--leftline-' + ( st.left_line || 'rainbow' ) );
 			$( 'style[data-gobotd-preview-fonts]' ).text( faces );
 			$pv.find( '.gobotd-day.is-play' ).each( function () {
 				var lab = $( this ).find( '[data-gobotd-playlabel]' ), dt = $( this ).find( '[data-gobotd-playdate]' ), txt = $.trim( val( '[data-playlabel]' ) );
@@ -156,6 +156,26 @@
 		$thumbs.on( 'click', '.gobotd-thumb-x', function () {
 			$( this ).parent().remove();
 			syncIds();
+		} );
+		$( document ).on( 'click', '[data-gobotd-cardphoto-pick]', function () {
+			if ( ! window.wp || ! wp.media ) {
+				return;
+			}
+			var $b = $( this ), $w = $b.closest( '[data-gobotd-cardphoto]' );
+			var frame = wp.media( { title: $b.data( 'title' ), button: { text: $b.data( 'button' ) }, library: { type: 'image' }, multiple: false } );
+			frame.on( 'select', function () {
+				var a = frame.state().get( 'selection' ).first().toJSON(), sz = a.sizes || {};
+				$w.find( 'input' ).val( a.id );
+				$w.find( 'img' ).attr( 'src', ( sz.medium || sz.full || a ).url ).prop( 'hidden', false );
+				$w.find( '[data-gobotd-cardphoto-clear]' ).prop( 'hidden', false );
+			} );
+			frame.open();
+		} );
+		$( document ).on( 'click', '[data-gobotd-cardphoto-clear]', function () {
+			var $w = $( this ).closest( '[data-gobotd-cardphoto]' );
+			$w.find( 'input' ).val( '0' );
+			$w.find( 'img' ).attr( 'src', '' ).prop( 'hidden', true );
+			$( this ).prop( 'hidden', true );
 		} );
 		$( '[data-gobotd-addphotos]' ).on( 'click', function () {
 			if ( ! window.wp || ! wp.media ) {
