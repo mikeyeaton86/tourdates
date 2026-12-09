@@ -687,7 +687,9 @@
 					return;
 				}
 				boxes.push( b );
-				ctx.globalAlpha = alpha;
+				// The date in focus stays bright; every other city name steps back.
+				var focus = hover || hoverCl || picked || next, star = p === focus || ( p.members && p.members.indexOf( focus ) > -1 );
+				ctx.globalAlpha = alpha * ( star || ! focus ? 1 : 0.5 );
 				ctx.lineWidth = 4;
 				ctx.strokeStyle = rgba( C.bg, 0.85 );
 				ctx.font = '600 12px ' + font;
@@ -1199,7 +1201,6 @@
 						}, reduce ? 0 : 350 );
 					}
 					openRow = null;
-					list.classList.remove( 'gobotdp-spot' );
 				}
 				if ( was ) {
 					return;
@@ -1239,7 +1240,6 @@
 					btn.setAttribute( 'aria-expanded', 'true' );
 				}
 				openRow = row;
-				list.classList.add( 'gobotdp-spot' );
 				boot();
 				wrap.getBoundingClientRect();
 				wrap.classList.add( 'is-in' );
