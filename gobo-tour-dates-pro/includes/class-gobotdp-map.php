@@ -161,7 +161,7 @@ class GOBOTDP_Map {
 	 * @param string $q Place.
 	 * @return array|null [ lat, lng ].
 	 */
-	private static function geocode( $q ) {
+	public static function geocode( $q ) {
 		$key  = 'gobotdp_geo_' . md5( strtolower( $q ) );
 		$have = get_transient( $key );
 		if ( is_array( $have ) ) {

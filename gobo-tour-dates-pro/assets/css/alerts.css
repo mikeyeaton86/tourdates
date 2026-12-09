@@ -1,0 +1,36 @@
+/* Gobo Pro tour alerts. Every colour comes from the Gobo design settings. */
+.gobotdp-alerts-wrap { margin: 18px 0 0; padding: 0; background: none; }
+.gobotdp-alerts { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); gap: 16px 24px; align-items: center; margin: 0; padding: 22px 24px; border-radius: var(--gobotd-radius, 20px); background: var(--gobotd-bg); color: var(--gobotd-text); border: 1px solid var(--gobotd-line); overflow: hidden; isolation: isolate; }
+.gobotdp-alerts::before { content: ""; position: absolute; inset: 0 0 auto; height: 4px; background: var(--gobotd-grad); }
+.gobotdp-alerts::after { content: ""; position: absolute; z-index: -1; right: -80px; top: -120px; width: 320px; height: 320px; border-radius: 50%; background: var(--gobotd-grad); opacity: .12; filter: blur(40px); }
+.gobotd-single .gobotdp-alerts { margin-top: 24px; background: var(--gobotd-surface); }
+.gobotdp-alerts__text { display: flex; gap: 14px; align-items: flex-start; }
+.gobotdp-alerts__bell { flex: none; width: 42px; height: 42px; border-radius: 12px; background: var(--gobotd-grad); position: relative; }
+.gobotdp-alerts__bell::after { content: ""; position: absolute; inset: 10px; background: var(--gobotd-bg); -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 2a6 6 0 0 0-6 6v3.6L4.3 15a1 1 0 0 0 .9 1.5h13.6a1 1 0 0 0 .9-1.5L18 11.6V8a6 6 0 0 0-6-6zm-2.5 16a2.5 2.5 0 0 0 5 0z'/%3E%3C/svg%3E") center / contain no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 2a6 6 0 0 0-6 6v3.6L4.3 15a1 1 0 0 0 .9 1.5h13.6a1 1 0 0 0 .9-1.5L18 11.6V8a6 6 0 0 0-6-6zm-2.5 16a2.5 2.5 0 0 0 5 0z'/%3E%3C/svg%3E") center / contain no-repeat; }
+.gobotdp-alerts:hover .gobotdp-alerts__bell { animation: gobotdp-ring .7s ease; }
+@keyframes gobotdp-ring { 20% { transform: rotate(-12deg); } 40% { transform: rotate(10deg); } 60% { transform: rotate(-6deg); } 80% { transform: rotate(3deg); } }
+.gobotdp-alerts__t { margin: 0; font: 700 22px/1.15 var(--gobotd-font-head); letter-spacing: -.02em; color: var(--gobotd-text); }
+.gobotdp-alerts__s { margin: 4px 0 0; font-size: 15px; line-height: 1.4; color: var(--gobotd-muted); }
+.gobotdp-alerts__fields { display: flex; flex-wrap: wrap; gap: 10px; }
+.gobotdp-alerts__fields .gobotd-input { flex: 1 1 160px; min-width: 0; }
+.gobotdp-alerts__fields .gobotd-input[name="email"] { flex-grow: 1.6; }
+.gobotdp-alerts__fields .gobotd-btn { flex: 0 0 auto; }
+.gobotdp-alerts__hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+.gobotdp-alerts__ok { flex-basis: 100%; display: flex; gap: 9px; align-items: flex-start; font-size: 13px; line-height: 1.4; color: var(--gobotd-muted); cursor: pointer; }
+.gobotdp-alerts__ok input { width: 17px; height: 17px; margin: 0; flex: none; accent-color: var(--gobotd-accent); }
+.gobotdp-alerts__ok.is-nudge { animation: gobotdp-nudge .4s ease; color: var(--gobotd-text); }
+@keyframes gobotdp-nudge { 25% { transform: translateX(-4px); } 75% { transform: translateX(4px); } }
+.gobotdp-alerts__msg { grid-column: 1 / -1; margin: 0; font-size: 14px; }
+.gobotdp-alerts__msg:empty { display: none; }
+.gobotdp-alerts.is-bad .gobotdp-alerts__msg { color: var(--gobotd-st-cancelled); }
+.gobotdp-alerts.is-done .gobotdp-alerts__msg { padding: 12px 14px; border-radius: 12px; background: color-mix(in srgb, var(--gobotd-accent) 14%, transparent); color: var(--gobotd-text); font-weight: 600; animation: gobotdp-in .35s ease; }
+.gobotdp-alerts.is-sent { grid-template-columns: 1fr; }
+.gobotdp-alerts.is-sent .gobotdp-alerts__fields { display: none; }
+@keyframes gobotdp-in { from { opacity: 0; transform: translateY(6px); } }
+@media (max-width: 760px) {
+	.gobotdp-alerts { grid-template-columns: 1fr; padding: 20px 18px; }
+	.gobotdp-alerts__fields .gobotd-btn { flex: 1 1 100%; justify-content: center; }
+}
+@media (prefers-reduced-motion: reduce) {
+	.gobotdp-alerts:hover .gobotdp-alerts__bell, .gobotdp-alerts__ok.is-nudge, .gobotdp-alerts.is-done .gobotdp-alerts__msg { animation: none; }
+}

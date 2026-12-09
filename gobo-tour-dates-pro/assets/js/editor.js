@@ -1,5 +1,5 @@
 /**
- * Gobo Pro: an "A/B test" picker in the Gobo tour dates block's settings.
+ * Gobo Pro: map, alerts and A/B test settings in the Gobo tour dates block's settings.
  */
 ( function ( wp ) {
 	var el = wp.element.createElement;
@@ -19,6 +19,24 @@
 				el(
 					be.InspectorControls,
 					null,
+					el(
+						c.PanelBody,
+						{ title: __( 'Map and alerts (Pro)', 'gobo-tour-dates-pro' ), initialOpen: false },
+						el( c.ToggleControl, {
+							label: __( 'Show the tour map', 'gobo-tour-dates-pro' ),
+							checked: props.attributes.showMap !== false,
+							onChange: function ( v ) {
+								props.setAttributes( { showMap: v } );
+							},
+						} ),
+						el( c.ToggleControl, {
+							label: __( 'Show the tour alerts sign-up', 'gobo-tour-dates-pro' ),
+							checked: props.attributes.showAlerts !== false,
+							onChange: function ( v ) {
+								props.setAttributes( { showAlerts: v } );
+							},
+						} )
+					),
 					el(
 						c.PanelBody,
 						{ title: __( 'A/B test (Pro)', 'gobo-tour-dates-pro' ), initialOpen: !! props.attributes.abTest },

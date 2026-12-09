@@ -26,6 +26,16 @@ Gobo finds each show on the map from its venue, city and country when you save i
 
 Hide the map on one list with `[gobo_tour_dates map="no"]`, or switch off "Show map" on the block.
 
+= Tour alerts and your email list =
+
+A "Get tour alerts" box sits under your tour list (turn it off for one list with `alerts="no"`, or place it anywhere with `[gobo_alerts]`). Fans give their email and, if they like, their city. Every sign-up is confirmed by email first, and every alert has a one-click unsubscribe link.
+
+Gobo then sends alerts on its own:
+* When you add a show, fans within 100 km of it hear about it (you set the distance).
+* On show pages where tickets aren't on sale yet, fans can tap "Notify me" and get an email the moment tickets go on sale.
+
+Under Tour dates > Fans & alerts you can see your list, which cities your fans are in and what's been sent. You can send your own alert to everyone or to fans near one show, send yourself a test, and download the list as a CSV. Emails use your Gobo colours. The list stays in your own WordPress database, and WordPress's privacy export and erase tools include it. For big lists, use an SMTP or email sending plugin so alerts reach inboxes.
+
 = Fan photos, memories and "I was there" =
 
 From show day, a show page asks "Were you there?". Fans can tap "I was there" and add their photos and a memory of the night. Nothing goes on your site until you approve it under Tour dates > Fan uploads, where a bubble shows how many are waiting. You choose how long uploads stay open after a show (30 days to start), how many photos a fan can add at once, and the largest file size. You can also get an email when new photos arrive.
