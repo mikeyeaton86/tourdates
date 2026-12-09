@@ -33,6 +33,7 @@ require_once GOBOTD_DIR . 'includes/class-gobotd-calendar.php';
 require_once GOBOTD_DIR . 'includes/class-gobotd-blocks.php';
 require_once GOBOTD_DIR . 'includes/class-gobotd-merch.php';
 require_once GOBOTD_DIR . 'includes/class-gobotd-elementor.php';
+require_once GOBOTD_DIR . 'includes/class-gobotd-sample.php';
 
 GOBOTD_Settings::init();
 GOBOTD_Post_Types::init();
@@ -44,6 +45,7 @@ GOBOTD_Calendar::init();
 GOBOTD_Blocks::init();
 GOBOTD_Merch::init();
 GOBOTD_Elementor::init();
+GOBOTD_Sample::init();
 
 register_activation_hook( __FILE__, array( 'GOBOTD_Post_Types', 'activate' ) );
 register_deactivation_hook( __FILE__, 'flush_rewrite_rules' );

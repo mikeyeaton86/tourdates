@@ -39,7 +39,13 @@ Gobo Pro is a separate add-on with an animated tour map, fan alerts and email li
 4. Add the "Gobo tour dates" block to a page, or use `[gobo_tour_dates]`.
 5. Pick a preset in Gobo → Settings.
 
+Want to see it first? Click "Load sample tour" in Gobo → Settings. It adds dates, a festival and merch for a made-up band. "Remove sample tour" deletes only that sample content.
+
 == Frequently Asked Questions ==
+
+= Can I try it before adding my own dates? =
+
+Yes. Use the Live Preview button on this page to try it in your browser, or click "Load sample tour" in Gobo → Settings on your own site.
 
 = How do I show past shows? =
 

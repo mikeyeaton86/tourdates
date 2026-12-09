@@ -534,6 +534,14 @@ class GOBOTD_Admin {
 					</td></tr>
 				</table>
 
+				<h2><?php esc_html_e( 'Sample tour', 'gobo-tour-dates' ); ?></h2>
+				<table class="form-table" role="presentation">
+					<tr><th><?php esc_html_e( 'Try it with sample dates', 'gobo-tour-dates' ); ?></th><td>
+						<?php echo GOBOTD_Sample::buttons(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in buttons(). ?>
+						<p class="description"><?php esc_html_e( 'Adds shows, a festival, merch and a sample tour page for a made-up band, so you can see your design on real-looking dates. Removing it only deletes the sample content.', 'gobo-tour-dates' ); ?></p>
+					</td></tr>
+				</table>
+
 				<h2><?php esc_html_e( 'Merch', 'gobo-tour-dates' ); ?></h2>
 				<table class="form-table" role="presentation">
 					<tr><th><label for="gobotd-md"><?php esc_html_e( 'Discounts', 'gobo-tour-dates' ); ?></label></th><td>
