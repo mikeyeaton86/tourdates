@@ -400,6 +400,10 @@
 			// The route, in the gradient colours, drawn on as it arrives.
 			if ( arcs.length ) {
 				var f0 = proj( stops[ 0 ].v ), f1 = proj( stops[ stops.length - 1 ].v );
+				if ( ! isFinite( f0.x + f0.y + f1.x + f1.y ) ) {
+					f0 = { x: 0, y: 0 };
+					f1 = { x: W, y: H };
+				}
 				var lg = ctx.createLinearGradient( f0.x, f0.y, f1.x + ( f1.x === f0.x ? 1 : 0 ), f1.y );
 				lg.addColorStop( 0, rgba( C.g1 ) );
 				lg.addColorStop( 0.33, rgba( C.g2 ) );
@@ -542,7 +546,10 @@
 			var b = proj( g.v, 0 ), h = proj( g.v, ( g === hoverCl ? 30 : 24 ) / Rk ), fade = region ? 1 : clamp( g.z * 8, 0, 1 );
 			g.b = b;
 			g.h = h;
-			g.seen = fade > 0.4;
+			g.seen = fade > 0.4 && isFinite( h.x ) && isFinite( h.y );
+			if ( ! g.seen ) {
+				return;
+			}
 			var txt = String( g.members.length ), r = ( txt.length > 1 ? 12 : 10 ) * ( g === hoverCl ? 1.15 : 1 );
 			ctx.globalAlpha = fade;
 			ctx.strokeStyle = rgba( C.muted, 0.6 );
