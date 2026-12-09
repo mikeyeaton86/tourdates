@@ -18,6 +18,14 @@ Find out which look sells more tickets. Save two or three styles in Gobo > Setti
 * Add `?gobo_style=style-b` to a page address to see a particular style without counting.
 * Use it with the block's "A/B test (Pro)" setting or `[gobo_tour_dates ab="Test name"]`.
 
+= Animated tour map =
+
+A map of your tour sits above the tour list. Pins are coloured by ticket status, and festivals show as rounded squares. A route joins your shows in date order. The map follows the tour buttons and filters, so fans only see the dates they picked. Fans can zoom with the buttons, a pinch or a trackpad, drag to move around, and tap a pin to see the show. "Play the tour" travels the route stop by stop.
+
+Gobo finds each show on the map from its venue, city and country when you save it, and you can type the exact spot under "Map location". To place shows you already have, use "Find them on the map" on the Shows screen. Place lookups use OpenStreetMap's Nominatim service and send only the venue, city and country.
+
+Hide the map on one list with `[gobo_tour_dates map="no"]`, or switch off "Show map" on the block.
+
 = No Gobo branding =
 
 With Pro active, the "Made with Gobo" badge, the mark on share cards and the upgrade prompts are gone.
@@ -29,3 +37,7 @@ More Pro features (map, alerts, fan features, merch shop sync, fan insights) are
 = 0.1.0 =
 * A/B tests of saved styles.
 * Removes Gobo branding.
+
+== Credits ==
+
+The world map is made from Natural Earth data (public domain) via the world-atlas package (ISC licence). Place search uses OpenStreetMap Nominatim, data © OpenStreetMap contributors (ODbL).

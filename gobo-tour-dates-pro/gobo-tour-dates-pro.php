@@ -2,7 +2,7 @@
 /**
  * Plugin Name:       Gobo Tour Dates Pro
  * Plugin URI:        https://example.com/gobo
- * Description:       Pro add-on for Gobo Tour Dates: A/B tests of your saved styles, with more Pro features to come. Removes all Gobo branding.
+ * Description:       Pro add-on for Gobo Tour Dates: an animated tour map and A/B tests of your saved styles, with more Pro features to come. Removes all Gobo branding.
  * Version:           0.1.0
  * Requires at least: 6.5
  * Requires PHP:      7.4
@@ -24,6 +24,7 @@ define( 'GOBOTDP_DIR', plugin_dir_path( __FILE__ ) );
 define( 'GOBOTDP_URL', plugin_dir_url( __FILE__ ) );
 
 require_once GOBOTDP_DIR . 'includes/class-gobotdp-ab.php';
+require_once GOBOTDP_DIR . 'includes/class-gobotdp-map.php';
 
 register_activation_hook( __FILE__, array( 'GOBOTDP_AB', 'install' ) );
 
@@ -39,6 +40,7 @@ function gobotdp_boot() {
 	add_action( 'gobotd_pro_loaded', '__return_true' );
 	add_filter( 'gobotd_share_mark', '__return_false' );
 	GOBOTDP_AB::init();
+	GOBOTDP_Map::init();
 }
 add_action( 'plugins_loaded', 'gobotdp_boot', 20 );
 

@@ -512,6 +512,7 @@ class GOBOTD_Render {
 	public static function row( $s ) {
 		$d    = self::date_parts( $s );
 		$attr = array(
+			'id'      => (string) $s['id'],
 			'tour'    => 'festival' === $s['type'] ? '__fest' : ( $s['tour'] ? $s['tour']['slug'] : '' ),
 			'region'  => $s['region'],
 			'country' => $s['country'],
