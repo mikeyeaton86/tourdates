@@ -13,7 +13,8 @@
 		"when": { "type": "string", "default": "upcoming" },
 		"limit": { "type": "number", "default": 0 },
 		"filters": { "type": "boolean", "default": true },
-		"chips": { "type": "boolean", "default": true }
+		"chips": { "type": "boolean", "default": true },
+		"look": { "type": "string", "default": "" }
 	},
 	"supports": { "html": false, "align": [ "wide", "full" ] },
 	"editorScript": "file:./editor.js"

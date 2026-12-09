@@ -15,6 +15,23 @@ class GOBOTD_Settings {
 	const OPTION = 'gobotd_settings';
 
 	/**
+	 * A saved style being rendered, if any: [ id, data ].
+	 *
+	 * @var array|null
+	 */
+	private static $use = null;
+
+	/**
+	 * Render with a saved style's look until called again with null.
+	 *
+	 * @param string|null $id   Style id.
+	 * @param array|null  $data Style data.
+	 */
+	public static function use_style( $id, $data ) {
+		self::$use = $id ? array( $id, (array) $data ) : null;
+	}
+
+	/**
 	 * Style presets. Every value can be overridden in settings.
 	 *
 	 * @return array
@@ -259,7 +276,8 @@ class GOBOTD_Settings {
 	 */
 	public static function get() {
 		$saved = get_option( self::OPTION, array() );
-		return wp_parse_args( is_array( $saved ) ? $saved : array(), self::defaults() );
+		$all   = wp_parse_args( is_array( $saved ) ? $saved : array(), self::defaults() );
+		return self::$use ? array_merge( $all, self::$use[1] ) : $all;
 	}
 
 	/**
@@ -602,7 +620,7 @@ class GOBOTD_Settings {
 	 */
 	public static function style_classes() {
 		$st = wp_parse_args( (array) self::value( 'style' ), self::style_defaults() );
-		return 'gobotd--line-' . $st['btn_line'] . ' gobotd--hover-' . $st['btn_hover'] . ' gobotd--badge-' . $st['badge_fill'] . ' gobotd--fill-' . $st['btn_fill'] . ' gobotd--fade-' . $st['scroll_fade'];
+		return 'gobotd--line-' . $st['btn_line'] . ' gobotd--hover-' . $st['btn_hover'] . ' gobotd--badge-' . $st['badge_fill'] . ' gobotd--fill-' . $st['btn_fill'] . ' gobotd--fade-' . $st['scroll_fade'] . ( self::$use ? ' gobotd-s-' . self::$use[0] : '' );
 	}
 
 	/**
@@ -726,6 +744,19 @@ class GOBOTD_Settings {
 				if ( ! empty( $in['colors'][ $k ] ) && sanitize_hex_color( $in['colors'][ $k ] ) ) {
 					$out['colors'][ $k ] = sanitize_hex_color( $in['colors'][ $k ] );
 				}
+			}
+		}
+		static $stored = false; // WordPress can run this twice on the first save.
+		if ( ! $stored && ! empty( $in['_save_as'] ) && class_exists( 'GOBOTD_Styles' ) ) {
+			$stored = true;
+			$name   = isset( $in['_style_name'] ) ? (string) $in['_style_name'] : '';
+			$id     = GOBOTD_Styles::store( $name, $out );
+			if ( false === $id ) {
+				add_settings_error( self::OPTION, 'gobotd-style', __( 'Settings saved, but you already have 20 saved styles. Delete one to save another.', 'gobo-tour-dates' ), 'warning' );
+			} else {
+				$all = GOBOTD_Styles::all();
+				/* translators: %s: style name */
+				add_settings_error( self::OPTION, 'gobotd-style', sprintf( __( 'Settings saved, and saved as "%s".', 'gobo-tour-dates' ), $all[ $id ]['name'] ), 'success' );
 			}
 		}
 		return $out;

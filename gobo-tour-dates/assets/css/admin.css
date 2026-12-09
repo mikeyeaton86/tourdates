@@ -49,3 +49,15 @@
 .gobotd-preview .gobotd-list { margin: 0; padding: 0; }
 
 .gobotd-gradbar { display: block; height: 14px; max-width: 320px; border-radius: 99px; margin-top: 8px; background: var(--gobotd-grad, linear-gradient(90deg, #ccc, #eee)); }
+
+/* Saved styles */
+.gobotd-styles { max-width: 760px; }
+.gobotd-styles__save { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.gobotd-styles__list { margin: 12px 0; padding: 0; list-style: none; display: grid; gap: 8px; }
+.gobotd-style { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; background: #fff; border: 1px solid #dcdcde; border-radius: 10px; padding: 10px 12px; }
+.gobotd-style__sw { position: relative; flex: none; width: 52px; height: 40px; border-radius: 8px; display: grid; place-items: center; font-weight: 800; font-size: 15px; overflow: hidden; }
+.gobotd-style__sw::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 6px; background: var(--g); }
+.gobotd-style__main { flex: 1 1 220px; display: grid; gap: 4px; min-width: 0; }
+.gobotd-style__name { font-weight: 600; max-width: 260px; }
+.gobotd-style__main code { font-size: 11px; justify-self: start; user-select: all; }
+.gobotd-style__acts { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }

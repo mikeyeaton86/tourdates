@@ -55,6 +55,14 @@ Yes. Use the Live Preview button on this page to try it in your browser, or clic
 
 Use the block and choose "Past shows", or `[gobo_tour_dates when="past"]`.
 
+= Can I save more than one style, or compare two? =
+
+Yes. In Gobo > Settings > Saved styles, save your look under a name (Style A, Style B and so on). Switch your whole site to any saved style, or give one list its own style with the block's or Elementor widget's Style setting, or `[gobo_tour_dates style="Style B"]`.
+
+= Can the dates fade as fans scroll? =
+
+Yes. Dates fade back as they leave the top of the screen and rise in at the bottom. It is on for phones by default; choose "On all screens" or "Off" under Buttons, badges and headlines. Visitors who ask their device to reduce motion never see it.
+
 = Can I show one tour only? =
 
 Yes: `[gobo_tour_dates tour="skyline-world-tour"]`, using the tour's slug. Use `tour="festivals"` for festival appearances.

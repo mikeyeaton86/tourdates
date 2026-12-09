@@ -11,3 +11,4 @@ delete_option( 'gobotd_settings' );
 delete_option( 'gobotd_notice_dismissed' );
 delete_option( 'gobotd_sample' );
 delete_option( 'gobotd_local_fonts' );
+delete_option( 'gobotd_styles' );

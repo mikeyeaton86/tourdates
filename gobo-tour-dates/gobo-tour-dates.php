@@ -35,6 +35,7 @@ require_once GOBOTD_DIR . 'includes/class-gobotd-merch.php';
 require_once GOBOTD_DIR . 'includes/class-gobotd-elementor.php';
 require_once GOBOTD_DIR . 'includes/class-gobotd-sample.php';
 require_once GOBOTD_DIR . 'includes/class-gobotd-fonts.php';
+require_once GOBOTD_DIR . 'includes/class-gobotd-styles.php';
 
 GOBOTD_Settings::init();
 GOBOTD_Post_Types::init();
@@ -48,6 +49,7 @@ GOBOTD_Merch::init();
 GOBOTD_Elementor::init();
 GOBOTD_Sample::init();
 GOBOTD_Fonts::init();
+GOBOTD_Styles::init();
 
 register_activation_hook( __FILE__, array( 'GOBOTD_Post_Types', 'activate' ) );
 register_deactivation_hook( __FILE__, 'flush_rewrite_rules' );

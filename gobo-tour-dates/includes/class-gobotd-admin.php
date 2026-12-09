@@ -452,6 +452,10 @@ class GOBOTD_Admin {
 		?>
 		<div class="wrap gobotd-wrap">
 			<h1><?php esc_html_e( 'Gobo settings', 'gobo-tour-dates' ); ?></h1>
+			<?php
+			settings_errors( GOBOTD_Settings::OPTION );
+			GOBOTD_Styles::notice();
+			?>
 			<p>
 			<?php
 				/* translators: %s: shortcode */
@@ -549,6 +553,8 @@ class GOBOTD_Admin {
 					<tr><th><label for="gobotd-cur"><?php esc_html_e( 'Currency for the price filter', 'gobo-tour-dates' ); ?></label></th><td><input id="gobotd-cur" class="small-text" name="<?php echo esc_attr( $name ); ?>[currency]" value="<?php echo esc_attr( $s['currency'] ); ?>"></td></tr>
 				</table>
 
+				<?php GOBOTD_Styles::section( $name ); ?>
+
 				<h2><?php esc_html_e( 'Fans', 'gobo-tour-dates' ); ?></h2>
 				<table class="form-table" role="presentation">
 					<tr><th><label for="gobotd-pass"><?php esc_html_e( 'Passcode for secret shows', 'gobo-tour-dates' ); ?></label></th><td><input id="gobotd-pass" class="regular-text" name="<?php echo esc_attr( $name ); ?>[passcode]" value="<?php echo esc_attr( $s['passcode'] ); ?>" autocomplete="off"><p class="description"><?php esc_html_e( 'Share it with super fans. Shows marked "Secret" appear once they enter it. Changing it locks everyone out again.', 'gobo-tour-dates' ); ?></p></td></tr>
@@ -598,6 +604,7 @@ class GOBOTD_Admin {
 				</aside>
 				</div>
 			</form>
+			<?php GOBOTD_Styles::action_form(); ?>
 		</div>
 		<?php
 	}

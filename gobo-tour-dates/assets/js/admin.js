@@ -177,5 +177,11 @@
 			$type.on( 'change', toggle );
 			toggle();
 		}
+		// Saved styles: confirm before applying or deleting.
+		$( document ).on( 'click', '[data-confirm]', function ( e ) {
+			if ( ! window.confirm( $( this ).data( 'confirm' ) ) ) {
+				e.preventDefault();
+			}
+		} );
 	} );
 } )( jQuery );

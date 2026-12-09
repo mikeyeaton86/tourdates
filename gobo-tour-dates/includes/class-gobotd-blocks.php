@@ -29,6 +29,15 @@ class GOBOTD_Blocks {
 				'render_callback' => array( __CLASS__, 'render' ),
 			)
 		);
+		// Saved styles for the block's Style picker.
+		$opts = array();
+		foreach ( GOBOTD_Styles::choices() as $v => $l ) {
+			$opts[] = array(
+				'value' => (string) $v,
+				'label' => $l,
+			);
+		}
+		wp_add_inline_script( generate_block_asset_handle( 'gobo/tour-dates', 'editorScript' ), 'window.gobotdStyles = ' . wp_json_encode( $opts ) . ';', 'before' );
 	}
 
 	/**
@@ -46,16 +55,22 @@ class GOBOTD_Blocks {
 				'limit'   => 0,
 				'filters' => true,
 				'chips'   => true,
+				'look'    => '',
 			)
 		);
-		return GOBOTD_Render::tour_list(
-			array(
-				'tour'    => sanitize_title( $attrs['tour'] ),
-				'when'    => in_array( $attrs['when'], array( 'upcoming', 'past', 'all' ), true ) ? $attrs['when'] : 'upcoming',
-				'limit'   => absint( $attrs['limit'] ),
-				'filters' => (bool) $attrs['filters'],
-				'chips'   => (bool) $attrs['chips'],
-			)
+		return GOBOTD_Styles::wrap(
+			(string) $attrs['look'],
+			function () use ( $attrs ) {
+				return GOBOTD_Render::tour_list(
+					array(
+						'tour'    => sanitize_title( $attrs['tour'] ),
+						'when'    => in_array( $attrs['when'], array( 'upcoming', 'past', 'all' ), true ) ? $attrs['when'] : 'upcoming',
+						'limit'   => absint( $attrs['limit'] ),
+						'filters' => (bool) $attrs['filters'],
+						'chips'   => (bool) $attrs['chips'],
+					)
+				);
+			}
 		);
 	}
 }

@@ -126,10 +126,19 @@ class GOBOTD_Widget_Tour_Dates extends \Elementor\Widget_Base {
 			)
 		);
 		$this->add_control(
+			'look',
+			array(
+				'label'   => __( 'Style', 'gobo-tour-dates' ),
+				'type'    => \Elementor\Controls_Manager::SELECT,
+				'default' => '',
+				'options' => GOBOTD_Styles::choices(),
+			)
+		);
+		$this->add_control(
 			'design_note',
 			array(
 				'type'            => \Elementor\Controls_Manager::RAW_HTML,
-				'raw'             => esc_html__( 'Colours, fonts and buttons are set once in Gobo > Settings, so every list and show page matches.', 'gobo-tour-dates' ),
+				'raw'             => esc_html__( 'Colours, fonts and buttons come from Gobo > Settings. Pick a saved style above to give this list a different look.', 'gobo-tour-dates' ),
 				'content_classes' => 'elementor-descriptor',
 			)
 		);
@@ -141,14 +150,19 @@ class GOBOTD_Widget_Tour_Dates extends \Elementor\Widget_Base {
 	 */
 	protected function render() {
 		$s = $this->get_settings_for_display();
-		$html = GOBOTD_Render::tour_list(
-			array(
-				'tour'    => sanitize_title( $s['tour'] ),
-				'when'    => 'past' === $s['when'] ? 'past' : 'upcoming',
-				'limit'   => absint( $s['limit'] ),
-				'filters' => 'yes' === $s['filters'],
-				'chips'   => 'yes' === $s['chips'],
-			)
+		$html = GOBOTD_Styles::wrap(
+			isset( $s['look'] ) ? (string) $s['look'] : '',
+			function () use ( $s ) {
+				return GOBOTD_Render::tour_list(
+					array(
+						'tour'    => sanitize_title( $s['tour'] ),
+						'when'    => 'past' === $s['when'] ? 'past' : 'upcoming',
+						'limit'   => absint( $s['limit'] ),
+						'filters' => 'yes' === $s['filters'],
+						'chips'   => 'yes' === $s['chips'],
+					)
+				);
+			}
 		);
 		echo $html; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped while building.
 	}

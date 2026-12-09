@@ -76,7 +76,7 @@ class GOBOTD_Render {
 	}
 
 	/**
-	 * Shortcode: [gobo_tour_dates tour="" when="upcoming|past" limit="" filters="yes|no" chips="yes|no"].
+	 * Shortcode: [gobo_tour_dates tour="" when="upcoming|past" limit="" filters="yes|no" chips="yes|no" style="saved style name"].
 	 *
 	 * @param array $atts Attributes.
 	 * @return string
@@ -89,18 +89,24 @@ class GOBOTD_Render {
 				'limit'   => 0,
 				'filters' => 'yes',
 				'chips'   => 'yes',
+				'style'   => '',
 			),
 			$atts,
 			'gobo_tour_dates'
 		);
-		return self::tour_list(
-			array(
-				'tour'    => sanitize_title( $atts['tour'] ),
-				'when'    => in_array( $atts['when'], array( 'upcoming', 'past', 'all' ), true ) ? $atts['when'] : 'upcoming',
-				'limit'   => absint( $atts['limit'] ),
-				'filters' => 'no' !== $atts['filters'],
-				'chips'   => 'no' !== $atts['chips'],
-			)
+		return GOBOTD_Styles::wrap(
+			$atts['style'],
+			function () use ( $atts ) {
+				return self::tour_list(
+					array(
+						'tour'    => sanitize_title( $atts['tour'] ),
+						'when'    => in_array( $atts['when'], array( 'upcoming', 'past', 'all' ), true ) ? $atts['when'] : 'upcoming',
+						'limit'   => absint( $atts['limit'] ),
+						'filters' => 'no' !== $atts['filters'],
+						'chips'   => 'no' !== $atts['chips'],
+					)
+				);
+			}
 		);
 	}
 

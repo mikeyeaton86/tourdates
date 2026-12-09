@@ -229,15 +229,21 @@ class GOBOTD_Merch {
 			array(
 				'limit' => 0,
 				'title' => '',
+				'style' => '',
 			),
 			$atts,
 			'gobo_merch'
 		);
-		return self::grid(
-			array(
-				'limit' => absint( $atts['limit'] ),
-				'title' => sanitize_text_field( $atts['title'] ),
-			)
+		return GOBOTD_Styles::wrap(
+			$atts['style'],
+			function () use ( $atts ) {
+				return self::grid(
+					array(
+						'limit' => absint( $atts['limit'] ),
+						'title' => sanitize_text_field( $atts['title'] ),
+					)
+				);
+			}
 		);
 	}
 

@@ -72,6 +72,16 @@
 									checked: a.filters,
 									onChange: set( 'filters' ),
 								}
+							),
+							( window.gobotdStyles || [] ).length > 1 && el(
+								c.SelectControl,
+								{
+									label: __( 'Style', 'gobo-tour-dates' ),
+									help: __( 'Give this list one of your saved styles, for example to compare two looks.', 'gobo-tour-dates' ),
+									value: a.look,
+									options: window.gobotdStyles,
+									onChange: set( 'look' ),
+								}
 							)
 						)
 					),
