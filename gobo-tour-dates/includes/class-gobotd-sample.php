@@ -142,12 +142,12 @@ class GOBOTD_Sample {
 		$d = function ( $days ) {
 			return gmdate( 'Y-m-d', strtotime( '+' . (int) $days . ' days', current_time( 'timestamp' ) ) ); // phpcs:ignore WordPress.DateTime.CurrentTimeTimestamp.Requested -- local date wanted.
 		};
-		// venue, tour, type, start, end, play, city, country, region, status, left, price, from, size, access, age.
+		// venue, tour, type, start, end, play, city, country, region, status, left, price, from, size, access, age, other play days.
 		$shows  = array(
 			array( 'Wembley Stadium', 'skyline', 'show', 40, 0, 0, 'London', 'UK', 'eu', 'near', 8, '£85', 85, 'stadium', array( 'stepfree', 'captions' ), 'all' ),
 			array( 'Croke Park', 'skyline', 'show', 44, 0, 0, 'Dublin', 'IE', 'eu', 'on', 0, '€79', 68, 'stadium', array( 'stepfree' ), 'all' ),
 			array( 'Olympiastadion', 'skyline', 'show', 52, 0, 0, 'Berlin', 'DE', 'eu', 'out', 0, '€79', 68, 'stadium', array( 'stepfree', 'bsl' ), 'all' ),
-			array( 'Summer Sound Festival', '', 'festival', 70, 73, 72, 'Somerset', 'UK', 'eu', 'on', 0, '', 0, 'outdoor', array( 'stepfree' ), 'all' ),
+			array( 'Summer Sound Festival', '', 'festival', 70, 73, 72, 'Somerset', 'UK', 'eu', 'on', 0, '', 0, 'outdoor', array( 'stepfree' ), 'all', array( 73 ) ),
 			array( 'Royal Albert Hall', 'upclose', 'show', 90, 0, 0, 'London', 'UK', 'eu', 'pre', 0, '£45', 45, 'theatre', array( 'stepfree', 'captions' ), 'all' ),
 			array( 'Massey Hall', 'upclose', 'show', 120, 0, 0, 'Toronto', 'CA', 'na', 'soon', 0, '', 0, 'theatre', array( 'relaxed' ), '14' ),
 			array( 'Brixton Academy', '', 'show', -30, 0, 0, 'London', 'UK', 'eu', 'out', 0, '£40', 40, 'club', array(), '14' ),
@@ -171,6 +171,7 @@ class GOBOTD_Sample {
 				'date'       => $d( $s[3] ),
 				'end_date'   => $fest ? $d( $s[4] ) : '',
 				'play_date'  => $fest ? $d( $s[5] ) : '',
+				'play_more'  => $fest && ! empty( $s[16] ) ? array_map( $d, (array) $s[16] ) : array(),
 				'city'       => $s[6],
 				'country'    => $s[7],
 				'region'     => $s[8],

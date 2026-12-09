@@ -145,6 +145,10 @@
 			$( '.gobotd-fest' ).toggle( fest );
 			$( '.gobotd-show' ).toggle( ! fest );
 		}
+		$( document ).on( 'click', '[data-gobotd-addday]', function () {
+			var $last = $( this ).prevAll( 'input[type=date]' ).first();
+			$last.clone().val( '' ).insertAfter( $last ).trigger( 'focus' );
+		} );
 		var $g = $( '[data-gobotd-gallery]' ), $thumbs = $( '[data-gobotd-thumbs]' );
 		function syncIds() {
 			$g.val( $thumbs.children().map( function () { return $( this ).data( 'id' ); } ).get().join( ',' ) );

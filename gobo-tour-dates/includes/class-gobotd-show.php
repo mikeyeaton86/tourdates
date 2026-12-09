@@ -254,7 +254,13 @@ class GOBOTD_Show {
 		$d['secret'] = ! empty( $d['secret'] );
 		$d['access'] = is_array( $d['access'] ) ? $d['access'] : array();
 		$d['going']  = (int) get_post_meta( $post->ID, '_gobotd_going', true );
-		$d['past']   = $d['date'] && ( $d['end_date'] ? $d['end_date'] : $d['date'] ) < self::today();
+		// Every day the artist plays a festival, in order (the first is play_date).
+		$days = array_merge( $d['play_date'] ? array( $d['play_date'] ) : array(), is_array( $d['play_more'] ) ? $d['play_more'] : array() );
+		$days = array_values( array_unique( $days ) );
+		sort( $days );
+		$d['play_days'] = $days;
+		$d['play_date'] = $days ? $days[0] : '';
+		$d['past']      = $d['date'] && ( $d['end_date'] ? $d['end_date'] : $d['date'] ) < self::today();
 
 		$terms     = get_the_terms( $post, GOBOTD_Post_Types::TOUR );
 		$d['tour'] = null;

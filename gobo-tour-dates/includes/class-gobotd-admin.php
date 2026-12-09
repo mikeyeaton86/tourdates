@@ -191,6 +191,15 @@ class GOBOTD_Admin {
 			<label><span><?php esc_html_e( 'Date', 'gobo-tour-dates' ); ?> <em><?php esc_html_e( '(first day for festivals)', 'gobo-tour-dates' ); ?></em></span><input type="date" name="gobotd[date]" value="<?php echo esc_attr( self::v( $id, 'date' ) ); ?>" required></label>
 			<label class="gobotd-fest"><span><?php esc_html_e( 'Last day', 'gobo-tour-dates' ); ?></span><input type="date" name="gobotd[end_date]" value="<?php echo esc_attr( self::v( $id, 'end_date' ) ); ?>"></label>
 			<label class="gobotd-fest"><span><?php esc_html_e( 'The day you play', 'gobo-tour-dates' ); ?></span><input type="date" name="gobotd[play_date]" value="<?php echo esc_attr( self::v( $id, 'play_date' ) ); ?>"></label>
+			<div class="gobotd-fest gobotd-playmore" data-gobotd-playmore><span><?php esc_html_e( 'Other days you play', 'gobo-tour-dates' ); ?></span>
+				<?php
+				$more = self::v( $id, 'play_more' );
+				foreach ( array_merge( is_array( $more ) ? $more : array(), array( '' ) ) as $pm ) :
+					?>
+					<input type="date" name="gobotd[play_more][]" value="<?php echo esc_attr( $pm ); ?>" aria-label="<?php esc_attr_e( 'Another day you play', 'gobo-tour-dates' ); ?>">
+				<?php endforeach; ?>
+				<button type="button" class="button-link" data-gobotd-addday><?php esc_html_e( '+ Add another day', 'gobo-tour-dates' ); ?></button>
+			</div>
 			<label class="gobotd-fest"><span><?php esc_html_e( 'Stage', 'gobo-tour-dates' ); ?></span><input type="text" name="gobotd[stage]" value="<?php echo esc_attr( self::v( $id, 'stage' ) ); ?>" placeholder="<?php esc_attr_e( 'Main stage', 'gobo-tour-dates' ); ?>"></label>
 			<label class="gobotd-show"><span><?php esc_html_e( 'Doors', 'gobo-tour-dates' ); ?></span><input type="time" name="gobotd[doors]" value="<?php echo esc_attr( self::v( $id, 'doors' ) ); ?>"></label>
 			<label><span><?php esc_html_e( 'Show time', 'gobo-tour-dates' ); ?> <em class="gobotd-fest"><?php esc_html_e( '(leave empty for "Set time TBA")', 'gobo-tour-dates' ); ?></em></span><input type="time" name="gobotd[time]" value="<?php echo esc_attr( self::v( $id, 'time' ) ); ?>"></label>
@@ -636,7 +645,7 @@ class GOBOTD_Admin {
 						<?php endif; ?>
 						</h3><p class="gobotd-meta"><?php echo esc_html( $r[4] ); ?></p>
 						<?php if ( $r[7] ) : ?>
-							<div class="gobotd-days"><?php echo GOBOTD_Render::play_chip( 'Fri', '26 Jun' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped inside. ?></div>
+							<div class="gobotd-days"><?php echo GOBOTD_Render::play_chip( array( gmmktime( 12, 0, 0, 6, 26, 2026 ) ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped inside. ?></div>
 						<?php endif; ?>
 						</div>
 						<div class="gobotd-acts">

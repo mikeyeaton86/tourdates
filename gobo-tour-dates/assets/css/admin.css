@@ -61,3 +61,6 @@
 .gobotd-style__name { font-weight: 600; max-width: 260px; }
 .gobotd-style__main code { font-size: 11px; justify-self: start; user-select: all; }
 .gobotd-style__acts { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+
+.gobotd-playmore { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.gobotd-playmore > span { flex-basis: 100%; }

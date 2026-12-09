@@ -26,6 +26,7 @@ class GOBOTD_Post_Types {
 			'date'       => 'date',
 			'end_date'   => 'date',
 			'play_date'  => 'date',
+			'play_more'  => 'dates',
 			'doors'      => 'time',
 			'time'       => 'time',
 			'city'       => 'text',
@@ -176,6 +177,16 @@ class GOBOTD_Post_Types {
 			return array_values( array_intersect( $opts, array_map( 'strval', (array) $value ) ) );
 		}
 		switch ( $type ) {
+			case 'dates':
+				$out = array();
+				foreach ( (array) $value as $v ) {
+					if ( preg_match( '/^\d{4}-\d{2}-\d{2}$/', (string) $v ) ) {
+						$out[] = (string) $v;
+					}
+				}
+				$out = array_values( array_unique( $out ) );
+				sort( $out );
+				return $out;
 			case 'date':
 				return preg_match( '/^\d{4}-\d{2}-\d{2}$/', (string) $value ) ? (string) $value : '';
 			case 'time':
