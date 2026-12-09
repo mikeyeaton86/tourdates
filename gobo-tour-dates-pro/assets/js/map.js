@@ -1135,6 +1135,22 @@
 					toggleRow( to, tp, fp, true );
 				} else {
 					var y0 = wrap.getBoundingClientRect().top, html = document.documentElement, sb = html.style.scrollBehavior;
+					// FLIP: note where every row is, so after the move they glide to their new places instead of jumping.
+					var vh = window.innerHeight, others = Array.prototype.filter.call( list.querySelectorAll( '.gobotd-row' ), function ( r ) {
+						return r !== to && r.offsetParent !== null;
+					} ), before = others.map( function ( r ) {
+						return r.getBoundingClientRect().top;
+					} ), toTop = to.getBoundingClientRect().top;
+					// The row we leave drops its highlight at once, so it never sits over the next one.
+					from.style.transition = 'none';
+					setTimeout( function () {
+						from.style.transition = '';
+					}, 60 );
+					others.concat( [ to, wrap ] ).forEach( function ( r ) {
+						( r.getAnimations ? r.getAnimations() : [] ).forEach( function ( a ) {
+							a.cancel();
+						} );
+					} );
 					from.classList.remove( 'is-open' );
 					var b1 = from.querySelector( '.gobotdp-rowmap-btn' ), b2 = to.querySelector( '.gobotdp-rowmap-btn' );
 					if ( b1 ) {
@@ -1154,9 +1170,32 @@
 					requestAnimationFrame( function () {
 						html.style.overflowAnchor = oa;
 					} );
+					if ( ! reduce && to.animate ) {
+						// The map is the fixed window: the list slides past it, and the dates go in and out under its edges.
+						var ease = { duration: 820, easing: 'cubic-bezier(.22,1,.36,1)' }, mapTop = wrap.getBoundingClientRect().top;
+						others.forEach( function ( r, i ) {
+							var now = r.getBoundingClientRect().top, dy = before[ i ] - now;
+							if ( 'prev' === dir && r === from ) {
+								// Going back: the date we left comes out from under the map's bottom edge.
+								var h = r.offsetHeight;
+								r.animate( [ { transform: 'translateY(' + -h + 'px)', clipPath: 'inset(' + h + 'px 0 0 0)' }, { transform: 'none', clipPath: 'inset(0px 0 0 0)' } ], ease );
+							} else if ( Math.abs( dy ) > 0.5 && Math.min( now, before[ i ] ) < vh + 40 && Math.max( now, before[ i ] ) > -400 ) {
+								r.animate( [ { transform: 'translateY(' + dy + 'px)' }, { transform: 'none' } ], ease );
+							}
+						} );
+						var head = mapTop - to.getBoundingClientRect().top;
+						if ( 'next' === dir ) {
+							// Going on: the next date rises out of the map's top edge as the one we left slides away.
+							to.animate( [ { clipPath: 'inset(' + head + 'px -40px -40px -40px)' }, { clipPath: 'inset(0px -40px -40px -40px)' } ], ease );
+						} else {
+							var d2 = toTop - to.getBoundingClientRect().top;
+							to.animate( [ { transform: 'translateY(' + d2 + 'px)' }, { transform: 'none' } ], ease );
+							wrap.animate( [ { transform: 'translateY(' + -d2 + 'px)' }, { transform: 'none' } ], ease );
+						}
+					}
 					m.setAttribute( 'aria-label', tp.venue + ', ' + tp.city );
 					m.gobotdpGoTo( tp, fp, rowWorld, 'world' );
-					buildNav( to, wrap.querySelector( '.gobotdp-rownav' ) );
+					buildNav( to, wrap.querySelector( '.gobotdp-rownav' ), dir );
 					// If the new date's heading is off screen, ease it into view.
 					var rt = to.getBoundingClientRect().top;
 					if ( rt < 70 ) {
@@ -1170,8 +1209,29 @@
 					to.classList.remove( 'is-arrive', 'is-arrive--next', 'is-arrive--prev' );
 				}, 1400 );
 			};
-			var buildNav = function ( row, nav ) {
-				var nb = neighbours( row ), had = nav.querySelector( ':focus' );
+			var buildNav = function ( row, nav, dir ) {
+				var nb = neighbours( row ), had = nav.querySelector( ':focus' ), btns = nav.querySelectorAll( '[data-rownav]' );
+				// Moving along: keep the buttons and slide their new places in, so nothing flashes.
+				if ( dir && btns.length === 2 ) {
+					[ [ 0, nb[ 0 ] ], [ 1, nb[ 1 ] ] ].forEach( function ( d ) {
+						var b = btns[ d[ 0 ] ], tp = d[ 1 ] && pinOfRow( d[ 1 ] ), w = b.querySelector( 'b' );
+						b.gobotdpTo = d[ 1 ];
+						b.disabled = ! tp;
+						if ( b.disabled && b === document.activeElement ) {
+							var other = btns[ 1 - d[ 0 ] ];
+							if ( ! other.disabled || nb[ 1 - d[ 0 ] ] ) {
+								other.focus( { preventScroll: true } );
+							}
+						}
+						w.textContent = tp ? tp.city + ' · ' + tp.date : '–';
+						if ( ! reduce && w.animate ) {
+							var off = 'next' === dir ? 10 : -10;
+							w.animate( [ { opacity: 0, transform: 'translateY(' + off + 'px)' }, { opacity: 1, transform: 'none' } ], { duration: 520, delay: 90 + d[ 0 ] * 50, easing: 'cubic-bezier(.22,1,.36,1)', fill: 'backwards' } );
+						}
+					} );
+					nav.gobotdpRow = row;
+					return;
+				}
 				had = had && had.getAttribute( 'data-rownav' );
 				nav.innerHTML = '';
 				[ [ 'prev', nb[ 0 ], L.prevShow || 'Previous show' ], [ 'next', nb[ 1 ], L.nextShow || 'Next show' ] ].forEach( function ( d ) {
@@ -1184,10 +1244,12 @@
 					k.textContent = d[ 2 ];
 					w.textContent = tp ? tp.city + ' · ' + tp.date : '–';
 					b.append( k, w );
+					b.gobotdpTo = d[ 1 ];
+					nav.gobotdpRow = row;
 					b.addEventListener( 'click', function ( e ) {
 						e.stopPropagation();
-						if ( d[ 1 ] ) {
-							goRow( row, d[ 1 ], d[ 0 ] );
+						if ( b.gobotdpTo ) {
+							goRow( nav.gobotdpRow, b.gobotdpTo, d[ 0 ] );
 						}
 					} );
 					nav.appendChild( b );
