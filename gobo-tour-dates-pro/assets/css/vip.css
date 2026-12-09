@@ -1,0 +1,23 @@
+/* Gobo Pro: VIP packages. Colours come from the style settings. */
+.gobotdp-vip { margin: 1.6em 0; }
+.gobotdp-vip__h { color: var(--gobotd-text); margin: 0 0 .7em; font: 700 clamp(20px, 2.4vw, 26px)/1.15 var(--gobotd-font-head, inherit); letter-spacing: -.02em; }
+.gobotdp-vip__grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; align-items: stretch; }
+.gobotdp-vip__tier { position: relative; display: flex; flex-direction: column; gap: 10px; padding: 20px; border-radius: var(--gobotd-radius, 16px); background: var(--gobotd-surface, color-mix(in srgb, var(--gobotd-text) 5%, transparent)); border: 1px solid var(--gobotd-line); transition: transform .25s cubic-bezier(.2, .8, .2, 1), box-shadow .25s, border-color .25s; animation: gobotdp-vip-in .6s cubic-bezier(.2, .8, .2, 1) both; animation-delay: calc(var(--i, 0) * 70ms); }
+.gobotdp-vip__tier:hover { transform: translateY(-3px); border-color: color-mix(in srgb, var(--gobotd-accent) 60%, var(--gobotd-line)); box-shadow: 0 14px 40px -18px color-mix(in srgb, var(--gobotd-accent) 50%, transparent); }
+.gobotdp-vip__tier.is-featured { border: 0; background: linear-gradient(var(--gobotd-surface, var(--gobotd-bg)), var(--gobotd-surface, var(--gobotd-bg))) padding-box, var(--gobotd-grad) border-box; border: 2px solid transparent; }
+.gobotdp-vip__badge { position: absolute; top: -11px; left: 18px; margin: 0; padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; color: var(--gobotd-bg); background: var(--gobotd-grad, var(--gobotd-accent)); }
+.gobotdp-vip__name { color: var(--gobotd-text); margin: 0; font: 700 19px/1.2 var(--gobotd-font-head, inherit); letter-spacing: -.01em; }
+.gobotdp-vip__price { margin: 0; font: 800 28px/1 var(--gobotd-font-head, inherit); letter-spacing: -.02em; color: var(--gobotd-text); }
+.gobotdp-vip__perks { list-style: none; margin: 4px 0 0; padding: 0; display: grid; gap: 7px; flex: 1; align-content: start; }
+.gobotdp-vip__perks li { position: relative; padding-left: 24px; line-height: 1.4; color: var(--gobotd-muted); }
+.gobotdp-vip__perks li::before { content: ""; position: absolute; left: 0; top: .2em; width: 16px; height: 16px; border-radius: 50%; background: color-mix(in srgb, var(--gobotd-accent) 18%, transparent); }
+.gobotdp-vip__perks li::after { content: ""; position: absolute; left: 5px; top: calc(.2em + 4px); width: 6px; height: 3.5px; border-left: 2px solid var(--gobotd-accent); border-bottom: 2px solid var(--gobotd-accent); transform: rotate(-45deg); }
+.gobotdp-vip__low { margin: 0; font-size: 13px; font-weight: 700; color: var(--gobotd-st-near, var(--gobotd-accent)); }
+.gobotdp-vip__tier .gobotd-btn { flex: none; justify-content: center; margin-top: 4px; }
+.gobotdp-vip__tier .gobotd-btn.is-off { opacity: .5; cursor: default; pointer-events: none; }
+.gobotdp-vip__tier.is-out { opacity: .7; }
+/* VIP on the tour list. */
+.gobotdp-tag--vip { color: var(--gobotd-bg) !important; background: var(--gobotd-grad, var(--gobotd-accent)) !important; border-color: transparent !important; font-weight: 800; letter-spacing: .04em; }
+.gobotdp-tag--vip::before { display: none !important; }
+@keyframes gobotdp-vip-in { from { opacity: 0; transform: translateY(12px); } }
+@media (prefers-reduced-motion: reduce) { .gobotdp-vip__tier { animation: none; transition: none; } }
