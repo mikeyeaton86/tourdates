@@ -68,6 +68,10 @@ class GOBOTDP_Alerts {
 				'alerts'        => 1,
 				'alerts_list'   => 1,
 				'votes'         => 1,
+				'sv'            => 1,
+				'sv_songs'      => '',
+				'sv_picks'      => 3,
+				'sv_live'       => 1,
 				'alerts_new'    => 1,
 				'alerts_onsale' => 1,
 				'alerts_km'     => 100,
@@ -1187,6 +1191,12 @@ class GOBOTDP_Alerts {
 				<label><input type="checkbox" name="alerts" value="1" <?php checked( $set['alerts'] ); ?>> <?php esc_html_e( 'Turn on tour alerts', 'gobo-tour-dates-pro' ); ?></label>
 				<label><input type="checkbox" name="alerts_list" value="1" <?php checked( $set['alerts_list'] ); ?>> <?php esc_html_e( 'Show the sign-up box under the tour list (or place it anywhere with [gobo_alerts])', 'gobo-tour-dates-pro' ); ?></label>
 				<label><input type="checkbox" name="votes" value="1" <?php checked( $set['votes'] ); ?>> <?php esc_html_e( 'Let fans vote for their city under the tour list (or anywhere with [gobo_city_votes])', 'gobo-tour-dates-pro' ); ?></label>
+				<label><input type="checkbox" name="sv" value="1" <?php checked( $set['sv'] ); ?>> <?php esc_html_e( 'Let fans vote for songs on upcoming show pages', 'gobo-tour-dates-pro' ); ?></label>
+				<label><input type="checkbox" name="sv_live" value="1" <?php checked( $set['sv_live'] ); ?>> <?php esc_html_e( 'Show fans the song vote results after they vote', 'gobo-tour-dates-pro' ); ?></label>
+				<div class="gobotdp-fanset__row">
+					<label class="gobotdp-fanset__wide"><?php esc_html_e( 'Songs fans can vote for, one per line (a show can have its own list)', 'gobo-tour-dates-pro' ); ?><br><textarea name="sv_songs" rows="5" class="large-text"><?php echo esc_textarea( $set['sv_songs'] ); ?></textarea></label>
+					<label><?php esc_html_e( 'Picks per fan', 'gobo-tour-dates-pro' ); ?> <input type="number" name="sv_picks" min="1" max="10" value="<?php echo esc_attr( $set['sv_picks'] ); ?>" class="small-text"></label>
+				</div>
 				<label><input type="checkbox" name="alerts_new" value="1" <?php checked( $set['alerts_new'] ); ?>> <?php esc_html_e( 'Email fans nearby when I add a show', 'gobo-tour-dates-pro' ); ?></label>
 				<label><input type="checkbox" name="alerts_onsale" value="1" <?php checked( $set['alerts_onsale'] ); ?>> <?php esc_html_e( 'Email fans who asked when tickets go on sale', 'gobo-tour-dates-pro' ); ?></label>
 				<div class="gobotdp-fanset__row">
@@ -1275,11 +1285,13 @@ class GOBOTDP_Alerts {
 		} elseif ( 'settings' === $do ) {
 			$all = get_option( GOBOTDP_Map::OPTION, array() );
 			$all = is_array( $all ) ? $all : array();
-			foreach ( array( 'alerts', 'alerts_list', 'votes', 'alerts_new', 'alerts_onsale' ) as $k ) {
+			foreach ( array( 'alerts', 'alerts_list', 'votes', 'sv', 'sv_live', 'alerts_new', 'alerts_onsale' ) as $k ) {
 				$all[ $k ] = empty( $_POST[ $k ] ) ? 0 : 1;
 			}
 			$all['alerts_km']   = isset( $_POST['alerts_km'] ) ? min( 2000, max( 5, absint( $_POST['alerts_km'] ) ) ) : 100;
 			$all['alerts_from'] = isset( $_POST['alerts_from'] ) ? sanitize_email( wp_unslash( $_POST['alerts_from'] ) ) : '';
+			$all['sv_songs']    = isset( $_POST['sv_songs'] ) ? sanitize_textarea_field( wp_unslash( $_POST['sv_songs'] ) ) : '';
+			$all['sv_picks']    = isset( $_POST['sv_picks'] ) ? min( 10, max( 1, absint( $_POST['sv_picks'] ) ) ) : 3;
 			update_option( GOBOTDP_Map::OPTION, $all );
 			$args['done'] = 'settings';
 		}
