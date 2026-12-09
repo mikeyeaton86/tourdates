@@ -767,6 +767,15 @@ class GOBOTD_Render {
 				<?php endif; ?>
 				<?php echo self::gallery( $s ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in method. ?>
 			<?php endif; ?>
+			<?php
+			/**
+			 * Extra sections at the end of a show page (used by add-ons).
+			 *
+			 * @param string $html Extra HTML.
+			 * @param array  $s    Show.
+			 */
+			echo apply_filters( 'gobotd_single_extra', '', $s ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- add-ons escape their own output.
+			?>
 			<?php if ( $set['badge'] && ! has_action( 'gobotd_pro_loaded' ) ) : ?>
 				<?php echo self::made_with(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
 			<?php endif; ?>
