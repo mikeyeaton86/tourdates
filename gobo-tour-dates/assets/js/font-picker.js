@@ -1,0 +1,255 @@
+/* Gobo font picker: search every Google font, each name shown in its own font. No dependencies. */
+( function () {
+	'use strict';
+
+	var CATS = [ [ '', 'All' ], [ 's', 'Sans' ], [ 'e', 'Serif' ], [ 'd', 'Display' ], [ 'h', 'Handwriting' ], [ 'm', 'Mono' ] ];
+	var loaded = {};
+
+	function css() {
+		if ( document.getElementById( 'gobo-fp-css' ) ) {
+			return;
+		}
+		var s = document.createElement( 'style' );
+		s.id = 'gobo-fp-css';
+		s.textContent = '.gobo-fp{position:relative;display:inline-block;width:100%;max-width:25em}' +
+			'.gobo-fp input{width:100%;box-sizing:border-box}' +
+			'.gobo-fp-panel{position:absolute;z-index:100000;left:0;right:0;top:calc(100% + 4px);background:#fff;color:#1d2327;border:1px solid #c3c4c7;border-radius:10px;box-shadow:0 12px 32px rgba(0,0,0,.18);overflow:hidden;min-width:260px}' +
+			'.gobo-fp-cats{display:flex;gap:4px;overflow-x:auto;padding:8px;border-bottom:1px solid #eee;scrollbar-width:none}' +
+			'.gobo-fp-cats button{flex:none;border:1px solid #dcdcde;background:#fff;border-radius:999px;padding:4px 10px;font:500 12px/1.4 system-ui,sans-serif;cursor:pointer;color:#1d2327}' +
+			'.gobo-fp-cats button.on{background:#1d2327;border-color:#1d2327;color:#fff}' +
+			'.gobo-fp-list{max-height:min(320px,50vh);overflow-y:auto;margin:0;padding:4px;list-style:none;-webkit-overflow-scrolling:touch}' +
+			'.gobo-fp-list li{margin:0}' +
+			'.gobo-fp-list button{display:flex;justify-content:space-between;align-items:baseline;gap:10px;width:100%;text-align:left;border:0;background:none;padding:9px 10px;border-radius:7px;font-size:19px;line-height:1.2;cursor:pointer;color:inherit}' +
+			'.gobo-fp-list button small{font:11px system-ui,sans-serif;color:#787c82;flex:none}' +
+			'.gobo-fp-list button:hover,.gobo-fp-list button.is-active{background:#f0f0f1}' +
+			'.gobo-fp-none,.gobo-fp-count{padding:8px 12px;font:12px system-ui,sans-serif;color:#787c82;margin:0}' +
+			'@media (max-width:600px){.gobo-fp-list button{padding:12px 10px}}';
+		document.head.appendChild( s );
+	}
+
+	// Load just the letters of each name, so the list shows real fonts without downloading whole families.
+	function preview( fams ) {
+		var need = fams.filter( function ( f ) {
+			return ! loaded[ f ];
+		} );
+		if ( ! need.length ) {
+			return;
+		}
+		var chars = {};
+		need.forEach( function ( f ) {
+			loaded[ f ] = 1;
+			f.split( '' ).forEach( function ( c ) {
+				chars[ c ] = 1;
+			} );
+		} );
+		var l = document.createElement( 'link' );
+		l.rel = 'stylesheet';
+		l.href = 'https://fonts.googleapis.com/css2?' + need.map( function ( f ) {
+			return 'family=' + encodeURIComponent( f ).replace( /%20/g, '+' );
+		} ).join( '&' ) + '&text=' + encodeURIComponent( Object.keys( chars ).join( '' ) ) + '&display=swap';
+		document.head.appendChild( l );
+	}
+
+	function catLabel( c ) {
+		for ( var i = 0; i < CATS.length; i++ ) {
+			if ( CATS[ i ][ 0 ] === c ) {
+				return CATS[ i ][ 1 ];
+			}
+		}
+		return '';
+	}
+
+	/**
+	 * Attach a picker to a text input.
+	 *
+	 * @param {HTMLInputElement} input
+	 * @param {Array}            fonts  [[family, category, weights], ...]
+	 * @param {Object}           opts   { onPick(family), labels: { none, results } }
+	 */
+	function attach( input, fonts, opts ) {
+		opts = opts || {};
+		css();
+		var wrap = document.createElement( 'span' ), panel = document.createElement( 'div' ), cats = document.createElement( 'div' ),
+			list = document.createElement( 'ul' ), count = document.createElement( 'p' ), cat = '', active = -1, shown = [];
+		wrap.className = 'gobo-fp';
+		input.parentNode.insertBefore( wrap, input );
+		wrap.appendChild( input );
+		panel.className = 'gobo-fp-panel';
+		panel.hidden = true;
+		cats.className = 'gobo-fp-cats';
+		list.className = 'gobo-fp-list';
+		list.setAttribute( 'role', 'listbox' );
+		count.className = 'gobo-fp-count';
+		CATS.forEach( function ( c ) {
+			var b = document.createElement( 'button' );
+			b.type = 'button';
+			b.textContent = c[ 1 ];
+			b.dataset.cat = c[ 0 ];
+			b.className = c[ 0 ] === '' ? 'on' : '';
+			cats.appendChild( b );
+		} );
+		panel.appendChild( cats );
+		panel.appendChild( list );
+		panel.appendChild( count );
+		wrap.appendChild( panel );
+		input.setAttribute( 'autocomplete', 'off' );
+		input.setAttribute( 'role', 'combobox' );
+		input.setAttribute( 'aria-expanded', 'false' );
+
+		function render() {
+			var q = input.value.trim().toLowerCase(), starts = [], has = [];
+			fonts.forEach( function ( f ) {
+				if ( cat && f[ 1 ] !== cat ) {
+					return;
+				}
+				var n = f[ 0 ].toLowerCase();
+				if ( ! q || n.indexOf( q ) === 0 ) {
+					starts.push( f );
+				} else if ( n.indexOf( q ) > -1 ) {
+					has.push( f );
+				}
+			} );
+			var all = starts.concat( has );
+			shown = all.slice( 0, 60 );
+			list.textContent = '';
+			active = -1;
+			shown.forEach( function ( f, i ) {
+				var li = document.createElement( 'li' ), b = document.createElement( 'button' ), sm = document.createElement( 'small' );
+				b.type = 'button';
+				b.setAttribute( 'role', 'option' );
+				b.dataset.i = i;
+				b.style.fontFamily = "'" + f[ 0 ] + "', " + ( f[ 1 ] === 'e' ? 'serif' : f[ 1 ] === 'm' ? 'monospace' : 'sans-serif' );
+				b.appendChild( document.createTextNode( f[ 0 ] ) );
+				sm.textContent = catLabel( f[ 1 ] );
+				b.appendChild( sm );
+				li.appendChild( b );
+				list.appendChild( li );
+			} );
+			count.textContent = all.length ? ( all.length > shown.length ? shown.length + ' / ' + all.length : all.length ) + ' ' + ( opts.labels && opts.labels.results || 'fonts' ) : ( opts.labels && opts.labels.none || 'No Google font matches. You can still use this name for a theme or uploaded font.' );
+			preview( shown.slice( 0, 30 ).map( function ( f ) {
+				return f[ 0 ];
+			} ) );
+		}
+		function open() {
+			if ( panel.hidden ) {
+				panel.hidden = false;
+				input.setAttribute( 'aria-expanded', 'true' );
+				render();
+			}
+		}
+		function close() {
+			panel.hidden = true;
+			input.setAttribute( 'aria-expanded', 'false' );
+		}
+		function pick( i ) {
+			var f = shown[ i ];
+			if ( ! f ) {
+				return;
+			}
+			input.value = f[ 0 ];
+			close();
+			input.dispatchEvent( new Event( 'input', { bubbles: true } ) );
+			input.dispatchEvent( new Event( 'change', { bubbles: true } ) );
+			if ( opts.onPick ) {
+				opts.onPick( f[ 0 ], f );
+			}
+		}
+		function setActive( i ) {
+			var btns = list.querySelectorAll( 'button' );
+			if ( ! btns.length ) {
+				return;
+			}
+			active = ( i + btns.length ) % btns.length;
+			btns.forEach( function ( b, n ) {
+				b.classList.toggle( 'is-active', n === active );
+			} );
+			btns[ active ].scrollIntoView( { block: 'nearest' } );
+		}
+		input.addEventListener( 'focus', open );
+		input.addEventListener( 'click', open );
+		input.addEventListener( 'input', function ( e ) {
+			if ( e.isTrusted ) {
+				panel.hidden ? open() : render();
+			}
+		} );
+		input.addEventListener( 'keydown', function ( e ) {
+			if ( e.key === 'ArrowDown' ) {
+				e.preventDefault();
+				open();
+				setActive( active + 1 );
+			} else if ( e.key === 'ArrowUp' ) {
+				e.preventDefault();
+				setActive( active - 1 );
+			} else if ( e.key === 'Enter' && ! panel.hidden && active > -1 ) {
+				e.preventDefault();
+				pick( active );
+			} else if ( e.key === 'Escape' ) {
+				close();
+			}
+		} );
+		cats.addEventListener( 'click', function ( e ) {
+			var b = e.target.closest( 'button' );
+			if ( ! b ) {
+				return;
+			}
+			cat = b.dataset.cat;
+			cats.querySelectorAll( 'button' ).forEach( function ( x ) {
+				x.classList.toggle( 'on', x === b );
+			} );
+			render();
+			list.scrollTop = 0;
+		} );
+		list.addEventListener( 'click', function ( e ) {
+			var b = e.target.closest( 'button' );
+			if ( b ) {
+				pick( +b.dataset.i );
+			}
+		} );
+		// Keep the panel open while tapping inside it (inputs blur first on phones).
+		panel.addEventListener( 'mousedown', function ( e ) {
+			e.preventDefault();
+		} );
+		document.addEventListener( 'click', function ( e ) {
+			if ( ! wrap.contains( e.target ) ) {
+				close();
+			}
+		} );
+		list.addEventListener( 'scroll', function () {
+			var top = Math.floor( list.scrollTop / 40 );
+			preview( shown.slice( top, top + 20 ).map( function ( f ) {
+				return f[ 0 ];
+			} ) );
+		} );
+		return { close: close };
+	}
+
+	// Load a whole family (the weights it has) for a live preview of the chosen font.
+	function load( family, fonts ) {
+		var f = null;
+		for ( var i = 0; i < fonts.length; i++ ) {
+			if ( fonts[ i ][ 0 ] === family ) {
+				f = fonts[ i ];
+				break;
+			}
+		}
+		if ( ! f || loaded[ 'full:' + family ] ) {
+			return !! f;
+		}
+		loaded[ 'full:' + family ] = 1;
+		var l = document.createElement( 'link' );
+		l.rel = 'stylesheet';
+		l.href = 'https://fonts.googleapis.com/css2?family=' + encodeURIComponent( family ).replace( /%20/g, '+' ) + ':wght@' + weights( f[ 2 ] ) + '&display=swap';
+		document.head.appendChild( l );
+		return true;
+	}
+
+	// Weights to request: the ones Gobo uses that the family has, or what it has.
+	function weights( list ) {
+		var have = String( list ).split( ',' ), want = [ '400', '500', '600', '700', '800', '900' ].filter( function ( w ) {
+			return have.indexOf( w ) > -1;
+		} );
+		return ( want.length ? want : have ).join( ';' );
+	}
+
+	window.GoboFontPicker = { attach: attach, load: load, weights: weights };
+}() );

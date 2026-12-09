@@ -43,6 +43,10 @@ Want to see it first? Click "Load sample tour" in Gobo → Settings. It adds dat
 
 == Frequently Asked Questions ==
 
+= Which fonts can I use? =
+
+Any of the 1,900+ Google fonts, picked from a searchable list, plus your theme's fonts or your own uploaded font files.
+
 = Can I try it before adding my own dates? =
 
 Yes. Use the Live Preview button on this page to try it in your browser, or click "Load sample tour" in Gobo → Settings on your own site.
@@ -61,7 +65,7 @@ Only if you switch on the "Made with Gobo" badge in Gobo → Settings. It is off
 
 = Does Gobo contact other services? =
 
-No, unless you turn on "Load these fonts from Google Fonts" in settings. Then visitors' browsers load fonts from fonts.googleapis.com ([Google privacy policy](https://policies.google.com/privacy)). The "Google Calendar" button only opens Google Calendar when a fan clicks it.
+Only for fonts, and only if you pick a Google font. By default Gobo downloads the font files to your own site once, when you save the settings, so visitors never contact Google. If you choose "Load Google fonts from Google" instead, visitors' browsers load them from fonts.googleapis.com ([Google privacy policy](https://policies.google.com/privacy)). The font picker in the admin shows font names from Google so you can see them. The "Google Calendar" button only opens Google Calendar when a fan clicks it.
 
 = What does Gobo store about fans? =
 

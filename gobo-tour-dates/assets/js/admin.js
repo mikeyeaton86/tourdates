@@ -25,6 +25,18 @@
 		}
 		var palettes = ( window.gobotdAdmin && window.gobotdAdmin.palettes ) || {};
 		function val( sel ) { return $form.find( sel ).val() || ''; }
+		var fontList = [], FP = window.GoboFontPicker;
+		if ( FP && window.gobotdAdmin && window.gobotdAdmin.fontsUrl && window.fetch ) {
+			fetch( window.gobotdAdmin.fontsUrl ).then( function ( r ) {
+				return r.json();
+			} ).then( function ( list ) {
+				fontList = list;
+				$form.find( '[data-font]' ).each( function () {
+					FP.attach( this, list, { labels: window.gobotdAdmin.fontLabels } );
+				} );
+				schedule();
+			} ).catch( function () {} );
+		}
 		function update() {
 			var preset = $form.find( 'input[name$="[preset]"]:checked' ).val(),
 				pal = $.extend( {}, palettes[ preset ] || {} ), css = '', faces = '';
@@ -45,6 +57,9 @@
 			$form.find( '[data-font]' ).each( function () {
 				var k = $( this ).data( 'font' ), name = $( this ).val().replace( /[^A-Za-z0-9 \-]/g, '' ),
 					url = val( '[data-fontfile="' + k + '"]' );
+				if ( name && FP && fontList.length && ! url && ( $form.find( '[data-fontsrc]:checked' ).val() || '' ) !== '0' ) {
+					FP.load( name, fontList );
+				}
 				if ( name ) {
 					css += '--gobotd-font-' + k + ":'" + name + "',sans-serif;";
 					if ( /^https?:\/\/[^'"()\s]+\.(woff2?|ttf|otf)(\?[^'"()\s]*)?$/i.test( url ) ) {

@@ -10,3 +10,4 @@ defined( 'WP_UNINSTALL_PLUGIN' ) || exit;
 delete_option( 'gobotd_settings' );
 delete_option( 'gobotd_notice_dismissed' );
 delete_option( 'gobotd_sample' );
+delete_option( 'gobotd_local_fonts' );

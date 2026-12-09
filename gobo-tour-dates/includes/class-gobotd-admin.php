@@ -94,6 +94,7 @@ class GOBOTD_Admin {
 			if ( $is_settings || ( GOBOTD_Post_Types::SHOW === $screen->post_type && 'post' === $screen->base ) ) {
 				wp_enqueue_media();
 			}
+			wp_register_script( 'gobotd-font-picker', GOBOTD_URL . 'assets/js/font-picker.js', array(), GOBOTD_VERSION, true );
 			wp_enqueue_script( 'gobotd-admin', GOBOTD_URL . 'assets/js/admin.js', array( 'jquery', 'wp-color-picker' ), GOBOTD_VERSION, true );
 			if ( $is_settings ) {
 				wp_enqueue_style( 'gobotd', GOBOTD_URL . 'assets/css/gobo.css', array(), GOBOTD_VERSION );
@@ -101,7 +102,19 @@ class GOBOTD_Admin {
 				foreach ( array_keys( GOBOTD_Settings::presets() ) as $key ) {
 					$palettes[ $key ] = GOBOTD_Settings::palette( $key, array() );
 				}
-				wp_localize_script( 'gobotd-admin', 'gobotdAdmin', array( 'palettes' => $palettes ) );
+				wp_enqueue_script( 'gobotd-font-picker' );
+				wp_localize_script(
+					'gobotd-admin',
+					'gobotdAdmin',
+					array(
+						'palettes'   => $palettes,
+						'fontsUrl'   => GOBOTD_Fonts::list_url(),
+						'fontLabels' => array(
+							'results' => __( 'Google fonts', 'gobo-tour-dates' ),
+							'none'    => __( 'No Google font matches. You can still use this name for a theme or uploaded font.', 'gobo-tour-dates' ),
+						),
+					)
+				);
 			}
 		}
 	}
@@ -487,9 +500,18 @@ class GOBOTD_Admin {
 						</td></tr>
 					<?php endforeach; ?>
 					<tr><th></th><td>
-						<p class="description"><?php esc_html_e( 'Empty uses your theme\'s fonts. To use your own font, give it a name above and upload a .woff2, .woff, .ttf or .otf file. Otherwise type a font your theme already loads, or turn on Google Fonts.', 'gobo-tour-dates' ); ?></p>
-						<p><label><input type="checkbox" name="<?php echo esc_attr( $name ); ?>[google_fonts]" value="1" <?php checked( $s['google_fonts'] ); ?>> <?php esc_html_e( 'Load fonts without an uploaded file from Google Fonts', 'gobo-tour-dates' ); ?></label></p>
-						<p class="description"><?php esc_html_e( 'This sends visitors\' IP addresses to Google when the tour list loads. Mention it in your privacy policy.', 'gobo-tour-dates' ); ?></p>
+						<p class="description"><?php esc_html_e( 'Pick from every Google font, type a font your theme already loads, or give your own font a name and upload its file. Empty uses your theme\'s fonts.', 'gobo-tour-dates' ); ?></p>
+						<fieldset class="gobotd-fontsrc"><legend class="screen-reader-text"><?php esc_html_e( 'Where Google fonts load from', 'gobo-tour-dates' ); ?></legend>
+							<label><input type="radio" data-fontsrc name="<?php echo esc_attr( $name ); ?>[google_fonts]" value="2" <?php checked( (int) $s['google_fonts'], 2 ); ?>> <?php esc_html_e( 'Host Google fonts on my site (recommended: fast, and no visitor data goes to Google)', 'gobo-tour-dates' ); ?></label><br>
+							<label><input type="radio" data-fontsrc name="<?php echo esc_attr( $name ); ?>[google_fonts]" value="1" <?php checked( (int) $s['google_fonts'], 1 ); ?>> <?php esc_html_e( 'Load Google fonts from Google (sends visitors\' IP addresses to Google; mention it in your privacy policy)', 'gobo-tour-dates' ); ?></label><br>
+							<label><input type="radio" data-fontsrc name="<?php echo esc_attr( $name ); ?>[google_fonts]" value="0" <?php checked( (int) $s['google_fonts'], 0 ); ?>> <?php esc_html_e( 'Don\'t load Google fonts (use theme or uploaded fonts only)', 'gobo-tour-dates' ); ?></label>
+						</fieldset>
+						<?php
+						$local = get_option( GOBOTD_Fonts::OPTION );
+						if ( 2 === (int) $s['google_fonts'] && is_array( $local ) && ! empty( $local['error'] ) ) :
+							?>
+							<div class="notice notice-warning inline"><p><?php echo esc_html( $local['error'] ); ?></p></div>
+						<?php endif; ?>
 					</td></tr>
 					<?php foreach ( $sizes as $k => $sz ) : ?>
 						<tr><th><label for="gobotd-<?php echo esc_attr( $k ); ?>"><?php echo esc_html( $sz[0] ); ?></label></th><td><input type="number" id="gobotd-<?php echo esc_attr( $k ); ?>" class="small-text" data-style="<?php echo esc_attr( $k ); ?>" min="<?php echo esc_attr( $sz[1] ); ?>" max="<?php echo esc_attr( $sz[2] ); ?>" name="<?php echo esc_attr( $name ); ?>[style][<?php echo esc_attr( $k ); ?>]" value="<?php echo esc_attr( $style[ $k ] ); ?>"> px</td></tr>

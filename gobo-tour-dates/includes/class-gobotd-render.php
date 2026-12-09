@@ -70,29 +70,9 @@ class GOBOTD_Render {
 			return;
 		}
 		$done = true;
-		$s    = GOBOTD_Settings::get();
 		$css  = GOBOTD_Settings::font_face_css() . '.gobotd{' . GOBOTD_Settings::css_vars() . '}';
 		wp_add_inline_style( 'gobotd', $css );
-		if ( $s['google_fonts'] && ( $s['font_head'] || $s['font_body'] || $s['font_btn'] ) ) {
-			$fams = array();
-			foreach ( array_unique( array_filter( array( $s['font_head'], $s['font_body'], $s['font_btn'] ) ) ) as $f ) {
-				if ( ! empty( $s['font_files'] ) && in_array(
-					$f,
-					array_map(
-						static function ( $k ) use ( $s ) {
-							return isset( $s['font_files'][ $k ] ) ? $s[ 'font_' . $k ] : ''; },
-						array( 'head', 'body', 'btn' )
-					),
-					true
-				) ) {
-					continue;
-				}
-				$fams[] = 'family=' . rawurlencode( $f ) . ':wght@400;600;700;800';
-			}
-			if ( $fams ) {
-				wp_enqueue_style( 'gobotd-fonts', 'https://fonts.googleapis.com/css2?' . implode( '&', $fams ) . '&display=swap', array(), null );
-			} // phpcs:ignore WordPress.WP.EnqueuedResourceVersion.MissingVersion
-		}
+		GOBOTD_Fonts::enqueue();
 	}
 
 	/**

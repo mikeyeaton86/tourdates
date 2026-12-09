@@ -127,7 +127,7 @@ class GOBOTD_Settings {
 			'font_btn'       => '',
 			'font_files'     => array(),
 			'style'          => array(),
-			'google_fonts'   => 0,
+			'google_fonts'   => 2,
 			'soldout'        => 'stamp',
 			'passcode'       => '',
 			'going'          => 1,
@@ -518,7 +518,7 @@ class GOBOTD_Settings {
 		$out['preset']         = isset( $in['preset'] ) && array_key_exists( $in['preset'], self::presets() ) ? $in['preset'] : 'stadium';
 		$out['font_head']      = isset( $in['font_head'] ) ? preg_replace( '/[^A-Za-z0-9 \-]/', '', $in['font_head'] ) : '';
 		$out['font_body']      = isset( $in['font_body'] ) ? preg_replace( '/[^A-Za-z0-9 \-]/', '', $in['font_body'] ) : '';
-		$out['google_fonts']   = empty( $in['google_fonts'] ) ? 0 : 1;
+		$out['google_fonts']   = isset( $in['google_fonts'] ) ? min( 2, max( 0, (int) $in['google_fonts'] ) ) : 0;
 		$out['soldout']        = isset( $in['soldout'] ) && 'badge' === $in['soldout'] ? 'badge' : 'stamp';
 		$out['passcode']       = isset( $in['passcode'] ) ? sanitize_text_field( $in['passcode'] ) : '';
 		$out['going']          = empty( $in['going'] ) ? 0 : 1;
