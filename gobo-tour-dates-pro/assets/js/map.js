@@ -772,7 +772,7 @@
 		}
 		document.addEventListener( 'visibilitychange', request );
 
-		var kMin = 0.8, kMax = 6;
+		var kMin = 0.8, kMax = 6, fromDone = false;
 		function flyTo( lat, lng, k, ms ) {
 			var a = { l: view.l, p: view.p, k: view.k }, b = { l: lng, p: clamp( lat, -1.2, 1.35 ), k: clamp( k, kMin, kMax ) };
 			var dl = b.l - a.l;
@@ -798,6 +798,20 @@
 					mk = 2.6 * 0.95 / Math.sin( clamp( region.f, 0.2, 80 ) * D2R );
 					kMin = mk * 0.3;
 					kMax = mk * 4;
+				}
+				var fromPin = pins[ 1 ];
+				if ( fromPin && ! fromDone && ! reduce ) {
+					fromDone = true;
+					var sameArea = fromPin.inArea;
+					if ( sameArea ) {
+						flyTo( fromPin.lat * D2R - tiltOff(), fromPin.lng * D2R, mk, 0 );
+					} else {
+						flyTo( pins[ 0 ].lat * D2R - tiltOff(), pins[ 0 ].lng * D2R, mk * 0.45, 0 );
+					}
+					setTimeout( function () {
+						flyTo( pins[ 0 ].lat * D2R - tiltOff(), pins[ 0 ].lng * D2R, mk, sameArea ? 1300 : 1000 );
+					}, 380 );
+					return;
 				}
 				flyTo( pins[ 0 ].lat * D2R - tiltOff(), pins[ 0 ].lng * D2R, mk, ms );
 				return;
@@ -1072,7 +1086,41 @@
 					toggleRow( row, p );
 				} );
 			} );
-			var toggleRow = function ( row, p ) {
+			var pinOfRow = function ( row ) {
+				var id = row.getAttribute( 'data-id' );
+				for ( var i = 0; i < pins.length; i++ ) {
+					if ( String( pins[ i ].id ) === id ) {
+						return pins[ i ];
+					}
+				}
+				return null;
+			};
+			var neighbours = function ( row ) {
+				var rows = Array.prototype.filter.call( list.querySelectorAll( '.gobotd-row.has-rowmap' ), function ( r ) {
+					return ! r.hidden && r.offsetParent !== null;
+				} ), i = rows.indexOf( row );
+				return [ i > 0 ? rows[ i - 1 ] : null, i > -1 && i < rows.length - 1 ? rows[ i + 1 ] : null ];
+			};
+			var goRow = function ( from, to, dir ) {
+				var fp = pinOfRow( from ), tp = pinOfRow( to );
+				if ( ! tp ) {
+					return;
+				}
+				toggleRow( to, tp, fp, true );
+				var top = to.getBoundingClientRect().top + window.pageYOffset - 90;
+				window.scrollTo( { top: Math.max( 0, top ), behavior: reduce ? 'auto' : 'smooth' } );
+				to.classList.remove( 'is-flash' );
+				to.getBoundingClientRect();
+				to.classList.add( 'is-flash' );
+				setTimeout( function () {
+					to.classList.remove( 'is-flash' );
+				}, 1800 );
+				var nb = to.querySelector( '[data-rownav="' + dir + '"]' );
+				if ( nb && ! nb.disabled ) {
+					nb.focus( { preventScroll: true } );
+				}
+			};
+			var toggleRow = function ( row, p, from, instant ) {
 				var was = openRow === row;
 				if ( openRow ) {
 					var old = openRow, box2 = old.querySelector( '.gobotdp-rowmap' ), btn2 = old.querySelector( '.gobotdp-rowmap-btn' );
@@ -1080,7 +1128,9 @@
 					if ( btn2 ) {
 						btn2.setAttribute( 'aria-expanded', 'false' );
 					}
-					if ( box2 ) {
+					if ( box2 && instant ) {
+						box2.parentNode.removeChild( box2 );
+					} else if ( box2 ) {
 						box2.classList.remove( 'is-in' );
 						setTimeout( function () {
 							if ( box2.parentNode ) {
@@ -1102,7 +1152,13 @@
 				m.setAttribute( 'data-mini', '' );
 				m.setAttribute( 'data-world', url );
 				m.setAttribute( 'data-area', cc && regionsUrl ? cc : 'world' );
-				m.setAttribute( 'data-pins', JSON.stringify( [ { id: p.id, lat: p.lat, lng: p.lng, city: p.city, venue: p.venue, date: p.date, iso: p.iso, status: p.status, fest: p.fest, country: p.country, cc: p.cc, url: p.url } ] ) );
+				var mp = [ p ];
+				if ( from && from !== p ) {
+					mp.push( from );
+				}
+				m.setAttribute( 'data-pins', JSON.stringify( mp.map( function ( q ) {
+					return { id: q.id, lat: q.lat, lng: q.lng, city: q.city, venue: q.venue, date: q.date, iso: q.iso, status: q.status, fest: q.fest, country: q.country, cc: q.cc, url: q.url };
+				} ) ) );
 				m.setAttribute( 'data-labels', box.getAttribute( 'data-labels' ) );
 				m.setAttribute( 'role', 'img' );
 				m.setAttribute( 'aria-label', p.venue + ', ' + p.city );
@@ -1110,6 +1166,27 @@
 				var inner = document.createElement( 'div' );
 				inner.className = 'gobotdp-rowmap__in';
 				inner.appendChild( m );
+				var nb = neighbours( row ), nav = document.createElement( 'div' );
+				nav.className = 'gobotdp-rownav';
+				[ [ 'prev', nb[ 0 ], L.prevShow || 'Previous show' ], [ 'next', nb[ 1 ], L.nextShow || 'Next show' ] ].forEach( function ( d ) {
+					var b = document.createElement( 'button' ), tp = d[ 1 ] && pinOfRow( d[ 1 ] );
+					b.type = 'button';
+					b.className = 'gobotdp-rownav__btn gobotdp-rownav__btn--' + d[ 0 ];
+					b.setAttribute( 'data-rownav', d[ 0 ] );
+					b.disabled = ! tp;
+					var k = document.createElement( 'span' ), w = document.createElement( 'b' );
+					k.textContent = d[ 2 ];
+					w.textContent = tp ? tp.city + ' · ' + tp.date : '–';
+					b.append( k, w );
+					b.addEventListener( 'click', function ( e ) {
+						e.stopPropagation();
+						if ( d[ 1 ] ) {
+							goRow( row, d[ 1 ], d[ 0 ] );
+						}
+					} );
+					nav.appendChild( b );
+				} );
+				inner.appendChild( nav );
 				wrap.appendChild( inner );
 				row.appendChild( wrap );
 				row.classList.add( 'is-open' );

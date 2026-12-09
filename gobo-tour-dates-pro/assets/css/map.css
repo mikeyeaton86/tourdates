@@ -79,4 +79,20 @@
 .gobotdp-map--mini .gobotdp-map__stage { aspect-ratio: 16 / 6; min-height: 200px; }
 .gobotdp-map--mini.is-narrow .gobotdp-map__stage { aspect-ratio: 4 / 3; min-height: 0; }
 .gobotdp-map--mini .gobotdp-map__meta, .gobotdp-map--mini .gobotdp-map__ui, .gobotdp-map--mini .gobotdp-map__hint, .gobotdp-map--mini .gobotdp-map__card { display: none !important; }
-@media (prefers-reduced-motion: reduce) { .gobotdp-rowmap { transition: none; } }
+.gobotdp-rownav { display: flex; gap: 10px; margin-top: 10px; }
+.gobotdp-rownav__btn { flex: 1 1 0; min-width: 0; display: grid; gap: 2px; padding: 10px 14px; border: 1px solid var(--gobotd-line); border-radius: calc(var(--gobotd-radius, 16px) * .7); background: color-mix(in srgb, var(--gobotd-surface) 70%, transparent); color: var(--gobotd-text); font: inherit; text-align: left; cursor: pointer; transition: border-color .2s, transform .2s; }
+.gobotdp-rownav__btn--next { text-align: right; }
+.gobotdp-rownav__btn span { font-size: 12px; font-weight: 600; color: var(--gobotd-muted); }
+.gobotdp-rownav__btn--prev span::before { content: "\2039\00a0"; }
+.gobotdp-rownav__btn--next span::after { content: "\00a0\203A"; }
+.gobotdp-rownav__btn b { font-size: 14px; line-height: 1.25; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.gobotdp-rownav__btn:hover:not(:disabled) { border-color: var(--gobotd-accent); transform: translateY(-1px); }
+.gobotdp-rownav__btn:focus-visible { outline: 2px solid var(--gobotd-accent); outline-offset: -3px; }
+.gobotdp-rownav__btn:disabled { opacity: .35; cursor: default; }
+.gobotd-row.is-flash { animation: gobotdp-flash 1.6s ease-out; }
+@keyframes gobotdp-flash {
+	0% { box-shadow: inset 0 0 0 2px var(--gobotd-accent), 0 0 0 0 color-mix(in srgb, var(--gobotd-accent) 50%, transparent); background-color: color-mix(in srgb, var(--gobotd-accent) 16%, transparent); }
+	35% { box-shadow: inset 0 0 0 2px var(--gobotd-accent), 0 0 0 10px color-mix(in srgb, var(--gobotd-accent) 0%, transparent); }
+	100% { box-shadow: inset 0 0 0 0 transparent, 0 0 0 0 transparent; background-color: transparent; }
+}
+@media (prefers-reduced-motion: reduce) { .gobotdp-rowmap { transition: none; } .gobotd-row.is-flash { animation: none; outline: 2px solid var(--gobotd-accent); } }

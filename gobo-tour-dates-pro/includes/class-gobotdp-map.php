@@ -491,6 +491,8 @@ class GOBOTDP_Map {
 			'countries' => __( 'Countries', 'gobo-tour-dates-pro' ),
 			'next'      => __( 'Next show', 'gobo-tour-dates-pro' ),
 			'showMap'   => __( 'Map', 'gobo-tour-dates-pro' ),
+			'prevShow'  => __( 'Previous show', 'gobo-tour-dates-pro' ),
+			'nextShow'  => __( 'Next show', 'gobo-tour-dates-pro' ),
 			/* translators: %s: country or continent */
 			'datesIn'   => __( 'Dates in %s', 'gobo-tour-dates-pro' ),
 			/* translators: %s: country or continent */
