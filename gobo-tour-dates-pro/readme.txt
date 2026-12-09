@@ -24,6 +24,8 @@ A tilted 3D globe of your tour sits above the tour list, drawn as fine land dots
 
 Gobo finds each show on the map from its venue, city and country when you save it, and you can type the exact spot under "Map location". To place shows you already have, use "Find them on the map" on the Shows screen. Place lookups use OpenStreetMap's Nominatim service and send only the venue, city and country.
 
+Under Tour dates > Tour map you can choose the map area: the whole world as a globe, one continent, or one country (for example just the UK), with a live preview. A continent or country shows on its own, tilted in 3D, with the shows inside it. Set a different area on one list with `[gobo_tour_dates map_area="GB"]` or `map_area="europe"`, or in the block settings.
+
 Hide the map on one list with `[gobo_tour_dates map="no"]`, or switch off "Show map" on the block.
 
 = Tour alerts and your email list =
