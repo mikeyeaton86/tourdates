@@ -75,7 +75,7 @@
 				}
 			} );
 			$pv.attr( 'style', css );
-			$pv.attr( 'class', 'gobotd gobotd-preview gobotd--line-' + st.btn_line + ' gobotd--hover-' + st.btn_hover + ' gobotd--badge-' + st.badge_fill + ' gobotd--fill-' + st.btn_fill );
+			$pv.attr( 'class', 'gobotd gobotd-preview gobotd--line-' + st.btn_line + ' gobotd--hover-' + st.btn_hover + ' gobotd--badge-' + st.badge_fill + ' gobotd--fill-' + st.btn_fill + ' gobotd--leftline-' + ( st.left_line || 'rainbow' ) );
 			$( 'style[data-gobotd-preview-fonts]' ).text( faces );
 			$pv.find( '.gobotd-day.is-play' ).each( function () {
 				var lab = $( this ).find( '[data-gobotd-playlabel]' ), dt = $( this ).find( '[data-gobotd-playdate]' ), txt = $.trim( val( '[data-playlabel]' ) );

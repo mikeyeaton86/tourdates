@@ -157,6 +157,16 @@
 .gobotd-fill::after { content: ""; position: absolute; top: 0; bottom: 0; left: var(--gobotd-fill, 70%); width: 2px; background: var(--gobotd-text); opacity: .8; animation: gobotd-pulse 1.6s ease-in-out infinite; }
 @keyframes gobotd-fill { from { width: 0; } }
 @keyframes gobotd-pulse { 50% { opacity: .2; } }
+.gobotd--leftline-rainbow .gobotd-fill::after {
+	left: calc(var(--gobotd-fill, 70%) - 2px); width: 4px; opacity: 1; border-radius: 3px;
+	background: linear-gradient(180deg, var(--gobotd-grad1), var(--gobotd-grad2), var(--gobotd-grad3), var(--gobotd-grad4), var(--gobotd-grad1)) 0 0 / 100% 300%;
+	box-shadow: 0 0 8px var(--gobotd-grad3);
+	animation: gobotd-rainbow 1.8s linear infinite, gobotd-glow 3.6s linear infinite;
+}
+.gobotd--leftline-off .gobotd-fill::after { display: none; }
+@keyframes gobotd-rainbow { to { background-position: 0 300%; } }
+@keyframes gobotd-glow { 0%, 100% { box-shadow: 0 0 8px var(--gobotd-grad1); } 25% { box-shadow: 0 0 10px var(--gobotd-grad2); } 50% { box-shadow: 0 0 8px var(--gobotd-grad3); } 75% { box-shadow: 0 0 10px var(--gobotd-grad4); } }
+@media (prefers-reduced-motion: reduce) { .gobotd-fill::after { animation: none !important; } }
 .gobotd-stamp { --gobotd-b: var(--gobotd-st-stamp); border: 3px solid var(--gobotd-b); color: var(--gobotd-b); text-transform: uppercase; letter-spacing: .12em; font-weight: 800; }
 
 /* Passcode */

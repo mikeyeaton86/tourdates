@@ -189,8 +189,8 @@ class GOBOTD_Settings {
 					'fest'      => '#7CFFB2',
 					'fest_text' => '#0A1A8C',
 					'st_pre'    => '#FFFFFF',
-					'st_near'   => '#FF5C5C',
-					'st_fill'   => '#FF5C5C',
+					'st_near'   => '#FFFFFF',
+					'st_fill'   => '#FFFFFF',
 					'st_stamp'  => '#FFE600',
 					'secret'    => '#FFE600',
 					'merch_bg'  => '#FFFFFF',
@@ -382,6 +382,14 @@ class GOBOTD_Settings {
 					'off'    => __( 'Off', 'gobo-tour-dates' ),
 				),
 			),
+			'left_line'    => array(
+				__( '% left marker line', 'gobo-tour-dates' ),
+				array(
+					'rainbow' => __( 'Animated gradient', 'gobo-tour-dates' ),
+					'solid'   => __( 'Plain flicker', 'gobo-tour-dates' ),
+					'off'     => __( 'Off', 'gobo-tour-dates' ),
+				),
+			),
 			'merch_cutout' => array(
 				__( 'Merch photo backgrounds', 'gobo-tour-dates' ),
 				array(
@@ -491,6 +499,7 @@ class GOBOTD_Settings {
 			'grad_count'   => '4',
 			'grad_angle'   => 120,
 			'scroll_fade'  => 'mobile',
+			'left_line'    => 'rainbow',
 			'merch_cutout' => 'auto',
 			'btn_line'     => 'gradient',
 			'btn_size'     => 'm',
@@ -543,8 +552,8 @@ class GOBOTD_Settings {
 			'st_on'        => $p['accent'],
 			'st_pre'       => '#9D6BF0',
 			'st_soon'      => $p['muted'],
-			'st_near'      => '#FF6B6B',
-			'st_fill'      => '#FF6B6B',
+			'st_near'      => $p['accent2'],
+			'st_fill'      => $p['accent2'],
 			'st_out'       => $p['muted'],
 			'st_stamp'     => '#FF6B6B',
 			'st_cancelled' => '#FF6B6B',
@@ -631,7 +640,7 @@ class GOBOTD_Settings {
 	 */
 	public static function style_classes() {
 		$st = wp_parse_args( (array) self::value( 'style' ), self::style_defaults() );
-		return 'gobotd--line-' . $st['btn_line'] . ' gobotd--hover-' . $st['btn_hover'] . ' gobotd--badge-' . $st['badge_fill'] . ' gobotd--fill-' . $st['btn_fill'] . ' gobotd--fade-' . $st['scroll_fade'] . ( self::$use ? ' gobotd-s-' . self::$use[0] : '' );
+		return 'gobotd--line-' . $st['btn_line'] . ' gobotd--hover-' . $st['btn_hover'] . ' gobotd--badge-' . $st['badge_fill'] . ' gobotd--fill-' . $st['btn_fill'] . ' gobotd--fade-' . $st['scroll_fade'] . ' gobotd--leftline-' . $st['left_line'] . ( self::$use ? ' gobotd-s-' . self::$use[0] : '' );
 	}
 
 	/**
