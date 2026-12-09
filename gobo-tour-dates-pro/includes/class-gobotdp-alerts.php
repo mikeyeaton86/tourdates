@@ -43,7 +43,10 @@ class GOBOTDP_Alerts {
 		add_action( 'transition_post_status', array( __CLASS__, 'announced' ), 10, 3 );
 		add_action( 'gobotdp_alert_new_show', array( __CLASS__, 'queue_new_show' ) );
 		add_action( 'gobotdp_alerts_hourly', array( __CLASS__, 'check_onsale' ) );
+		add_action( 'gobotdp_alerts_soon', array( __CLASS__, 'check_onsale' ) );
 		add_action( 'gobotdp_alerts_tick', array( __CLASS__, 'tick' ) );
+		add_action( 'save_post_' . GOBOTD_Post_Types::SHOW, array( __CLASS__, 'soon_check' ), 30 );
+		add_filter( 'gobotd_row_meta', array( __CLASS__, 'row_link' ), 20, 2 );
 		add_filter( 'cron_schedules', array( __CLASS__, 'schedules' ) ); // phpcs:ignore WordPress.WP.CronInterval.CronSchedulesInterval -- five minutes.
 		add_filter( 'wp_privacy_personal_data_exporters', array( __CLASS__, 'exporter' ) );
 		add_filter( 'wp_privacy_personal_data_erasers', array( __CLASS__, 'eraser' ) );
@@ -223,7 +226,7 @@ class GOBOTDP_Alerts {
 		 * @param bool  $show Show it.
 		 * @param array $s    Show.
 		 */
-		if ( ! $set['alerts'] || ! empty( $s['past'] ) || ! in_array( $s['status'], array( 'soon', 'pre' ), true ) || ! apply_filters( 'gobotdp_alerts_show_box', true, $s ) ) {
+		if ( ! $set['alerts'] || ! empty( $s['past'] ) || ! in_array( $s['status'], array( 'soon', 'pre', 'out' ), true ) || ! apply_filters( 'gobotdp_alerts_show_box', true, $s ) ) {
 			return $html;
 		}
 		return $html . self::box( (int) $s['id'], '' );
@@ -247,7 +250,11 @@ class GOBOTDP_Alerts {
 			'unsub'     => __( 'You\'re unsubscribed and won\'t get any more alerts.', 'gobo-tour-dates-pro' ),
 			'expired'   => __( 'That link has expired. Sign up again below.', 'gobo-tour-dates-pro' ),
 		);
-		if ( $show ) {
+		$wait = $show && 'out' === get_post_meta( $show, '_gobotd_status', true );
+		if ( $wait ) {
+			$title = __( 'Join the waitlist', 'gobo-tour-dates-pro' );
+			$sub   = __( 'Sold out, but tickets often come back. We\'ll email you first if they do.', 'gobo-tour-dates-pro' );
+		} elseif ( $show ) {
 			$title = __( 'Tell me when tickets go on sale', 'gobo-tour-dates-pro' );
 			$sub   = __( 'We\'ll email you the moment they\'re available. Nothing else unless you ask.', 'gobo-tour-dates-pro' );
 		} else {
@@ -255,14 +262,14 @@ class GOBOTDP_Alerts {
 			$sub   = __( 'Be first to hear when we play near you, and when tickets go on sale.', 'gobo-tour-dates-pro' );
 		}
 		$out  = $show ? '' : '<div class="gobotd gobotdp-alerts-wrap' . esc_attr( $cls ) . '">';
-		$out .= '<form class="gobotdp-alerts" id="gobotdp-alerts" data-gobotdp-alerts data-show="' . esc_attr( $show ) . '" novalidate>';
+		$out .= '<form class="gobotdp-alerts' . ( $wait ? ' is-wait' : '' ) . '" id="gobotdp-alerts" data-gobotdp-alerts data-show="' . esc_attr( $show ) . '"' . ( $wait ? ' data-msgs="' . esc_attr( wp_json_encode( array( 'watching' => __( 'You\'re on the waitlist. If tickets come back, you\'ll hear first.', 'gobo-tour-dates-pro' ) ) ) ) . '"' : '' ) . ' novalidate>';
 		$out .= '<div class="gobotdp-alerts__text"><span class="gobotdp-alerts__bell" aria-hidden="true"></span><div><p class="gobotdp-alerts__t">' . esc_html( $title ) . '</p><p class="gobotdp-alerts__s">' . esc_html( $sub ) . '</p></div></div>';
 		$out .= '<div class="gobotdp-alerts__fields" data-gobotdp-fields>';
 		$out .= '<label class="screen-reader-text" for="' . esc_attr( $uid ) . '-e">' . esc_html__( 'Email', 'gobo-tour-dates-pro' ) . '</label><input id="' . esc_attr( $uid ) . '-e" class="gobotd-input" type="email" name="email" autocomplete="email" placeholder="' . esc_attr__( 'Your email', 'gobo-tour-dates-pro' ) . '" required>';
 		if ( ! $show ) {
 			$out .= '<label class="screen-reader-text" for="' . esc_attr( $uid ) . '-c">' . esc_html__( 'Your city', 'gobo-tour-dates-pro' ) . '</label><input id="' . esc_attr( $uid ) . '-c" class="gobotd-input" name="city" autocomplete="address-level2" maxlength="120" placeholder="' . esc_attr__( 'Your city', 'gobo-tour-dates-pro' ) . '">';
 		}
-		$out .= '<button class="gobotd-btn" type="submit">' . esc_html( $show ? __( 'Notify me', 'gobo-tour-dates-pro' ) : __( 'Sign me up', 'gobo-tour-dates-pro' ) ) . '</button>';
+		$out .= '<button class="gobotd-btn" type="submit">' . esc_html( $wait ? __( 'Join waitlist', 'gobo-tour-dates-pro' ) : ( $show ? __( 'Notify me', 'gobo-tour-dates-pro' ) : __( 'Sign me up', 'gobo-tour-dates-pro' ) ) ) . '</button>';
 		$out .= '<label class="gobotdp-alerts__hp" aria-hidden="true">Website <input name="website" tabindex="-1" autocomplete="off"></label>';
 		/* translators: %s: artist name */
 		$out .= '<label class="gobotdp-alerts__ok"><input type="checkbox" name="consent" value="1" required> <span>' . esc_html( sprintf( __( 'Email me about %s shows. I can unsubscribe any time.', 'gobo-tour-dates-pro' ), $artist ) ) . '</span></label>';
@@ -401,6 +408,18 @@ class GOBOTDP_Alerts {
 		}
 		if ( $show ) {
 			$wpdb->query( $wpdb->prepare( "INSERT IGNORE INTO {$t['watch']} (fan_id, show_id, sent) VALUES (%d, %d, 0)", $fan->id, $show ) ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress.DB.DirectDatabaseQuery
+			// Joining the waitlist of a sold-out show: hear again when tickets come back.
+			if ( 'out' === get_post_meta( $show, '_gobotd_status', true ) ) {
+				$wpdb->update( // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+					$t['watch'],
+					array( 'sent' => 0 ),
+					array(
+						'fan_id'  => $fan->id,
+						'show_id' => $show,
+					)
+				);
+				update_post_meta( $show, '_gobotdp_waitlist', 1 );
+			}
 		}
 		if ( 'confirmed' === $fan->status ) {
 			return rest_ensure_response( array( 'state' => $show ? 'watching' : 'already' ) );
@@ -759,6 +778,30 @@ class GOBOTDP_Alerts {
 	}
 
 	/**
+	 * A show was saved: check for tickets on sale (or back) in a minute, not at the next hourly run.
+	 */
+	public static function soon_check() {
+		if ( ! wp_next_scheduled( 'gobotdp_alerts_soon' ) ) {
+			wp_schedule_single_event( time() + MINUTE_IN_SECONDS, 'gobotdp_alerts_soon' );
+		}
+	}
+
+	/**
+	 * "Waitlist" in a sold-out row's details line.
+	 *
+	 * @param string $html Earlier links.
+	 * @param array  $s    Show.
+	 * @return string
+	 */
+	public static function row_link( $html, $s ) {
+		if ( 'out' !== $s['status'] || $s['past'] || ! self::settings()['alerts'] || ! self::settings()['alerts_onsale'] ) {
+			return $html;
+		}
+		wp_enqueue_style( 'gobotdp-alerts' );
+		return $html . '<a class="gobotdp-wait-link" href="' . esc_url( $s['url'] . '#gobotdp-alerts' ) . '"><svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><path d="M8 2a4.5 4.5 0 0 0-4.5 4.5v2.4L2.4 11a.6.6 0 0 0 .5.9h10.2a.6.6 0 0 0 .5-.9l-1.1-2.1V6.5A4.5 4.5 0 0 0 8 2zM6.3 13.2a1.8 1.8 0 0 0 3.4 0z" fill="currentColor"/></svg>' . esc_html__( 'Join waitlist', 'gobo-tour-dates-pro' ) . '</a>';
+	}
+
+	/**
 	 * Hourly: tickets that have gone on sale for shows fans are watching.
 	 */
 	public static function check_onsale() {
@@ -784,14 +827,16 @@ class GOBOTDP_Alerts {
 			}
 			$fans = $wpdb->get_col( $wpdb->prepare( "SELECT fan_id FROM {$t['watch']} WHERE show_id = %d AND sent = 0", $id ) ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress.DB.DirectDatabaseQuery
 			$wpdb->query( $wpdb->prepare( "UPDATE {$t['watch']} SET sent = 2 WHERE show_id = %d AND sent = 0", $id ) ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress.DB.DirectDatabaseQuery
+			$back = (bool) get_post_meta( (int) $id, '_gobotdp_waitlist', true );
+			delete_post_meta( (int) $id, '_gobotdp_waitlist' );
 			/* translators: %s: city */
-			$subject = sprintf( __( 'Tickets are on sale: %s', 'gobo-tour-dates-pro' ), $s['city'] );
+			$subject = $back ? sprintf( __( 'Tickets are back: %s', 'gobo-tour-dates-pro' ), $s['city'] ) : sprintf( __( 'Tickets are on sale: %s', 'gobo-tour-dates-pro' ), $s['city'] );
 			self::queue(
 				array(
 					'kind'    => 'onsale',
 					'subject' => $subject,
-					'head'    => __( 'Tickets are on sale now', 'gobo-tour-dates-pro' ),
-					'body'    => __( 'You asked us to tell you. Be quick, they won\'t last.', 'gobo-tour-dates-pro' ),
+					'head'    => $back ? __( 'Tickets are back', 'gobo-tour-dates-pro' ) : __( 'Tickets are on sale now', 'gobo-tour-dates-pro' ),
+					'body'    => $back ? __( 'You were on the waitlist, so you\'re hearing first. More tickets have just been released. Be quick.', 'gobo-tour-dates-pro' ) : __( 'You asked us to tell you. Be quick, they won\'t last.', 'gobo-tour-dates-pro' ),
 					'show'    => (int) $id,
 					'btn'     => array( __( 'Get tickets', 'gobo-tour-dates-pro' ), $s['ticket_url'] ? $s['ticket_url'] : $s['url'] ),
 					'fans'    => $fans,

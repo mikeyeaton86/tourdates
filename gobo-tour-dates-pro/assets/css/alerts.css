@@ -34,3 +34,11 @@
 @media (prefers-reduced-motion: reduce) {
 	.gobotdp-alerts:hover .gobotdp-alerts__bell, .gobotdp-alerts__ok.is-nudge, .gobotdp-alerts.is-done .gobotdp-alerts__msg { animation: none; }
 }
+
+/* "Join waitlist" in a sold-out row's details line, like the Map button. */
+.gobotdp-wait-link { display: inline-flex; align-items: center; gap: 4px; padding: 2px 9px 2px 7px; border: 1px solid var(--gobotd-line); border-radius: 999px; font: 600 12px/1.4 var(--gobotd-font-body); white-space: nowrap; text-decoration: none !important; color: var(--gobotd-text); transition: border-color .15s, transform .15s; }
+.gobotdp-wait-link svg { color: var(--gobotd-accent); }
+.gobotdp-wait-link:hover { border-color: var(--gobotd-accent); transform: translateY(-1px); }
+.gobotdp-wait-link:focus-visible { outline: 2px solid var(--gobotd-accent); outline-offset: 2px; }
+.gobotdp-alerts.is-wait .gobotdp-alerts__bell { animation: gobotdp-ring .9s ease 1s 2; }
+.gobotdp-alerts:target, .gobotdp-alerts-wrap:target { animation: gobotdp-in .5s ease; }
