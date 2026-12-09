@@ -631,7 +631,24 @@ class GOBOTD_Render {
 	}
 
 	/**
-	 * The parts of the share card that are the same for every show.
+	 * The photo for a share card: the show's featured image or the artist's
+	 * default photo, as the settings say.
+	 *
+	 * @param int $id Show ID, or 0 for the default photo alone.
+	 * @return string
+	 */
+	public static function card_photo( $id = 0 ) {
+		$set  = GOBOTD_Settings::get();
+		$band = $set['card_photo'] ? (string) wp_get_attachment_image_url( $set['card_photo'], 'large' ) : '';
+		$own  = $id ? (string) get_the_post_thumbnail_url( $id, 'large' ) : '';
+		if ( $band && 'always' === $set['card_photo_use'] ) {
+			return $band;
+		}
+		return $own ? $own : $band;
+	}
+
+	/**
+	 * Shared parts of the share card.
 	 *
 	 * @return array
 	 */
@@ -640,6 +657,7 @@ class GOBOTD_Render {
 		$pal = GOBOTD_Settings::palette();
 		return array(
 			'artist'  => $set['artist'],
+			'photo'   => self::card_photo(),
 			'head'    => __( 'I\'m going', 'gobo-tour-dates' ),
 			'site'    => wp_parse_url( home_url(), PHP_URL_HOST ),
 			'bg'      => $pal['bg'],
@@ -676,7 +694,7 @@ class GOBOTD_Render {
 			'venue'  => $s['title'],
 			'place'  => trim( $s['city'] . ( $s['country'] ? ', ' . $s['country'] : '' ), ', ' ),
 			'date'   => date_i18n( 'D j M Y', GOBOTD_Show::ts( $day ) ),
-			'photo'  => (string) get_the_post_thumbnail_url( $s['id'], 'large' ),
+			'photo'  => self::card_photo( $s['id'] ),
 			'mark'   => (bool) apply_filters( 'gobotd_share_mark', true, $s ),
 			'file'   => sanitize_file_name( $s['title'] ) . '.png',
 		);

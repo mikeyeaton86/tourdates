@@ -64,3 +64,6 @@
 
 .gobotd-playmore { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
 .gobotd-playmore > span { flex-basis: 100%; }
+.gobotd-cardphoto { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.gobotd-cardphoto img { width: 72px; height: 90px; object-fit: cover; border-radius: 10px; }
+.gobotd-cardphoto img[hidden], .gobotd-cardphoto [hidden] { display: none; }

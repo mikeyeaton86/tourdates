@@ -157,6 +157,26 @@
 			$( this ).parent().remove();
 			syncIds();
 		} );
+		$( document ).on( 'click', '[data-gobotd-cardphoto-pick]', function () {
+			if ( ! window.wp || ! wp.media ) {
+				return;
+			}
+			var $b = $( this ), $w = $b.closest( '[data-gobotd-cardphoto]' );
+			var frame = wp.media( { title: $b.data( 'title' ), button: { text: $b.data( 'button' ) }, library: { type: 'image' }, multiple: false } );
+			frame.on( 'select', function () {
+				var a = frame.state().get( 'selection' ).first().toJSON(), sz = a.sizes || {};
+				$w.find( 'input' ).val( a.id );
+				$w.find( 'img' ).attr( 'src', ( sz.medium || sz.full || a ).url ).prop( 'hidden', false );
+				$w.find( '[data-gobotd-cardphoto-clear]' ).prop( 'hidden', false );
+			} );
+			frame.open();
+		} );
+		$( document ).on( 'click', '[data-gobotd-cardphoto-clear]', function () {
+			var $w = $( this ).closest( '[data-gobotd-cardphoto]' );
+			$w.find( 'input' ).val( '0' );
+			$w.find( 'img' ).attr( 'src', '' ).prop( 'hidden', true );
+			$( this ).prop( 'hidden', true );
+		} );
 		$( '[data-gobotd-addphotos]' ).on( 'click', function () {
 			if ( ! window.wp || ! wp.media ) {
 				return;

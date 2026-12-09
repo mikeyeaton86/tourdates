@@ -263,6 +263,8 @@ class GOBOTD_Settings {
 			'going_list'     => 1,
 			'going_prompt'   => 1,
 			'going_text'     => '',
+			'card_photo'     => 0,
+			'card_photo_use' => 'fallback',
 			'filters'        => array_keys( self::filter_list() ),
 			'currency'       => '£',
 			'badge'          => 0,
@@ -720,6 +722,8 @@ class GOBOTD_Settings {
 		$out['going']          = empty( $in['going'] ) ? 0 : 1;
 		$out['going_list']     = empty( $in['going_list'] ) ? 0 : 1;
 		$out['going_prompt']   = empty( $in['going_prompt'] ) ? 0 : 1;
+		$out['card_photo']     = isset( $in['card_photo'] ) && wp_attachment_is_image( absint( $in['card_photo'] ) ) ? absint( $in['card_photo'] ) : 0;
+		$out['card_photo_use'] = isset( $in['card_photo_use'] ) && 'always' === $in['card_photo_use'] ? 'always' : 'fallback';
 		$out['going_text']     = isset( $in['going_text'] ) ? mb_substr( sanitize_text_field( $in['going_text'] ), 0, 160 ) : '';
 		$out['currency']       = isset( $in['currency'] ) ? mb_substr( sanitize_text_field( $in['currency'] ), 0, 3 ) : '£';
 		$out['badge']          = empty( $in['badge'] ) ? 0 : 1;
