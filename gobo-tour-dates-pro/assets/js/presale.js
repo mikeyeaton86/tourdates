@@ -4,6 +4,7 @@
 	function init( el ) {
 		var at = +el.getAttribute( 'data-gobotdp-clock' ), L = JSON.parse( el.getAttribute( 'data-labels' ) || '{}' ), prev = {};
 		var keys = [ 'd', 'h', 'm', 's' ], cells = {};
+		el.innerHTML = '';
 		keys.forEach( function ( k ) {
 			var c = document.createElement( 'span' );
 			c.innerHTML = '<b></b><small></small>';
@@ -40,8 +41,14 @@
 		tick();
 	}
 	function boot() {
-		[].forEach.call( document.querySelectorAll( '[data-gobotdp-clock]' ), init );
+		[].forEach.call( document.querySelectorAll( '[data-gobotdp-clock]' ), function ( el ) {
+			if ( ! el.gobotdpOn ) {
+				el.gobotdpOn = true;
+				init( el );
+			}
+		} );
 	}
+	window.gobotdpPresaleBoot = boot;
 	if ( document.readyState === 'loading' ) {
 		document.addEventListener( 'DOMContentLoaded', boot );
 	} else {

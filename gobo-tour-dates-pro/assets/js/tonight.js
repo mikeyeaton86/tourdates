@@ -60,8 +60,14 @@
 		window.addEventListener( 'resize', tick );
 	}
 	function boot() {
-		[].forEach.call( document.querySelectorAll( '[data-gobotdp-tonight]' ), init );
+		[].forEach.call( document.querySelectorAll( '[data-gobotdp-tonight]' ), function ( el ) {
+			if ( ! el.gobotdpOn ) {
+				el.gobotdpOn = true;
+				init( el );
+			}
+		} );
 	}
+	window.gobotdpTonightBoot = boot;
 	if ( document.readyState === 'loading' ) {
 		document.addEventListener( 'DOMContentLoaded', boot );
 	} else {
