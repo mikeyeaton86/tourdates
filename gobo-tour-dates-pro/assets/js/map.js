@@ -794,7 +794,7 @@
 		function fit( ms, all ) {
 			if ( mini && pins[ 0 ] ) {
 				// Close in on the venue: its country around it, or the globe turned to face it.
-				var mk = 1.5;
+				var mk = 4.2;
 				if ( region ) {
 					mk = 2.6 * 0.95 / Math.sin( clamp( region.f, 0.2, 80 ) * D2R );
 					kMin = mk * 0.3;
@@ -805,15 +805,16 @@
 					fromDone = true;
 					var sameArea = fromPin.inArea;
 					if ( ! sameArea ) {
-						flyTo( pins[ 0 ].lat * D2R - tiltOff(), pins[ 0 ].lng * D2R, mk * 0.7, 0 );
+						flyTo( pins[ 0 ].lat * D2R - tiltOff() * ( region ? 1 : 0.2 ), pins[ 0 ].lng * D2R, mk * 0.7, 0 );
 					} else if ( ! glide ) {
-						flyTo( fromPin.lat * D2R - tiltOff(), fromPin.lng * D2R, mk, 0 );
+						flyTo( fromPin.lat * D2R - tiltOff() * ( region ? 1 : 0.2 ), fromPin.lng * D2R, mk, 0 );
 					}
 					glide = false;
-					flyTo( pins[ 0 ].lat * D2R - tiltOff(), pins[ 0 ].lng * D2R, mk, sameArea ? 1500 : 1300, sameArea ? mk * 0.18 : 0 );
+					var far = Math.acos( clamp( dot( pins[ 0 ].v, fromPin.v ), -1, 1 ) );
+					flyTo( pins[ 0 ].lat * D2R - tiltOff() * ( region ? 1 : 0.2 ), pins[ 0 ].lng * D2R, mk, sameArea ? clamp( 1100 + far * 900, 1200, 2400 ) : 1300, sameArea ? mk * clamp( 0.12 + far * 1.1, 0.12, 0.72 ) : 0 );
 					return;
 				}
-				flyTo( pins[ 0 ].lat * D2R - tiltOff(), pins[ 0 ].lng * D2R, mk, ms );
+				flyTo( pins[ 0 ].lat * D2R - tiltOff() * ( region ? 1 : 0.2 ), pins[ 0 ].lng * D2R, mk, ms );
 				return;
 			}
 			if ( region ) {
@@ -1058,7 +1059,7 @@
 		}
 
 		// Open a date in the list to see its own small map underneath (artist can switch this off).
-		var regionsUrl = box.getAttribute( 'data-regions' ) || '';
+		var regionsUrl = box.getAttribute( 'data-regions' ) || '', rowWorld = regionsUrl ? regionsUrl.replace( 'regions/%s', 'world-dots' ) : box.getAttribute( 'data-world' );
 		if ( list && box.hasAttribute( 'data-rowmap' ) ) {
 			var openRow = null;
 			pins.forEach( function ( p ) {
@@ -1134,9 +1135,8 @@
 					requestAnimationFrame( function () {
 						html.style.overflowAnchor = oa;
 					} );
-					var cc = tp.cc && tp.cc[ 0 ];
 					m.setAttribute( 'aria-label', tp.venue + ', ' + tp.city );
-					m.gobotdpGoTo( tp, fp, cc && regionsUrl ? regionsUrl.replace( '%s', cc ) : box.getAttribute( 'data-world' ), cc && regionsUrl ? cc : 'world' );
+					m.gobotdpGoTo( tp, fp, rowWorld, 'world' );
 					buildNav( to, wrap.querySelector( '.gobotdp-rownav' ) );
 					// If the new date's heading is off screen, ease it into view.
 					var rt = to.getBoundingClientRect().top;
@@ -1203,7 +1203,7 @@
 				if ( was ) {
 					return;
 				}
-				var cc = p.cc && p.cc[ 0 ], url = cc && regionsUrl ? regionsUrl.replace( '%s', cc ) : box.getAttribute( 'data-world' );
+				var url = rowWorld;
 				var wrap = document.createElement( 'div' );
 				wrap.className = 'gobotdp-rowmap';
 				var m = document.createElement( 'div' );
@@ -1211,7 +1211,7 @@
 				m.setAttribute( 'data-gobotdp-map', '' );
 				m.setAttribute( 'data-mini', '' );
 				m.setAttribute( 'data-world', url );
-				m.setAttribute( 'data-area', cc && regionsUrl ? cc : 'world' );
+				m.setAttribute( 'data-area', 'world' );
 				var mp = [ p ];
 				if ( from && from !== p ) {
 					mp.push( from );
@@ -1318,7 +1318,10 @@
 			box.classList.add( 'is-playing' );
 			playBtn.querySelector( '[data-playtext]' ).textContent = L.stop;
 			var LEG = reduce ? 900 : 1500, MOVE = reduce ? 1 : 1100, ts = performance.now() + 400, last = -1, legs = arcs.length;
-			flyTo( stops[ 0 ].lat * D2R - tiltOff(), stops[ 0 ].lng * D2R, view.k, 500 );
+			// The camera closes in on the dot, and pulls back for the long legs.
+			var kClose = Math.min( kMax, region ? view.k * 2.2 : 3.2 ), tOff = region ? tiltOff() : tiltOff() * 0.3;
+			flyTo( stops[ 0 ].lat * D2R - tOff, stops[ 0 ].lng * D2R, kClose, 900 );
+			ts += 500;
 			playStep = function ( now ) {
 				var e = now - ts;
 				if ( e < 0 ) {
@@ -1352,7 +1355,13 @@
 					var ll = latLng( at[ 0 ] ), dl = ll[ 1 ] - view.l;
 					dl = ( ( dl + Math.PI ) % ( 2 * Math.PI ) + 2 * Math.PI ) % ( 2 * Math.PI ) - Math.PI;
 					view.l += dl * 0.06;
-					view.p += ( clamp( ll[ 0 ] - tiltOff(), -1.2, 1.35 ) - view.p ) * 0.06;
+					view.p += ( clamp( ll[ 0 ] - tOff, -1.2, 1.35 ) - view.p ) * 0.06;
+					if ( ! reduce && leg < legs ) {
+						var w = Math.acos( clamp( dot( stops[ leg ].v, stops[ leg + 1 ].v ), -1, 1 ) );
+						var kFar = clamp( 0.55 / Math.sin( Math.min( w * 0.75 + 0.06, 1.5 ) ), region ? kMin : 1, kClose );
+						var kWant = kClose - ( kClose - kFar ) * Math.sin( Math.PI * t );
+						view.k += ( kWant - view.k ) * 0.07;
+					}
 					base.l = view.l;
 					base.p = view.p;
 				}
