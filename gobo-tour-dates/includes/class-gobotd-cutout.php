@@ -18,6 +18,7 @@ class GOBOTD_Cutout {
 
 	const META = '_gobotd_cutout';
 	const MAX  = 900;
+	const VER  = 2; // Bump to remake every cut-out after an improvement.
 
 	/**
 	 * Hooks.
@@ -79,7 +80,7 @@ class GOBOTD_Cutout {
 		if ( ! $file || ! file_exists( $file ) ) {
 			return '';
 		}
-		$key  = md5( $file . filemtime( $file ) );
+		$key  = md5( $file . filemtime( $file ) . self::VER );
 		$have = get_post_meta( $att, self::META, true );
 		if ( is_array( $have ) && isset( $have['key'] ) && $have['key'] === $key ) {
 			return $have['url'];
@@ -158,7 +159,6 @@ class GOBOTD_Cutout {
 			}
 		}
 		list( $br, $bg, $bb ) = $rgb[0];
-		$soft                 = 10;
 		$hard                 = 60;
 
 		// Flood fill from every edge pixel through background-coloured pixels.
@@ -186,8 +186,7 @@ class GOBOTD_Cutout {
 				$alpha[ $i ] = -2; // Part of the product: stop here.
 				continue;
 			}
-			$alpha[ $i ] = $d <= $soft ? 0 : ( $d - $soft ) / ( $hard - $soft );
-			$alpha[ $i ] = $alpha[ $i ] < 0.12 ? 0 : $alpha[ $i ]; // No faint specks.
+			$alpha[ $i ] = 0; // Background.
 			++$cleared;
 			if ( $x > 0 ) {
 				$stack[] = $i - 1;
@@ -208,6 +207,65 @@ class GOBOTD_Cutout {
 			return '';
 		}
 
+		$lbg = 0.299 * $br + 0.587 * $bg + 0.114 * $bb;
+		$col = array(); // Colours changed by the edge clean-up, by pixel.
+		$fa  = array(); // Alpha changed by the edge clean-up, by pixel.
+
+		// Clean the product's outline: the outer pixels are a blend of product and background
+		// (the light "glow"), so give them the product's own colour from just inside, and soften
+		// the outermost ring.
+		$is_prod = function ( $i ) use ( &$alpha, &$fa ) {
+			return $alpha[ $i ] < 0 && ! isset( $fa[ $i ] );
+		};
+		for ( $pass = 0; $pass < 2; $pass++ ) {
+			$edge = array();
+			for ( $y = 1; $y < $h - 1; $y++ ) {
+				for ( $x = 1; $x < $w - 1; $x++ ) {
+					$i = $y * $w + $x;
+					if ( $alpha[ $i ] >= 0 || isset( $fa[ $i ] ) || isset( $col[ $i ] ) ) {
+						continue;
+					}
+					if ( ! $is_prod( $i - 1 ) || ! $is_prod( $i + 1 ) || ! $is_prod( $i - $w ) || ! $is_prod( $i + $w ) || isset( $col[ $i - 1 ] ) || isset( $col[ $i + 1 ] ) || isset( $col[ $i - $w ] ) || isset( $col[ $i + $w ] ) ) {
+						$edge[] = $i;
+					}
+				}
+			}
+			$set = array_flip( $edge );
+			foreach ( $edge as $i ) {
+				$x = $i % $w;
+				$y = intdiv( $i, $w );
+				$n = 0;
+				$r = 0;
+				$g = 0;
+				$b = 0;
+				for ( $dy = -2; $dy <= 2; $dy++ ) {
+					for ( $dx = -2; $dx <= 2; $dx++ ) {
+						$xx = $x + $dx;
+						$yy = $y + $dy;
+						if ( $xx < 0 || $yy < 0 || $xx >= $w || $yy >= $h ) {
+							continue;
+						}
+						$k = $yy * $w + $xx;
+						if ( $alpha[ $k ] < 0 && ! isset( $set[ $k ] ) && ! isset( $col[ $k ] ) && ! isset( $fa[ $k ] ) ) {
+							$v  = imagecolorat( $im, $xx, $yy );
+							$r += ( $v >> 16 ) & 255;
+							$g += ( $v >> 8 ) & 255;
+							$b += $v & 255;
+							++$n;
+						}
+					}
+				}
+				if ( $n ) {
+					$col[ $i ] = array( (int) ( $r / $n ), (int) ( $g / $n ), (int) ( $b / $n ) );
+				}
+			}
+			if ( 0 === $pass ) {
+				foreach ( $edge as $i ) {
+					$fa[ $i ] = 0.55;
+				}
+			}
+		}
+
 		$out = imagecreatetruecolor( $w, $h );
 		imagealphablending( $out, false );
 		imagesavealpha( $out, true );
@@ -218,12 +276,18 @@ class GOBOTD_Cutout {
 				$r = ( $v >> 16 ) & 255;
 				$g = ( $v >> 8 ) & 255;
 				$b = $v & 255;
-				$a = $alpha[ $i ] < 0 ? 1 : $alpha[ $i ];
-				if ( $a > 0.02 && $a < 1 ) {
-					// Take the background colour back out of soft edge pixels.
-					$r = (int) max( 0, min( 255, ( $r - $br * ( 1 - $a ) ) / $a ) );
-					$g = (int) max( 0, min( 255, ( $g - $bg * ( 1 - $a ) ) / $a ) );
-					$b = (int) max( 0, min( 255, ( $b - $bb * ( 1 - $a ) ) / $a ) );
+				if ( $alpha[ $i ] >= 0 ) {
+					// Background: lighter than the backdrop goes completely; darker is kept as a soft shadow.
+					$dark = $lbg - ( 0.299 * $r + 0.587 * $g + 0.114 * $b );
+					$a    = $dark <= 6 ? 0 : min( 0.45, ( $dark - 6 ) / max( 1, $lbg ) * 1.6 );
+					$r    = 0;
+					$g    = 0;
+					$b    = 0;
+				} else {
+					$a = isset( $fa[ $i ] ) ? $fa[ $i ] : 1;
+					if ( isset( $col[ $i ] ) ) {
+						list( $r, $g, $b ) = $col[ $i ];
+					}
 				}
 				imagesetpixel( $out, $x, $y, imagecolorallocatealpha( $out, $r, $g, $b, (int) round( 127 - $a * 127 ) ) );
 			}
