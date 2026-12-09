@@ -44,6 +44,9 @@ class GOBOTD_Render {
 					'moreTours' => __( 'More tours', 'gobo-tour-dates' ),
 					'onsale'    => __( 'On sale now', 'gobo-tour-dates' ),
 					'going'     => __( 'You\'re going!', 'gobo-tour-dates' ),
+					'goingNow'  => __( 'You\'re going! Share it so your friends can come too.', 'gobo-tour-dates' ),
+					'shareCard' => __( 'Share', 'gobo-tour-dates' ),
+					'notNow'    => __( 'Not now', 'gobo-tour-dates' ),
 					'days'      => __( 'd', 'gobo-tour-dates' ),
 					'hours'     => __( 'h', 'gobo-tour-dates' ),
 					'mins'      => __( 'm', 'gobo-tour-dates' ),
@@ -305,7 +308,8 @@ class GOBOTD_Render {
 		$past  = 'past' === $args['when'];
 
 		ob_start();
-		echo '<div class="gobotd gobotd-list ' . esc_attr( GOBOTD_Settings::style_classes() ) . '" data-gobotd-list>';
+		$going = $s['going'] && $s['going_list'] && ! $past;
+		echo '<div class="gobotd gobotd-list ' . esc_attr( GOBOTD_Settings::style_classes() ) . '" data-gobotd-list' . ( $going ? ' data-gobotd-card-base="' . esc_attr( wp_json_encode( self::card_base() ) ) . '"' : '' ) . '>';
 
 		if ( $args['chips'] && ! $args['tour'] && ! $past ) {
 			echo self::chips( $shows ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in method.
@@ -317,6 +321,9 @@ class GOBOTD_Render {
 		if ( ! $shows ) {
 			echo '<p class="gobotd-empty">' . esc_html( $past ? __( 'No past shows yet.', 'gobo-tour-dates' ) : __( 'No dates announced yet. Check back soon.', 'gobo-tour-dates' ) ) . '</p>';
 		} else {
+			if ( $going && $s['going_prompt'] ) {
+				echo '<div class="gobotd-nudge" data-gobotd-nudge hidden><span class="gobotd-nudge__dot" aria-hidden="true"></span><p>' . esc_html( $s['going_text'] ? $s['going_text'] : self::going_prompt_default() ) . '</p><button type="button" class="gobotd-nudge__x" data-gobotd-nudge-x aria-label="' . esc_attr__( 'Dismiss', 'gobo-tour-dates' ) . '">×</button></div>';
+			}
 			echo '<ol class="gobotd-rows">';
 			foreach ( $shows as $show ) {
 				echo self::row( $show ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in method.
@@ -533,6 +540,7 @@ class GOBOTD_Render {
 		$html .= '<div class="gobotd-main"><h3 class="gobotd-venue"><a href="' . esc_url( $s['url'] ) . '">' . esc_html( $s['title'] ) . '</a>' . self::tag( $s ) . ( $s['secret'] ? '<span class="gobotd-tag gobotd-tag--secret">' . esc_html__( 'Secret show', 'gobo-tour-dates' ) . '</span>' : '' ) . '</h3>';
 		$html .= '<p class="gobotd-meta">' . esc_html( self::meta_line( $s ) ) . '</p>';
 		$html .= self::day_strip( $s );
+		$html .= self::going_button( $s );
 		$html .= '</div>';
 		if ( ! $s['past'] ) {
 			$html .= '<div class="gobotd-acts">' . self::badge( $s ) . self::cta( $s ) . '</div>';
@@ -619,28 +627,27 @@ class GOBOTD_Render {
 	 * @return array
 	 */
 	public static function card_data( $s ) {
-		$set  = GOBOTD_Settings::get();
-		$pal  = GOBOTD_Settings::palette();
-		$fest = 'festival' === $s['type'];
-		$day  = $fest && $s['play_date'] ? $s['play_date'] : $s['date'];
-		$data = array(
+		return apply_filters( 'gobotd_card_data', array_merge( self::card_base(), self::card_show( $s ) ), $s );
+	}
+
+	/**
+	 * The parts of the share card that are the same for every show.
+	 *
+	 * @return array
+	 */
+	public static function card_base() {
+		$set = GOBOTD_Settings::get();
+		$pal = GOBOTD_Settings::palette();
+		return array(
 			'artist'  => $set['artist'],
-			'kicker'  => $fest ? __( 'Festival', 'gobo-tour-dates' ) : ( $s['tour'] ? $s['tour']['name'] : '' ),
-			'dot'     => $fest ? $pal['fest'] : ( $s['tour'] && $s['tour']['color'] ? $s['tour']['color'] : $pal['accent'] ),
 			'head'    => __( 'I\'m going', 'gobo-tour-dates' ),
-			'venue'   => $s['title'],
-			'place'   => trim( $s['city'] . ( $s['country'] ? ', ' . $s['country'] : '' ), ', ' ),
-			'date'    => date_i18n( 'D j M Y', GOBOTD_Show::ts( $day ) ),
 			'site'    => wp_parse_url( home_url(), PHP_URL_HOST ),
-			'photo'   => (string) get_the_post_thumbnail_url( $s['id'], 'large' ),
-			'mark'    => (bool) apply_filters( 'gobotd_share_mark', true, $s ),
 			'bg'      => $pal['bg'],
 			'surface' => $pal['surface'],
 			'text'    => $pal['text'],
 			'muted'   => $pal['muted'],
 			'accent'  => $pal['accent'],
 			'grad'    => array( $pal['grad1'], $pal['grad2'], $pal['grad3'], $pal['grad4'] ),
-			'file'    => sanitize_file_name( $s['title'] ) . '.png',
 			'labels'  => array(
 				'title'    => __( 'Your share card', 'gobo-tour-dates' ),
 				'share'    => __( 'Share', 'gobo-tour-dates' ),
@@ -651,7 +658,52 @@ class GOBOTD_Render {
 				'note'     => __( 'Post it to your story, or send it to whoever you\'re going with.', 'gobo-tour-dates' ),
 			),
 		);
-		return apply_filters( 'gobotd_card_data', $data, $s );
+	}
+
+	/**
+	 * The parts of the share card that belong to one show.
+	 *
+	 * @param array $s Show.
+	 * @return array
+	 */
+	public static function card_show( $s ) {
+		$pal  = GOBOTD_Settings::palette();
+		$fest = 'festival' === $s['type'];
+		$day  = $fest && $s['play_date'] ? $s['play_date'] : $s['date'];
+		return array(
+			'kicker' => $fest ? __( 'Festival', 'gobo-tour-dates' ) : ( $s['tour'] ? $s['tour']['name'] : '' ),
+			'dot'    => $fest ? $pal['fest'] : ( $s['tour'] && $s['tour']['color'] ? $s['tour']['color'] : $pal['accent'] ),
+			'venue'  => $s['title'],
+			'place'  => trim( $s['city'] . ( $s['country'] ? ', ' . $s['country'] : '' ), ', ' ),
+			'date'   => date_i18n( 'D j M Y', GOBOTD_Show::ts( $day ) ),
+			'photo'  => (string) get_the_post_thumbnail_url( $s['id'], 'large' ),
+			'mark'   => (bool) apply_filters( 'gobotd_share_mark', true, $s ),
+			'file'   => sanitize_file_name( $s['title'] ) . '.png',
+		);
+	}
+
+	/**
+	 * The "I'm going" prompt shown above the list when the artist has not written their own.
+	 *
+	 * @return string
+	 */
+	public static function going_prompt_default() {
+		return __( 'Going to one of these? Tap "I\'m going" on your date and let your friends know.', 'gobo-tour-dates' );
+	}
+
+	/**
+	 * The small "I'm going" button on a list row.
+	 *
+	 * @param array $s Show.
+	 * @return string
+	 */
+	public static function going_button( $s ) {
+		$set = GOBOTD_Settings::get();
+		if ( ! $set['going'] || ! $set['going_list'] || $s['past'] || 'cancelled' === $s['status'] ) {
+			return '';
+		}
+		$card = self::card_show( $s );
+		return '<button type="button" class="gobotd-going" data-gobotd-going="' . (int) $s['id'] . '" data-title="' . esc_attr( $s['title'] ) . '" data-url="' . esc_url( $s['url'] ) . '" data-card="' . esc_attr( wp_json_encode( $card ) ) . '" aria-pressed="false"><span class="gobotd-going__ic" aria-hidden="true"></span><span data-gobotd-going-label>' . esc_html__( 'I\'m going', 'gobo-tour-dates' ) . '</span><b data-gobotd-going-n>' . esc_html( number_format_i18n( $s['going'] ) ) . '</b></button>';
 	}
 
 	/**
@@ -723,7 +775,7 @@ class GOBOTD_Render {
 				<?php endif; ?>
 				<div class="gobotd-sbtns">
 					<?php if ( $set['going'] ) : ?>
-						<button type="button" class="gobotd-btn gobotd-btn--line" data-gobotd-going="<?php echo (int) $s['id']; ?>" aria-pressed="false"><span data-gobotd-going-label><?php esc_html_e( 'I\'m going', 'gobo-tour-dates' ); ?></span> <b data-gobotd-going-n><?php echo esc_html( number_format_i18n( $s['going'] ) ); ?></b></button>
+						<button type="button" class="gobotd-btn gobotd-btn--line" data-gobotd-going="<?php echo (int) $s['id']; ?>" data-title="<?php echo esc_attr( $s['title'] ); ?>" data-url="<?php echo esc_url( $s['url'] ); ?>" data-card="<?php echo esc_attr( wp_json_encode( self::card_data( $s ) ) ); ?>" aria-pressed="false"><span data-gobotd-going-label><?php esc_html_e( 'I\'m going', 'gobo-tour-dates' ); ?></span> <b data-gobotd-going-n><?php echo esc_html( number_format_i18n( $s['going'] ) ); ?></b></button>
 					<?php endif; ?>
 					<a class="gobotd-btn gobotd-btn--line" href="<?php echo esc_url( GOBOTD_Calendar::ics_url( $s['id'] ) ); ?>"><?php esc_html_e( 'Add to calendar', 'gobo-tour-dates' ); ?></a>
 					<a class="gobotd-btn gobotd-btn--line" href="<?php echo esc_url( GOBOTD_Calendar::google_url( $s ) ); ?>" target="_blank" rel="noopener"><?php esc_html_e( 'Google Calendar', 'gobo-tour-dates' ); ?></a>

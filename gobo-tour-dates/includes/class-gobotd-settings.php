@@ -260,6 +260,9 @@ class GOBOTD_Settings {
 			'soldout'        => 'stamp',
 			'passcode'       => '',
 			'going'          => 1,
+			'going_list'     => 1,
+			'going_prompt'   => 1,
+			'going_text'     => '',
 			'filters'        => array_keys( self::filter_list() ),
 			'currency'       => '£',
 			'badge'          => 0,
@@ -706,6 +709,9 @@ class GOBOTD_Settings {
 		$out['soldout']        = isset( $in['soldout'] ) && 'badge' === $in['soldout'] ? 'badge' : 'stamp';
 		$out['passcode']       = isset( $in['passcode'] ) ? sanitize_text_field( $in['passcode'] ) : '';
 		$out['going']          = empty( $in['going'] ) ? 0 : 1;
+		$out['going_list']     = empty( $in['going_list'] ) ? 0 : 1;
+		$out['going_prompt']   = empty( $in['going_prompt'] ) ? 0 : 1;
+		$out['going_text']     = isset( $in['going_text'] ) ? mb_substr( sanitize_text_field( $in['going_text'] ), 0, 160 ) : '';
 		$out['currency']       = isset( $in['currency'] ) ? mb_substr( sanitize_text_field( $in['currency'] ), 0, 3 ) : '£';
 		$out['badge']          = empty( $in['badge'] ) ? 0 : 1;
 		$out['merch_discount'] = isset( $in['merch_discount'] ) && in_array( $in['merch_discount'], array( 'percent', 'amount', 'off' ), true ) ? $in['merch_discount'] : 'percent';

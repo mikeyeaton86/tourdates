@@ -291,16 +291,108 @@
 					try {
 						if ( j.going ) {
 							window.localStorage.setItem( key, '1' );
+							window.localStorage.setItem( 'gobotd_nudge', '1' );
 						} else {
 							window.localStorage.removeItem( key );
 						}
 					} catch ( e ) {}
+					if ( j.going ) {
+						goingToast( btn );
+					}
 				} )
 				.catch( function () {} )
 				.then( function () {
 					btn.disabled = false;
 				} );
 		} );
+	}
+
+	/* ---------- After "I'm going": offer the share card ---------- */
+	function goingToast( btn ) {
+		var old = document.querySelector( '.gobotd-toast' );
+		if ( old ) {
+			old.parentNode.removeChild( old );
+		}
+		var card = {};
+		try {
+			var base = btn.closest( '[data-gobotd-card-base]' );
+			card = Object.assign( {}, base ? JSON.parse( base.getAttribute( 'data-gobotd-card-base' ) ) : {}, JSON.parse( btn.getAttribute( 'data-card' ) || '{}' ) );
+		} catch ( e ) {}
+		var root = btn.closest( '.gobotd' );
+		var box = document.createElement( 'div' );
+		box.className = 'gobotd gobotd-toast ' + ( root ? root.className.replace( /\bgobotd(-list|-single)?\b/g, '' ) : '' );
+		box.setAttribute( 'role', 'status' );
+		box.innerHTML = '<span class="gobotd-toast__ic" aria-hidden="true"></span><p></p><div class="gobotd-toast__btns"><button type="button" class="gobotd-btn" data-a="share"></button><button type="button" class="gobotd-link" data-a="no"></button></div>';
+		box.querySelector( 'p' ).textContent = t( 'goingNow' );
+		var share = box.querySelector( '[data-a="share"]' ), no = box.querySelector( '[data-a="no"]' );
+		share.textContent = t( 'shareCard' );
+		no.textContent = t( 'notNow' );
+		var timer;
+		var close = function () {
+			clearTimeout( timer );
+			box.classList.add( 'is-out' );
+			setTimeout( function () {
+				if ( box.parentNode ) {
+					box.parentNode.removeChild( box );
+				}
+			}, 250 );
+		};
+		if ( card.venue ) {
+			share.setAttribute( 'data-card', JSON.stringify( card ) );
+			share.setAttribute( 'data-title', btn.getAttribute( 'data-title' ) || card.venue );
+			share.setAttribute( 'data-url', btn.getAttribute( 'data-url' ) || location.href );
+			initShare( share );
+			share.addEventListener( 'click', close );
+		} else {
+			share.addEventListener( 'click', function () {
+				if ( navigator.share ) {
+					navigator.share( { title: document.title, url: btn.getAttribute( 'data-url' ) || location.href } ).catch( function () {} );
+				}
+				close();
+			} );
+		}
+		no.addEventListener( 'click', close );
+		document.body.appendChild( box );
+		timer = setTimeout( close, 12000 );
+		box.addEventListener( 'pointerenter', function () {
+			clearTimeout( timer );
+		} );
+	}
+
+	/* ---------- Prompt above the list ---------- */
+	function initNudge( el ) {
+		var seen = false;
+		try {
+			seen = window.localStorage.getItem( 'gobotd_nudge' ) === '1';
+		} catch ( e ) {}
+		if ( seen ) {
+			return;
+		}
+		el.hidden = false;
+		var list = el.closest( '.gobotd-list' );
+		var first = list && list.querySelector( '.gobotd-row:not([hidden]) .gobotd-going' );
+		var done = function () {
+			el.hidden = true;
+			if ( first ) {
+				first.classList.remove( 'is-nudge' );
+			}
+		};
+		if ( first ) {
+			first.classList.add( 'is-nudge' );
+		}
+		el.querySelector( '[data-gobotd-nudge-x]' ).addEventListener( 'click', function () {
+			done();
+			try {
+				window.localStorage.setItem( 'gobotd_nudge', '1' );
+			} catch ( e ) {}
+		} );
+		if ( list ) {
+			list.addEventListener( 'click', function ( e ) {
+				if ( e.target.closest( '.gobotd-going' ) ) {
+					done();
+				}
+			} );
+		}
 	}
 
 	/* ---------- Share card ---------- */
@@ -818,6 +910,7 @@
 		$$( document, '[data-gobotd-code]' ).forEach( initCode );
 		$$( document, '[data-gobotd-countdown]' ).forEach( initCountdown );
 		$$( document, '[data-gobotd-going]' ).forEach( initGoing );
+		$$( document, '[data-gobotd-nudge]' ).forEach( initNudge );
 		$$( document, '[data-gobotd-share]' ).forEach( initShare );
 	}
 	if ( document.readyState === 'loading' ) {

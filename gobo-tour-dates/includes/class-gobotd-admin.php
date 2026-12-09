@@ -567,7 +567,12 @@ class GOBOTD_Admin {
 				<h2><?php esc_html_e( 'Fans', 'gobo-tour-dates' ); ?></h2>
 				<table class="form-table" role="presentation">
 					<tr><th><label for="gobotd-pass"><?php esc_html_e( 'Passcode for secret shows', 'gobo-tour-dates' ); ?></label></th><td><input id="gobotd-pass" class="regular-text" name="<?php echo esc_attr( $name ); ?>[passcode]" value="<?php echo esc_attr( $s['passcode'] ); ?>" autocomplete="off"><p class="description"><?php esc_html_e( 'Share it with super fans. Shows marked "Secret" appear once they enter it. Changing it locks everyone out again.', 'gobo-tour-dates' ); ?></p></td></tr>
-					<tr><th><?php esc_html_e( 'I\'m going', 'gobo-tour-dates' ); ?></th><td><label><input type="checkbox" name="<?php echo esc_attr( $name ); ?>[going]" value="1" <?php checked( $s['going'] ); ?>> <?php esc_html_e( 'Show an "I\'m going" button and count on show pages', 'gobo-tour-dates' ); ?></label></td></tr>
+					<tr><th><?php esc_html_e( 'I\'m going', 'gobo-tour-dates' ); ?></th><td><label><input type="checkbox" name="<?php echo esc_attr( $name ); ?>[going]" value="1" <?php checked( $s['going'] ); ?>> <?php esc_html_e( 'Show an "I\'m going" button and count on show pages', 'gobo-tour-dates' ); ?></label><br>
+						<label><input type="checkbox" name="<?php echo esc_attr( $name ); ?>[going_list]" value="1" <?php checked( $s['going_list'] ); ?>> <?php esc_html_e( 'Also show it on every date in the tour list', 'gobo-tour-dates' ); ?></label><br>
+						<label><input type="checkbox" name="<?php echo esc_attr( $name ); ?>[going_prompt]" value="1" <?php checked( $s['going_prompt'] ); ?>> <?php esc_html_e( 'Show a prompt above the list asking fans to tap "I\'m going" and share it', 'gobo-tour-dates' ); ?></label>
+						<p><label for="gobotd-going-text" class="screen-reader-text"><?php esc_html_e( 'Prompt text', 'gobo-tour-dates' ); ?></label><input id="gobotd-going-text" class="large-text" name="<?php echo esc_attr( $name ); ?>[going_text]" value="<?php echo esc_attr( $s['going_text'] ); ?>" placeholder="<?php echo esc_attr( GOBOTD_Render::going_prompt_default() ); ?>"></p>
+						<p class="description"><?php esc_html_e( 'Prompt text. Leave empty to use the wording shown. After a fan taps "I\'m going" they are offered their share card to post or send.', 'gobo-tour-dates' ); ?></p>
+					</td></tr>
 					<tr><th><?php esc_html_e( 'Filters', 'gobo-tour-dates' ); ?></th><td>
 						<?php foreach ( GOBOTD_Settings::filter_list() as $k => $label ) : ?>
 							<label class="gobotd-inline"><input type="checkbox" name="<?php echo esc_attr( $name ); ?>[filters][]" value="<?php echo esc_attr( $k ); ?>" <?php checked( in_array( $k, (array) $s['filters'], true ) ); ?>> <?php echo esc_html( $label ); ?></label>

@@ -19,6 +19,7 @@ Gobo lists your tour beautifully, for free.
 * Ticket badges: On sale, Pre-sale, Coming soon, a "% left" bar for nearly sold out shows, and a bold Sold out stamp (or a quiet badge).
 * A shop-style location dropdown and a filters panel: month, tickets, show type, venue size, accessibility, age and price.
 * A page for every show with times, an on-sale countdown, "I'm going", add to calendar and share.
+* "I'm going" on every date in the list, with a prompt inviting fans to tap it. Afterwards fans are offered their share card to post or send.
 * Secret shows that appear when fans enter your passcode.
 * Past shows with set lists, encores, a playlist link and a photo gallery.
 * Share cards fans can post to their stories.
