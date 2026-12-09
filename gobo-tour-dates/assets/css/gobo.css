@@ -348,7 +348,11 @@ a.gobotd-merch__card:hover .gobotd-merch__img { transform: scale(1.05); }
 .gobotd-nudge[hidden] { display: none; }
 .gobotd-nudge { display: flex; align-items: center; gap: 12px; margin: 0 0 14px; padding: 12px 10px 12px 16px; border-radius: var(--gobotd-radius, 16px); border: 1px solid var(--gobotd-line); background: color-mix(in srgb, var(--gobotd-accent) 8%, transparent); animation: gobotd-in .4s cubic-bezier(.2,1.2,.4,1); }
 .gobotd-nudge p { margin: 0; flex: 1; font-size: 14px; font-weight: 600; line-height: 1.35; }
-.gobotd-nudge__dot { width: 10px; height: 10px; border-radius: 50%; background: var(--gobotd-grad, var(--gobotd-accent)); flex: none; box-shadow: 0 0 0 4px color-mix(in srgb, var(--gobotd-accent) 22%, transparent); }
+.gobotd-nudge__dot { position: relative; width: 10px; height: 10px; border-radius: 50%; background: var(--gobotd-grad, var(--gobotd-accent)); flex: none; box-shadow: 0 0 0 4px color-mix(in srgb, var(--gobotd-accent) 22%, transparent); animation: gobotd-dot-beat 2s ease-in-out infinite; }
+.gobotd-nudge__dot::after { content: ""; position: absolute; inset: 0; border-radius: 50%; box-shadow: 0 0 0 0 color-mix(in srgb, var(--gobotd-accent) 70%, transparent); animation: gobotd-dot-ring 2s cubic-bezier(.2,.7,.3,1) infinite; }
+@keyframes gobotd-dot-beat { 0%, 100% { transform: scale(1); } 12% { transform: scale(1.25); } 24% { transform: scale(1); } }
+@keyframes gobotd-dot-ring { 0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--gobotd-accent) 70%, transparent); } 70%, 100% { box-shadow: 0 0 0 14px transparent; } }
+@media (prefers-reduced-motion: reduce) { .gobotd-nudge__dot, .gobotd-nudge__dot::after { animation: none; } }
 .gobotd-nudge__x { flex: none; width: 32px; height: 32px; border-radius: 50%; border: 0; background: transparent; color: var(--gobotd-muted); font-size: 20px; line-height: 1; cursor: pointer; }
 .gobotd-nudge__x:hover { color: var(--gobotd-text); background: color-mix(in srgb, var(--gobotd-text) 8%, transparent); }
 @keyframes gobotd-in { from { opacity: 0; transform: translateY(-6px); } }
