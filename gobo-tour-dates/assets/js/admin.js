@@ -55,6 +55,17 @@
 			$pv.attr( 'style', css );
 			$pv.attr( 'class', 'gobotd gobotd-preview gobotd--line-' + st.btn_line + ' gobotd--hover-' + st.btn_hover + ' gobotd--badge-' + st.badge_fill );
 			$( 'style[data-gobotd-preview-fonts]' ).text( faces );
+			$pv.find( '.gobotd-day.is-play' ).each( function () {
+				var lab = $( this ).find( '[data-gobotd-playlabel]' ), dt = $( this ).find( '[data-gobotd-playdate]' ), txt = $.trim( val( '[data-playlabel]' ) );
+				lab.text( txt || $form.find( '[data-playlabel]' ).attr( 'placeholder' ) );
+				lab.detach();
+				dt.detach();
+				if ( val( '[data-playpos]' ) === 'before' ) {
+					$( this ).empty().append( lab, ' ', dt );
+				} else {
+					$( this ).empty().append( dt, ' ', lab );
+				}
+			} );
 			$pv.find( '[data-gobotd-outbadge]' ).toggleClass( 'gobotd-stamp', $form.find( '[data-soldout]:checked' ).val() === 'stamp' );
 			// The picker's "Default" button follows the chosen preset.
 			$form.find( '.gobotd-color' ).each( function () {

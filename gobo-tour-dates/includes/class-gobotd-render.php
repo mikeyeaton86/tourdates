@@ -231,7 +231,23 @@ class GOBOTD_Render {
 			return '';
 		}
 		$t = GOBOTD_Show::ts( $s['play_date'] );
-		return '<span class="gobotd-days ' . esc_attr( $extra ) . '"><span class="gobotd-day is-play"><b>' . esc_html( date_i18n( 'D', $t ) ) . '</b> ' . esc_html( date_i18n( 'j M', $t ) ) . ' <i>' . esc_html__( 'We play', 'gobo-tour-dates' ) . '</i></span></span>';
+		return '<span class="gobotd-days ' . esc_attr( $extra ) . '">' . self::play_chip( date_i18n( 'D', $t ), date_i18n( 'j M', $t ) ) . '</span>';
+	}
+
+	/**
+	 * The "We play" chip. The artist can change the wording and put it before or after the date.
+	 *
+	 * @param string $dow Short weekday, e.g. Sat.
+	 * @param string $day Day and month, e.g. 26 Jun.
+	 * @return string
+	 */
+	public static function play_chip( $dow, $day ) {
+		$label = trim( (string) GOBOTD_Settings::value( 'play_label' ) );
+		$label = '' === $label ? __( 'We play', 'gobo-tour-dates' ) : $label;
+		$date  = '<span data-gobotd-playdate><b>' . esc_html( $dow ) . '</b> ' . esc_html( $day ) . '</span>';
+		$text  = '<i data-gobotd-playlabel>' . esc_html( $label ) . '</i>';
+		$parts = 'before' === GOBOTD_Settings::value( 'play_pos' ) ? $text . ' ' . $date : $date . ' ' . $text;
+		return '<span class="gobotd-day is-play">' . $parts . '</span>';
 	}
 
 	/**

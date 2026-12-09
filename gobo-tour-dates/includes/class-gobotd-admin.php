@@ -511,6 +511,14 @@ class GOBOTD_Admin {
 						<label><input type="radio" data-soldout name="<?php echo esc_attr( $name ); ?>[soldout]" value="stamp" <?php checked( $s['soldout'], 'stamp' ); ?>> <?php esc_html_e( 'Bold stamp', 'gobo-tour-dates' ); ?></label>&nbsp;&nbsp;
 						<label><input type="radio" data-soldout name="<?php echo esc_attr( $name ); ?>[soldout]" value="badge" <?php checked( $s['soldout'], 'badge' ); ?>> <?php esc_html_e( 'Quiet badge', 'gobo-tour-dates' ); ?></label>
 					</td></tr>
+					<tr><th><label for="gobotd-playlabel"><?php esc_html_e( 'Festival play day label', 'gobo-tour-dates' ); ?></label></th><td>
+						<input id="gobotd-playlabel" class="regular-text" maxlength="40" data-playlabel name="<?php echo esc_attr( $name ); ?>[play_label]" value="<?php echo esc_attr( $s['play_label'] ); ?>" placeholder="<?php esc_attr_e( 'We play', 'gobo-tour-dates' ); ?>">
+						<select data-playpos name="<?php echo esc_attr( $name ); ?>[play_pos]" aria-label="<?php esc_attr_e( 'Label position', 'gobo-tour-dates' ); ?>">
+							<option value="after" <?php selected( $s['play_pos'], 'after' ); ?>><?php esc_html_e( 'After the date', 'gobo-tour-dates' ); ?></option>
+							<option value="before" <?php selected( $s['play_pos'], 'before' ); ?>><?php esc_html_e( 'Before the date', 'gobo-tour-dates' ); ?></option>
+						</select>
+						<p class="description"><?php esc_html_e( 'Shown on festival listings next to the day you perform, for example "On stage" or "Our set". Leave empty for "We play".', 'gobo-tour-dates' ); ?></p>
+					</td></tr>
 					<tr><th><label for="gobotd-cur"><?php esc_html_e( 'Currency for the price filter', 'gobo-tour-dates' ); ?></label></th><td><input id="gobotd-cur" class="small-text" name="<?php echo esc_attr( $name ); ?>[currency]" value="<?php echo esc_attr( $s['currency'] ); ?>"></td></tr>
 				</table>
 
@@ -586,7 +594,7 @@ class GOBOTD_Admin {
 						<?php endif; ?>
 						</h3><p class="gobotd-meta"><?php echo esc_html( $r[4] ); ?></p>
 						<?php if ( $r[7] ) : ?>
-							<div class="gobotd-days"><span class="gobotd-day is-play"><b>Fri</b> 26 Jun <i>We play</i></span></div>
+							<div class="gobotd-days"><?php echo GOBOTD_Render::play_chip( 'Fri', '26 Jun' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped inside. ?></div>
 						<?php endif; ?>
 						</div>
 						<div class="gobotd-acts">
