@@ -811,7 +811,7 @@
 					}
 					glide = false;
 					var far = Math.acos( clamp( dot( pins[ 0 ].v, fromPin.v ), -1, 1 ) );
-					flyTo( pins[ 0 ].lat * D2R - tiltOff() * ( region ? 1 : 0.2 ), pins[ 0 ].lng * D2R, mk, sameArea ? clamp( 1100 + far * 900, 1200, 2400 ) : 1300, sameArea ? mk * clamp( 0.12 + far * 1.1, 0.12, 0.72 ) : 0 );
+					flyTo( pins[ 0 ].lat * D2R - tiltOff() * ( region ? 1 : 0.2 ), pins[ 0 ].lng * D2R, mk, sameArea ? clamp( 1500 + far * 1100, 1650, 3000 ) : 1300, sameArea ? mk * clamp( 0.12 + far * 1.1, 0.12, 0.72 ) : 0 );
 					return;
 				}
 				flyTo( pins[ 0 ].lat * D2R - tiltOff() * ( region ? 1 : 0.2 ), pins[ 0 ].lng * D2R, mk, ms );
@@ -1552,7 +1552,7 @@
 					light();
 					prog = 0;
 					fit( 0 );
-					drawOn( 150, 1300 );
+					drawOn( 250, 1700 );
 					return;
 				}
 				// Another country: draw it underneath, then fade the old map away.
