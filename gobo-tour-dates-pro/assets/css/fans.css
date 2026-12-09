@@ -5,7 +5,6 @@
 .gobotdp-fans__sub { margin: 4px 0 0; color: var(--gobotd-muted); font-size: 15px; }
 .gobotdp-fans__btns { display: flex; flex-wrap: wrap; gap: 10px; }
 .gobotdp-fans__btns .gobotd-btn b { margin-left: 4px; font-variant-numeric: tabular-nums; }
-.gobotdp-fans [data-gobotdp-there][aria-pressed="true"] { background: color-mix(in srgb, var(--gobotd-accent) 16%, transparent); }
 .gobotdp-fans .is-pop { animation: gobotdp-pop .45s cubic-bezier(.2, 1.6, .4, 1); }
 @keyframes gobotdp-pop { 40% { transform: scale(1.08); } }
 .gobotdp-fans__h { margin: 26px 0 10px; font-weight: 700; font-size: 18px; font-family: var(--gobotd-font-head); letter-spacing: -.02em; color: var(--gobotd-text); }
