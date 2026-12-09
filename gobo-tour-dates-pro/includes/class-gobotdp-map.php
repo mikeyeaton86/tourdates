@@ -103,6 +103,42 @@ class GOBOTDP_Map {
 	}
 
 	/**
+	 * A show's country as a two-letter code with its continent, so a map of one country
+	 * (or continent) shows only its own dates: US and Canadian shows never mix.
+	 *
+	 * @param string $country Country as typed on the show (code or name).
+	 * @return array [ code, continent ] or empty strings.
+	 */
+	public static function country_code( $country ) {
+		$code = self::clean_area( $country );
+		if ( 'world' === $code || strlen( $code ) !== 2 ) {
+			return array( '', '' );
+		}
+		foreach ( self::areas()['countries'] as $c ) {
+			if ( $c[0] === $code ) {
+				return array( $code, $c[2] );
+			}
+		}
+		return array( $code, '' );
+	}
+
+	/**
+	 * Which country continent codes belong to each continent map (Russia sits in both Europe and Asia).
+	 *
+	 * @return array
+	 */
+	public static function continent_codes() {
+		return array(
+			'africa'        => array( 'AF' ),
+			'asia'          => array( 'AS', 'RU' ),
+			'europe'        => array( 'EU' ),
+			'north-america' => array( 'NA' ),
+			'south-america' => array( 'SA' ),
+			'oceania'       => array( 'OC' ),
+		);
+	}
+
+	/**
 	 * The dot map file for an area.
 	 *
 	 * @param string $area Area id.
@@ -405,6 +441,7 @@ class GOBOTDP_Map {
 				'lng'     => (float) $lng,
 				'city'    => $s['city'],
 				'country' => $s['country'],
+				'cc'      => self::country_code( $s['country'] ),
 				'venue'   => $s['title'],
 				'date'    => date_i18n( 'j M', GOBOTD_Show::ts( $fest && $s['play_date'] ? $s['play_date'] : $s['date'] ) ),
 				'iso'     => $s['date'],
@@ -434,7 +471,7 @@ class GOBOTDP_Map {
 			'countries' => __( 'Countries', 'gobo-tour-dates-pro' ),
 			'next'      => __( 'Next show', 'gobo-tour-dates-pro' ),
 		);
-		return '<div class="gobotd gobotdp-map ' . esc_attr( $classes ) . '" data-gobotdp-map data-world="' . esc_url( self::area_url( $area ) ) . '" data-pins="' . esc_attr( wp_json_encode( $pins ) ) . '" data-labels="' . esc_attr( wp_json_encode( $labels ) ) . '" role="region" aria-label="' . esc_attr( $labels['map'] ) . '"><div class="gobotdp-map__stage" data-stage></div></div>';
+		return '<div class="gobotd gobotdp-map ' . esc_attr( $classes ) . '" data-gobotdp-map data-area="' . esc_attr( self::clean_area( $area ) ) . '" data-continents="' . esc_attr( wp_json_encode( self::continent_codes() ) ) . '" data-world="' . esc_url( self::area_url( $area ) ) . '" data-pins="' . esc_attr( wp_json_encode( $pins ) ) . '" data-labels="' . esc_attr( wp_json_encode( $labels ) ) . '" role="region" aria-label="' . esc_attr( $labels['map'] ) . '"><div class="gobotdp-map__stage" data-stage></div></div>';
 	}
 
 	/**

@@ -228,8 +228,22 @@
 			box.classList.toggle( 'is-region', !! region );
 			layout();
 			var rc = region ? unit( region.c[ 0 ], region.c[ 1 ] ) : null, reach = region ? Math.cos( Math.min( 80, region.f * 1.35 + 0.6 ) * D2R ) : -2;
+			var area = box.getAttribute( 'data-area' ) || '', conts = {};
+			try {
+				conts = JSON.parse( box.getAttribute( 'data-continents' ) || '{}' );
+			} catch ( e ) {}
 			pins.forEach( function ( p ) {
-				p.inArea = ! region || dot( p.v, rc ) >= reach;
+				var cc = p.cc || [ '', '' ];
+				if ( ! region ) {
+					p.inArea = true;
+				} else if ( cc[ 0 ] && /^[A-Z]{2}$/.test( area ) ) {
+					// One country: only its own shows (a map of the USA never shows Toronto).
+					p.inArea = cc[ 0 ] === area;
+				} else if ( cc[ 0 ] && conts[ area ] ) {
+					p.inArea = conts[ area ].indexOf( cc[ 1 ] ) > -1 || conts[ area ].indexOf( cc[ 0 ] ) > -1;
+				} else {
+					p.inArea = dot( p.v, rc ) >= reach;
+				}
 			} );
 			route();
 			light();
