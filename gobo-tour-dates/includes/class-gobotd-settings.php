@@ -348,7 +348,7 @@ class GOBOTD_Settings {
 	 */
 	public static function style_options() {
 		return array(
-			'btn_shape'   => array(
+			'btn_shape'    => array(
 				__( 'Button shape', 'gobo-tour-dates' ),
 				array(
 					'pill'    => __( 'Pill', 'gobo-tour-dates' ),
@@ -356,14 +356,14 @@ class GOBOTD_Settings {
 					'square'  => __( 'Square', 'gobo-tour-dates' ),
 				),
 			),
-			'btn_fill'    => array(
+			'btn_fill'     => array(
 				__( 'Main button fill', 'gobo-tour-dates' ),
 				array(
 					'solid'    => __( 'Solid colour', 'gobo-tour-dates' ),
 					'gradient' => __( 'Gradient', 'gobo-tour-dates' ),
 				),
 			),
-			'grad_count'  => array(
+			'grad_count'   => array(
 				__( 'Gradient colours', 'gobo-tour-dates' ),
 				array(
 					'2' => __( '2 colours', 'gobo-tour-dates' ),
@@ -371,7 +371,7 @@ class GOBOTD_Settings {
 					'4' => __( '4 colours', 'gobo-tour-dates' ),
 				),
 			),
-			'scroll_fade' => array(
+			'scroll_fade'  => array(
 				__( 'Fade dates while scrolling', 'gobo-tour-dates' ),
 				array(
 					'mobile' => __( 'On phones and tablets', 'gobo-tour-dates' ),
@@ -379,7 +379,14 @@ class GOBOTD_Settings {
 					'off'    => __( 'Off', 'gobo-tour-dates' ),
 				),
 			),
-			'btn_line'    => array(
+			'merch_cutout' => array(
+				__( 'Merch photo backgrounds', 'gobo-tour-dates' ),
+				array(
+					'auto' => __( 'Match them all to my merch colour', 'gobo-tour-dates' ),
+					'off'  => __( 'Show photos as they are', 'gobo-tour-dates' ),
+				),
+			),
+			'btn_line'     => array(
 				__( 'Second button style', 'gobo-tour-dates' ),
 				array(
 					'gradient' => __( 'Gradient outline', 'gobo-tour-dates' ),
@@ -387,7 +394,7 @@ class GOBOTD_Settings {
 					'filled'   => __( 'Filled', 'gobo-tour-dates' ),
 				),
 			),
-			'btn_size'    => array(
+			'btn_size'     => array(
 				__( 'Button size', 'gobo-tour-dates' ),
 				array(
 					's' => __( 'Small', 'gobo-tour-dates' ),
@@ -395,21 +402,21 @@ class GOBOTD_Settings {
 					'l' => __( 'Large', 'gobo-tour-dates' ),
 				),
 			),
-			'btn_width'   => array(
+			'btn_width'    => array(
 				__( 'Button width', 'gobo-tour-dates' ),
 				array(
 					'equal' => __( 'All the same width', 'gobo-tour-dates' ),
 					'auto'  => __( 'Fit the text', 'gobo-tour-dates' ),
 				),
 			),
-			'btn_case'    => array(
+			'btn_case'     => array(
 				__( 'Button text', 'gobo-tour-dates' ),
 				array(
 					'none'  => __( 'As written', 'gobo-tour-dates' ),
 					'upper' => __( 'CAPITALS', 'gobo-tour-dates' ),
 				),
 			),
-			'btn_weight'  => array(
+			'btn_weight'   => array(
 				__( 'Button text weight', 'gobo-tour-dates' ),
 				array(
 					'500' => __( 'Regular', 'gobo-tour-dates' ),
@@ -418,7 +425,7 @@ class GOBOTD_Settings {
 					'800' => __( 'Extra bold', 'gobo-tour-dates' ),
 				),
 			),
-			'btn_hover'   => array(
+			'btn_hover'    => array(
 				__( 'Hover effect', 'gobo-tour-dates' ),
 				array(
 					'lift' => __( 'Lift and shine', 'gobo-tour-dates' ),
@@ -426,14 +433,14 @@ class GOBOTD_Settings {
 					'none' => __( 'None', 'gobo-tour-dates' ),
 				),
 			),
-			'badge_fill'  => array(
+			'badge_fill'   => array(
 				__( 'Badge style', 'gobo-tour-dates' ),
 				array(
 					'outline' => __( 'Outline', 'gobo-tour-dates' ),
 					'filled'  => __( 'Filled', 'gobo-tour-dates' ),
 				),
 			),
-			'radius'      => array(
+			'radius'       => array(
 				__( 'Corners', 'gobo-tour-dates' ),
 				array(
 					'round' => __( 'Round', 'gobo-tour-dates' ),
@@ -441,14 +448,14 @@ class GOBOTD_Settings {
 					'sharp' => __( 'Sharp', 'gobo-tour-dates' ),
 				),
 			),
-			'head_case'   => array(
+			'head_case'    => array(
 				__( 'Headlines', 'gobo-tour-dates' ),
 				array(
 					'none'  => __( 'As written', 'gobo-tour-dates' ),
 					'upper' => __( 'CAPITALS', 'gobo-tour-dates' ),
 				),
 			),
-			'head_weight' => array(
+			'head_weight'  => array(
 				__( 'Headline weight', 'gobo-tour-dates' ),
 				array(
 					'400' => __( 'Regular', 'gobo-tour-dates' ),
@@ -458,7 +465,7 @@ class GOBOTD_Settings {
 					'900' => __( 'Black', 'gobo-tour-dates' ),
 				),
 			),
-			'tracking'    => array(
+			'tracking'     => array(
 				__( 'Headline spacing', 'gobo-tour-dates' ),
 				array(
 					'tight'  => __( 'Tight', 'gobo-tour-dates' ),
@@ -476,25 +483,26 @@ class GOBOTD_Settings {
 	 */
 	public static function style_defaults() {
 		return array(
-			'btn_shape'   => 'pill',
-			'btn_fill'    => 'solid',
-			'grad_count'  => '4',
-			'grad_angle'  => 120,
-			'scroll_fade' => 'mobile',
-			'btn_line'    => 'gradient',
-			'btn_size'    => 'm',
-			'btn_width'   => 'equal',
-			'btn_case'    => 'none',
-			'btn_weight'  => '700',
-			'btn_hover'   => 'lift',
-			'badge_fill'  => 'outline',
-			'radius'      => 'round',
-			'head_case'   => 'none',
-			'head_weight' => '700',
-			'tracking'    => 'tight',
-			'size_venue'  => 22,
-			'size_date'   => 34,
-			'size_body'   => 15,
+			'btn_shape'    => 'pill',
+			'btn_fill'     => 'solid',
+			'grad_count'   => '4',
+			'grad_angle'   => 120,
+			'scroll_fade'  => 'mobile',
+			'merch_cutout' => 'auto',
+			'btn_line'     => 'gradient',
+			'btn_size'     => 'm',
+			'btn_width'    => 'equal',
+			'btn_case'     => 'none',
+			'btn_weight'   => '700',
+			'btn_hover'    => 'lift',
+			'badge_fill'   => 'outline',
+			'radius'       => 'round',
+			'head_case'    => 'none',
+			'head_weight'  => '700',
+			'tracking'     => 'tight',
+			'size_venue'   => 22,
+			'size_date'    => 34,
+			'size_body'    => 15,
 		);
 	}
 

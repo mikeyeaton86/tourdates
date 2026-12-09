@@ -107,7 +107,7 @@ class GOBOTD_Merch {
 			<label class="gobotd-wide"><span><?php esc_html_e( 'Shop link', 'gobo-tour-dates' ); ?></span><input type="url" name="gobotd_merch[url]" value="<?php echo esc_attr( $v( 'url' ) ); ?>" placeholder="https://"></label>
 			<label><span><?php esc_html_e( 'Small label', 'gobo-tour-dates' ); ?> <em><?php esc_html_e( '(optional)', 'gobo-tour-dates' ); ?></em></span><input type="text" name="gobotd_merch[label]" value="<?php echo esc_attr( $v( 'label' ) ); ?>" placeholder="<?php esc_attr_e( 'Tour exclusive', 'gobo-tour-dates' ); ?>"></label>
 		</div>
-		<p class="gobotd-hint"><?php esc_html_e( 'Set the photo as the featured image. Use "Order" to sort items. Photos look best on one plain background.', 'gobo-tour-dates' ); ?></p>
+		<p class="gobotd-hint"><?php esc_html_e( 'Set the photo as the featured image. Use "Order" to sort items. Photos look best on one plain background: Gobo takes that background out so every card shows your "Merch photo background" colour. Transparent PNGs work too.', 'gobo-tour-dates' ); ?></p>
 		<?php
 	}
 
@@ -170,8 +170,9 @@ class GOBOTD_Merch {
 			return '';
 		}
 		GOBOTD_Render::enqueue();
-		$mode = GOBOTD_Settings::value( 'merch_discount' );
-		$html = '<div class="gobotd gobotd-merch ' . esc_attr( GOBOTD_Settings::style_classes() ) . '">';
+		$mode  = GOBOTD_Settings::value( 'merch_discount' );
+		$style = wp_parse_args( (array) GOBOTD_Settings::value( 'style' ), GOBOTD_Settings::style_defaults() );
+		$html  = '<div class="gobotd gobotd-merch ' . esc_attr( GOBOTD_Settings::style_classes() ) . '">';
 		if ( $args['title'] ) {
 			$html .= '<h2 class="gobotd-merch__title">' . esc_html( $args['title'] ) . '</h2>';
 		}
@@ -182,7 +183,8 @@ class GOBOTD_Merch {
 			$url   = (string) get_post_meta( $p->ID, '_gobotd_url', true );
 			$label = (string) get_post_meta( $p->ID, '_gobotd_label', true );
 			$sale  = '' !== $price && '' !== $was && (float) $was > (float) $price;
-			$img   = get_the_post_thumbnail(
+			$cut   = 'off' !== $style['merch_cutout'] ? GOBOTD_Cutout::url( (int) get_post_thumbnail_id( $p->ID ) ) : '';
+			$img   = $cut ? '<img class="gobotd-merch__img is-cutout" src="' . esc_url( $cut ) . '" alt="' . esc_attr( get_the_title( $p ) ) . '" loading="lazy">' : get_the_post_thumbnail(
 				$p->ID,
 				'medium_large',
 				array(
