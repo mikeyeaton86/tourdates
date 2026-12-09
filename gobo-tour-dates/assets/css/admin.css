@@ -1,0 +1,66 @@
+.gobotd-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 14px 18px; }
+.gobotd-grid label > span { display: block; font-weight: 600; margin-bottom: 4px; }
+.gobotd-grid label em, .gobotd-grid legend em { font-weight: 400; color: #646970; font-style: normal; }
+.gobotd-grid input[type=text], .gobotd-grid input[type=url], .gobotd-grid input[type=date], .gobotd-grid input[type=time], .gobotd-grid input[type=number], .gobotd-grid input[type=datetime-local], .gobotd-grid select { width: 100%; }
+.gobotd-wide { grid-column: 1 / -1; }
+.gobotd-check { display: inline-flex !important; align-items: center; gap: 6px; margin-right: 14px; }
+.gobotd-grid fieldset legend { font-weight: 600; margin-bottom: 6px; }
+.gobotd-hint { color: #646970; margin-top: 0; }
+.gobotd-pill { display: inline-block; padding: 1px 7px; border-radius: 10px; background: #f0f0f1; font-size: 11px; }
+.gobotd-presets { display: flex; flex-wrap: wrap; gap: 10px; }
+.gobotd-preset input { position: absolute; opacity: 0; }
+.gobotd-preset span { display: flex; flex-direction: column; gap: 8px; width: 150px; padding: 12px; border-radius: 10px; border: 2px solid transparent; cursor: pointer; font-weight: 600; }
+.gobotd-preset i { height: 6px; border-radius: 3px; }
+.gobotd-preset input:checked + span { border-color: #2271b1; box-shadow: 0 0 0 2px #fff inset; }
+.gobotd-preset input:focus-visible + span { outline: 2px solid #2271b1; outline-offset: 2px; }
+.gobotd-colorrow span { display: inline-block; width: 120px; }
+.gobotd-inline { display: inline-block; margin: 0 16px 6px 0; }
+.gobotd-lead { font-size: 15px; max-width: 640px; }
+.gobotd-pro-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 12px; margin: 18px 0; max-width: 1100px; }
+.gobotd-pro-card { background: #fff; border: 1px solid #dcdcde; border-radius: 8px; padding: 14px; display: flex; flex-direction: column; gap: 4px; }
+.gobotd-pro-card span { color: #50575e; }
+.gobotd-thumbs { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; }
+.gobotd-thumbs li { position: relative; margin: 0; }
+.gobotd-thumbs img { width: 90px; height: 90px; object-fit: cover; border-radius: 6px; display: block; }
+.gobotd-thumb-x { position: absolute; top: 4px; right: 4px; width: 22px; height: 22px; border-radius: 50%; border: 0; background: rgba(0,0,0,.7); color: #fff; cursor: pointer; line-height: 1; }
+.gobotd-split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(360px, 520px); gap: 28px; align-items: start; }
+.gobotd-split__preview { position: sticky; top: 46px; max-height: calc(100vh - 70px); overflow: auto; }
+.gobotd-preview-label { font-weight: 600; margin: 18px 0 8px; text-transform: uppercase; letter-spacing: .06em; font-size: 11px; color: #646970; }
+.gobotd-preview { font-family: var(--gobotd-font-body, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif); }
+.gobotd-preview h3 { margin: 0; }
+.gobotd-pv-toggle { display: none; border: 1px solid #c3c4c7; background: #fff; border-radius: 999px; padding: 3px 10px; font-size: 12px; text-transform: none; letter-spacing: 0; cursor: pointer; color: #1d2327; }
+/* Narrow screens: the preview stays pinned at the top while you scroll the settings, so every change is visible. */
+@media (max-width: 1100px) {
+	.gobotd-split { grid-template-columns: 1fr; gap: 12px; }
+	.gobotd-split__preview { order: -1; position: sticky; top: 32px; z-index: 20; max-height: 44vh; overflow: auto; margin: 0 -12px; padding: 0 12px 10px; background: #f0f0f1; box-shadow: 0 8px 16px -10px rgba(0,0,0,.35); -webkit-overflow-scrolling: touch; }
+	.gobotd-split__preview .gobotd-preview-label { position: sticky; top: 0; z-index: 2; display: flex; justify-content: space-between; align-items: center; margin: 0; padding: 10px 0 8px; background: #f0f0f1; }
+	.gobotd-split__preview.is-small { max-height: none; }
+	.gobotd-split__preview.is-small .gobotd-preview { display: none; }
+	.gobotd-pv-toggle { display: inline-block; }
+}
+@media (max-width: 782px) { .gobotd-split__preview { top: 46px; margin: 0 -10px; padding: 0 10px 10px; } }
+@media (max-width: 600px) { .gobotd-split__preview { top: 0; max-height: 40vh; } }
+.gobotd-group { background: #fff; border: 1px solid #dcdcde; border-radius: 8px; margin: 0 0 12px; max-width: 900px; }
+.gobotd-group summary { cursor: pointer; padding: 10px 14px; font-weight: 600; }
+.gobotd-colors { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 6px 18px; padding: 4px 14px 14px; }
+.gobotd-colors .gobotd-colorrow { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 34px; }
+.gobotd-colors .gobotd-colorrow > span { width: auto; }
+.gobotd-fontfile { display: flex; gap: 6px; flex-wrap: wrap; margin: 6px 0 0; }
+.gobotd-preview .gobotd-list { margin: 0; padding: 0; }
+
+.gobotd-gradbar { display: block; height: 14px; max-width: 320px; border-radius: 99px; margin-top: 8px; background: var(--gobotd-grad, linear-gradient(90deg, #ccc, #eee)); }
+
+/* Saved styles */
+.gobotd-styles { max-width: 760px; }
+.gobotd-styles__save { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.gobotd-styles__list { margin: 12px 0; padding: 0; list-style: none; display: grid; gap: 8px; }
+.gobotd-style { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; background: #fff; border: 1px solid #dcdcde; border-radius: 10px; padding: 10px 12px; }
+.gobotd-style__sw { position: relative; flex: none; width: 52px; height: 40px; border-radius: 8px; display: grid; place-items: center; font-weight: 800; font-size: 15px; overflow: hidden; }
+.gobotd-style__sw::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 6px; background: var(--g); }
+.gobotd-style__main { flex: 1 1 220px; display: grid; gap: 4px; min-width: 0; }
+.gobotd-style__name { font-weight: 600; max-width: 260px; }
+.gobotd-style__main code { font-size: 11px; justify-self: start; user-select: all; }
+.gobotd-style__acts { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+
+.gobotd-playmore { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.gobotd-playmore > span { flex-basis: 100%; }

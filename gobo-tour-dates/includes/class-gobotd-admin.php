@@ -1,0 +1,745 @@
+<?php
+/**
+ * Admin screens: show fields, tour fields, list columns, settings, Pro page and the badge notice.
+ *
+ * @package GoboTourDates
+ */
+
+defined( 'ABSPATH' ) || exit;
+
+/**
+ * Admin UI.
+ */
+class GOBOTD_Admin {
+
+	/**
+	 * Hooks.
+	 */
+	public static function init() {
+		add_action( 'add_meta_boxes', array( __CLASS__, 'meta_boxes' ) );
+		add_action( 'save_post_' . GOBOTD_Post_Types::SHOW, array( __CLASS__, 'save' ), 10, 2 );
+		add_action( 'admin_menu', array( __CLASS__, 'menu' ) );
+		add_action( 'admin_enqueue_scripts', array( __CLASS__, 'assets' ) );
+		add_filter( 'manage_' . GOBOTD_Post_Types::SHOW . '_posts_columns', array( __CLASS__, 'columns' ) );
+		add_action( 'manage_' . GOBOTD_Post_Types::SHOW . '_posts_custom_column', array( __CLASS__, 'column' ), 10, 2 );
+		add_filter( 'manage_edit-' . GOBOTD_Post_Types::SHOW . '_sortable_columns', array( __CLASS__, 'sortable' ) );
+		add_action( 'pre_get_posts', array( __CLASS__, 'admin_order' ) );
+		add_action( GOBOTD_Post_Types::TOUR . '_add_form_fields', array( __CLASS__, 'tour_add_fields' ) );
+		add_action( GOBOTD_Post_Types::TOUR . '_edit_form_fields', array( __CLASS__, 'tour_edit_fields' ) );
+		add_action( 'created_' . GOBOTD_Post_Types::TOUR, array( __CLASS__, 'tour_save' ) );
+		add_action( 'edited_' . GOBOTD_Post_Types::TOUR, array( __CLASS__, 'tour_save' ) );
+		add_action( 'admin_notices', array( __CLASS__, 'badge_notice' ) );
+		add_action( 'admin_post_gobotd_badge', array( __CLASS__, 'badge_answer' ) );
+		add_filter( 'plugin_action_links_' . plugin_basename( GOBOTD_FILE ), array( __CLASS__, 'action_links' ) );
+		add_filter( 'upload_mimes', array( __CLASS__, 'font_mimes' ) );
+		add_filter( 'wp_check_filetype_and_ext', array( __CLASS__, 'font_filetype' ), 10, 3 );
+	}
+
+	/**
+	 * Font file types admins can upload, for custom fonts.
+	 *
+	 * @return array
+	 */
+	private static function font_types() {
+		return array(
+			'woff2' => 'font/woff2',
+			'woff'  => 'font/woff',
+			'ttf'   => 'font/ttf',
+			'otf'   => 'font/otf',
+		);
+	}
+
+	/**
+	 * Let admins upload font files.
+	 *
+	 * @param array $mimes Allowed types.
+	 * @return array
+	 */
+	public static function font_mimes( $mimes ) {
+		if ( current_user_can( 'manage_options' ) ) {
+			$mimes = array_merge( $mimes, self::font_types() );
+		}
+		return $mimes;
+	}
+
+	/**
+	 * Servers report font files under several MIME types, so trust the extension for admins.
+	 *
+	 * @param array  $data     File data.
+	 * @param string $file     Path.
+	 * @param string $filename File name.
+	 * @return array
+	 */
+	public static function font_filetype( $data, $file, $filename ) {
+		$ext   = strtolower( pathinfo( $filename, PATHINFO_EXTENSION ) );
+		$types = self::font_types();
+		if ( empty( $data['ext'] ) && isset( $types[ $ext ] ) && current_user_can( 'manage_options' ) ) {
+			$data['ext']  = $ext;
+			$data['type'] = $types[ $ext ];
+		}
+		return $data;
+	}
+
+	/**
+	 * Admin CSS on Gobo screens.
+	 *
+	 * @param string $hook Screen hook.
+	 */
+	public static function assets( $hook ) {
+		$screen = get_current_screen();
+		if ( $screen && ( in_array( $screen->post_type, array( GOBOTD_Post_Types::SHOW, GOBOTD_Merch::TYPE ), true ) || false !== strpos( $hook, 'gobotd' ) ) ) {
+			wp_enqueue_style( 'gobotd-admin', GOBOTD_URL . 'assets/css/admin.css', array(), GOBOTD_VERSION );
+			wp_enqueue_style( 'wp-color-picker' );
+			$is_settings = false !== strpos( $hook, 'gobotd-settings' );
+			if ( $is_settings || ( GOBOTD_Post_Types::SHOW === $screen->post_type && 'post' === $screen->base ) ) {
+				wp_enqueue_media();
+			}
+			wp_register_script( 'gobotd-font-picker', GOBOTD_URL . 'assets/js/font-picker.js', array(), GOBOTD_VERSION, true );
+			wp_enqueue_script( 'gobotd-admin', GOBOTD_URL . 'assets/js/admin.js', array( 'jquery', 'wp-color-picker' ), GOBOTD_VERSION, true );
+			if ( $is_settings ) {
+				wp_enqueue_style( 'gobotd', GOBOTD_URL . 'assets/css/gobo.css', array(), GOBOTD_VERSION );
+				$palettes = array();
+				foreach ( array_keys( GOBOTD_Settings::presets() ) as $key ) {
+					$palettes[ $key ] = GOBOTD_Settings::palette( $key, array() );
+				}
+				wp_enqueue_script( 'gobotd-font-picker' );
+				wp_localize_script(
+					'gobotd-admin',
+					'gobotdAdmin',
+					array(
+						'palettes'   => $palettes,
+						'fontsUrl'   => GOBOTD_Fonts::list_url(),
+						'fontLabels' => array(
+							'results' => __( 'Google fonts', 'gobo-tour-dates' ),
+							'none'    => __( 'No Google font matches. You can still use this name for a theme or uploaded font.', 'gobo-tour-dates' ),
+						),
+					)
+				);
+			}
+		}
+	}
+
+	/**
+	 * Settings link on the plugins screen.
+	 *
+	 * @param array $links Links.
+	 * @return array
+	 */
+	public static function action_links( $links ) {
+		array_unshift( $links, '<a href="' . esc_url( admin_url( 'edit.php?post_type=' . GOBOTD_Post_Types::SHOW . '&page=gobotd-settings' ) ) . '">' . esc_html__( 'Settings', 'gobo-tour-dates' ) . '</a>' );
+		return $links;
+	}
+
+	/**
+	 * Meta boxes.
+	 */
+	public static function meta_boxes() {
+		add_meta_box( 'gobotd_details', __( 'Show details', 'gobo-tour-dates' ), array( __CLASS__, 'box_details' ), GOBOTD_Post_Types::SHOW, 'normal', 'high' );
+		add_meta_box( 'gobotd_tour', __( 'Tour', 'gobo-tour-dates' ), array( __CLASS__, 'box_tour' ), GOBOTD_Post_Types::SHOW, 'side' );
+		add_meta_box( 'gobotd_setlist', __( 'Set list (after the show)', 'gobo-tour-dates' ), array( __CLASS__, 'box_setlist' ), GOBOTD_Post_Types::SHOW, 'normal' );
+		add_meta_box( 'gobotd_gallery', __( 'Photos (after the show)', 'gobo-tour-dates' ), array( __CLASS__, 'box_gallery' ), GOBOTD_Post_Types::SHOW, 'normal' );
+	}
+
+	/**
+	 * Read a field for the form.
+	 *
+	 * @param int    $id  Post ID.
+	 * @param string $key Field.
+	 * @return mixed
+	 */
+	private static function v( $id, $key ) {
+		return get_post_meta( $id, '_gobotd_' . $key, true );
+	}
+
+	/**
+	 * Select options helper.
+	 *
+	 * @param array  $opts    value => label.
+	 * @param string $current Current value.
+	 */
+	private static function options( $opts, $current ) {
+		foreach ( $opts as $val => $label ) {
+			printf( '<option value="%s"%s>%s</option>', esc_attr( $val ), selected( (string) $current, (string) $val, false ), esc_html( $label ) );
+		}
+	}
+
+	/**
+	 * Main details box.
+	 *
+	 * @param WP_Post $post Post.
+	 */
+	public static function box_details( $post ) {
+		wp_nonce_field( 'gobotd_save', 'gobotd_nonce' );
+		$id   = $post->ID;
+		$type = self::v( $id, 'type' ) ? self::v( $id, 'type' ) : 'show';
+		$acc  = (array) self::v( $id, 'access' );
+		?>
+		<p class="gobotd-hint"><?php esc_html_e( 'The title is the venue or festival name, for example "Wembley Stadium" or "Glastonbury Festival".', 'gobo-tour-dates' ); ?></p>
+		<div class="gobotd-grid">
+			<label><span><?php esc_html_e( 'Type', 'gobo-tour-dates' ); ?></span>
+				<select name="gobotd[type]" data-gobotd-type>
+					<?php
+					self::options(
+						array(
+							'show'     => __( 'Show', 'gobo-tour-dates' ),
+							'festival' => __( 'Festival appearance', 'gobo-tour-dates' ),
+						),
+						$type
+					);
+					?>
+				</select></label>
+			<label><span><?php esc_html_e( 'Date', 'gobo-tour-dates' ); ?> <em><?php esc_html_e( '(first day for festivals)', 'gobo-tour-dates' ); ?></em></span><input type="date" name="gobotd[date]" value="<?php echo esc_attr( self::v( $id, 'date' ) ); ?>" required></label>
+			<label class="gobotd-fest"><span><?php esc_html_e( 'Last day', 'gobo-tour-dates' ); ?></span><input type="date" name="gobotd[end_date]" value="<?php echo esc_attr( self::v( $id, 'end_date' ) ); ?>"></label>
+			<label class="gobotd-fest"><span><?php esc_html_e( 'The day you play', 'gobo-tour-dates' ); ?></span><input type="date" name="gobotd[play_date]" value="<?php echo esc_attr( self::v( $id, 'play_date' ) ); ?>"></label>
+			<div class="gobotd-fest gobotd-playmore" data-gobotd-playmore><span><?php esc_html_e( 'Other days you play', 'gobo-tour-dates' ); ?></span>
+				<?php
+				$more = self::v( $id, 'play_more' );
+				foreach ( array_merge( is_array( $more ) ? $more : array(), array( '' ) ) as $pm ) :
+					?>
+					<input type="date" name="gobotd[play_more][]" value="<?php echo esc_attr( $pm ); ?>" aria-label="<?php esc_attr_e( 'Another day you play', 'gobo-tour-dates' ); ?>">
+				<?php endforeach; ?>
+				<button type="button" class="button-link" data-gobotd-addday><?php esc_html_e( '+ Add another day', 'gobo-tour-dates' ); ?></button>
+			</div>
+			<label class="gobotd-fest"><span><?php esc_html_e( 'Stage', 'gobo-tour-dates' ); ?></span><input type="text" name="gobotd[stage]" value="<?php echo esc_attr( self::v( $id, 'stage' ) ); ?>" placeholder="<?php esc_attr_e( 'Main stage', 'gobo-tour-dates' ); ?>"></label>
+			<label class="gobotd-show"><span><?php esc_html_e( 'Doors', 'gobo-tour-dates' ); ?></span><input type="time" name="gobotd[doors]" value="<?php echo esc_attr( self::v( $id, 'doors' ) ); ?>"></label>
+			<label><span><?php esc_html_e( 'Show time', 'gobo-tour-dates' ); ?> <em class="gobotd-fest"><?php esc_html_e( '(leave empty for "Set time TBA")', 'gobo-tour-dates' ); ?></em></span><input type="time" name="gobotd[time]" value="<?php echo esc_attr( self::v( $id, 'time' ) ); ?>"></label>
+			<label><span><?php esc_html_e( 'City', 'gobo-tour-dates' ); ?></span><input type="text" name="gobotd[city]" value="<?php echo esc_attr( self::v( $id, 'city' ) ); ?>" placeholder="London"></label>
+			<label><span><?php esc_html_e( 'Country', 'gobo-tour-dates' ); ?></span><input type="text" name="gobotd[country]" value="<?php echo esc_attr( self::v( $id, 'country' ) ); ?>" placeholder="UK"></label>
+			<label><span><?php esc_html_e( 'Region', 'gobo-tour-dates' ); ?></span>
+				<select name="gobotd[region]"><?php self::options( array( '' => '—' ) + GOBOTD_Show::regions(), self::v( $id, 'region' ) ); ?></select></label>
+			<label><span><?php esc_html_e( 'Tickets', 'gobo-tour-dates' ); ?></span>
+				<select name="gobotd[status]"><?php self::options( GOBOTD_Show::statuses(), self::v( $id, 'status' ) ); ?></select></label>
+			<label><span><?php esc_html_e( 'Tickets left (%)', 'gobo-tour-dates' ); ?> <em><?php esc_html_e( 'for "Nearly sold out"', 'gobo-tour-dates' ); ?></em></span><input type="number" min="0" max="100" name="gobotd[left]" value="<?php echo esc_attr( self::v( $id, 'left' ) ); ?>"></label>
+			<label><span><?php esc_html_e( 'On-sale date and time', 'gobo-tour-dates' ); ?> <em><?php esc_html_e( 'shows a countdown', 'gobo-tour-dates' ); ?></em></span><input type="datetime-local" name="gobotd[onsale]" value="<?php echo esc_attr( self::v( $id, 'onsale' ) ); ?>"></label>
+			<label class="gobotd-wide"><span><?php esc_html_e( 'Ticket link', 'gobo-tour-dates' ); ?> <em class="gobotd-fest"><?php esc_html_e( '(the festival\'s own ticket page)', 'gobo-tour-dates' ); ?></em></span><input type="url" name="gobotd[ticket_url]" value="<?php echo esc_attr( self::v( $id, 'ticket_url' ) ); ?>" placeholder="https://"></label>
+			<label class="gobotd-show"><span><?php esc_html_e( 'Price text', 'gobo-tour-dates' ); ?></span><input type="text" name="gobotd[price]" value="<?php echo esc_attr( self::v( $id, 'price' ) ); ?>" placeholder="From £45"></label>
+			<label><span><?php esc_html_e( 'Lowest price (number, for the price filter)', 'gobo-tour-dates' ); ?></span><input type="number" step="0.01" min="0" name="gobotd[price_from]" value="<?php echo esc_attr( self::v( $id, 'price_from' ) ); ?>"></label>
+			<label><span><?php esc_html_e( 'Venue size', 'gobo-tour-dates' ); ?></span>
+				<select name="gobotd[size]"><?php self::options( array( '' => '—' ) + GOBOTD_Show::sizes(), self::v( $id, 'size' ) ); ?></select></label>
+			<label><span><?php esc_html_e( 'Age', 'gobo-tour-dates' ); ?></span>
+				<select name="gobotd[age]"><?php self::options( GOBOTD_Show::ages(), self::v( $id, 'age' ) ); ?></select></label>
+			<fieldset class="gobotd-wide"><legend><?php esc_html_e( 'Accessibility', 'gobo-tour-dates' ); ?></legend>
+				<?php foreach ( GOBOTD_Show::access() as $k => $label ) : ?>
+					<label class="gobotd-check"><input type="checkbox" name="gobotd[access][]" value="<?php echo esc_attr( $k ); ?>" <?php checked( in_array( $k, $acc, true ) ); ?>> <?php echo esc_html( $label ); ?></label>
+				<?php endforeach; ?>
+			</fieldset>
+			<label class="gobotd-check gobotd-wide"><input type="checkbox" name="gobotd[secret]" value="1" <?php checked( (bool) self::v( $id, 'secret' ) ); ?>> <?php esc_html_e( 'Secret show: only fans with the passcode can see it', 'gobo-tour-dates' ); ?></label>
+		</div>
+		<?php
+	}
+
+	/**
+	 * Tour picker box (one tour per show).
+	 *
+	 * @param WP_Post $post Post.
+	 */
+	public static function box_tour( $post ) {
+		$terms   = get_terms(
+			array(
+				'taxonomy'   => GOBOTD_Post_Types::TOUR,
+				'hide_empty' => false,
+			)
+		);
+		$current = wp_get_object_terms( $post->ID, GOBOTD_Post_Types::TOUR, array( 'fields' => 'ids' ) );
+		$current = $current && ! is_wp_error( $current ) ? (int) $current[0] : 0;
+		echo '<select name="gobotd_tour" style="width:100%"><option value="0">' . esc_html__( 'No tour', 'gobo-tour-dates' ) . '</option>';
+		if ( ! is_wp_error( $terms ) ) {
+			foreach ( $terms as $t ) {
+				printf( '<option value="%d"%s>%s</option>', (int) $t->term_id, selected( $current, (int) $t->term_id, false ), esc_html( $t->name ) );
+			}
+		}
+		echo '</select>';
+		printf( '<p><a href="%s">%s</a></p>', esc_url( admin_url( 'edit-tags.php?taxonomy=' . GOBOTD_Post_Types::TOUR . '&post_type=' . GOBOTD_Post_Types::SHOW ) ), esc_html__( 'Add or edit tours', 'gobo-tour-dates' ) );
+	}
+
+	/**
+	 * Set list box.
+	 *
+	 * @param WP_Post $post Post.
+	 */
+	public static function box_setlist( $post ) {
+		echo '<p class="gobotd-hint">' . esc_html__( 'One song per line. Add a line with "Encore" before the encore songs.', 'gobo-tour-dates' ) . '</p>';
+		printf( '<textarea name="gobotd[setlist]" rows="8" style="width:100%%">%s</textarea>', esc_textarea( self::v( $post->ID, 'setlist' ) ) );
+		printf( '<p><label><strong>%s</strong><br><input type="url" name="gobotd[playlist]" value="%s" placeholder="https://open.spotify.com/playlist/..." style="width:100%%"></label></p>', esc_html__( 'Playlist link (Spotify, Apple Music…)', 'gobo-tour-dates' ), esc_attr( self::v( $post->ID, 'playlist' ) ) );
+	}
+
+	/**
+	 * Photo gallery box.
+	 *
+	 * @param WP_Post $post Post.
+	 */
+	public static function box_gallery( $post ) {
+		$ids = array_filter( array_map( 'absint', explode( ',', (string) self::v( $post->ID, 'gallery' ) ) ) );
+		echo '<p class="gobotd-hint">' . esc_html__( 'Photos from the night, shown on the show page once it has passed. The image caption is used as the photo credit.', 'gobo-tour-dates' ) . '</p>';
+		echo '<ul class="gobotd-thumbs" data-gobotd-thumbs>';
+		foreach ( $ids as $id ) {
+			echo '<li data-id="' . (int) $id . '">' . wp_get_attachment_image( $id, 'thumbnail' ) . '<button type="button" class="gobotd-thumb-x" aria-label="' . esc_attr__( 'Remove photo', 'gobo-tour-dates' ) . '">×</button></li>';
+		}
+		echo '</ul>';
+		printf( '<input type="hidden" name="gobotd[gallery]" value="%s" data-gobotd-gallery>', esc_attr( implode( ',', $ids ) ) );
+		printf( '<p><button type="button" class="button" data-gobotd-addphotos data-title="%s" data-button="%s">%s</button></p>', esc_attr__( 'Photos from the night', 'gobo-tour-dates' ), esc_attr__( 'Add to show', 'gobo-tour-dates' ), esc_html__( 'Add photos', 'gobo-tour-dates' ) );
+	}
+
+	/**
+	 * Save fields.
+	 *
+	 * @param int     $post_id Post ID.
+	 * @param WP_Post $post    Post.
+	 */
+	public static function save( $post_id, $post ) {
+		if ( ! isset( $_POST['gobotd_nonce'] ) || ! wp_verify_nonce( sanitize_text_field( wp_unslash( $_POST['gobotd_nonce'] ) ), 'gobotd_save' ) ) {
+			return;
+		}
+		if ( ( defined( 'DOING_AUTOSAVE' ) && DOING_AUTOSAVE ) || ! current_user_can( 'edit_post', $post_id ) ) {
+			return;
+		}
+		$in = isset( $_POST['gobotd'] ) && is_array( $_POST['gobotd'] ) ? wp_unslash( $_POST['gobotd'] ) : array(); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- sanitized per field below.
+		foreach ( GOBOTD_Post_Types::fields() as $key => $type ) {
+			$raw = isset( $in[ $key ] ) ? $in[ $key ] : ( 'bool' === $type ? '' : ( 0 === strpos( $type, 'list' ) ? array() : '' ) );
+			update_post_meta( $post_id, '_gobotd_' . $key, GOBOTD_Post_Types::sanitize( $raw, $type ) );
+		}
+		if ( isset( $_POST['gobotd_tour'] ) ) {
+			$tour = absint( $_POST['gobotd_tour'] );
+			wp_set_object_terms( $post_id, $tour ? array( $tour ) : array(), GOBOTD_Post_Types::TOUR );
+		}
+	}
+
+	/**
+	 * List table columns.
+	 *
+	 * @param array $cols Columns.
+	 * @return array
+	 */
+	public static function columns( $cols ) {
+		$new = array();
+		foreach ( $cols as $k => $label ) {
+			if ( 'date' === $k ) {
+				continue;
+			}
+			$new[ $k ] = $label;
+			if ( 'title' === $k ) {
+				$new['gobotd_date']   = __( 'Show date', 'gobo-tour-dates' );
+				$new['gobotd_city']   = __( 'City', 'gobo-tour-dates' );
+				$new['gobotd_status'] = __( 'Tickets', 'gobo-tour-dates' );
+				$new['gobotd_going']  = __( 'Going', 'gobo-tour-dates' );
+			}
+		}
+		return $new;
+	}
+
+	/**
+	 * Column content.
+	 *
+	 * @param string $col     Column.
+	 * @param int    $post_id Post ID.
+	 */
+	public static function column( $col, $post_id ) {
+		$s = GOBOTD_Show::get( $post_id );
+		switch ( $col ) {
+			case 'gobotd_date':
+				echo esc_html( $s['date'] ? date_i18n( get_option( 'date_format' ), GOBOTD_Show::ts( $s['date'] ) ) : '—' );
+				if ( 'festival' === $s['type'] ) {
+					echo ' <span class="gobotd-pill">' . esc_html__( 'Festival', 'gobo-tour-dates' ) . '</span>';
+				}
+				if ( $s['secret'] ) {
+					echo ' <span class="gobotd-pill">' . esc_html__( 'Secret', 'gobo-tour-dates' ) . '</span>';
+				}
+				break;
+			case 'gobotd_city':
+				echo esc_html( trim( $s['city'] . ( $s['country'] ? ', ' . $s['country'] : '' ), ', ' ) );
+				break;
+			case 'gobotd_status':
+				$st = GOBOTD_Show::statuses();
+				echo esc_html( isset( $st[ $s['status'] ] ) ? $st[ $s['status'] ] : '' );
+				break;
+			case 'gobotd_going':
+				echo esc_html( number_format_i18n( $s['going'] ) );
+				break;
+		}
+	}
+
+	/**
+	 * Sortable columns.
+	 *
+	 * @param array $cols Columns.
+	 * @return array
+	 */
+	public static function sortable( $cols ) {
+		$cols['gobotd_date'] = 'gobotd_date';
+		return $cols;
+	}
+
+	/**
+	 * Admin list sorted by show date (soonest first).
+	 *
+	 * @param WP_Query $q Query.
+	 */
+	public static function admin_order( $q ) {
+		if ( ! is_admin() || ! $q->is_main_query() || GOBOTD_Post_Types::SHOW !== $q->get( 'post_type' ) ) {
+			return;
+		}
+		$orderby = $q->get( 'orderby' );
+		if ( ! $orderby || 'gobotd_date' === $orderby ) {
+			$q->set( 'meta_key', '_gobotd_date' );
+			$q->set( 'orderby', 'meta_value' );
+			if ( ! $q->get( 'order' ) || ! $orderby ) {
+				$q->set( 'order', $orderby ? $q->get( 'order' ) : 'ASC' );
+			}
+		}
+	}
+
+	/**
+	 * Tour fields on the add form.
+	 */
+	public static function tour_add_fields() {
+		?>
+		<div class="form-field"><label for="gobotd_subtitle"><?php esc_html_e( 'Subtitle', 'gobo-tour-dates' ); ?></label><input type="text" id="gobotd_subtitle" name="gobotd_subtitle" placeholder="<?php esc_attr_e( 'Stadiums 2027', 'gobo-tour-dates' ); ?>"></div>
+		<div class="form-field"><label for="gobotd_color"><?php esc_html_e( 'Tag colour', 'gobo-tour-dates' ); ?></label><input type="text" id="gobotd_color" name="gobotd_color" class="gobotd-color" value="#FFC93C"></div>
+		<?php
+		wp_nonce_field( 'gobotd_tour', 'gobotd_tour_nonce' );
+	}
+
+	/**
+	 * Tour fields on the edit form.
+	 *
+	 * @param WP_Term $term Term.
+	 */
+	public static function tour_edit_fields( $term ) {
+		?>
+		<tr class="form-field"><th><label for="gobotd_subtitle"><?php esc_html_e( 'Subtitle', 'gobo-tour-dates' ); ?></label></th><td><input type="text" id="gobotd_subtitle" name="gobotd_subtitle" value="<?php echo esc_attr( get_term_meta( $term->term_id, 'gobotd_subtitle', true ) ); ?>"></td></tr>
+		<tr class="form-field"><th><label for="gobotd_color"><?php esc_html_e( 'Tag colour', 'gobo-tour-dates' ); ?></label></th><td><input type="text" id="gobotd_color" name="gobotd_color" class="gobotd-color" value="<?php echo esc_attr( get_term_meta( $term->term_id, 'gobotd_color', true ) ); ?>"><?php wp_nonce_field( 'gobotd_tour', 'gobotd_tour_nonce' ); ?></td></tr>
+		<?php
+	}
+
+	/**
+	 * Save tour fields.
+	 *
+	 * @param int $term_id Term ID.
+	 */
+	public static function tour_save( $term_id ) {
+		if ( ! isset( $_POST['gobotd_tour_nonce'] ) || ! wp_verify_nonce( sanitize_text_field( wp_unslash( $_POST['gobotd_tour_nonce'] ) ), 'gobotd_tour' ) || ! current_user_can( 'manage_categories' ) ) {
+			return;
+		}
+		if ( isset( $_POST['gobotd_subtitle'] ) ) {
+			update_term_meta( $term_id, 'gobotd_subtitle', sanitize_text_field( wp_unslash( $_POST['gobotd_subtitle'] ) ) );
+		}
+		if ( isset( $_POST['gobotd_color'] ) ) {
+			update_term_meta( $term_id, 'gobotd_color', (string) sanitize_hex_color( wp_unslash( $_POST['gobotd_color'] ) ) );
+		}
+	}
+
+	/**
+	 * Submenu pages.
+	 */
+	public static function menu() {
+		$parent = 'edit.php?post_type=' . GOBOTD_Post_Types::SHOW;
+		add_submenu_page( $parent, __( 'Gobo settings', 'gobo-tour-dates' ), __( 'Settings', 'gobo-tour-dates' ), 'manage_options', 'gobotd-settings', array( __CLASS__, 'settings_page' ) );
+		if ( ! has_action( 'gobotd_pro_loaded' ) ) {
+			add_submenu_page( $parent, __( 'Gobo Pro', 'gobo-tour-dates' ), __( 'Upgrade to Pro', 'gobo-tour-dates' ), 'manage_options', 'gobotd-pro', array( __CLASS__, 'pro_page' ) );
+		}
+	}
+
+	/**
+	 * Settings page.
+	 */
+	public static function settings_page() {
+		$s       = GOBOTD_Settings::get();
+		$name    = GOBOTD_Settings::OPTION;
+		$presets = GOBOTD_Settings::presets();
+		$pal     = GOBOTD_Settings::palette();
+		$style   = wp_parse_args( (array) $s['style'], GOBOTD_Settings::style_defaults() );
+		$fonts   = array(
+			'head' => __( 'Headlines', 'gobo-tour-dates' ),
+			'body' => __( 'Text', 'gobo-tour-dates' ),
+			'btn'  => __( 'Buttons', 'gobo-tour-dates' ),
+		);
+		$sizes   = array(
+			'size_venue' => array( __( 'Venue name size', 'gobo-tour-dates' ), 14, 48 ),
+			'size_date'  => array( __( 'Date number size', 'gobo-tour-dates' ), 20, 72 ),
+			'size_body'  => array( __( 'Text size', 'gobo-tour-dates' ), 12, 22 ),
+		);
+		?>
+		<div class="wrap gobotd-wrap">
+			<h1><?php esc_html_e( 'Gobo settings', 'gobo-tour-dates' ); ?></h1>
+			<?php
+			settings_errors( GOBOTD_Settings::OPTION );
+			GOBOTD_Styles::notice();
+			?>
+			<p>
+			<?php
+				/* translators: %s: shortcode */
+				printf( esc_html__( 'Add the tour list to any page with the Gobo tour dates block, or the shortcode %s.', 'gobo-tour-dates' ), '<code>[gobo_tour_dates]</code>' );
+			?>
+			</p>
+			<form method="post" action="options.php" class="gobotd-settings" data-gobotd-settings>
+				<?php settings_fields( 'gobotd_settings_group' ); ?>
+				<div class="gobotd-split">
+				<div class="gobotd-split__form">
+				<h2><?php esc_html_e( 'Look', 'gobo-tour-dates' ); ?></h2>
+				<table class="form-table" role="presentation">
+					<tr><th><label for="gobotd-artist"><?php esc_html_e( 'Artist name', 'gobo-tour-dates' ); ?></label></th><td><input id="gobotd-artist" class="regular-text" name="<?php echo esc_attr( $name ); ?>[artist]" value="<?php echo esc_attr( $s['artist'] ); ?>"><p class="description"><?php esc_html_e( 'Used in show pages and Google event data.', 'gobo-tour-dates' ); ?></p></td></tr>
+					<tr><th><?php esc_html_e( 'Preset', 'gobo-tour-dates' ); ?></th><td class="gobotd-presets">
+						<?php foreach ( $presets as $key => $p ) : ?>
+							<label class="gobotd-preset"><input type="radio" name="<?php echo esc_attr( $name ); ?>[preset]" value="<?php echo esc_attr( $key ); ?>" <?php checked( $s['preset'], $key ); ?>><span style="background:<?php echo esc_attr( $p['bg'] ); ?>;color:<?php echo esc_attr( $p['text'] ); ?>"><i style="background:linear-gradient(90deg,<?php echo esc_attr( $p['grad1'] . ',' . $p['grad2'] . ',' . $p['grad3'] . ',' . $p['grad4'] ); ?>)"></i><?php echo esc_html( $p['label'] ); ?></span></label>
+						<?php endforeach; ?>
+						<p class="description"><?php esc_html_e( 'A preset is a starting point. Every colour, font and button below can be changed.', 'gobo-tour-dates' ); ?></p>
+					</td></tr>
+				</table>
+
+				<h2><?php esc_html_e( 'Colours', 'gobo-tour-dates' ); ?></h2>
+				<p class="description"><?php esc_html_e( 'Leave a colour empty to follow the preset.', 'gobo-tour-dates' ); ?> <button type="button" class="button-link" data-gobotd-reset><?php esc_html_e( 'Clear all my colours', 'gobo-tour-dates' ); ?></button></p>
+				<?php foreach ( GOBOTD_Settings::color_groups() as $group => $keys ) : ?>
+					<details class="gobotd-group" open><summary><?php echo esc_html( $group ); ?></summary>
+						<div class="gobotd-colors">
+						<?php
+						foreach ( $keys as $k => $label ) :
+							$val = isset( $s['colors'][ $k ] ) ? $s['colors'][ $k ] : '';
+							?>
+							<label class="gobotd-colorrow"><span><?php echo esc_html( $label ); ?></span> <input type="text" class="gobotd-color" data-key="<?php echo esc_attr( $k ); ?>" name="<?php echo esc_attr( $name ); ?>[colors][<?php echo esc_attr( $k ); ?>]" value="<?php echo esc_attr( $val ); ?>" data-default-color="<?php echo esc_attr( $pal[ $k ] ); ?>"></label>
+						<?php endforeach; ?>
+						</div>
+					</details>
+				<?php endforeach; ?>
+
+				<h2><?php esc_html_e( 'Fonts', 'gobo-tour-dates' ); ?></h2>
+				<table class="form-table" role="presentation">
+					<?php foreach ( $fonts as $k => $label ) : ?>
+						<tr><th><label for="gobotd-font-<?php echo esc_attr( $k ); ?>"><?php echo esc_html( $label ); ?></label></th><td>
+							<input id="gobotd-font-<?php echo esc_attr( $k ); ?>" data-font="<?php echo esc_attr( $k ); ?>" class="regular-text" name="<?php echo esc_attr( $name ); ?>[font_<?php echo esc_attr( $k ); ?>]" value="<?php echo esc_attr( $s[ 'font_' . $k ] ); ?>" placeholder="<?php echo 'head' === $k ? 'Inter Tight' : 'Inter'; ?>">
+							<p class="gobotd-fontfile">
+								<input type="url" class="regular-text" data-fontfile="<?php echo esc_attr( $k ); ?>" name="<?php echo esc_attr( $name ); ?>[font_files][<?php echo esc_attr( $k ); ?>]" value="<?php echo esc_attr( isset( $s['font_files'][ $k ] ) ? $s['font_files'][ $k ] : '' ); ?>" placeholder="<?php esc_attr_e( 'Font file URL (optional)', 'gobo-tour-dates' ); ?>">
+								<button type="button" class="button" data-gobotd-fontupload="<?php echo esc_attr( $k ); ?>" data-title="<?php esc_attr_e( 'Choose a font file', 'gobo-tour-dates' ); ?>" data-button="<?php esc_attr_e( 'Use this font', 'gobo-tour-dates' ); ?>"><?php esc_html_e( 'Upload font', 'gobo-tour-dates' ); ?></button>
+							</p>
+						</td></tr>
+					<?php endforeach; ?>
+					<tr><th></th><td>
+						<p class="description"><?php esc_html_e( 'Pick from every Google font, type a font your theme already loads, or give your own font a name and upload its file. Empty uses your theme\'s fonts.', 'gobo-tour-dates' ); ?></p>
+						<fieldset class="gobotd-fontsrc"><legend class="screen-reader-text"><?php esc_html_e( 'Where Google fonts load from', 'gobo-tour-dates' ); ?></legend>
+							<label><input type="radio" data-fontsrc name="<?php echo esc_attr( $name ); ?>[google_fonts]" value="2" <?php checked( (int) $s['google_fonts'], 2 ); ?>> <?php esc_html_e( 'Host Google fonts on my site (recommended: fast, and no visitor data goes to Google)', 'gobo-tour-dates' ); ?></label><br>
+							<label><input type="radio" data-fontsrc name="<?php echo esc_attr( $name ); ?>[google_fonts]" value="1" <?php checked( (int) $s['google_fonts'], 1 ); ?>> <?php esc_html_e( 'Load Google fonts from Google (sends visitors\' IP addresses to Google; mention it in your privacy policy)', 'gobo-tour-dates' ); ?></label><br>
+							<label><input type="radio" data-fontsrc name="<?php echo esc_attr( $name ); ?>[google_fonts]" value="0" <?php checked( (int) $s['google_fonts'], 0 ); ?>> <?php esc_html_e( 'Don\'t load Google fonts (use theme or uploaded fonts only)', 'gobo-tour-dates' ); ?></label>
+						</fieldset>
+						<?php
+						$local = get_option( GOBOTD_Fonts::OPTION );
+						if ( 2 === (int) $s['google_fonts'] && is_array( $local ) && ! empty( $local['error'] ) ) :
+							?>
+							<div class="notice notice-warning inline"><p><?php echo esc_html( $local['error'] ); ?></p></div>
+						<?php endif; ?>
+					</td></tr>
+					<?php foreach ( $sizes as $k => $sz ) : ?>
+						<tr><th><label for="gobotd-<?php echo esc_attr( $k ); ?>"><?php echo esc_html( $sz[0] ); ?></label></th><td><input type="number" id="gobotd-<?php echo esc_attr( $k ); ?>" class="small-text" data-style="<?php echo esc_attr( $k ); ?>" min="<?php echo esc_attr( $sz[1] ); ?>" max="<?php echo esc_attr( $sz[2] ); ?>" name="<?php echo esc_attr( $name ); ?>[style][<?php echo esc_attr( $k ); ?>]" value="<?php echo esc_attr( $style[ $k ] ); ?>"> px</td></tr>
+					<?php endforeach; ?>
+				</table>
+
+				<h2><?php esc_html_e( 'Buttons, badges and headlines', 'gobo-tour-dates' ); ?></h2>
+				<table class="form-table" role="presentation">
+					<?php foreach ( GOBOTD_Settings::style_options() as $k => $opt ) : ?>
+						<tr><th><label for="gobotd-st-<?php echo esc_attr( $k ); ?>"><?php echo esc_html( $opt[0] ); ?></label></th><td>
+							<select id="gobotd-st-<?php echo esc_attr( $k ); ?>" data-style="<?php echo esc_attr( $k ); ?>" name="<?php echo esc_attr( $name ); ?>[style][<?php echo esc_attr( $k ); ?>]">
+								<?php foreach ( $opt[1] as $v => $l ) : ?>
+									<option value="<?php echo esc_attr( $v ); ?>" <?php selected( (string) $style[ $k ], (string) $v ); ?>><?php echo esc_html( $l ); ?></option>
+								<?php endforeach; ?>
+							</select>
+						</td></tr>
+					<?php endforeach; ?>
+					<tr><th><label for="gobotd-gangle"><?php esc_html_e( 'Gradient angle', 'gobo-tour-dates' ); ?></label></th><td>
+						<input type="range" id="gobotd-gangle" min="0" max="360" step="5" data-style="grad_angle" name="<?php echo esc_attr( $name ); ?>[style][grad_angle]" value="<?php echo esc_attr( $style['grad_angle'] ); ?>"> <output data-gobotd-gangle><?php echo esc_html( $style['grad_angle'] ); ?>°</output>
+						<span class="gobotd-gradbar" data-gobotd-gradbar></span>
+						<p class="description"><?php esc_html_e( 'The gradient uses Gradient colours 1–4 under Buttons. It shows on the second button\'s outline, and on the main button if you choose a gradient fill.', 'gobo-tour-dates' ); ?></p>
+					</td></tr>
+					<tr><th><?php esc_html_e( 'Sold out style', 'gobo-tour-dates' ); ?></th><td>
+						<label><input type="radio" data-soldout name="<?php echo esc_attr( $name ); ?>[soldout]" value="stamp" <?php checked( $s['soldout'], 'stamp' ); ?>> <?php esc_html_e( 'Bold stamp', 'gobo-tour-dates' ); ?></label>&nbsp;&nbsp;
+						<label><input type="radio" data-soldout name="<?php echo esc_attr( $name ); ?>[soldout]" value="badge" <?php checked( $s['soldout'], 'badge' ); ?>> <?php esc_html_e( 'Quiet badge', 'gobo-tour-dates' ); ?></label>
+					</td></tr>
+					<tr><th><label for="gobotd-playlabel"><?php esc_html_e( 'Festival play day label', 'gobo-tour-dates' ); ?></label></th><td>
+						<input id="gobotd-playlabel" class="regular-text" maxlength="40" data-playlabel name="<?php echo esc_attr( $name ); ?>[play_label]" value="<?php echo esc_attr( $s['play_label'] ); ?>" placeholder="<?php esc_attr_e( 'We play', 'gobo-tour-dates' ); ?>">
+						<select data-playpos name="<?php echo esc_attr( $name ); ?>[play_pos]" aria-label="<?php esc_attr_e( 'Label position', 'gobo-tour-dates' ); ?>">
+							<option value="before" <?php selected( $s['play_pos'], 'before' ); ?>><?php esc_html_e( 'Before the date', 'gobo-tour-dates' ); ?></option>
+							<option value="after" <?php selected( $s['play_pos'], 'after' ); ?>><?php esc_html_e( 'After the date', 'gobo-tour-dates' ); ?></option>
+						</select>
+						<p class="description"><?php esc_html_e( 'Shown on festival listings next to the day you perform, for example "On stage" or "Our set". Leave empty for "We play".', 'gobo-tour-dates' ); ?></p>
+					</td></tr>
+					<tr><th><label for="gobotd-cur"><?php esc_html_e( 'Currency for the price filter', 'gobo-tour-dates' ); ?></label></th><td><input id="gobotd-cur" class="small-text" name="<?php echo esc_attr( $name ); ?>[currency]" value="<?php echo esc_attr( $s['currency'] ); ?>"></td></tr>
+				</table>
+
+				<?php GOBOTD_Styles::section( $name ); ?>
+
+				<h2><?php esc_html_e( 'Fans', 'gobo-tour-dates' ); ?></h2>
+				<table class="form-table" role="presentation">
+					<tr><th><label for="gobotd-pass"><?php esc_html_e( 'Passcode for secret shows', 'gobo-tour-dates' ); ?></label></th><td><input id="gobotd-pass" class="regular-text" name="<?php echo esc_attr( $name ); ?>[passcode]" value="<?php echo esc_attr( $s['passcode'] ); ?>" autocomplete="off"><p class="description"><?php esc_html_e( 'Share it with super fans. Shows marked "Secret" appear once they enter it. Changing it locks everyone out again.', 'gobo-tour-dates' ); ?></p></td></tr>
+					<tr><th><?php esc_html_e( 'I\'m going', 'gobo-tour-dates' ); ?></th><td><label><input type="checkbox" name="<?php echo esc_attr( $name ); ?>[going]" value="1" <?php checked( $s['going'] ); ?>> <?php esc_html_e( 'Show an "I\'m going" button and count on show pages', 'gobo-tour-dates' ); ?></label></td></tr>
+					<tr><th><?php esc_html_e( 'Filters', 'gobo-tour-dates' ); ?></th><td>
+						<?php foreach ( GOBOTD_Settings::filter_list() as $k => $label ) : ?>
+							<label class="gobotd-inline"><input type="checkbox" name="<?php echo esc_attr( $name ); ?>[filters][]" value="<?php echo esc_attr( $k ); ?>" <?php checked( in_array( $k, (array) $s['filters'], true ) ); ?>> <?php echo esc_html( $label ); ?></label>
+						<?php endforeach; ?>
+						<p class="description"><?php esc_html_e( 'A filter only appears when your shows have more than one option for it.', 'gobo-tour-dates' ); ?></p>
+					</td></tr>
+				</table>
+
+				<h2><?php esc_html_e( 'Sample tour', 'gobo-tour-dates' ); ?></h2>
+				<table class="form-table" role="presentation">
+					<tr><th><?php esc_html_e( 'Try it with sample dates', 'gobo-tour-dates' ); ?></th><td>
+						<?php echo GOBOTD_Sample::buttons(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in buttons(). ?>
+						<p class="description"><?php esc_html_e( 'Adds shows, a festival, merch and a sample tour page for a made-up band, so you can see your design on real-looking dates. Removing it only deletes the sample content.', 'gobo-tour-dates' ); ?></p>
+					</td></tr>
+				</table>
+
+				<h2><?php esc_html_e( 'Merch', 'gobo-tour-dates' ); ?></h2>
+				<table class="form-table" role="presentation">
+					<tr><th><label for="gobotd-md"><?php esc_html_e( 'Discounts', 'gobo-tour-dates' ); ?></label></th><td>
+						<select id="gobotd-md" name="<?php echo esc_attr( $name ); ?>[merch_discount]">
+							<option value="percent" <?php selected( $s['merch_discount'], 'percent' ); ?>><?php esc_html_e( 'Show % off', 'gobo-tour-dates' ); ?></option>
+							<option value="amount" <?php selected( $s['merch_discount'], 'amount' ); ?>><?php esc_html_e( 'Show amount saved', 'gobo-tour-dates' ); ?></option>
+							<option value="off" <?php selected( $s['merch_discount'], 'off' ); ?>><?php esc_html_e( 'Only show the old price crossed out', 'gobo-tour-dates' ); ?></option>
+						</select>
+						<p class="description">
+						<?php
+							/* translators: %s: shortcode */
+							printf( esc_html__( 'Add merch under Gobo > Merch, then show it with the Gobo merch block or %s. Selling through Shopify or WooCommerce? Gobo Pro syncs your store.', 'gobo-tour-dates' ), '<code>[gobo_merch]</code>' );
+						?>
+						</p>
+					</td></tr>
+				</table>
+
+				<h2><?php esc_html_e( 'Branding', 'gobo-tour-dates' ); ?></h2>
+				<table class="form-table" role="presentation">
+					<tr><th><?php esc_html_e( '"Made with Gobo" badge', 'gobo-tour-dates' ); ?></th><td><label><input type="checkbox" name="<?php echo esc_attr( $name ); ?>[badge]" value="1" <?php checked( $s['badge'] ); ?>> <?php esc_html_e( 'Show a small "Made with Gobo" badge under the tour list', 'gobo-tour-dates' ); ?></label><p class="description"><?php esc_html_e( 'Off unless you switch it on. It helps other artists find Gobo. Thank you!', 'gobo-tour-dates' ); ?></p></td></tr>
+				</table>
+				<?php submit_button(); ?>
+				</div>
+				<aside class="gobotd-split__preview" aria-label="<?php esc_attr_e( 'Preview', 'gobo-tour-dates' ); ?>">
+					<p class="gobotd-preview-label"><span><?php esc_html_e( 'Live preview', 'gobo-tour-dates' ); ?></span><button type="button" class="gobotd-pv-toggle" data-gobotd-pvtoggle aria-expanded="true" data-hide="<?php esc_attr_e( 'Hide', 'gobo-tour-dates' ); ?>" data-show="<?php esc_attr_e( 'Show', 'gobo-tour-dates' ); ?>"><?php esc_html_e( 'Hide', 'gobo-tour-dates' ); ?></button></p>
+					<?php self::preview_sample(); ?>
+				</aside>
+				</div>
+			</form>
+			<?php GOBOTD_Styles::action_form(); ?>
+		</div>
+		<?php
+	}
+
+	/**
+	 * Sample tour list for the settings preview. Static markup that uses the real front-end CSS.
+	 */
+	private static function preview_sample() {
+		$stamp = 'stamp' === GOBOTD_Settings::value( 'soldout' );
+		$rows  = array(
+			array( 'MAR', '14', 'Sat', 'Wembley Stadium', 'London, UK', 'on', __( 'On sale', 'gobo-tour-dates' ), '' ),
+			array( 'MAR', '18', 'Wed', 'Ziggo Dome', 'Amsterdam, NL', 'near', __( '12% left', 'gobo-tour-dates' ), '' ),
+			array( 'APR', '02', 'Thu', 'Madison Square Garden', 'New York, US', 'out', __( 'Sold out', 'gobo-tour-dates' ), '' ),
+			array( 'JUN', '26', 'Fri', 'Glastonbury', 'Pilton, UK · Pyramid Stage', 'pre', __( 'Pre-sale', 'gobo-tour-dates' ), 'fest' ),
+		);
+		?>
+		<style data-gobotd-preview-fonts><?php echo GOBOTD_Settings::font_face_css(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- built from sanitized URLs and names. ?></style>
+		<div class="gobotd gobotd-preview <?php echo esc_attr( GOBOTD_Settings::style_classes() ); ?>" data-gobotd-preview style="<?php echo esc_attr( GOBOTD_Settings::css_vars() ); ?>">
+			<div class="gobotd-chips"><button type="button" class="gobotd-chip is-on"><?php esc_html_e( 'Everything', 'gobo-tour-dates' ); ?></button><button type="button" class="gobotd-chip"><?php esc_html_e( 'World tour', 'gobo-tour-dates' ); ?></button><button type="button" class="gobotd-chip"><?php esc_html_e( 'Festivals', 'gobo-tour-dates' ); ?></button></div>
+			<ul class="gobotd-list">
+				<?php foreach ( $rows as $r ) : ?>
+					<li class="gobotd-row<?php echo $r[7] ? ' is-fest' : ''; ?>">
+						<span class="gobotd-date"><span class="gobotd-mon"><?php echo esc_html( $r[0] ); ?></span><span class="gobotd-dnum"><?php echo esc_html( $r[1] ); ?></span><span class="gobotd-dow"><?php echo esc_html( $r[2] ); ?></span></span>
+						<div class="gobotd-main"><h3 class="gobotd-venue"><a href="#"><?php echo esc_html( $r[3] ); ?></a>
+						<?php if ( $r[7] ) : ?>
+							<span class="gobotd-tag gobotd-tag--fest"><?php esc_html_e( 'Festival', 'gobo-tour-dates' ); ?></span>
+						<?php elseif ( 'on' === $r[5] ) : ?>
+							<span class="gobotd-tag gobotd-tag--secret"><?php esc_html_e( 'Secret show', 'gobo-tour-dates' ); ?></span>
+						<?php endif; ?>
+						</h3><p class="gobotd-meta"><?php echo esc_html( $r[4] ); ?></p>
+						<?php if ( $r[7] ) : ?>
+							<div class="gobotd-days"><?php echo GOBOTD_Render::play_chip( array( gmmktime( 12, 0, 0, 6, 26, 2026 ) ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped inside. ?></div>
+						<?php endif; ?>
+						</div>
+						<div class="gobotd-acts">
+							<?php if ( 'near' === $r[5] ) : ?>
+								<span class="gobotd-badge gobotd-badge--near gobotd-fill" style="--gobotd-fill:88%"><span><?php echo esc_html( $r[6] ); ?></span></span>
+							<?php else : ?>
+								<span class="gobotd-badge gobotd-badge--<?php echo esc_attr( $r[5] ); ?><?php echo ( 'out' === $r[5] && $stamp ) ? ' gobotd-stamp' : ''; ?>" <?php echo 'out' === $r[5] ? 'data-gobotd-outbadge' : ''; ?>><span><?php echo esc_html( $r[6] ); ?></span></span>
+							<?php endif; ?>
+							<?php if ( 'out' === $r[5] ) : ?>
+								<a class="gobotd-btn gobotd-btn--line" href="#"><?php esc_html_e( 'Details', 'gobo-tour-dates' ); ?></a>
+							<?php else : ?>
+								<a class="gobotd-btn" href="#"><?php esc_html_e( 'Tickets', 'gobo-tour-dates' ); ?></a>
+							<?php endif; ?>
+						</div>
+					</li>
+				<?php endforeach; ?>
+			</ul>
+		</div>
+		<?php
+	}
+
+	/**
+	 * Gobo Pro page: an advert for the Pro add-on. Contains no Pro code.
+	 */
+	public static function pro_page() {
+		$features = array(
+			__( 'Animated tour map', 'gobo-tour-dates' ) => __( 'Pins, routes and Play the tour.', 'gobo-tour-dates' ),
+			__( 'Near me and My shows filters', 'gobo-tour-dates' ) => __( 'Fans find the closest show.', 'gobo-tour-dates' ),
+			__( 'Alerts and email list', 'gobo-tour-dates' ) => __( 'On-sale and near-you emails, with Mailchimp and Klaviyo sync.', 'gobo-tour-dates' ),
+			__( 'Waitlist for sold-out shows', 'gobo-tour-dates' ) => __( 'Returned tickets offered in order.', 'gobo-tour-dates' ),
+			__( 'Super-fan tiers', 'gobo-tour-dates' )   => __( 'One-time codes, verified fans and Patreon members.', 'gobo-tour-dates' ),
+			__( 'Bring us to your city', 'gobo-tour-dates' ) => __( 'Fan votes on a demand map.', 'gobo-tour-dates' ),
+			__( 'Set list voting', 'gobo-tour-dates' )   => __( 'Fans pick songs for upcoming shows.', 'gobo-tour-dates' ),
+			__( 'I was there and memories', 'gobo-tour-dates' ) => __( 'Gig history and shareable fan memories.', 'gobo-tour-dates' ),
+			__( 'Fan photo uploads', 'gobo-tour-dates' ) => __( 'Per-show uploads with an approval queue.', 'gobo-tour-dates' ),
+			__( 'Merch shop', 'gobo-tour-dates' )        => __( 'Shopify and WooCommerce sync, with discounts.', 'gobo-tour-dates' ),
+			__( 'Photo share cards', 'gobo-tour-dates' ) => __( 'Your live photos and logo, with no Gobo mark.', 'gobo-tour-dates' ),
+			__( 'Fan insights', 'gobo-tour-dates' )      => __( 'Where fans are, where to add a date, smart emails and promoter reports.', 'gobo-tour-dates' ),
+			__( 'One-click import', 'gobo-tour-dates' )  => __( 'From Bandsintown, Songkick, Ticketmaster or Eventbrite.', 'gobo-tour-dates' ),
+			__( 'Roster mode', 'gobo-tour-dates' )       => __( 'Many artists on one site.', 'gobo-tour-dates' ),
+		);
+		?>
+		<div class="wrap gobotd-wrap">
+			<h1><?php esc_html_e( 'Gobo Pro', 'gobo-tour-dates' ); ?></h1>
+			<p class="gobotd-lead"><?php esc_html_e( 'Pro is an add-on that sits on top of Gobo. It removes all Gobo branding and adds these features.', 'gobo-tour-dates' ); ?></p>
+			<div class="gobotd-pro-grid">
+				<?php foreach ( $features as $t => $d ) : ?>
+					<div class="gobotd-pro-card"><strong><?php echo esc_html( $t ); ?></strong><span><?php echo esc_html( $d ); ?></span></div>
+				<?php endforeach; ?>
+			</div>
+			<p><a class="button button-primary button-hero" href="<?php echo esc_url( apply_filters( 'gobotd_pro_url', 'https://codecanyon.net/' ) ); ?>" target="_blank" rel="noopener"><?php esc_html_e( 'Get Gobo Pro', 'gobo-tour-dates' ); ?></a></p>
+		</div>
+		<?php
+	}
+
+	/**
+	 * One-time, dismissible notice on Gobo screens asking whether to show the badge.
+	 */
+	public static function badge_notice() {
+		$screen = get_current_screen();
+		if ( ! $screen || GOBOTD_Post_Types::SHOW !== $screen->post_type || ! current_user_can( 'manage_options' ) ) {
+			return;
+		}
+		if ( get_option( 'gobotd_notice_dismissed' ) || GOBOTD_Settings::value( 'badge' ) || has_action( 'gobotd_pro_loaded' ) ) {
+			return;
+		}
+		$count = wp_count_posts( GOBOTD_Post_Types::SHOW );
+		if ( empty( $count->publish ) ) {
+			return;
+		}
+		$url = wp_nonce_url( admin_url( 'admin-post.php?action=gobotd_badge' ), 'gobotd_badge' );
+		?>
+		<div class="notice notice-info gobotd-notice">
+			<p><strong><?php esc_html_e( 'Thanks for using Gobo!', 'gobo-tour-dates' ); ?></strong> <?php esc_html_e( 'Would you like to show a small "Made with Gobo" badge under your tour list? It stays off unless you say yes, and it helps other artists find us.', 'gobo-tour-dates' ); ?></p>
+			<p><a class="button button-primary" href="<?php echo esc_url( add_query_arg( 'answer', 'yes', $url ) ); ?>"><?php esc_html_e( 'Show the badge', 'gobo-tour-dates' ); ?></a> <a class="button" href="<?php echo esc_url( add_query_arg( 'answer', 'no', $url ) ); ?>"><?php esc_html_e( 'No thanks', 'gobo-tour-dates' ); ?></a></p>
+		</div>
+		<?php
+	}
+
+	/**
+	 * Handle the notice answer.
+	 */
+	public static function badge_answer() {
+		check_admin_referer( 'gobotd_badge' );
+		if ( ! current_user_can( 'manage_options' ) ) {
+			wp_die( esc_html__( 'Sorry, you are not allowed to do that.', 'gobo-tour-dates' ) );
+		}
+		update_option( 'gobotd_notice_dismissed', 1, false );
+		if ( isset( $_GET['answer'] ) && 'yes' === $_GET['answer'] ) {
+			$s          = GOBOTD_Settings::get();
+			$s['badge'] = 1;
+			update_option( GOBOTD_Settings::OPTION, $s );
+		}
+		wp_safe_redirect( wp_get_referer() ? wp_get_referer() : admin_url( 'edit.php?post_type=' . GOBOTD_Post_Types::SHOW ) );
+		exit;
+	}
+}

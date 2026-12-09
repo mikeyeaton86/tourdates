@@ -1,0 +1,85 @@
+=== Gobo Tour Dates ===
+Contributors: gobo
+Tags: tour dates, gigs, events, concerts, bands
+Requires at least: 6.2
+Tested up to: 6.7
+Requires PHP: 7.4
+Stable tag: 0.1.0
+License: GPLv2 or later
+License URI: https://www.gnu.org/licenses/gpl-2.0.html
+
+Beautiful tour dates for bands, comedians and theatre companies: named tours, festivals, ticket badges, filters, show pages and past shows.
+
+== Description ==
+
+Gobo lists your tour beautifully, for free.
+
+* Unlimited shows, named tours and festival appearances, with your play day highlighted.
+* One chronological list with tour tags, plus buttons to show a single tour or just festivals.
+* Ticket badges: On sale, Pre-sale, Coming soon, a "% left" bar for nearly sold out shows, and a bold Sold out stamp (or a quiet badge).
+* A shop-style location dropdown and a filters panel: month, tickets, show type, venue size, accessibility, age and price.
+* A page for every show with times, an on-sale countdown, "I'm going", add to calendar and share.
+* Secret shows that appear when fans enter your passcode.
+* Past shows with set lists, encores, a playlist link and a photo gallery.
+* Share cards fans can post to their stories.
+* Merch cards that link to your shop, with sale prices shown as % off or amount saved.
+* Five style presets (Stadium Pop, Neon Arena, Velvet Playbill, Gig Poster, Daybreak) as a starting point. Every colour, font and button style can be changed, including badge colours, the festival colour, button gradients, font sizes and your own uploaded fonts, with a live preview.
+* Google event listings (schema.org data) so your shows can appear in search.
+* Blocks, Elementor widgets, and the shortcodes `[gobo_tour_dates]` and `[gobo_merch]`.
+
+= Gobo Pro =
+
+Gobo Pro is a separate add-on with an animated tour map, fan alerts and email list, waitlists, super-fan tiers, city votes, set list voting, "I was there", fan photo uploads, a merch shop with Shopify and WooCommerce sync, photo share cards, fan insights, one-click import and roster mode. It also removes all Gobo branding.
+
+== Installation ==
+
+1. Install and activate Gobo Tour Dates.
+2. Go to Gobo → Tours to add your tours (optional).
+3. Go to Gobo → Add show. The title is the venue or festival name.
+4. Add the "Gobo tour dates" block to a page, or use `[gobo_tour_dates]`.
+5. Pick a preset in Gobo → Settings.
+
+Want to see it first? Click "Load sample tour" in Gobo → Settings. It adds dates, a festival and merch for a made-up band. "Remove sample tour" deletes only that sample content.
+
+== Frequently Asked Questions ==
+
+= Which fonts can I use? =
+
+Any of the 1,900+ Google fonts, picked from a searchable list, plus your theme's fonts or your own uploaded font files.
+
+= Can I try it before adding my own dates? =
+
+Yes. Use the Live Preview button on this page to try it in your browser, or click "Load sample tour" in Gobo → Settings on your own site.
+
+= How do I show past shows? =
+
+Use the block and choose "Past shows", or `[gobo_tour_dates when="past"]`.
+
+= Can I save more than one style, or compare two? =
+
+Yes. In Gobo > Settings > Saved styles, save your look under a name (Style A, Style B and so on). Switch your whole site to any saved style, or give one list its own style with the block's or Elementor widget's Style setting, or `[gobo_tour_dates style="Style B"]`.
+
+= Can the dates fade as fans scroll? =
+
+Yes. Dates fade back as they leave the top of the screen and rise in at the bottom. It is on for phones and tablets by default; choose "On all screens" or "Off" under Buttons, badges and headlines. Visitors who ask their device to reduce motion never see it.
+
+= Can I show one tour only? =
+
+Yes: `[gobo_tour_dates tour="skyline-world-tour"]`, using the tour's slug. Use `tour="festivals"` for festival appearances.
+
+= Does Gobo add a credit link to my site? =
+
+Only if you switch on the "Made with Gobo" badge in Gobo → Settings. It is off by default.
+
+= Does Gobo contact other services? =
+
+Only for fonts, and only if you pick a Google font. By default Gobo downloads the font files to your own site once, when you save the settings, so visitors never contact Google. If you choose "Load Google fonts from Google" instead, visitors' browsers load them from fonts.googleapis.com ([Google privacy policy](https://policies.google.com/privacy)). The font picker in the admin shows font names from Google so you can see them. The "Google Calendar" button only opens Google Calendar when a fan clicks it.
+
+= What does Gobo store about fans? =
+
+"I'm going" stores a count on each show and a cookie in the fan's browser so they aren't counted twice. Unlocking secret shows stores a cookie. No personal data is stored.
+
+== Changelog ==
+
+= 0.1.0 =
+* First version.

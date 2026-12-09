@@ -1,0 +1,17 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "gobo/merch",
+	"title": "Gobo merch",
+	"category": "widgets",
+	"icon": "products",
+	"description": "Your merch as product cards that link to your shop, with sale prices.",
+	"keywords": [ "merch", "shop", "store", "products", "tour" ],
+	"textdomain": "gobo-tour-dates",
+	"attributes": {
+		"title": { "type": "string", "default": "" },
+		"limit": { "type": "number", "default": 0 }
+	},
+	"supports": { "html": false, "align": [ "wide", "full" ] },
+	"editorScript": "file:./editor.js"
+}

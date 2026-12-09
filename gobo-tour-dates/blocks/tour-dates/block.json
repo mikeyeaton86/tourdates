@@ -1,0 +1,21 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "gobo/tour-dates",
+	"title": "Gobo tour dates",
+	"category": "widgets",
+	"icon": "calendar-alt",
+	"description": "Your upcoming or past shows, with tours, festivals, ticket badges and filters.",
+	"keywords": [ "tour", "gigs", "shows", "concerts", "events" ],
+	"textdomain": "gobo-tour-dates",
+	"attributes": {
+		"tour": { "type": "string", "default": "" },
+		"when": { "type": "string", "default": "upcoming" },
+		"limit": { "type": "number", "default": 0 },
+		"filters": { "type": "boolean", "default": true },
+		"chips": { "type": "boolean", "default": true },
+		"look": { "type": "string", "default": "" }
+	},
+	"supports": { "html": false, "align": [ "wide", "full" ] },
+	"editorScript": "file:./editor.js"
+}
