@@ -117,3 +117,7 @@
 	50% { text-shadow: 0 0 3px var(--gobotd-bg), 0 0 3px var(--gobotd-bg), 0 0 16px color-mix(in srgb, var(--gobotd-accent) 75%, transparent); }
 }
 @media (prefers-reduced-motion: reduce) { .gobotdp-map__star i, .gobotdp-map__star b { animation: none; } }
+
+/* Parts the artist switched off in Tour map settings. */
+.gobotdp-off-stats .gobotdp-map__stats, .gobotdp-off-next .gobotdp-map__next, .gobotdp-off-play .gobotdp-map__play, .gobotdp-off-zoom .gobotdp-map__zoom { display: none !important; }
+.gobotdp-off-stats.gobotdp-off-next .gobotdp-map__meta::before { display: none; }

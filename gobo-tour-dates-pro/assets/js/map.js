@@ -123,8 +123,29 @@
 		box.appendChild( probe );
 		var C = {}, font = 'sans-serif', sig = '';
 		var VARS = { text: 'text', muted: 'muted', accent: 'accent', bg: 'bg', line: 'line', g1: 'grad1', g2: 'grad2', g3: 'grad3', g4: 'grad4', on: 'st-on', pre: 'st-pre', soon: 'st-soon', near: 'st-near', out: 'st-out', fest: 'fest' };
+		// The map's own colours (Tour map settings), each falling back to the design settings.
+		var MAPV = { land: [ 'land', 'muted' ], lit: [ 'lit', 'accent' ], globe: [ 'globe', 'bg' ], glow: [ 'glow', 'accent' ], label: [ 'label', 'text' ], r1: [ 'r1', 'grad1' ], r2: [ 'r2', 'grad2' ], r3: [ 'r3', 'grad3' ], r4: [ 'r4', 'grad4' ] };
+		// Terrain style, strengths and what's switched off.
+		var LOOK = {};
+		try {
+			LOOK = JSON.parse( box.getAttribute( 'data-look' ) || '{}' ) || {};
+		} catch ( e ) {}
+		var OFF = {};
+		( LOOK.off || [] ).forEach( function ( k ) {
+			OFF[ k ] = true;
+		} );
+		var landA = clamp( ( +LOOK.land || 100 ) / 100, 0.1, 1.5 ), glowA = LOOK.glow === undefined ? 1 : clamp( +LOOK.glow / 100, 0, 2 ), dotK = clamp( ( +LOOK.dot || 100 ) / 100, 0.4, 1.8 ), terrain = LOOK.style || 'dots';
+		[ 'stats', 'shows', 'places', 'km', 'next', 'play', 'zoom', 'labels', 'route', 'glow' ].forEach( function ( k ) {
+			box.classList.toggle( 'gobotdp-off-' + k, !! OFF[ k ] );
+		} );
 		function readColours() {
 			var s = '';
+			Object.keys( MAPV ).forEach( function ( k ) {
+				probe.style.color = 'var(--gobotdp-' + MAPV[ k ][ 0 ] + ', var(--gobotd-' + MAPV[ k ][ 1 ] + '))';
+				var c = getComputedStyle( probe ).color;
+				s += c;
+				C[ k ] = parse( c );
+			} );
 			Object.keys( VARS ).forEach( function ( k ) {
 				probe.style.color = 'var(--gobotd-' + VARS[ k ] + ')';
 				var c = getComputedStyle( probe ).color;
@@ -326,24 +347,24 @@
 			}
 
 			// Atmosphere and the sphere itself: barely there.
-			if ( region ) {
+			if ( region && ! OFF.glow ) {
 				var rg = ctx.createRadialGradient( cx, cy, 0, cx, cy, Math.max( W, H ) * 0.6 );
-				rg.addColorStop( 0, rgba( C.accent, 0.08 ) );
-				rg.addColorStop( 1, rgba( C.accent, 0 ) );
+				rg.addColorStop( 0, rgba( C.glow, 0.08 * glowA ) );
+				rg.addColorStop( 1, rgba( C.glow, 0 ) );
 				ctx.fillStyle = rg;
 				ctx.fillRect( 0, 0, W, H );
 			}
 			var g = ctx.createRadialGradient( cx, cy, Rk, cx, cy, Rk * 1.3 );
-			g.addColorStop( 0, rgba( C.accent, 0.16 ) );
-			g.addColorStop( 0.3, rgba( C.accent, 0.06 ) );
-			g.addColorStop( 1, rgba( C.accent, 0 ) );
+			g.addColorStop( 0, rgba( C.glow, Math.min( 1, 0.16 * glowA ) ) );
+			g.addColorStop( 0.3, rgba( C.glow, Math.min( 1, 0.06 * glowA ) ) );
+			g.addColorStop( 1, rgba( C.glow, 0 ) );
 			ctx.fillStyle = g;
-			if ( ! region ) {
+			if ( ! region && ! OFF.glow ) {
 				ctx.fillRect( 0, 0, W, H );
 			}
 			ctx.beginPath();
 			ctx.arc( cx, cy, Rk, 0, Math.PI * 2 );
-			ctx.fillStyle = rgba( C.bg );
+			ctx.fillStyle = rgba( C.globe );
 			if ( ! region ) {
 				ctx.fill();
 			}
@@ -364,15 +385,33 @@
 				for ( b = 0; b < B * 3 + 1; b++ ) {
 					paths.push( new Path2D() );
 				}
-				var step = Rk * gridStep * D2R, size = clamp( step * 0.52, 0.8, 9 ), back = view.k < 1.4 && ! region;
+				var step = Rk * gridStep * D2R, size = clamp( step * 0.52, 0.8, 9 ) * dotK, back = view.k < 1.4 && ! region;
+				// One mark of land, in the chosen terrain style.
+				var mark = function ( path, x0, y0, d, k ) {
+					if ( 'round' === terrain ) {
+						path.moveTo( x0 + d / 2, y0 );
+						path.arc( x0, y0, d / 2, 0, 6.2832 );
+					} else if ( 'lines' === terrain ) {
+						var lw = step * k * 1.04;
+						path.rect( x0 - lw / 2, y0 - Math.max( 0.6, d * 0.2 ), lw, Math.max( 1.2, d * 0.4 ) );
+					} else if ( 'cross' === terrain ) {
+						var th = Math.max( 0.7, d * 0.22 );
+						path.rect( x0 - d / 2, y0 - th / 2, d, th );
+						path.rect( x0 - th / 2, y0 - d / 2, th, d );
+					} else if ( 'solid' === terrain ) {
+						var sd = step * k * 1.12;
+						path.rect( x0 - sd / 2, y0 - sd / 2, sd, sd );
+					} else {
+						path.rect( x0 - d / 2, y0 - d / 2, d, d );
+					}
+				};
 				for ( i = 0; region && i < nDots; i++ ) {
 					var q = proj( [ DX[ i ], DY[ i ], DZ[ i ] ] );
 					if ( ! q.vis || q.x < -10 || q.y < -10 || q.x > W + 10 || q.y > H + 10 ) {
 						continue;
 					}
 					b = isFinite( q.s ) ? clamp( Math.floor( ( q.s - 0.78 ) / 0.42 * B ), 0, B - 1 ) : B - 1;
-					var qs = size * q.s;
-					paths[ b + B * lit[ i ] ].rect( q.x - qs / 2, q.y - qs / 2, qs, qs );
+					mark( paths[ b + B * lit[ i ] ], q.x, q.y, size * q.s, q.s );
 				}
 				for ( i = 0; ! region && i < nDots; i++ ) {
 					var X = DX[ i ], Y = DY[ i ], Z = DZ[ i ];
@@ -388,34 +427,38 @@
 						continue;
 					}
 					b = Math.min( B - 1, Math.floor( z * B ) );
-					var sz = size * ( 0.55 + 0.45 * z );
-					paths[ b + B * lit[ i ] ].rect( px - sz / 2, py - sz / 2, sz, sz );
+					var zk = 0.55 + 0.45 * z;
+					mark( paths[ b + B * lit[ i ] ], px, py, size * zk, 'solid' === terrain || 'lines' === terrain ? Math.max( zk, z ) : zk );
 				}
-				ctx.fillStyle = rgba( C.muted, 0.07 );
+				var solidK = 'solid' === terrain ? 0.55 : 1;
+				ctx.fillStyle = rgba( C.land, 0.07 * landA );
 				ctx.fill( paths[ B * 3 ] );
 				for ( b = 0; b < B; b++ ) {
 					var a = 0.18 + 0.82 * Math.pow( ( b + 0.5 ) / B, 0.8 );
-					ctx.fillStyle = rgba( C.muted, a * ( region ? 0.7 : 0.5 ) );
+					ctx.fillStyle = rgba( C.land, Math.min( 1, a * ( region ? 0.7 : 0.5 ) * landA * solidK ) );
 					ctx.fill( paths[ b ] );
-					ctx.fillStyle = rgba( C.accent, a * 0.55 );
+					ctx.fillStyle = rgba( C.lit, Math.min( 1, a * 0.55 * landA * solidK ) );
 					ctx.fill( paths[ b + B ] );
-					ctx.fillStyle = rgba( C.accent, a );
+					ctx.fillStyle = rgba( C.lit, Math.min( 1, a * landA * solidK ) );
 					ctx.fill( paths[ b + B * 2 ] );
 				}
 			}
+			if ( LOOK.grid ) {
+				graticule();
+			}
 
 			// The route, in the gradient colours, drawn on as it arrives.
-			if ( arcs.length ) {
+			if ( arcs.length && ! OFF.route ) {
 				var f0 = proj( stops[ 0 ].v ), f1 = proj( stops[ stops.length - 1 ].v );
 				if ( ! isFinite( f0.x + f0.y + f1.x + f1.y ) ) {
 					f0 = { x: 0, y: 0 };
 					f1 = { x: W, y: H };
 				}
 				var lg = ctx.createLinearGradient( f0.x, f0.y, f1.x + ( f1.x === f0.x ? 1 : 0 ), f1.y );
-				lg.addColorStop( 0, rgba( C.g1 ) );
-				lg.addColorStop( 0.33, rgba( C.g2 ) );
-				lg.addColorStop( 0.66, rgba( C.g3 ) );
-				lg.addColorStop( 1, rgba( C.g4 ) );
+				lg.addColorStop( 0, rgba( C.r1 ) );
+				lg.addColorStop( 0.33, rgba( C.r2 ) );
+				lg.addColorStop( 0.66, rgba( C.r3 ) );
+				lg.addColorStop( 1, rgba( C.r4 ) );
 				ctx.lineCap = 'round';
 				ctx.lineJoin = 'round';
 				if ( playing ) {
@@ -501,9 +544,54 @@
 			clusters.forEach( function ( g ) {
 				drawCluster( g, now );
 			} );
-			labels( vis.filter( function ( p ) {
-				return ! p.cl;
-			} ).concat( clusters ), now );
+			if ( OFF.labels ) {
+				starEl.hidden = true;
+			} else {
+				labels( vis.filter( function ( p ) {
+					return ! p.cl;
+				} ).concat( clusters ), now );
+			}
+		}
+
+		// Lines of latitude and longitude, very faint.
+		function graticule() {
+			ctx.save();
+			ctx.strokeStyle = rgba( C.land, 0.16 * landA );
+			ctx.lineWidth = 0.8;
+			ctx.beginPath();
+			var lat, lng, q, on, v, gs = region ? 10 : 15;
+			var ll = function ( a, o ) {
+				var A = a * D2R, O = o * D2R;
+				return [ Math.cos( A ) * Math.cos( O ), Math.cos( A ) * Math.sin( O ), Math.sin( A ) ];
+			};
+			for ( lat = -90 + gs; lat < 90; lat += gs ) {
+				on = false;
+				for ( lng = -180; lng <= 180; lng += 3 ) {
+					q = proj( ll( lat, lng ) );
+					v = q.z > 0.02 && isFinite( q.x + q.y );
+					if ( v && on ) {
+						ctx.lineTo( q.x, q.y );
+					} else if ( v ) {
+						ctx.moveTo( q.x, q.y );
+					}
+					on = v;
+				}
+			}
+			for ( lng = -180; lng < 180; lng += gs ) {
+				on = false;
+				for ( lat = -88; lat <= 88; lat += 3 ) {
+					q = proj( ll( lat, lng ) );
+					v = q.z > 0.02 && isFinite( q.x + q.y );
+					if ( v && on ) {
+						ctx.lineTo( q.x, q.y );
+					} else if ( v ) {
+						ctx.moveTo( q.x, q.y );
+					}
+					on = v;
+				}
+			}
+			ctx.stroke();
+			ctx.restore();
 		}
 
 		// Dates that sit on top of each other become one bubble with a count; tap it to zoom in.
@@ -709,7 +797,7 @@
 				ctx.lineWidth = 4;
 				ctx.strokeStyle = rgba( C.bg, 0.85 );
 				ctx.font = fc + font;
-				ctx.fillStyle = rgba( C.text );
+				ctx.fillStyle = rgba( C.label );
 				ctx.strokeText( p.city, b[ 0 ], y );
 				ctx.fillText( p.city, b[ 0 ], y );
 				ctx.font = fd + font;
@@ -792,7 +880,7 @@
 		}
 		document.addEventListener( 'visibilitychange', request );
 
-		var kMin = 0.8, kMax = 6, fromDone = false, glide = false, quiet = false;
+		var kMin = 0.8, kMax = 6, fromDone = false, glide = false, quiet = box.hasAttribute( 'data-quiet' );
 		function flyTo( lat, lng, k, ms, hop ) {
 			var a = { l: view.l, p: view.p, k: view.k }, b = { l: lng, p: clamp( lat, -1.2, 1.35 ), k: clamp( k, kMin, kMax ) };
 			var dl = b.l - a.l;
@@ -940,13 +1028,15 @@
 			count( 'countries', nc );
 			meta.querySelector( '[data-shows-l]' ).textContent = region && name && L.datesIn ? ( 1 === on.length ? L.dateIn : L.datesIn ).replace( '%s', name ) : ( 1 === on.length ? L.show : L.shows );
 			meta.querySelector( '[data-countries-l]' ).textContent = one ? ( 1 === nc ? L.city : L.cities ) : ( 1 === nc ? L.country : L.countries );
-			meta.querySelector( '[data-cbox]' ).hidden = ! has;
+			meta.querySelector( '[data-cbox]' ).hidden = ! has || OFF.places;
+			// Nothing to count: say nothing rather than "0 dates".
+			meta.querySelector( '[data-shows]' ).parentNode.hidden = ! on.length || OFF.shows;
 			var mi = 'mi' === box.getAttribute( 'data-unit' );
 			count( 'km', routeKm * ( mi ? 0.621371 : 1 ) );
 			meta.querySelector( '[data-km-l]' ).textContent = ( mi ? L.mi : L.km ) || '';
-			meta.querySelector( '[data-kbox]' ).hidden = routeKm < 1;
+			meta.querySelector( '[data-kbox]' ).hidden = routeKm < 1 || OFF.km || OFF.route;
 			var n = nextShow(), nb = meta.querySelector( '[data-next]' );
-			nb.hidden = ! n;
+			nb.hidden = ! n || OFF.next;
 			if ( n ) {
 				nb.querySelector( '[data-next-v]' ).textContent = n.venue;
 				nb.querySelector( '[data-next-w]' ).textContent = n.city + ' · ' + n.date;
@@ -1301,6 +1391,11 @@
 					return { id: q.id, lat: q.lat, lng: q.lng, city: q.city, venue: q.venue, date: q.date, iso: q.iso, status: q.status, fest: q.fest, country: q.country, cc: q.cc, url: q.url };
 				} ) ) );
 				m.setAttribute( 'data-labels', box.getAttribute( 'data-labels' ) );
+				[ 'data-look', 'style' ].forEach( function ( a ) {
+					if ( box.hasAttribute( a ) ) {
+						m.setAttribute( a, box.getAttribute( a ) );
+					}
+				} );
 				m.setAttribute( 'role', 'img' );
 				m.setAttribute( 'aria-label', p.venue + ', ' + p.city );
 				m.innerHTML = '<div class="gobotdp-map__stage" data-stage></div>';
