@@ -724,11 +724,14 @@
 
 	// Dates fade back as they scroll off the top of the screen, and rise in from the bottom.
 	function initFade( list ) {
-		if ( list.dataset.gobotdFade || ! window.matchMedia || window.matchMedia( '(prefers-reduced-motion: reduce)' ).matches ) {
+		if ( list.gobotdFade || ! window.matchMedia || window.matchMedia( '(prefers-reduced-motion: reduce)' ).matches ) {
 			return;
 		}
-		list.dataset.gobotdFade = '1';
-		var mq = window.matchMedia( '(max-width: 700px)' ), ticking = false;
+		// Phones and tablets: narrow screens, or any touch-first device (iPads included, in any orientation).
+		var mq = window.matchMedia( '(max-width: 1100px), (hover: none) and (pointer: coarse)' ), ticking = false;
+		list.gobotdFade = function () {
+			req();
+		};
 		function on() {
 			var cl = list.closest( '.gobotd' ) ? list.closest( '.gobotd' ).classList : list.classList;
 			return cl.contains( 'gobotd--fade-always' ) || ( cl.contains( 'gobotd--fade-mobile' ) && mq.matches );
@@ -736,8 +739,44 @@
 		function clamp( x ) {
 			return x < 0 ? 0 : x > 1 ? 1 : x;
 		}
+		// Inside a frame that grows to fit its content (some app and iPad viewers do this), the page
+		// never scrolls itself, so watch how much of each row the visitor can actually see instead.
+		function framed() {
+			var se = document.scrollingElement || document.documentElement;
+			return window.self !== window.top && se.scrollHeight <= window.innerHeight + 2;
+		}
+		var steps = [];
+		for ( var k = 0; k <= 20; k++ ) {
+			steps.push( k / 20 );
+		}
+		var io = window.IntersectionObserver ? new window.IntersectionObserver( function ( entries ) {
+			if ( ! framed() || ! on() ) {
+				return;
+			}
+			entries.forEach( function ( en ) {
+				// Each row is handled here only while the page is framed and the fade is on.
+				var r = en.target, st = r.style, hidden = 1 - en.intersectionRatio,
+					top = en.intersectionRect.top > en.boundingClientRect.top + 1,
+					out = top ? hidden : 0, inn = top ? 0 : hidden;
+				r.classList.add( 'is-fading' );
+				st.setProperty( '--gobotd-fo', ( 1 - Math.max( out * 0.85, inn * 0.8 ) ).toFixed( 3 ) );
+				st.setProperty( '--gobotd-fs', ( 1 - out * 0.07 ).toFixed( 4 ) );
+				st.setProperty( '--gobotd-fy', ( inn * 28 - out * 10 ).toFixed( 1 ) + 'px' );
+			} );
+		}, { threshold: steps } ) : null;
+		function watch() {
+			if ( io ) {
+				list.querySelectorAll( '.gobotd-row' ).forEach( function ( r ) {
+					io.observe( r );
+				} );
+			}
+		}
 		function run() {
 			ticking = false;
+			watch();
+			if ( framed() && on() ) {
+				return;
+			}
 			var rows = list.querySelectorAll( '.gobotd-row' ), vh = window.innerHeight, active = on();
 			for ( var i = 0; i < rows.length; i++ ) {
 				var r = rows[ i ], st = r.style;
@@ -768,7 +807,6 @@
 		window.addEventListener( 'scroll', req, { passive: true } );
 		window.addEventListener( 'resize', req );
 		new window.MutationObserver( req ).observe( list, { childList: true, subtree: true, attributes: true, attributeFilter: [ 'hidden' ] } );
-		list.gobotdFade = req;
 		run();
 	}
 	function boot() {

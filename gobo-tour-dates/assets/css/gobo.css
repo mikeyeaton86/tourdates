@@ -113,7 +113,7 @@
 .gobotd-date { display: flex; flex-direction: column; align-items: flex-start; text-decoration: none; line-height: 1; }
 .gobotd-mon { font-size: 12px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--gobotd-accent); }
 .gobotd-dnum { font-weight: var(--gobotd-head-weight); font-size: var(--gobotd-size-date); line-height: 1.05; font-family: var(--gobotd-font-head); letter-spacing: var(--gobotd-tracking); }
-.is-fest .gobotd-dnum { font-size: calc(var(--gobotd-size-date) * .7); }
+.gobotd-dnum.is-range { font-size: calc(var(--gobotd-size-date) * .7); white-space: nowrap; }
 .gobotd-dow { font-size: 12px; color: var(--gobotd-muted); margin-top: 3px; }
 .gobotd-venue { margin: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; font-weight: var(--gobotd-head-weight); font-size: var(--gobotd-size-venue); line-height: 1.2; font-family: var(--gobotd-font-head); letter-spacing: var(--gobotd-tracking); text-transform: var(--gobotd-head-case); color: var(--gobotd-text); }
 .gobotd-venue a { text-decoration: none; }

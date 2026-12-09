@@ -374,7 +374,7 @@ class GOBOTD_Settings {
 			'scroll_fade' => array(
 				__( 'Fade dates while scrolling', 'gobo-tour-dates' ),
 				array(
-					'mobile' => __( 'On phones', 'gobo-tour-dates' ),
+					'mobile' => __( 'On phones and tablets', 'gobo-tour-dates' ),
 					'always' => __( 'On all screens', 'gobo-tour-dates' ),
 					'off'    => __( 'Off', 'gobo-tour-dates' ),
 				),

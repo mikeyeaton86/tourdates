@@ -61,7 +61,7 @@ Yes. In Gobo > Settings > Saved styles, save your look under a name (Style A, St
 
 = Can the dates fade as fans scroll? =
 
-Yes. Dates fade back as they leave the top of the screen and rise in at the bottom. It is on for phones by default; choose "On all screens" or "Off" under Buttons, badges and headlines. Visitors who ask their device to reduce motion never see it.
+Yes. Dates fade back as they leave the top of the screen and rise in at the bottom. It is on for phones and tablets by default; choose "On all screens" or "Off" under Buttons, badges and headlines. Visitors who ask their device to reduce motion never see it.
 
 = Can I show one tour only? =
 

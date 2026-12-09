@@ -168,6 +168,15 @@ class GOBOTD_Render {
 	 * @return array mon, day, dow.
 	 */
 	private static function date_parts( $s ) {
+		// Festivals show the day the artist plays, at the same size as any other date.
+		if ( 'festival' === $s['type'] && ! empty( $s['play_date'] ) ) {
+			$tp = GOBOTD_Show::ts( $s['play_date'] );
+			return array(
+				'mon' => date_i18n( 'M', $tp ),
+				'day' => date_i18n( 'j', $tp ),
+				'dow' => date_i18n( 'D', $tp ),
+			);
+		}
 		$ts = GOBOTD_Show::ts( $s['date'] );
 		if ( 'festival' === $s['type'] && $s['end_date'] && $s['end_date'] !== $s['date'] ) {
 			$te = GOBOTD_Show::ts( $s['end_date'] );
@@ -499,7 +508,7 @@ class GOBOTD_Render {
 			$data .= ' data-' . $k . '="' . esc_attr( $v ) . '"';
 		}
 		$html  = '<li class="gobotd-row' . ( 'festival' === $s['type'] ? ' is-fest' : '' ) . ( $s['past'] ? ' is-past' : '' ) . ( 'cancelled' === $s['status'] ? ' is-cancelled' : '' ) . '"' . $data . '>';
-		$html .= '<a class="gobotd-date" href="' . esc_url( $s['url'] ) . '" aria-hidden="true" tabindex="-1"><span class="gobotd-mon">' . esc_html( $d['mon'] ) . '</span><span class="gobotd-dnum">' . esc_html( $d['day'] ) . '</span><span class="gobotd-dow">' . esc_html( $d['dow'] ) . '</span></a>';
+		$html .= '<a class="gobotd-date" href="' . esc_url( $s['url'] ) . '" aria-hidden="true" tabindex="-1"><span class="gobotd-mon">' . esc_html( $d['mon'] ) . '</span><span class="gobotd-dnum' . ( false !== strpos( $d['day'], '–' ) ? ' is-range' : '' ) . '">' . esc_html( $d['day'] ) . '</span><span class="gobotd-dow">' . esc_html( $d['dow'] ) . '</span></a>';
 		$html .= '<div class="gobotd-main"><h3 class="gobotd-venue"><a href="' . esc_url( $s['url'] ) . '">' . esc_html( $s['title'] ) . '</a>' . self::tag( $s ) . ( $s['secret'] ? '<span class="gobotd-tag gobotd-tag--secret">' . esc_html__( 'Secret show', 'gobo-tour-dates' ) . '</span>' : '' ) . '</h3>';
 		$html .= '<p class="gobotd-meta">' . esc_html( self::meta_line( $s ) ) . '</p>';
 		$html .= self::day_strip( $s );
