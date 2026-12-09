@@ -545,7 +545,13 @@ class GOBOTD_Render {
 		$html  = '<li class="gobotd-row' . ( 'festival' === $s['type'] ? ' is-fest' : '' ) . ( $s['past'] ? ' is-past' : '' ) . ( 'cancelled' === $s['status'] ? ' is-cancelled' : '' ) . '"' . $data . '>';
 		$html .= '<a class="gobotd-date" href="' . esc_url( $s['url'] ) . '" aria-hidden="true" tabindex="-1"><span class="gobotd-mon">' . esc_html( $d['mon'] ) . '</span><span class="gobotd-dnum">' . esc_html( $d['day'] ) . '</span>' . ( empty( $d['to'] ) ? '' : '<span class="gobotd-dnum gobotd-dnum--to"><i>–</i>' . esc_html( $d['to'] ) . '</span>' ) . '<span class="gobotd-dow">' . esc_html( $d['dow'] ) . '</span></a>';
 		$html .= '<div class="gobotd-main"><h3 class="gobotd-venue"><a href="' . esc_url( $s['url'] ) . '">' . esc_html( $s['title'] ) . '</a>' . self::tag( $s ) . ( $s['secret'] ? '<span class="gobotd-tag gobotd-tag--secret">' . esc_html__( 'Secret show', 'gobo-tour-dates' ) . '</span>' : '' ) . apply_filters( 'gobotd_row_tags', '', $s ) . '</h3>';
-		$html .= '<p class="gobotd-meta">' . esc_html( self::meta_line( $s ) ) . '</p>';
+		/**
+		 * Extra links at the end of a row's details line (used by add-ons). Return escaped HTML.
+		 *
+		 * @param string $html Extra HTML.
+		 * @param array  $s    Show.
+		 */
+		$html .= '<p class="gobotd-meta">' . esc_html( self::meta_line( $s ) ) . apply_filters( 'gobotd_row_meta', '', $s ) . '</p>';
 		$html .= self::day_strip( $s );
 		$html .= self::going_button( $s );
 		$html .= '</div>';
