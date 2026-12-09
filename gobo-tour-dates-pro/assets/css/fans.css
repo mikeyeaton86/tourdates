@@ -49,7 +49,8 @@
 
 @media (max-width: 600px) {
 	.gobotdp-fans__btns { width: 100%; }
-	.gobotdp-fans__btns .gobotd-btn { flex: 1 1 0; justify-content: center; }
+	.gobotdp-fans__btns .gobotd-btn { flex: 1 1 0; justify-content: center; white-space: nowrap; padding-left: 12px; padding-right: 12px; }
+	.gobotdp-fans__photos { grid-template-columns: repeat(2, 1fr); gap: 8px; }
 	.gobotdp-up { padding: 14px; }
 }
 @media (prefers-reduced-motion: reduce) {
