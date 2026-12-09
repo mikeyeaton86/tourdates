@@ -466,7 +466,8 @@ class GOBOTDP_Alerts {
 						'confirmed' => current_time( 'mysql', true ),
 					),
 					array( 'id' => $fan->id )
-				); // phpcs:ignore WordPress.DB.DirectDatabaseQuery	$fan->status = 'confirmed';
+				); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+				$fan->status = 'confirmed';
 				/**
 				 * A fan confirmed their email.
 				 *
@@ -549,7 +550,7 @@ class GOBOTDP_Alerts {
 	 * @param string $html    HTML.
 	 * @return bool
 	 */
-	private static function mail( $fan, $subject, $html ) {
+	public static function mail( $fan, $subject, $html ) {
 		$headers = array( 'Content-Type: text/html; charset=UTF-8' );
 		$from    = self::settings()['alerts_from'];
 		if ( $from ) {
