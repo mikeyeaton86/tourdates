@@ -979,7 +979,11 @@
 			window.addEventListener( 'resize', layout );
 		}
 		// Customize changes the colours without reloading the page: keep up with it.
-		setInterval( function () {
+		var poll = setInterval( function () {
+			if ( ! box.isConnected ) {
+				clearInterval( poll );
+				return;
+			}
 			if ( inView && readColours() ) {
 				request();
 			}
