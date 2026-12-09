@@ -30,6 +30,7 @@ require_once GOBOTDP_DIR . 'includes/class-gobotdp-alerts.php';
 require_once GOBOTDP_DIR . 'includes/class-gobotdp-showday.php';
 require_once GOBOTDP_DIR . 'includes/class-gobotdp-presale.php';
 require_once GOBOTDP_DIR . 'includes/class-gobotdp-vip.php';
+require_once GOBOTDP_DIR . 'includes/class-gobotdp-votes.php';
 
 register_activation_hook( __FILE__, array( 'GOBOTDP_AB', 'install' ) );
 register_activation_hook( __FILE__, array( 'GOBOTDP_Alerts', 'install' ) );
@@ -53,6 +54,7 @@ function gobotdp_boot() {
 	GOBOTDP_Showday::init();
 	GOBOTDP_Presale::init();
 	GOBOTDP_Vip::init();
+	GOBOTDP_Votes::init();
 }
 add_action( 'plugins_loaded', 'gobotdp_boot', 20 );
 

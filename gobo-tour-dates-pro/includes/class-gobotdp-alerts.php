@@ -67,6 +67,7 @@ class GOBOTDP_Alerts {
 			array(
 				'alerts'        => 1,
 				'alerts_list'   => 1,
+				'votes'         => 1,
 				'alerts_new'    => 1,
 				'alerts_onsale' => 1,
 				'alerts_km'     => 100,
@@ -1185,6 +1186,7 @@ class GOBOTDP_Alerts {
 				<?php wp_nonce_field( 'gobotdp_alerts' ); ?>
 				<label><input type="checkbox" name="alerts" value="1" <?php checked( $set['alerts'] ); ?>> <?php esc_html_e( 'Turn on tour alerts', 'gobo-tour-dates-pro' ); ?></label>
 				<label><input type="checkbox" name="alerts_list" value="1" <?php checked( $set['alerts_list'] ); ?>> <?php esc_html_e( 'Show the sign-up box under the tour list (or place it anywhere with [gobo_alerts])', 'gobo-tour-dates-pro' ); ?></label>
+				<label><input type="checkbox" name="votes" value="1" <?php checked( $set['votes'] ); ?>> <?php esc_html_e( 'Let fans vote for their city under the tour list (or anywhere with [gobo_city_votes])', 'gobo-tour-dates-pro' ); ?></label>
 				<label><input type="checkbox" name="alerts_new" value="1" <?php checked( $set['alerts_new'] ); ?>> <?php esc_html_e( 'Email fans nearby when I add a show', 'gobo-tour-dates-pro' ); ?></label>
 				<label><input type="checkbox" name="alerts_onsale" value="1" <?php checked( $set['alerts_onsale'] ); ?>> <?php esc_html_e( 'Email fans who asked when tickets go on sale', 'gobo-tour-dates-pro' ); ?></label>
 				<div class="gobotdp-fanset__row">
@@ -1194,6 +1196,12 @@ class GOBOTDP_Alerts {
 				<p class="description"><?php esc_html_e( 'For big lists, use an email sending plugin (such as an SMTP plugin) so alerts land in inboxes. Fans can be exported and erased with WordPress\'s privacy tools.', 'gobo-tour-dates-pro' ); ?></p>
 				<p><button class="button button-primary"><?php esc_html_e( 'Save settings', 'gobo-tour-dates-pro' ); ?></button></p>
 			</form>
+			<?php
+			/**
+			 * More sections at the end of the Fans & alerts screen.
+			 */
+			do_action( 'gobotdp_alerts_page_after' );
+			?>
 		</div>
 		<?php
 	}
@@ -1267,7 +1275,7 @@ class GOBOTDP_Alerts {
 		} elseif ( 'settings' === $do ) {
 			$all = get_option( GOBOTDP_Map::OPTION, array() );
 			$all = is_array( $all ) ? $all : array();
-			foreach ( array( 'alerts', 'alerts_list', 'alerts_new', 'alerts_onsale' ) as $k ) {
+			foreach ( array( 'alerts', 'alerts_list', 'votes', 'alerts_new', 'alerts_onsale' ) as $k ) {
 				$all[ $k ] = empty( $_POST[ $k ] ) ? 0 : 1;
 			}
 			$all['alerts_km']   = isset( $_POST['alerts_km'] ) ? min( 2000, max( 5, absint( $_POST['alerts_km'] ) ) ) : 100;
