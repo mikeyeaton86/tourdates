@@ -392,6 +392,21 @@ class GOBOTD_Settings {
 					'off'     => __( 'Off', 'gobo-tour-dates' ),
 				),
 			),
+			'left_anim'    => array(
+				__( '% left fill animation', 'gobo-tour-dates' ),
+				array(
+					'view' => __( 'Fill up when it comes into view', 'gobo-tour-dates' ),
+					'off'  => __( 'Off', 'gobo-tour-dates' ),
+				),
+			),
+			'gallery'      => array(
+				__( 'Past show photos', 'gobo-tour-dates' ),
+				array(
+					'mosaic' => __( 'Mosaic, first photo large', 'gobo-tour-dates' ),
+					'grid'   => __( 'Even grid', 'gobo-tour-dates' ),
+					'slider' => __( 'Swipeable strip', 'gobo-tour-dates' ),
+				),
+			),
 			'merch_cutout' => array(
 				__( 'Merch photo backgrounds', 'gobo-tour-dates' ),
 				array(
@@ -502,6 +517,8 @@ class GOBOTD_Settings {
 			'grad_angle'   => 120,
 			'scroll_fade'  => 'mobile',
 			'left_line'    => 'rainbow',
+			'left_anim'    => 'view',
+			'gallery'      => 'mosaic',
 			'merch_cutout' => 'auto',
 			'btn_line'     => 'gradient',
 			'btn_size'     => 'm',
@@ -642,7 +659,7 @@ class GOBOTD_Settings {
 	 */
 	public static function style_classes() {
 		$st = wp_parse_args( (array) self::value( 'style' ), self::style_defaults() );
-		return 'gobotd--line-' . $st['btn_line'] . ' gobotd--hover-' . $st['btn_hover'] . ' gobotd--badge-' . $st['badge_fill'] . ' gobotd--fill-' . $st['btn_fill'] . ' gobotd--fade-' . $st['scroll_fade'] . ' gobotd--leftline-' . $st['left_line'] . ( self::$use ? ' gobotd-s-' . self::$use[0] : '' );
+		return 'gobotd--line-' . $st['btn_line'] . ' gobotd--hover-' . $st['btn_hover'] . ' gobotd--badge-' . $st['badge_fill'] . ' gobotd--fill-' . $st['btn_fill'] . ' gobotd--fade-' . $st['scroll_fade'] . ' gobotd--leftline-' . $st['left_line'] . ' gobotd--leftanim-' . $st['left_anim'] . ' gobotd--gallery-' . $st['gallery'] . ( self::$use ? ' gobotd-s-' . self::$use[0] : '' );
 	}
 
 	/**

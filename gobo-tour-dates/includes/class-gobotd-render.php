@@ -133,7 +133,7 @@ class GOBOTD_Render {
 			$left = (int) $s['left'];
 			/* translators: %d: percent of tickets left */
 			$text = sprintf( __( '%d%% left', 'gobo-tour-dates' ), $left );
-			return '<span class="gobotd-badge gobotd-badge--near gobotd-fill" style="--gobotd-fill:' . esc_attr( 100 - $left ) . '%"><span>' . esc_html( $text ) . '</span></span>';
+			return '<span class="gobotd-badge gobotd-badge--near gobotd-fill" data-gobotd-fill="' . esc_attr( $left ) . '" style="--gobotd-fill:' . esc_attr( 100 - $left ) . '%"><span>' . esc_html( $text ) . '</span></span>';
 		}
 		$cls = 'gobotd-badge gobotd-badge--' . $st;
 		if ( 'out' === $st && 'stamp' === GOBOTD_Settings::value( 'soldout' ) ) {
@@ -638,16 +638,28 @@ class GOBOTD_Render {
 		if ( ! $ids ) {
 			return '';
 		}
-		$html = '<div class="gobotd-gallery"><h2>' . esc_html__( 'Photos', 'gobo-tour-dates' ) . '</h2><ul class="gobotd-photos" data-gobotd-photos>';
+		$items = '';
+		$n     = 0;
+		$total = count( $ids );
 		foreach ( $ids as $id ) {
 			$full = wp_get_attachment_image_url( $id, 'large' );
 			if ( ! $full ) {
 				continue;
 			}
+			++$n;
 			$credit = wp_get_attachment_caption( $id );
-			$html  .= '<li><a href="' . esc_url( $full ) . '" data-credit="' . esc_attr( $credit ) . '">' . wp_get_attachment_image( $id, 'medium_large', false, array( 'loading' => 'lazy' ) ) . '</a>' . ( $credit ? '<span class="gobotd-credit">' . esc_html( $credit ) . '</span>' : '' ) . '</li>';
+			$more   = 9 === $n && $total > 9 ? ' data-more="' . esc_attr( '+' . ( $total - 9 ) ) . '"' : '';
+			$items .= '<li' . $more . '><a href="' . esc_url( $full ) . '" data-credit="' . esc_attr( $credit ) . '">' . wp_get_attachment_image( $id, 1 === $n ? 'large' : 'medium_large', false, array( 'loading' => 'lazy' ) ) . '</a>' . ( $credit ? '<span class="gobotd-credit">' . esc_html( $credit ) . '</span>' : '' ) . '</li>';
 		}
-		return $html . '</ul></div>';
+		if ( ! $n ) {
+			return '';
+		}
+		$arrow = '<svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M6 3l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+		/* translators: %d: number of photos */
+		$count = sprintf( _n( '%d photo', '%d photos', $n, 'gobo-tour-dates' ), $n );
+		return '<div class="gobotd-gallery"><div class="gobotd-gallery__head"><h2>' . esc_html__( 'Photos', 'gobo-tour-dates' ) . '</h2><span class="gobotd-gallery__n">' . esc_html( $count ) . '</span>'
+			. '<span class="gobotd-gallery__nav"><button type="button" data-dir="-1" aria-label="' . esc_attr__( 'Previous photos', 'gobo-tour-dates' ) . '">' . $arrow . '</button><button type="button" data-dir="1" aria-label="' . esc_attr__( 'More photos', 'gobo-tour-dates' ) . '">' . $arrow . '</button></span></div>'
+			. '<ul class="gobotd-photos" data-gobotd-photos>' . $items . '</ul></div>';
 	}
 
 	/**

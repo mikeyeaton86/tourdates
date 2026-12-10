@@ -75,7 +75,7 @@
 				}
 			} );
 			$pv.attr( 'style', css );
-			$pv.attr( 'class', 'gobotd gobotd-preview gobotd--line-' + st.btn_line + ' gobotd--hover-' + st.btn_hover + ' gobotd--badge-' + st.badge_fill + ' gobotd--fill-' + st.btn_fill + ' gobotd--leftline-' + ( st.left_line || 'rainbow' ) );
+			$pv.attr( 'class', 'gobotd gobotd-preview gobotd--line-' + st.btn_line + ' gobotd--hover-' + st.btn_hover + ' gobotd--badge-' + st.badge_fill + ' gobotd--fill-' + st.btn_fill + ' gobotd--leftline-' + ( st.left_line || 'rainbow' ) + ' gobotd--leftanim-' + ( st.left_anim || 'view' ) );
 			$( 'style[data-gobotd-preview-fonts]' ).text( faces );
 			$pv.find( '.gobotd-day.is-play' ).each( function () {
 				var lab = $( this ).find( '[data-gobotd-playlabel]' ), dt = $( this ).find( '[data-gobotd-playdate]' ), txt = $.trim( val( '[data-playlabel]' ) );
@@ -152,6 +152,9 @@
 		var $g = $( '[data-gobotd-gallery]' ), $thumbs = $( '[data-gobotd-thumbs]' );
 		function syncIds() {
 			$g.val( $thumbs.children().map( function () { return $( this ).data( 'id' ); } ).get().join( ',' ) );
+		}
+		if ( $thumbs.sortable ) {
+			$thumbs.sortable( { tolerance: 'pointer', update: syncIds } );
 		}
 		$thumbs.on( 'click', '.gobotd-thumb-x', function () {
 			$( this ).parent().remove();

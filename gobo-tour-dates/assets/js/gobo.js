@@ -657,7 +657,15 @@
 	 * and closes by shrinking back into its photo, or by flicking the photo up or down.
 	 */
 	function initPhotos( ul ) {
-		var links = $$( ul, 'a' );
+		var links = $$( ul, 'a' ), head = ul.parentNode && ul.parentNode.querySelector( '.gobotd-gallery__nav' );
+		// Swipeable strip: the arrow buttons scroll it by most of a screen.
+		if ( head ) {
+			$$( head, 'button' ).forEach( function ( b ) {
+				b.addEventListener( 'click', function () {
+					ul.scrollBy( { left: +b.getAttribute( 'data-dir' ) * ul.clientWidth * 0.8, behavior: 'smooth' } );
+				} );
+			} );
+		}
 		links.forEach( function ( a, i ) {
 			a.addEventListener( 'click', function ( e ) {
 				e.preventDefault();
@@ -1193,6 +1201,74 @@
 		new window.MutationObserver( req ).observe( list, { childList: true, subtree: true, attributes: true, attributeFilter: [ 'hidden' ] } );
 		run();
 	}
+	// "% left" badges fill from left to right when they come into view, and again on hover;
+	// the number counts down as the tickets go.
+	function initFill( el ) {
+		if ( el.gobotdFill ) {
+			return;
+		}
+		el.gobotdFill = true;
+		if ( el.closest( '.gobotd--leftanim-off' ) ) {
+			return;
+		}
+		var reduce = window.matchMedia && window.matchMedia( '(prefers-reduced-motion: reduce)' ).matches;
+		if ( reduce || ! window.IntersectionObserver || ! window.requestAnimationFrame ) {
+			return;
+		}
+		var left = parseInt( el.getAttribute( 'data-gobotd-fill' ), 10 ), txt = el.querySelector( 'span' ), MS = 1400, busy = false;
+		var tpl = txt ? txt.textContent : '', at = tpl.indexOf( String( left ) );
+		var from = left < 10 ? 99 : Math.pow( 10, String( left ).length ) - 1, pad = String( from ).length;
+		function ease( t ) {
+			return t < 0.5 ? 4 * t * t * t : 1 - Math.pow( -2 * t + 2, 3 ) / 2;
+		}
+		function show( n ) {
+			if ( at > -1 ) {
+				// Figure spaces keep the badge the same width while the digits count down.
+				n = String( n );
+				while ( n.length < pad && n !== String( left ) ) {
+					n = '\u2007' + n;
+				}
+				txt.textContent = tpl.slice( 0, at ) + n + tpl.slice( at + String( left ).length );
+			}
+		}
+		function play() {
+			if ( busy ) {
+				return;
+			}
+			busy = true;
+			el.classList.remove( 'is-filling', 'is-filled', 'gobotd-fill--wait' );
+			void el.offsetWidth;
+			el.classList.add( 'is-filling' );
+			var t0 = performance.now();
+			( function step( now ) {
+				var k = Math.min( 1, ( now - t0 ) / MS );
+				show( Math.round( from + ( left - from ) * ease( k ) ) );
+				if ( k < 1 ) {
+					requestAnimationFrame( step );
+					return;
+				}
+				el.classList.add( 'is-filled' );
+				setTimeout( function () {
+					busy = false;
+				}, 500 );
+			}( t0 ) );
+		}
+		el.classList.add( 'gobotd-fill--wait' );
+		show( from );
+		var io = new window.IntersectionObserver( function ( es ) {
+			if ( es[ 0 ].isIntersecting ) {
+				io.disconnect();
+				setTimeout( play, 120 );
+			}
+		}, { threshold: 0.9 } );
+		io.observe( el );
+		el.addEventListener( 'pointerenter', function ( e ) {
+			if ( e.pointerType === 'mouse' && el.classList.contains( 'is-filled' ) ) {
+				play();
+			}
+		} );
+	}
+
 	function boot() {
 		$$( document, '[data-gobotd-photos]' ).forEach( initPhotos );
 		$$( document, '[data-gobotd-list]' ).forEach( initList );
@@ -1204,6 +1280,7 @@
 		$$( document, '[data-gobotd-going]' ).forEach( initGoing );
 		$$( document, '[data-gobotd-nudge]' ).forEach( initNudge );
 		$$( document, '[data-gobotd-share]' ).forEach( initShare );
+		$$( document, '[data-gobotd-fill]' ).forEach( initFill );
 	}
 	if ( document.readyState === 'loading' ) {
 		document.addEventListener( 'DOMContentLoaded', boot );

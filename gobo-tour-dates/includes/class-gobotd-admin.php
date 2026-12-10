@@ -95,7 +95,7 @@ class GOBOTD_Admin {
 				wp_enqueue_media();
 			}
 			wp_register_script( 'gobotd-font-picker', GOBOTD_URL . 'assets/js/font-picker.js', array(), GOBOTD_VERSION, true );
-			wp_enqueue_script( 'gobotd-admin', GOBOTD_URL . 'assets/js/admin.js', array( 'jquery', 'wp-color-picker' ), GOBOTD_VERSION, true );
+			wp_enqueue_script( 'gobotd-admin', GOBOTD_URL . 'assets/js/admin.js', array( 'jquery', 'jquery-ui-sortable', 'wp-color-picker' ), GOBOTD_VERSION, true );
 			if ( $is_settings ) {
 				wp_enqueue_style( 'gobotd', GOBOTD_URL . 'assets/css/gobo.css', array(), GOBOTD_VERSION );
 				$palettes = array();
@@ -270,7 +270,7 @@ class GOBOTD_Admin {
 	 */
 	public static function box_gallery( $post ) {
 		$ids = array_filter( array_map( 'absint', explode( ',', (string) self::v( $post->ID, 'gallery' ) ) ) );
-		echo '<p class="gobotd-hint">' . esc_html__( 'Photos from the night, shown on the show page once it has passed. The image caption is used as the photo credit.', 'gobo-tour-dates' ) . '</p>';
+		echo '<p class="gobotd-hint">' . esc_html__( 'Photos from the night, shown on the show page once it has passed. Pick as many as you like at once, drag them into order (the first is shown largest), and use each image caption as the photo credit. Choose the layout in Settings.', 'gobo-tour-dates' ) . '</p>';
 		echo '<ul class="gobotd-thumbs" data-gobotd-thumbs>';
 		foreach ( $ids as $id ) {
 			echo '<li data-id="' . (int) $id . '">' . wp_get_attachment_image( $id, 'thumbnail' ) . '<button type="button" class="gobotd-thumb-x" aria-label="' . esc_attr__( 'Remove photo', 'gobo-tour-dates' ) . '">×</button></li>';
