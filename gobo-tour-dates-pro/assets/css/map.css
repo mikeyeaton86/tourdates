@@ -119,3 +119,15 @@
 /* Parts the artist switched off in Tour map settings. */
 .gobotdp-off-stats .gobotdp-map__stats, .gobotdp-off-next .gobotdp-map__next, .gobotdp-off-play .gobotdp-map__play, .gobotdp-off-zoom .gobotdp-map__zoom { display: none !important; }
 .gobotdp-off-stats.gobotdp-off-next .gobotdp-map__meta::before { display: none; }
+
+/* Street map on row maps: the zoom button and the map credit. */
+.gobotdp-map__street { position: absolute; z-index: 2; left: 10px; bottom: 10px; display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 13px 0 10px; border-radius: 999px; font: 700 13px/1 var(--gobotd-font-btn, inherit); color: var(--gobotd-text); background: color-mix(in srgb, var(--gobotd-bg) 82%, transparent); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); border: 1px solid var(--gobotd-line); cursor: pointer; transition: transform .2s cubic-bezier(.2,1.4,.4,1), background .2s; }
+.gobotdp-map__street:hover { transform: translateY(-1px); background: var(--gobotd-bg); }
+.gobotdp-map__street:active { transform: scale(.95); }
+.gobotdp-map__street:focus-visible { outline: 2px solid var(--gobotd-accent); outline-offset: 2px; }
+.gobotdp-map__street svg { color: var(--gobotd-accent); transition: transform .4s cubic-bezier(.2,1.4,.4,1); }
+.gobotdp-map__street.is-in svg { transform: scale(.85) translateY(1px); }
+.gobotdp-map__attr { position: absolute; z-index: 2; right: 6px; bottom: 5px; max-width: 70%; padding: 2px 7px; border-radius: 6px; font: 500 10px/1.4 var(--gobotd-font-body, inherit); color: var(--gobotd-muted); background: color-mix(in srgb, var(--gobotd-bg) 72%, transparent); opacity: 0; visibility: hidden; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.gobotdp-map__attr a { color: inherit; text-decoration: none; }
+.gobotdp-map__attr a:hover { text-decoration: underline; }
+.gobotdp-map.is-narrow .gobotdp-map__attr { top: 5px; bottom: auto; }

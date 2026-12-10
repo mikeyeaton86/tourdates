@@ -340,6 +340,9 @@
 		var picked = null, hover = null, playing = false, runner = null, t0 = performance.now();
 		function draw( now ) {
 			camera();
+			if ( TILES ) {
+				tA = pins[ 0 ] ? clamp( ( zoomNow() - 8.6 ) / 2.2, 0, 1 ) : 0;
+			}
 			ctx.setTransform( dpr, 0, 0, dpr, 0, 0 );
 			ctx.clearRect( 0, 0, W, H );
 			if ( ! C.text ) {
@@ -379,6 +382,7 @@
 				ctx.stroke();
 			}
 
+			var landV = landA * ( 1 - tA );
 			// Land: one path per depth band, so the far side fades and shrinks like a real sphere.
 			if ( DX ) {
 				var B = 5, paths = [], i, b;
@@ -431,20 +435,23 @@
 					mark( paths[ b + B * lit[ i ] ], px, py, size * zk, 'solid' === terrain || 'lines' === terrain ? Math.max( zk, z ) : zk );
 				}
 				var solidK = 'solid' === terrain ? 0.55 : 1;
-				ctx.fillStyle = rgba( C.land, 0.07 * landA );
+				ctx.fillStyle = rgba( C.land, 0.07 * landV );
 				ctx.fill( paths[ B * 3 ] );
 				for ( b = 0; b < B; b++ ) {
 					var a = 0.18 + 0.82 * Math.pow( ( b + 0.5 ) / B, 0.8 );
-					ctx.fillStyle = rgba( C.land, Math.min( 1, a * ( region ? 0.7 : 0.5 ) * landA * solidK ) );
+					ctx.fillStyle = rgba( C.land, Math.min( 1, a * ( region ? 0.7 : 0.5 ) * landV * solidK ) );
 					ctx.fill( paths[ b ] );
-					ctx.fillStyle = rgba( C.lit, Math.min( 1, a * 0.55 * landA * solidK ) );
+					ctx.fillStyle = rgba( C.lit, Math.min( 1, a * 0.55 * landV * solidK ) );
 					ctx.fill( paths[ b + B ] );
-					ctx.fillStyle = rgba( C.lit, Math.min( 1, a * landA * solidK ) );
+					ctx.fillStyle = rgba( C.lit, Math.min( 1, a * landV * solidK ) );
 					ctx.fill( paths[ b + B * 2 ] );
 				}
 			}
 			if ( LOOK.grid ) {
 				graticule();
+			}
+			if ( TILES ) {
+				streets();
 			}
 
 			// The route, in the gradient colours, drawn on as it arrives.
@@ -489,7 +496,7 @@
 				var gr = ease( p.grow ), h = proj( p.v, ( p === picked || p === hover ? 30 : 22 ) / Rk * gr ), col = pinColour( p ), fade = region ? 1 : clamp( p.b.z * 8, 0, 1 );
 				p.h = h;
 				p.seen = fade > 0.4;
-				ctx.globalAlpha = fade;
+				ctx.globalAlpha = fade * ( 1 - tA );
 				ctx.fillStyle = rgba( col, 0.35 );
 				ctx.beginPath();
 				ctx.ellipse( p.b.x, p.b.y, 3.2, 3.2 * Math.max( 0.25, p.b.z ), 0, 0, Math.PI * 2 );
@@ -544,19 +551,282 @@
 			clusters.forEach( function ( g ) {
 				drawCluster( g, now );
 			} );
-			if ( OFF.labels ) {
+			if ( OFF.labels || tA > 0.5 ) {
 				starEl.hidden = true;
 			} else {
 				labels( vis.filter( function ( p ) {
 					return ! p.cl;
 				} ).concat( clusters ), now );
 			}
+			venuePin( now );
+		}
+
+
+		// Street map: a row map keeps zooming past the globe into the streets around the venue.
+		var TILES = null;
+		try {
+			TILES = mini ? JSON.parse( box.getAttribute( 'data-tiles' ) || 'null' ) : null;
+		} catch ( e ) {}
+		var tiles = {}, tileN = 0, tc = null, tA = 0, ZS = 16.4;
+		var attrEl = null, streetBtn = null;
+		if ( TILES && TILES.url ) {
+			attrEl = document.createElement( 'div' );
+			attrEl.className = 'gobotdp-map__attr';
+			attrEl.innerHTML = TILES.link ? '<a target="_blank" rel="noopener"></a>' : '<span></span>';
+			attrEl.firstChild.textContent = TILES.attr || '';
+			if ( TILES.link ) {
+				attrEl.firstChild.href = TILES.link;
+			}
+			box.appendChild( attrEl );
+			streetBtn = document.createElement( 'button' );
+			streetBtn.type = 'button';
+			streetBtn.className = 'gobotdp-map__street';
+			streetBtn.innerHTML = '<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M8 1.6a4.6 4.6 0 0 0-4.6 4.6C3.4 9.7 8 14.4 8 14.4s4.6-4.7 4.6-8.2A4.6 4.6 0 0 0 8 1.6Z" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="8" cy="6.2" r="1.7" fill="currentColor"/></svg><span></span>';
+			box.appendChild( streetBtn );
+		} else {
+			TILES = null;
+		}
+		// Web Mercator zoom level that matches the camera at the middle of the map.
+		function zoomNow() {
+			return Math.log( 2 * Math.PI * Math.max( 0.05, Math.cos( view.p ) ) * Rk / 256 ) / Math.LN2;
+		}
+		// The camera zoom (view.k) for a Web Mercator zoom level at a latitude.
+		function kForZoom( z, lat ) {
+			return 256 * Math.pow( 2, z ) / ( 2 * Math.PI * Math.max( 0.05, Math.cos( lat ) ) * R0 );
+		}
+		function tileSrc( z, x, y ) {
+			if ( window.gobotdpTileSrc ) {
+				var own = window.gobotdpTileSrc( z, x, y, TILES );
+				if ( own ) {
+					return own;
+				}
+			}
+			var dark = C.globe && ( C.globe[ 0 ] * 0.3 + C.globe[ 1 ] * 0.59 + C.globe[ 2 ] * 0.11 ) < 110;
+			var sub = TILES.sub || '';
+			return TILES.url.replace( '{z}', z ).replace( '{x}', x ).replace( '{y}', y )
+				.replace( '{s}', sub ? sub.charAt( ( x + y ) % sub.length ) : '' )
+				.replace( '{r}', dpr > 1 ? '@2x' : '' )
+				.replace( '{v}', TILES.v ? TILES.v[ dark ? 1 : 0 ] : '' );
+		}
+		// A loaded tile, or null (and start loading it).
+		function tile( z, x, y, load ) {
+			var id = z + '/' + x + '/' + y, t = tiles[ id ];
+			if ( t ) {
+				t.used = tileN;
+				return t.ok ? t.img : null;
+			}
+			if ( ! load ) {
+				return null;
+			}
+			var src = tileSrc( z, x, y );
+			t = tiles[ id ] = { ok: false, used: tileN, img: null };
+			if ( typeof src !== 'string' ) {
+				t.img = src;
+				t.ok = true;
+				return src;
+			}
+			var img = new Image();
+			img.decoding = 'async';
+			img.onload = function () {
+				t.ok = true;
+				request();
+			};
+			img.onerror = function () {
+				t.bad = true;
+			};
+			img.src = src;
+			t.img = img;
+			// Forget tiles not drawn for a while.
+			var ids = Object.keys( tiles );
+			if ( ids.length > 260 ) {
+				ids.sort( function ( a, b ) {
+					return tiles[ a ].used - tiles[ b ].used;
+				} ).slice( 0, 80 ).forEach( function ( k ) {
+					delete tiles[ k ];
+				} );
+			}
+			return null;
+		}
+		// A tile corner in lat/lng (radians) → screen.
+		function tilePt( z, px, py ) {
+			var n = Math.PI - 2 * Math.PI * py / Math.pow( 2, z );
+			var lat = Math.atan( Math.sinh( n ) ), lng = px / Math.pow( 2, z ) * 2 * Math.PI - Math.PI;
+			return proj( [ Math.cos( lat ) * Math.cos( lng ), Math.cos( lat ) * Math.sin( lng ), Math.sin( lat ) ] );
+		}
+		// Draw one source image (or part of one) onto the screen quad of tile z/x/y.
+		function quad( g, img, z, x, y, sx, sy, sw ) {
+			var a = tilePt( z, x, y ), b = tilePt( z, x + 1, y ), c = tilePt( z, x, y + 1 );
+			if ( ! a.vis || ! isFinite( a.x + b.x + c.x + a.y + b.y + c.y ) ) {
+				return;
+			}
+			var iw = img.naturalWidth || img.width || 256, s = iw / 256;
+			// A hair of overlap hides the seams between tiles.
+			var e = 0.4 / Math.max( 1, Math.hypot( b.x - a.x, b.y - a.y ) );
+			g.setTransform( dpr * ( b.x - a.x ) * ( 1 + 2 * e ), dpr * ( b.y - a.y ) * ( 1 + 2 * e ), dpr * ( c.x - a.x ) * ( 1 + 2 * e ), dpr * ( c.y - a.y ) * ( 1 + 2 * e ), dpr * ( a.x - ( b.x - a.x + c.x - a.x ) * e ), dpr * ( a.y - ( b.y - a.y + c.y - a.y ) * e ) );
+			g.drawImage( img, sx * s, sy * s, sw * s, sw * s, 0, 0, 1, 1 );
+		}
+		function streets() {
+			var zf = zoomNow();
+			tA = TILES && pins[ 0 ] ? clamp( ( zf - 8.6 ) / 2.2, 0, 1 ) : 0;
+			if ( attrEl ) {
+				attrEl.style.opacity = tA;
+				attrEl.style.visibility = tA > 0.02 ? 'visible' : 'hidden';
+				streetBtn.classList.toggle( 'is-in', tA > 0.5 );
+				var lab = tA > 0.5 ? L.globe : L.street;
+				if ( streetBtn.lastChild.textContent !== lab ) {
+					streetBtn.lastChild.textContent = lab;
+					streetBtn.setAttribute( 'aria-label', lab );
+				}
+			}
+			if ( tA <= 0 ) {
+				return;
+			}
+			tileN++;
+			var z = clamp( Math.round( zf + Math.log( dpr ) / Math.LN2 - 0.2 ), 0, TILES.max || 19 ), n = Math.pow( 2, z );
+			// The screen centre in tile units, and how many tiles reach the edges.
+			var X = ( view.l + Math.PI ) / ( 2 * Math.PI ) * n, Y = ( 1 - Math.log( Math.tan( view.p ) + 1 / Math.cos( view.p ) ) / Math.PI ) / 2 * n;
+			var tpx = 2 * Math.PI * Math.cos( view.p ) * Rk / n, rx = Math.ceil( ( Math.max( cx, W - cx ) + 40 ) / tpx ), ry = Math.ceil( ( Math.max( cy, H - cy ) + 40 ) / tpx * ( region ? 1.8 : 1 ) );
+			if ( rx * ry > 64 ) {
+				return;
+			}
+			if ( ! tc ) {
+				tc = document.createElement( 'canvas' );
+			}
+			if ( tc.width !== canvas.width || tc.height !== canvas.height ) {
+				tc.width = canvas.width;
+				tc.height = canvas.height;
+			}
+			var g = tc.getContext( '2d' );
+			g.setTransform( 1, 0, 0, 1, 0, 0 );
+			g.globalCompositeOperation = 'source-over';
+			g.globalAlpha = 1;
+			g.fillStyle = rgba( C.globe, 1 );
+			g.fillRect( 0, 0, tc.width, tc.height );
+			var x0 = Math.floor( X ), y0 = Math.floor( Y );
+			for ( var dy = -ry; dy <= ry; dy++ ) {
+				for ( var dx = -rx; dx <= rx; dx++ ) {
+					var ty = y0 + dy, tx = ( ( x0 + dx ) % n + n ) % n;
+					if ( ty < 0 || ty >= n ) {
+						continue;
+					}
+					var img = tile( z, tx, ty, true );
+					if ( img ) {
+						quad( g, img, z, x0 + dx, ty, 0, 0, 256 );
+						continue;
+					}
+					// Not loaded yet: stretch a coarser tile that is, so zooming never shows holes.
+					for ( var up = 1; up <= 5 && z - up >= 0; up++ ) {
+						var f = Math.pow( 2, up ), px = Math.floor( tx / f ), py = Math.floor( ty / f ), pi = tile( z - up, px, py, false );
+						if ( pi ) {
+							var sw = 256 / f;
+							quad( g, pi, z, x0 + dx, ty, ( tx - px * f ) * sw, ( ty - py * f ) * sw, sw );
+							break;
+						}
+					}
+				}
+			}
+			g.setTransform( 1, 0, 0, 1, 0, 0 );
+			if ( TILES.tint ) {
+				// Grey first. Dark designs then keep only the light end of the map, stretched, so roads
+				// come out as bright lines on dark blocks; light designs keep the grey. Then the map colours.
+				var dark = ( C.globe[ 0 ] * 0.3 + C.globe[ 1 ] * 0.59 + C.globe[ 2 ] * 0.11 ) < 110;
+				g.globalCompositeOperation = 'saturation';
+				g.fillStyle = '#808080';
+				g.fillRect( 0, 0, tc.width, tc.height );
+				if ( dark ) {
+					g.globalCompositeOperation = 'difference';
+					g.fillStyle = '#d4d4d4';
+					g.fillRect( 0, 0, tc.width, tc.height );
+					g.globalCompositeOperation = 'lighter';
+					g.drawImage( tc, 0, 0 );
+					g.globalCompositeOperation = 'multiply';
+					g.fillStyle = rgba( C.land, 1 );
+					g.fillRect( 0, 0, tc.width, tc.height );
+					g.globalCompositeOperation = 'lighter';
+					g.fillStyle = rgba( C.globe, 1 );
+					g.fillRect( 0, 0, tc.width, tc.height );
+				} else {
+					g.globalCompositeOperation = 'multiply';
+					g.fillStyle = rgba( C.globe, 1 );
+					g.fillRect( 0, 0, tc.width, tc.height );
+				}
+				g.globalCompositeOperation = 'color';
+				g.globalAlpha = 0.25;
+				g.fillStyle = rgba( C.lit, 1 );
+				g.fillRect( 0, 0, tc.width, tc.height );
+				g.globalAlpha = 1;
+				g.globalCompositeOperation = 'source-over';
+			}
+			ctx.save();
+			ctx.setTransform( 1, 0, 0, 1, 0, 0 );
+			ctx.globalAlpha = tA;
+			ctx.drawImage( tc, 0, 0 );
+			ctx.restore();
+		}
+		// The venue at street level: a proper map pin with its name.
+		function venuePin( now ) {
+			var p = pins[ 0 ];
+			if ( tA <= 0 || ! p ) {
+				return;
+			}
+			var b = proj( p.v, 0 );
+			if ( ! b.vis ) {
+				return;
+			}
+			var col = pinColour( p ), drop = ease( clamp( ( tA - 0.35 ) / 0.65, 0, 1 ) ), r = 9, hgt = 30 * drop;
+			ctx.save();
+			ctx.globalAlpha = tA;
+			// Shadow on the ground, then the ring that pulses out from it.
+			ctx.fillStyle = 'rgba(0,0,0,.28)';
+			ctx.beginPath();
+			ctx.ellipse( b.x, b.y, 6, 2.4, 0, 0, Math.PI * 2 );
+			ctx.fill();
+			var ph = ( ( now - t0 ) % 1800 ) / 1800;
+			ctx.strokeStyle = rgba( col, 0.55 * ( 1 - ph ) );
+			ctx.lineWidth = 1.5;
+			ctx.beginPath();
+			ctx.ellipse( b.x, b.y, 6 + ph * 26, ( 6 + ph * 26 ) * 0.42, 0, 0, Math.PI * 2 );
+			ctx.stroke();
+			// The pin: a teardrop standing on the spot.
+			var hx = b.x, hy = b.y - hgt - r * 0.4;
+			ctx.shadowColor = 'rgba(0,0,0,.35)';
+			ctx.shadowBlur = 10;
+			ctx.shadowOffsetY = 3;
+			ctx.fillStyle = rgba( col );
+			ctx.beginPath();
+			ctx.moveTo( b.x, b.y - 1 );
+			ctx.bezierCurveTo( b.x - r * 0.3, hy + r * 1.6, hx - r, hy + r * 0.9, hx - r, hy );
+			ctx.arc( hx, hy, r, Math.PI, 0 );
+			ctx.bezierCurveTo( hx + r, hy + r * 0.9, b.x + r * 0.3, hy + r * 1.6, b.x, b.y - 1 );
+			ctx.fill();
+			ctx.shadowColor = 'transparent';
+			ctx.fillStyle = rgba( C.bg );
+			ctx.beginPath();
+			ctx.arc( hx, hy, r * 0.38, 0, Math.PI * 2 );
+			ctx.fill();
+			// Venue name beside the pin.
+			if ( drop > 0.6 && p.venue ) {
+				ctx.globalAlpha = tA * ( drop - 0.6 ) / 0.4;
+				ctx.font = '700 14px ' + font;
+				ctx.textBaseline = 'middle';
+				ctx.lineJoin = 'round';
+				var tx = hx + r + 8, w = ctx.measureText( p.venue ).width;
+				if ( tx + w > W - 10 ) {
+					tx = hx - r - 8 - w;
+				}
+				ctx.lineWidth = 4;
+				ctx.strokeStyle = rgba( C.globe, 0.9 );
+				ctx.strokeText( p.venue, tx, hy );
+				ctx.fillStyle = rgba( C.label );
+				ctx.fillText( p.venue, tx, hy );
+			}
+			ctx.restore();
 		}
 
 		// Lines of latitude and longitude, very faint.
 		function graticule() {
 			ctx.save();
-			ctx.strokeStyle = rgba( C.land, 0.16 * landA );
+			ctx.strokeStyle = rgba( C.land, 0.16 * landA * ( 1 - tA ) );
 			ctx.lineWidth = 0.8;
 			ctx.beginPath();
 			var lat, lng, q, on, v, gs = region ? 10 : 15;
@@ -817,6 +1087,15 @@
 				raf = requestAnimationFrame( frame );
 			}
 		}
+		// Change the terrain style or the grid without starting again (the Tour map settings preview uses this).
+		box.gobotdpLook = function ( o ) {
+			Object.keys( o || {} ).forEach( function ( k ) {
+				LOOK[ k ] = o[ k ];
+			} );
+			terrain = LOOK.style || 'dots';
+			box.setAttribute( 'data-look', JSON.stringify( LOOK ) );
+			request();
+		};
 		function frame( now ) {
 			raf = null;
 			var busy = false;
@@ -824,7 +1103,7 @@
 				var k = ease( clamp( ( now - tween.t ) / tween.ms, 0, 1 ) );
 				view.l = tween.a.l + tween.dl * k;
 				view.p = tween.a.p + ( tween.b.p - tween.a.p ) * k;
-				view.k = tween.a.k + ( tween.b.k - tween.a.k ) * k - ( tween.hop || 0 ) * Math.sin( Math.PI * k );
+				view.k = ( tween.geo ? tween.a.k * Math.pow( tween.b.k / tween.a.k, k ) : tween.a.k + ( tween.b.k - tween.a.k ) * k ) - ( tween.hop || 0 ) * Math.sin( Math.PI * k );
 				base.l = view.l;
 				base.p = view.p;
 				if ( k >= 1 ) {
@@ -894,7 +1173,7 @@
 				request();
 				return;
 			}
-			tween = { a: a, b: b, dl: dl, ms: ms, t: performance.now(), hop: hop || 0 };
+			tween = { a: a, b: b, dl: dl, ms: ms, t: performance.now(), hop: hop || 0, geo: Math.max( b.k / a.k, a.k / b.k ) > 8 };
 			request();
 		}
 		// Point the globe at the middle of the visible dates, zoomed so they all fit.
@@ -906,6 +1185,9 @@
 					mk = 2.6 * 0.95 / Math.sin( clamp( region.f, 0.2, 80 ) * D2R );
 					kMin = mk * 0.3;
 					kMax = mk * 4;
+				}
+				if ( TILES ) {
+					kMax = kForZoom( Math.min( TILES.max || 19, 18.5 ), pins[ 0 ].lat * D2R );
 				}
 				var fromPin = pins[ 1 ];
 				if ( fromPin && ! fromDone && ! reduce ) {
@@ -1426,7 +1708,7 @@
 					return { id: q.id, lat: q.lat, lng: q.lng, city: q.city, venue: q.venue, date: q.date, iso: q.iso, status: q.status, fest: q.fest, country: q.country, cc: q.cc, url: q.url };
 				} ) ) );
 				m.setAttribute( 'data-labels', box.getAttribute( 'data-labels' ) );
-				[ 'data-look', 'style' ].forEach( function ( a ) {
+				[ 'data-look', 'data-tiles', 'style' ].forEach( function ( a ) {
 					if ( box.hasAttribute( a ) ) {
 						m.setAttribute( a, box.getAttribute( a ) );
 					}
@@ -1616,9 +1898,25 @@
 			e.preventDefault();
 			tween = null;
 			lastTouch = performance.now();
-			view.k = clamp( view.k * Math.exp( -e.deltaY * ( e.ctrlKey ? 0.01 : 0.002 ) ), kMin, kMax );
+			zoomAt( clamp( view.k * Math.exp( -e.deltaY * ( e.ctrlKey ? 0.01 : 0.002 ) ), kMin, kMax ) );
 			request();
 		}, { passive: false } );
+		// Zoom; on a row map with streets, around the venue so it stays in view all the way down.
+		function zoomAt( k ) {
+			var p = TILES && pins[ 0 ], k0 = view.k;
+			view.k = k;
+			if ( ! p ) {
+				return;
+			}
+			var b = proj( p.v, 0 );
+			if ( ! b.vis || b.x < 0 || b.y < 0 || b.x > W || b.y > H ) {
+				return;
+			}
+			var f = k0 / k, la = p.lat * D2R, lo = p.lng * D2R, dl = view.l - lo;
+			dl = ( ( dl + Math.PI ) % ( 2 * Math.PI ) + 2 * Math.PI ) % ( 2 * Math.PI ) - Math.PI;
+			view.p = base.p = clamp( la + ( view.p - la ) * f, -1.2, 1.35 );
+			view.l = base.l = lo + dl * f;
+		}
 		document.addEventListener( 'pointerdown', function ( e ) {
 			active = box.contains( e.target );
 			box.classList.toggle( 'is-active', active );
@@ -1665,7 +1963,8 @@
 					stage.classList.add( 'is-dragging' );
 				}
 				if ( moved ) {
-					view.l = base.l = start.l - dx / Rk;
+					var cosK = 1 - tA + tA * Math.max( 0.1, Math.cos( view.p ) );
+					view.l = base.l = start.l - dx / ( Rk * cosK );
 					view.p = base.p = clamp( start.p + dy / Rk, -1.2, 1.35 );
 					var dt = Math.max( 1, now - lastMove.t );
 					vel = { l: ( view.l - lastMove.l ) / dt * 16, p: ( view.p - lastMove.p ) / dt * 16 };
@@ -1676,7 +1975,7 @@
 				moved = true;
 				var a0 = start.ptrs[ ids[ 0 ] ], b0 = start.ptrs[ ids[ 1 ] ], a1 = ptrs[ ids[ 0 ] ], b1 = ptrs[ ids[ 1 ] ];
 				var f = Math.hypot( a1[ 0 ] - b1[ 0 ], a1[ 1 ] - b1[ 1 ] ) / Math.max( 1, Math.hypot( a0[ 0 ] - b0[ 0 ], a0[ 1 ] - b0[ 1 ] ) );
-				view.k = clamp( start.k * f, kMin, kMax );
+				zoomAt( clamp( start.k * f, kMin, kMax ) );
 				vel = { l: 0, p: 0 };
 				request();
 			}
@@ -1737,6 +2036,21 @@
 			}
 		}, 800 );
 
+		if ( streetBtn ) {
+			streetBtn.addEventListener( 'click', function ( e ) {
+				e.stopPropagation();
+				var p = pins[ 0 ];
+				if ( ! p ) {
+					return;
+				}
+				if ( tA > 0.5 ) {
+					fit( 1600 );
+					return;
+				}
+				var ks = kForZoom( Math.min( TILES.max || 19, ZS ), p.lat * D2R );
+				flyTo( p.lat * D2R + H * 0.1 / ( R0 * ks ), p.lng * D2R, ks, 2600 );
+			} );
+		}
 		if ( mini ) {
 			box.gobotdpGoTo = function ( np, fp, url, area ) {
 				var same = box.getAttribute( 'data-area' ) === area;
