@@ -1,0 +1,823 @@
+<?php
+/**
+ * The tour map: a tilted 3D globe of land dots above the tour list, with a pin standing up
+ * for every show, the tour's route arcing between them, and "Play the tour". It follows the list: pick a tour or a filter
+ * and the map shows just those dates.
+ *
+ * The globe's land dots ship with the plugin (Natural Earth, public domain), so no map service is
+ * contacted when fans view it. Show locations are looked up once, when a show is saved,
+ * using OpenStreetMap's Nominatim service.
+ *
+ * @package GoboTourDatesPro
+ */
+
+defined( 'ABSPATH' ) || exit;
+
+/**
+ * Tour map.
+ */
+class GOBOTDP_Map {
+
+	const OPTION = 'gobotdp_settings';
+
+	/**
+	 * Hooks.
+	 */
+	public static function init() {
+		add_action( 'add_meta_boxes', array( __CLASS__, 'meta_box' ) );
+		add_action( 'save_post_' . GOBOTD_Post_Types::SHOW, array( __CLASS__, 'save' ), 20, 2 );
+		add_filter( 'shortcode_atts_gobo_tour_dates', array( __CLASS__, 'shortcode_atts' ), 10, 3 );
+		add_filter( 'gobotd_tour_list_output', array( __CLASS__, 'output' ), 20, 2 );
+		add_filter( 'register_block_type_args', array( __CLASS__, 'block_args' ), 10, 2 );
+		add_action( 'wp_enqueue_scripts', array( __CLASS__, 'register_assets' ) );
+		add_action( 'admin_notices', array( __CLASS__, 'notice' ) );
+		add_action( 'admin_post_gobotdp_locate', array( __CLASS__, 'locate_all' ) );
+		add_action( 'admin_menu', array( __CLASS__, 'menu' ), 25 );
+		add_action( 'admin_post_gobotdp_map_save', array( __CLASS__, 'save_settings' ) );
+		add_action( 'enqueue_block_editor_assets', array( __CLASS__, 'editor_data' ), 20 );
+	}
+
+	/**
+	 * Pro settings.
+	 *
+	 * @return array
+	 */
+	public static function settings() {
+		$s = get_option( self::OPTION, array() );
+		return wp_parse_args(
+			is_array( $s ) ? $s : array(),
+			array(
+				'map'      => 1,
+				'map_area' => 'world',
+				'map_rows' => 1,
+				'map_unit' => 'km',
+				'map_look' => array(),
+			)
+		);
+	}
+
+	/**
+	 * Terrain styles for the land.
+	 *
+	 * @return array
+	 */
+	public static function terrains() {
+		return array(
+			'dots'  => __( 'Dots', 'gobo-tour-dates-pro' ),
+			'round' => __( 'Round dots', 'gobo-tour-dates-pro' ),
+			'lines' => __( 'Scan lines', 'gobo-tour-dates-pro' ),
+			'cross' => __( 'Crosses', 'gobo-tour-dates-pro' ),
+			'solid' => __( 'Solid land', 'gobo-tour-dates-pro' ),
+		);
+	}
+
+	/**
+	 * The map's own colours: key => label. Empty means "use my design colours".
+	 *
+	 * @return array
+	 */
+	public static function colour_fields() {
+		return array(
+			'land'  => __( 'Land', 'gobo-tour-dates-pro' ),
+			'lit'   => __( 'Land near your dates', 'gobo-tour-dates-pro' ),
+			'globe' => __( 'Globe', 'gobo-tour-dates-pro' ),
+			'glow'  => __( 'Glow', 'gobo-tour-dates-pro' ),
+			'label' => __( 'City names', 'gobo-tour-dates-pro' ),
+			'r1'    => __( 'Route start', 'gobo-tour-dates-pro' ),
+			'r2'    => __( 'Route 2', 'gobo-tour-dates-pro' ),
+			'r3'    => __( 'Route 3', 'gobo-tour-dates-pro' ),
+			'r4'    => __( 'Route end', 'gobo-tour-dates-pro' ),
+		);
+	}
+
+	/**
+	 * Parts of the map the artist can switch off: key => label.
+	 *
+	 * @return array
+	 */
+	public static function parts() {
+		return array(
+			'stats'  => __( 'Big numbers', 'gobo-tour-dates-pro' ),
+			'shows'  => __( 'Number of dates', 'gobo-tour-dates-pro' ),
+			'places' => __( 'Number of countries or cities', 'gobo-tour-dates-pro' ),
+			'km'     => __( 'Distance travelled', 'gobo-tour-dates-pro' ),
+			'next'   => __( 'Next show', 'gobo-tour-dates-pro' ),
+			'play'   => __( 'Play the tour button', 'gobo-tour-dates-pro' ),
+			'zoom'   => __( 'Zoom buttons', 'gobo-tour-dates-pro' ),
+			'labels' => __( 'City names', 'gobo-tour-dates-pro' ),
+			'route'  => __( 'Route lines', 'gobo-tour-dates-pro' ),
+			'glow'   => __( 'Glow', 'gobo-tour-dates-pro' ),
+		);
+	}
+
+	/**
+	 * The look settings, cleaned, with defaults.
+	 *
+	 * @param array $in Raw.
+	 * @return array
+	 */
+	public static function look( $in = null ) {
+		$in  = is_array( $in ) ? $in : self::settings()['map_look'];
+		$in  = is_array( $in ) ? $in : array();
+		$out = array(
+			'style' => isset( $in['style'] ) && isset( self::terrains()[ $in['style'] ] ) ? $in['style'] : 'dots',
+			'grid'  => empty( $in['grid'] ) ? 0 : 1,
+			'land'  => isset( $in['land'] ) ? max( 10, min( 150, (int) $in['land'] ) ) : 100,
+			'glow'  => isset( $in['glow'] ) ? max( 0, min( 200, (int) $in['glow'] ) ) : 100,
+			'dot'   => isset( $in['dot'] ) ? max( 40, min( 180, (int) $in['dot'] ) ) : 100,
+			'off'   => array_values( array_intersect( isset( $in['off'] ) ? (array) $in['off'] : array(), array_keys( self::parts() ) ) ),
+			'c'     => array(),
+		);
+		foreach ( array_keys( self::colour_fields() ) as $k ) {
+			$v = isset( $in['c'][ $k ] ) ? self::clean_colour( $in['c'][ $k ] ) : '';
+			if ( $v ) {
+				$out['c'][ $k ] = $v;
+			}
+		}
+		return $out;
+	}
+
+	/**
+	 * A colour as #hex or rgba(), or ''.
+	 *
+	 * @param string $v Value.
+	 * @return string
+	 */
+	public static function clean_colour( $v ) {
+		$v = strtolower( preg_replace( '/\s+/', '', (string) $v ) );
+		if ( preg_match( '/^#([0-9a-f]{3}|[0-9a-f]{6}|[0-9a-f]{8})$/', $v ) ) {
+			return $v;
+		}
+		if ( preg_match( '/^rgba?\((\d{1,3}),(\d{1,3}),(\d{1,3})(,(0|1|0?\.\d+))?\)$/', $v, $m ) && max( (int) $m[1], (int) $m[2], (int) $m[3] ) <= 255 ) {
+			return $v;
+		}
+		return '';
+	}
+
+	/**
+	 * The data-look attribute and inline colour variables for a map.
+	 *
+	 * @param array $look Look.
+	 * @return string Attributes.
+	 */
+	public static function look_attrs( $look ) {
+		$css = '';
+		foreach ( $look['c'] as $k => $v ) {
+			$css .= '--gobotdp-' . $k . ':' . $v . ';';
+		}
+		unset( $look['c'] );
+		return ' data-look="' . esc_attr( wp_json_encode( $look ) ) . '"' . ( $css ? ' style="' . esc_attr( $css ) . '"' : '' );
+	}
+
+	/**
+	 * Every map area: the world, each continent and each country.
+	 *
+	 * @return array { continents: [ [ id, name ] ], countries: [ [ code, name, continent ] ] }
+	 */
+	public static function areas() {
+		static $list = null;
+		if ( null === $list ) {
+			$file = GOBOTDP_DIR . 'assets/data/regions/index.json';
+			$list = file_exists( $file ) ? json_decode( (string) file_get_contents( $file ), true ) : array(); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- local plugin file.
+			$list = wp_parse_args(
+				is_array( $list ) ? $list : array(),
+				array(
+					'continents' => array(),
+					'countries'  => array(),
+				)
+			);
+		}
+		return $list;
+	}
+
+	/**
+	 * A valid map area, or "world".
+	 *
+	 * @param string $area Area id: world, a continent (europe) or a country code (GB).
+	 * @return string
+	 */
+	public static function clean_area( $area ) {
+		$area = trim( (string) $area );
+		if ( '' === $area || 'world' === strtolower( $area ) ) {
+			return 'world';
+		}
+		foreach ( self::areas()['continents'] as $c ) {
+			if ( strtolower( $area ) === $c[0] || sanitize_title( $area ) === sanitize_title( $c[1] ) ) {
+				return $c[0];
+			}
+		}
+		$up = strtoupper( $area );
+		if ( 'UK' === $up ) {
+			$up = 'GB';
+		}
+		foreach ( self::areas()['countries'] as $c ) {
+			if ( $up === $c[0] || strtolower( $area ) === strtolower( $c[1] ) ) {
+				return $c[0];
+			}
+		}
+		return 'world';
+	}
+
+	/**
+	 * A show's country as a two-letter code with its continent, so a map of one country
+	 * (or continent) shows only its own dates: US and Canadian shows never mix.
+	 *
+	 * @param string $country Country as typed on the show (code or name).
+	 * @return array [ code, continent ] or empty strings.
+	 */
+	public static function country_code( $country ) {
+		$code = self::clean_area( $country );
+		if ( 'world' === $code || strlen( $code ) !== 2 ) {
+			return array( '', '' );
+		}
+		foreach ( self::areas()['countries'] as $c ) {
+			if ( $c[0] === $code ) {
+				return array( $code, $c[2] );
+			}
+		}
+		return array( $code, '' );
+	}
+
+	/**
+	 * Which country continent codes belong to each continent map (Russia sits in both Europe and Asia).
+	 *
+	 * @return array
+	 */
+	public static function continent_codes() {
+		return array(
+			'africa'        => array( 'AF' ),
+			'asia'          => array( 'AS', 'RU' ),
+			'europe'        => array( 'EU' ),
+			'north-america' => array( 'NA' ),
+			'south-america' => array( 'SA' ),
+			'oceania'       => array( 'OC' ),
+		);
+	}
+
+	/**
+	 * The display name of an area ("Canada", "Europe"), or empty for the world.
+	 *
+	 * @param string $area Area id.
+	 * @return string
+	 */
+	public static function area_name( $area ) {
+		$area = self::clean_area( $area );
+		foreach ( array_merge( self::areas()['continents'], self::areas()['countries'] ) as $c ) {
+			if ( $c[0] === $area ) {
+				return 'GB' === $area ? __( 'the UK', 'gobo-tour-dates-pro' ) : ( 'US' === $area ? __( 'the USA', 'gobo-tour-dates-pro' ) : $c[1] );
+			}
+		}
+		return '';
+	}
+
+	/**
+	 * The dot map file for an area.
+	 *
+	 * @param string $area Area id.
+	 * @return string
+	 */
+	public static function area_url( $area ) {
+		$area = self::clean_area( $area );
+		$file = 'world' === $area ? 'world-dots.json' : 'regions/' . $area . '.json';
+		return GOBOTDP_URL . 'assets/data/' . $file . '?v=' . GOBOTDP_VERSION;
+	}
+
+	/**
+	 * Shortcode: map="no" hides the map on one list.
+	 *
+	 * @param array $out   Parsed.
+	 * @param array $pairs Defaults.
+	 * @param array $atts  Raw.
+	 * @return array
+	 */
+	public static function shortcode_atts( $out, $pairs, $atts ) {
+		$out['map']      = isset( $atts['map'] ) ? sanitize_key( $atts['map'] ) : '';
+		$out['map_area'] = isset( $atts['map_area'] ) ? sanitize_text_field( $atts['map_area'] ) : '';
+		return $out;
+	}
+
+	/**
+	 * Block setting: show the map.
+	 *
+	 * @param array  $args Args.
+	 * @param string $name Block.
+	 * @return array
+	 */
+	public static function block_args( $args, $name ) {
+		if ( 'gobo/tour-dates' === $name ) {
+			$args['attributes']            = isset( $args['attributes'] ) ? $args['attributes'] : array();
+			$args['attributes']['showMap'] = array(
+				'type'    => 'boolean',
+				'default' => true,
+			);
+			$args['attributes']['mapArea'] = array(
+				'type'    => 'string',
+				'default' => '',
+			);
+		}
+		return $args;
+	}
+
+	/**
+	 * Map location box on the show screen.
+	 */
+	public static function meta_box() {
+		add_meta_box( 'gobotdp-map', __( 'Map location', 'gobo-tour-dates-pro' ), array( __CLASS__, 'meta_box_html' ), GOBOTD_Post_Types::SHOW, 'side' );
+	}
+
+	/**
+	 * Map location fields.
+	 *
+	 * @param WP_Post $post Show.
+	 */
+	public static function meta_box_html( $post ) {
+		wp_nonce_field( 'gobotdp_map', 'gobotdp_map_nonce' );
+		$lat = get_post_meta( $post->ID, '_gobotdp_lat', true );
+		$lng = get_post_meta( $post->ID, '_gobotdp_lng', true );
+		?>
+		<p><label><?php esc_html_e( 'Latitude', 'gobo-tour-dates-pro' ); ?><br><input type="text" class="widefat" name="gobotdp_lat" value="<?php echo esc_attr( $lat ); ?>" inputmode="decimal"></label></p>
+		<p><label><?php esc_html_e( 'Longitude', 'gobo-tour-dates-pro' ); ?><br><input type="text" class="widefat" name="gobotdp_lng" value="<?php echo esc_attr( $lng ); ?>" inputmode="decimal"></label></p>
+		<p class="description"><?php esc_html_e( 'Leave both empty and Gobo finds the venue from its name, city and country when you save.', 'gobo-tour-dates-pro' ); ?></p>
+		<?php
+	}
+
+	/**
+	 * Save the location, looking it up when empty.
+	 *
+	 * @param int     $post_id Show.
+	 * @param WP_Post $post    Post.
+	 */
+	public static function save( $post_id, $post ) {
+		if ( wp_is_post_revision( $post_id ) || wp_is_post_autosave( $post_id ) ) {
+			return;
+		}
+		if ( isset( $_POST['gobotdp_map_nonce'] ) && wp_verify_nonce( sanitize_key( wp_unslash( $_POST['gobotdp_map_nonce'] ) ), 'gobotdp_map' ) && current_user_can( 'edit_post', $post_id ) ) {
+			$lat = isset( $_POST['gobotdp_lat'] ) ? sanitize_text_field( wp_unslash( $_POST['gobotdp_lat'] ) ) : '';
+			$lng = isset( $_POST['gobotdp_lng'] ) ? sanitize_text_field( wp_unslash( $_POST['gobotdp_lng'] ) ) : '';
+			if ( is_numeric( $lat ) && is_numeric( $lng ) ) {
+				update_post_meta( $post_id, '_gobotdp_lat', (string) round( (float) $lat, 5 ) );
+				update_post_meta( $post_id, '_gobotdp_lng', (string) round( (float) $lng, 5 ) );
+				return;
+			}
+			delete_post_meta( $post_id, '_gobotdp_lat' );
+			delete_post_meta( $post_id, '_gobotdp_lng' );
+		}
+		if ( 'publish' === $post->post_status && '' === get_post_meta( $post_id, '_gobotdp_lat', true ) ) {
+			self::locate( $post_id );
+		}
+	}
+
+	/**
+	 * Find a show's coordinates from its venue, city and country.
+	 *
+	 * @param int $post_id Show.
+	 * @return bool Found.
+	 */
+	public static function locate( $post_id ) {
+		$s = GOBOTD_Show::get( $post_id );
+		if ( ! $s['city'] ) {
+			return false;
+		}
+		$tries = array(
+			implode( ', ', array_filter( array( $s['title'], $s['city'], $s['country'] ) ) ),
+			implode( ', ', array_filter( array( $s['city'], $s['country'] ) ) ),
+		);
+		foreach ( $tries as $q ) {
+			$hit = self::geocode( $q );
+			if ( $hit ) {
+				update_post_meta( $post_id, '_gobotdp_lat', (string) $hit[0] );
+				update_post_meta( $post_id, '_gobotdp_lng', (string) $hit[1] );
+				return true;
+			}
+		}
+		return false;
+	}
+
+	/**
+	 * Look up a place with OpenStreetMap Nominatim (cached).
+	 *
+	 * @param string $q Place.
+	 * @return array|null [ lat, lng ].
+	 */
+	public static function geocode( $q ) {
+		$key  = 'gobotdp_geo_' . md5( strtolower( $q ) );
+		$have = get_transient( $key );
+		if ( is_array( $have ) ) {
+			return $have ? $have : null;
+		}
+		$res = wp_remote_get(
+			add_query_arg(
+				array(
+					'format' => 'json',
+					'limit'  => 1,
+					'q'      => rawurlencode( $q ),
+				),
+				'https://nominatim.openstreetmap.org/search'
+			),
+			array(
+				'timeout'    => 10,
+				'user-agent' => 'GoboTourDatesPro/' . GOBOTDP_VERSION . ' (WordPress plugin)',
+			)
+		);
+		if ( is_wp_error( $res ) || 200 !== wp_remote_retrieve_response_code( $res ) ) {
+			return null;
+		}
+		$rows = json_decode( wp_remote_retrieve_body( $res ), true );
+		$out  = array();
+		if ( is_array( $rows ) && ! empty( $rows[0]['lat'] ) ) {
+			$out = array( round( (float) $rows[0]['lat'], 5 ), round( (float) $rows[0]['lon'], 5 ) );
+		}
+		set_transient( $key, $out, $out ? MONTH_IN_SECONDS : DAY_IN_SECONDS );
+		return $out ? $out : null;
+	}
+
+	/**
+	 * Shows not on the map yet.
+	 *
+	 * @return int[]
+	 */
+	private static function missing() {
+		return get_posts(
+			array(
+				'post_type'      => GOBOTD_Post_Types::SHOW,
+				'post_status'    => 'publish',
+				'posts_per_page' => 100,
+				'fields'         => 'ids',
+				// phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_query -- admin only, small list.
+				'meta_query'     => array(
+					array(
+						'key'     => '_gobotdp_lat',
+						'compare' => 'NOT EXISTS',
+					),
+				),
+			)
+		);
+	}
+
+	/**
+	 * Notice on the shows list when some shows have no map location.
+	 */
+	public static function notice() {
+		$screen = function_exists( 'get_current_screen' ) ? get_current_screen() : null;
+		if ( ! $screen || 'edit' !== $screen->base || GOBOTD_Post_Types::SHOW !== $screen->post_type || ! current_user_can( 'edit_posts' ) ) {
+			return;
+		}
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- display only.
+		if ( isset( $_GET['gobotdp_located'] ) ) {
+			// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- display only.
+			$n = absint( $_GET['gobotdp_located'] );
+			/* translators: %d: number of shows */
+			echo '<div class="notice notice-success is-dismissible"><p>' . esc_html( sprintf( _n( '%d show added to the map.', '%d shows added to the map.', $n, 'gobo-tour-dates-pro' ), $n ) ) . '</p></div>';
+		}
+		$miss = self::missing();
+		if ( ! $miss ) {
+			return;
+		}
+		$url = wp_nonce_url( admin_url( 'admin-post.php?action=gobotdp_locate' ), 'gobotdp_locate' );
+		/* translators: %d: number of shows */
+		echo '<div class="notice notice-info"><p>' . esc_html( sprintf( _n( '%d show isn\'t on the tour map yet.', '%d shows aren\'t on the tour map yet.', count( $miss ), 'gobo-tour-dates-pro' ), count( $miss ) ) ) . ' <a class="button" href="' . esc_url( $url ) . '">' . esc_html__( 'Find them on the map', 'gobo-tour-dates-pro' ) . '</a></p></div>';
+	}
+
+	/**
+	 * Look up every show without a location (one per second, as Nominatim asks).
+	 */
+	public static function locate_all() {
+		if ( ! current_user_can( 'edit_posts' ) ) {
+			wp_die( esc_html__( 'Sorry, you are not allowed to do that.', 'gobo-tour-dates-pro' ) );
+		}
+		check_admin_referer( 'gobotdp_locate' );
+		$found = 0;
+		$start = time();
+		foreach ( array_slice( self::missing(), 0, 40 ) as $i => $id ) {
+			if ( time() - $start > 50 ) {
+				break;
+			}
+			if ( $i ) {
+				sleep( 1 );
+			}
+			$found += self::locate( $id ) ? 1 : 0;
+		}
+		wp_safe_redirect( admin_url( 'edit.php?post_type=' . GOBOTD_Post_Types::SHOW . '&gobotdp_located=' . $found ) );
+		exit;
+	}
+
+	/**
+	 * Scripts and styles.
+	 */
+	public static function register_assets() {
+		wp_register_style( 'gobotdp-map', GOBOTDP_URL . 'assets/css/map.css', array(), GOBOTDP_VERSION );
+		wp_register_script( 'gobotdp-map', GOBOTDP_URL . 'assets/js/map.js', array(), GOBOTDP_VERSION, true );
+	}
+
+	/**
+	 * Put the map above the list.
+	 *
+	 * @param string $html List HTML.
+	 * @param array  $atts Shortcode or block attributes.
+	 * @return string
+	 */
+	public static function output( $html, $atts ) {
+		$on = (bool) self::settings()['map'];
+		if ( isset( $atts['map'] ) && '' !== $atts['map'] ) {
+			$on = 'no' !== $atts['map'];
+		}
+		if ( isset( $atts['showMap'] ) ) {
+			$on = (bool) $atts['showMap'];
+		}
+		if ( ! $on || ( isset( $atts['when'] ) && 'past' === $atts['when'] ) ) {
+			return $html;
+		}
+		$pos = strpos( $html, '<div class="gobotd gobotd-list' );
+		if ( false === $pos ) {
+			return $html;
+		}
+		// The list's own style classes, so the map uses the same colours (and A/B styles).
+		preg_match( '/<div class="gobotd gobotd-list ([^"]*)"/', $html, $m );
+		$area = self::settings()['map_area'];
+		if ( ! empty( $atts['map_area'] ) ) {
+			$area = $atts['map_area'];
+		} elseif ( ! empty( $atts['mapArea'] ) ) {
+			$area = $atts['mapArea'];
+		}
+		$map = self::markup( isset( $atts['tour'] ) ? sanitize_title( $atts['tour'] ) : '', $area, isset( $m[1] ) ? $m[1] : '' );
+		return '' === $map ? $html : substr( $html, 0, $pos ) . $map . substr( $html, $pos );
+	}
+
+	/**
+	 * The map itself.
+	 *
+	 * @param string $tour    Tour slug, or empty for every show.
+	 * @param string $area    Map area.
+	 * @param string $classes Style classes.
+	 * @return string
+	 */
+	public static function markup( $tour, $area, $classes ) {
+		$shows = GOBOTD_Show::query(
+			array(
+				'when'  => 'upcoming',
+				'tour'  => $tour,
+				'limit' => 0,
+			)
+		);
+		$pins  = array();
+		foreach ( $shows as $s ) {
+			$lat = get_post_meta( $s['id'], '_gobotdp_lat', true );
+			$lng = get_post_meta( $s['id'], '_gobotdp_lng', true );
+			if ( '' === $lat || '' === $lng ) {
+				continue;
+			}
+			$fest   = 'festival' === $s['type'];
+			$pins[] = array(
+				'id'      => (int) $s['id'],
+				'lat'     => (float) $lat,
+				'lng'     => (float) $lng,
+				'city'    => $s['city'],
+				'country' => $s['country'],
+				'cc'      => self::country_code( $s['country'] ),
+				'venue'   => $s['title'],
+				'date'    => date_i18n( 'j M', GOBOTD_Show::ts( $fest && $s['play_date'] ? $s['play_date'] : $s['date'] ) ),
+				'iso'     => $s['date'],
+				'status'  => $s['status'],
+				'fest'    => $fest,
+				'tour'    => $fest ? '__fest' : ( $s['tour'] ? $s['tour']['slug'] : '' ),
+				'url'     => $s['url'],
+			);
+		}
+		if ( ! $pins ) {
+			return '';
+		}
+		wp_enqueue_style( 'gobotdp-map' );
+		wp_enqueue_script( 'gobotdp-map' );
+		$labels = array(
+			'play'      => __( 'Play the tour', 'gobo-tour-dates-pro' ),
+			'stop'      => __( 'Stop', 'gobo-tour-dates-pro' ),
+			'zoomIn'    => __( 'Zoom in', 'gobo-tour-dates-pro' ),
+			'zoomOut'   => __( 'Zoom out', 'gobo-tour-dates-pro' ),
+			'fit'       => __( 'Show all dates', 'gobo-tour-dates-pro' ),
+			'hint'      => __( 'Click the globe, then scroll or pinch to zoom', 'gobo-tour-dates-pro' ),
+			'see'       => __( 'See show', 'gobo-tour-dates-pro' ),
+			/* translators: %d: number of dates */
+			'nDates'    => __( '%d dates', 'gobo-tour-dates-pro' ),
+			'map'       => __( 'Tour map', 'gobo-tour-dates-pro' ),
+			'show'      => __( 'Show', 'gobo-tour-dates-pro' ),
+			'shows'     => __( 'Shows', 'gobo-tour-dates-pro' ),
+			'country'   => __( 'Country', 'gobo-tour-dates-pro' ),
+			'countries' => __( 'Countries', 'gobo-tour-dates-pro' ),
+			'next'      => __( 'Next show', 'gobo-tour-dates-pro' ),
+			'showMap'   => __( 'Map', 'gobo-tour-dates-pro' ),
+			'prevShow'  => __( 'Previous show', 'gobo-tour-dates-pro' ),
+			'nextShow'  => __( 'Next show', 'gobo-tour-dates-pro' ),
+			/* translators: %s: country or continent */
+			'datesIn'   => __( 'Dates in %s', 'gobo-tour-dates-pro' ),
+			/* translators: %s: country or continent */
+			'dateIn'    => __( 'Date in %s', 'gobo-tour-dates-pro' ),
+			'city'      => __( 'City', 'gobo-tour-dates-pro' ),
+			'cities'    => __( 'Cities', 'gobo-tour-dates-pro' ),
+			'km'        => __( 'km travelled', 'gobo-tour-dates-pro' ),
+			'mi'        => __( 'miles travelled', 'gobo-tour-dates-pro' ),
+		);
+		return '<div class="gobotd gobotdp-map ' . esc_attr( $classes ) . '" data-gobotdp-map' . ( self::settings()['map_rows'] ? ' data-rowmap' : '' ) . ' data-regions="' . esc_url( GOBOTDP_URL . 'assets/data/regions/' ) . '%s.json?v=' . esc_attr( GOBOTDP_VERSION ) . '" data-area="' . esc_attr( self::clean_area( $area ) ) . '" data-area-name="' . esc_attr( self::area_name( $area ) ) . '" data-unit="' . esc_attr( self::settings()['map_unit'] ) . '" data-continents="' . esc_attr( wp_json_encode( self::continent_codes() ) ) . '" data-world="' . esc_url( self::area_url( $area ) ) . '" data-pins="' . esc_attr( wp_json_encode( $pins ) ) . '"' . self::look_attrs( self::look() ) . ' data-labels="' . esc_attr( wp_json_encode( $labels ) ) . '" role="region" aria-label="' . esc_attr( $labels['map'] ) . '"><div class="gobotdp-map__stage" data-stage></div></div>';
+	}
+
+	/**
+	 * Areas for the block's map setting.
+	 */
+	public static function editor_data() {
+		$opts = array(
+			array(
+				'value' => '',
+				'label' => __( 'Same as Tour map settings', 'gobo-tour-dates-pro' ),
+			),
+		);
+		foreach ( self::area_options() as $group => $items ) {
+			foreach ( $items as $id => $label ) {
+				$opts[] = array(
+					'value' => $id,
+					'label' => ( 'world' === $id ? '' : $group . ': ' ) . $label,
+				);
+			}
+		}
+		wp_localize_script( 'gobotdp-editor', 'gobotdpAreas', $opts );
+	}
+
+	/**
+	 * Areas grouped for a menu.
+	 *
+	 * @return array
+	 */
+	public static function area_options() {
+		$a     = self::areas();
+		$world = array( 'world' => __( 'The world (3D globe)', 'gobo-tour-dates-pro' ) );
+		$cont  = array();
+		foreach ( $a['continents'] as $c ) {
+			$cont[ $c[0] ] = $c[1];
+		}
+		asort( $cont );
+		$countries = array();
+		foreach ( $a['countries'] as $c ) {
+			$countries[ $c[0] ] = $c[1];
+		}
+		return array(
+			__( 'World', 'gobo-tour-dates-pro' )      => $world,
+			__( 'Continents', 'gobo-tour-dates-pro' ) => $cont,
+			__( 'Countries', 'gobo-tour-dates-pro' )  => $countries,
+		);
+	}
+
+	/**
+	 * Admin menu.
+	 */
+	public static function menu() {
+		add_submenu_page( 'edit.php?post_type=' . GOBOTD_Post_Types::SHOW, __( 'Tour map', 'gobo-tour-dates-pro' ), __( 'Tour map', 'gobo-tour-dates-pro' ), 'manage_options', 'gobotdp-map', array( __CLASS__, 'page' ) );
+	}
+
+	/**
+	 * Save the map settings.
+	 */
+	public static function save_settings() {
+		if ( ! current_user_can( 'manage_options' ) ) {
+			wp_die( esc_html__( 'Sorry, you are not allowed to do that.', 'gobo-tour-dates-pro' ) );
+		}
+		check_admin_referer( 'gobotdp_map_save' );
+		$all             = get_option( self::OPTION, array() );
+		$all             = is_array( $all ) ? $all : array();
+		$all['map']      = empty( $_POST['map'] ) ? 0 : 1;
+		$all['map_rows'] = empty( $_POST['map_rows'] ) ? 0 : 1;
+		$all['map_unit'] = isset( $_POST['map_unit'] ) && 'mi' === $_POST['map_unit'] ? 'mi' : 'km';
+		$all['map_area'] = self::clean_area( isset( $_POST['map_area'] ) ? sanitize_text_field( wp_unslash( $_POST['map_area'] ) ) : 'world' );
+		$raw             = isset( $_POST['look'] ) && is_array( $_POST['look'] ) ? map_deep( wp_unslash( $_POST['look'] ), 'sanitize_text_field' ) : array(); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- sanitized by map_deep and look().
+		$on              = isset( $raw['on'] ) ? (array) $raw['on'] : array();
+		$raw['off']      = array_values( array_diff( array_keys( self::parts() ), $on ) );
+		$all['map_look'] = self::look( $raw );
+		update_option( self::OPTION, $all );
+		wp_safe_redirect( admin_url( 'edit.php?post_type=' . GOBOTD_Post_Types::SHOW . '&page=gobotdp-map&saved=1' ) );
+		exit;
+	}
+
+	/**
+	 * Terrain, colours and parts of the map.
+	 *
+	 * @param array $look Look.
+	 */
+	private static function look_fields( $look ) {
+		$sliders = array(
+			'land' => array( __( 'Land strength', 'gobo-tour-dates-pro' ), 10, 150 ),
+			'dot'  => array( __( 'Dot size', 'gobo-tour-dates-pro' ), 40, 180 ),
+			'glow' => array( __( 'Glow strength', 'gobo-tour-dates-pro' ), 0, 200 ),
+		);
+		?>
+		<h2><?php esc_html_e( 'Look', 'gobo-tour-dates-pro' ); ?></h2>
+		<?php
+		$l10n = array(
+			'h'     => __( 'Hue', 'gobo-tour-dates-pro' ),
+			's'     => __( 'Saturation', 'gobo-tour-dates-pro' ),
+			'l'     => __( 'Lightness', 'gobo-tour-dates-pro' ),
+			'a'     => __( 'Opacity', 'gobo-tour-dates-pro' ),
+			'reset' => __( 'Use my design colour', 'gobo-tour-dates-pro' ),
+			'own'   => __( 'Design colour', 'gobo-tour-dates-pro' ),
+		);
+		?>
+		<table class="form-table gobotdp-look" role="presentation" data-gobotdp-look data-l10n="<?php echo esc_attr( wp_json_encode( $l10n ) ); ?>">
+			<tr><th><?php esc_html_e( 'Terrain', 'gobo-tour-dates-pro' ); ?></th><td><div class="gobotdp-terrains">
+				<?php foreach ( self::terrains() as $id => $label ) : ?>
+					<label class="gobotdp-terrain gobotdp-terrain--<?php echo esc_attr( $id ); ?>"><input type="radio" name="look[style]" value="<?php echo esc_attr( $id ); ?>" <?php checked( $look['style'], $id ); ?>><i aria-hidden="true"></i><span><?php echo esc_html( $label ); ?></span></label>
+				<?php endforeach; ?>
+				</div>
+				<label class="gobotdp-look__check"><input type="checkbox" name="look[grid]" value="1" <?php checked( $look['grid'] ); ?>> <?php esc_html_e( 'Lines of latitude and longitude', 'gobo-tour-dates-pro' ); ?></label>
+			</td></tr>
+			<tr><th><?php esc_html_e( 'Strength', 'gobo-tour-dates-pro' ); ?></th><td class="gobotdp-look__sliders">
+				<?php foreach ( $sliders as $k => $sl ) : ?>
+					<label class="gobotdp-range"><span><?php echo esc_html( $sl[0] ); ?></span><input type="range" name="look[<?php echo esc_attr( $k ); ?>]" min="<?php echo esc_attr( $sl[1] ); ?>" max="<?php echo esc_attr( $sl[2] ); ?>" value="<?php echo esc_attr( $look[ $k ] ); ?>"><output><?php echo esc_html( $look[ $k ] ); ?>%</output></label>
+				<?php endforeach; ?>
+			</td></tr>
+			<tr><th><?php esc_html_e( 'Colours', 'gobo-tour-dates-pro' ); ?></th><td>
+				<p class="description"><?php esc_html_e( 'Each colour follows your design settings until you change it. Drag the sliders to set hue, saturation, lightness and opacity.', 'gobo-tour-dates-pro' ); ?></p>
+				<div class="gobotdp-colours">
+				<?php foreach ( self::colour_fields() as $k => $label ) : ?>
+					<div class="gobotdp-colour" data-gobotdp-colour data-key="<?php echo esc_attr( $k ); ?>">
+						<button type="button" class="gobotdp-colour__head" aria-expanded="false"><i class="gobotdp-colour__swatch"></i><span><?php echo esc_html( $label ); ?></span><em data-val></em></button>
+						<input type="hidden" name="look[c][<?php echo esc_attr( $k ); ?>]" value="<?php echo esc_attr( isset( $look['c'][ $k ] ) ? $look['c'][ $k ] : '' ); ?>">
+						<div class="gobotdp-colour__panel" hidden></div>
+					</div>
+				<?php endforeach; ?>
+				</div>
+			</td></tr>
+			<tr><th><?php esc_html_e( 'Show on the map', 'gobo-tour-dates-pro' ); ?></th><td class="gobotdp-parts">
+				<?php foreach ( self::parts() as $k => $label ) : ?>
+					<label class="gobotdp-switch"><input type="checkbox" name="look[on][]" value="<?php echo esc_attr( $k ); ?>" <?php checked( ! in_array( $k, $look['off'], true ) ); ?>><i aria-hidden="true"></i><span><?php echo esc_html( $label ); ?></span></label>
+				<?php endforeach; ?>
+				<p class="description"><?php esc_html_e( 'A number with nothing to count, like 0 dates in a country, is always hidden.', 'gobo-tour-dates-pro' ); ?></p>
+			</td></tr>
+		</table>
+		<?php
+	}
+
+	/**
+	 * Tour map settings, with a live preview.
+	 */
+	public static function page() {
+		$set = self::settings();
+		GOBOTD_Render::enqueue();
+		self::register_assets();
+		wp_enqueue_style( 'gobotdp-map' );
+		wp_enqueue_script( 'gobotdp-map' );
+		wp_enqueue_style( 'gobotdp-area-picker', GOBOTDP_URL . 'assets/css/area-picker.css', array(), GOBOTDP_VERSION );
+		wp_enqueue_script( 'gobotdp-area-picker', GOBOTDP_URL . 'assets/js/area-picker.js', array(), GOBOTDP_VERSION, true );
+		wp_enqueue_style( 'gobotdp-map-look', GOBOTDP_URL . 'assets/css/map-look.css', array(), GOBOTDP_VERSION );
+		wp_enqueue_script( 'gobotdp-map-look', GOBOTDP_URL . 'assets/js/map-look.js', array( 'gobotdp-map' ), GOBOTDP_VERSION, true );
+		$picker  = array(
+			'search'    => __( 'Search countries and continents', 'gobo-tour-dates-pro' ),
+			'close'     => __( 'Close', 'gobo-tour-dates-pro' ),
+			'countries' => __( 'Countries', 'gobo-tour-dates-pro' ),
+			'none'      => __( 'No matches', 'gobo-tour-dates-pro' ),
+			'world'     => __( 'World', 'gobo-tour-dates-pro' ),
+			'country'   => __( 'Country', 'gobo-tour-dates-pro' ),
+			'continent' => __( 'Continent', 'gobo-tour-dates-pro' ),
+			'globe'     => __( '3D globe', 'gobo-tour-dates-pro' ),
+		);
+		$preview = self::markup( '', $set['map_area'], GOBOTD_Settings::style_classes() );
+		$urls    = array();
+		foreach ( self::area_options() as $items ) {
+			foreach ( array_keys( $items ) as $id ) {
+				$urls[ $id ] = self::area_url( $id );
+			}
+		}
+		?>
+		<div class="wrap gobotdp-wrap">
+			<h1><?php esc_html_e( 'Tour map', 'gobo-tour-dates-pro' ); ?></h1>
+			<?php if ( isset( $_GET['saved'] ) ) : // phpcs:ignore WordPress.Security.NonceVerification.Recommended ?>
+				<div class="notice notice-success is-dismissible"><p><?php esc_html_e( 'Map settings saved.', 'gobo-tour-dates-pro' ); ?></p></div>
+			<?php endif; ?>
+			<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
+				<input type="hidden" name="action" value="gobotdp_map_save">
+				<?php wp_nonce_field( 'gobotdp_map_save' ); ?>
+				<table class="form-table" role="presentation">
+					<tr><th><?php esc_html_e( 'Show the map', 'gobo-tour-dates-pro' ); ?></th><td><label><input type="checkbox" name="map" value="1" <?php checked( $set['map'] ); ?>> <?php esc_html_e( 'Above upcoming tour lists', 'gobo-tour-dates-pro' ); ?></label><br>
+						<label><input type="checkbox" name="map_rows" value="1" <?php checked( $set['map_rows'] ); ?>> <?php esc_html_e( 'Fans can open a date in the list to see its own map underneath', 'gobo-tour-dates-pro' ); ?></label>
+						<p class="description"><?php esc_html_e( 'On computers, pointing at a date in the list also turns the map to it.', 'gobo-tour-dates-pro' ); ?></p></td></tr>
+					<tr><th><label for="gobotdp-area"><?php esc_html_e( 'Map area', 'gobo-tour-dates-pro' ); ?></label></th><td>
+						<select id="gobotdp-area" name="map_area" data-gobotdp-areas data-labels="<?php echo esc_attr( wp_json_encode( $picker ) ); ?>" data-urls="<?php echo esc_attr( wp_json_encode( $urls ) ); ?>">
+							<?php foreach ( self::area_options() as $group => $items ) : ?>
+								<optgroup label="<?php echo esc_attr( $group ); ?>">
+									<?php foreach ( $items as $id => $label ) : ?>
+										<option value="<?php echo esc_attr( $id ); ?>" <?php selected( $set['map_area'], $id ); ?>><?php echo esc_html( $label ); ?></option>
+									<?php endforeach; ?>
+								</optgroup>
+							<?php endforeach; ?>
+						</select>
+						<p class="description"><?php esc_html_e( 'The world shows as a 3D globe. A continent or a single country shows on its own, tilted in 3D, with nothing else around it. You can set a different area on one list with [gobo_tour_dates map_area="GB"] or map_area="europe", or in the block settings.', 'gobo-tour-dates-pro' ); ?></p>
+					</td></tr>
+					<tr><th><?php esc_html_e( 'Distance', 'gobo-tour-dates-pro' ); ?></th><td><label><input type="radio" name="map_unit" value="km" <?php checked( 'km', $set['map_unit'] ); ?>> <?php esc_html_e( 'Kilometres', 'gobo-tour-dates-pro' ); ?></label> &nbsp; <label><input type="radio" name="map_unit" value="mi" <?php checked( 'mi', $set['map_unit'] ); ?>> <?php esc_html_e( 'Miles', 'gobo-tour-dates-pro' ); ?></label><p class="description"><?php esc_html_e( 'The map shows how far the tour travels between the dates on it.', 'gobo-tour-dates-pro' ); ?></p></td></tr>
+				</table>
+				<?php self::look_fields( self::look() ); ?>
+				<?php submit_button(); ?>
+			</form>
+			<h2><?php esc_html_e( 'Preview', 'gobo-tour-dates-pro' ); ?></h2>
+			<div class="gobotdp-map-preview" style="max-width:1100px">
+				<?php echo $preview ? $preview : '<p>' . esc_html__( 'Add an upcoming show with a map location to see the preview.', 'gobo-tour-dates-pro' ) . '</p>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in markup(). ?>
+			</div>
+		</div>
+		<?php
+		wp_add_inline_script( 'gobotdp-map', "document.getElementById('gobotdp-area').addEventListener('change',function(){var u=JSON.parse(this.getAttribute('data-urls'))[this.value],o=document.querySelector('.gobotdp-map-preview [data-gobotdp-map]');if(!u||!o){return;}var n=document.createElement('div');n.className=o.className.replace(/\\bis-[a-z-]+/g,'');['data-gobotdp-map','data-pins','data-labels','data-look','style','role','aria-label'].forEach(function(a){if(o.hasAttribute(a)){n.setAttribute(a,o.getAttribute(a));}});n.setAttribute('data-world',u);n.innerHTML='<div class=\"gobotdp-map__stage\" data-stage></div>';o.parentNode.replaceChild(n,o);if(window.gobotdpMapBoot){window.gobotdpMapBoot();}});" );
+	}
+}

@@ -1,0 +1,1318 @@
+<?php
+/**
+ * Tour alerts and the fan email list.
+ *
+ * Fans sign up with an email and (optionally) their city. Every sign-up is confirmed by
+ * email (double opt-in) and every email has a one-click unsubscribe. Gobo then emails fans
+ * when a new show is announced near them and when tickets go on sale for a show they asked
+ * about, and the artist can send their own alert to everyone or to fans near one show.
+ * The list lives in the artist's own WordPress database.
+ *
+ * @package GoboTourDatesPro
+ */
+
+defined( 'ABSPATH' ) || exit;
+
+/**
+ * Alerts.
+ */
+class GOBOTDP_Alerts {
+
+	const PAGE     = 'gobotdp-alerts';
+	const DB_VER   = 1;
+	const LOG      = 'gobotdp_alerts_log';
+	const JOBS     = 'gobotdp_alerts_jobs';
+	const PER_TICK = 40;
+
+	/**
+	 * Hooks.
+	 */
+	public static function init() {
+		add_action( 'init', array( __CLASS__, 'maybe_install' ) );
+		add_action( 'init', array( __CLASS__, 'links' ) );
+		add_shortcode( 'gobo_alerts', array( __CLASS__, 'shortcode' ) );
+		add_filter( 'shortcode_atts_gobo_tour_dates', array( __CLASS__, 'shortcode_atts' ), 10, 3 );
+		add_filter( 'register_block_type_args', array( __CLASS__, 'block_args' ), 10, 2 );
+		add_filter( 'gobotd_tour_list_output', array( __CLASS__, 'list_output' ), 30, 2 );
+		add_filter( 'gobotd_single_extra', array( __CLASS__, 'single' ), 5, 2 );
+		add_action( 'wp_enqueue_scripts', array( __CLASS__, 'register_assets' ) );
+		add_action( 'rest_api_init', array( __CLASS__, 'routes' ) );
+		add_action( 'admin_menu', array( __CLASS__, 'menu' ) );
+		add_action( 'admin_enqueue_scripts', array( __CLASS__, 'admin_assets' ) );
+		add_action( 'admin_post_gobotdp_alerts', array( __CLASS__, 'handle' ) );
+		add_action( 'transition_post_status', array( __CLASS__, 'announced' ), 10, 3 );
+		add_action( 'gobotdp_alert_new_show', array( __CLASS__, 'queue_new_show' ) );
+		add_action( 'gobotdp_alerts_hourly', array( __CLASS__, 'check_onsale' ) );
+		add_action( 'gobotdp_alerts_soon', array( __CLASS__, 'check_onsale' ) );
+		add_action( 'gobotdp_alerts_tick', array( __CLASS__, 'tick' ) );
+		add_action( 'save_post_' . GOBOTD_Post_Types::SHOW, array( __CLASS__, 'soon_check' ), 30 );
+		add_filter( 'gobotd_row_meta', array( __CLASS__, 'row_link' ), 20, 2 );
+		add_filter( 'cron_schedules', array( __CLASS__, 'schedules' ) ); // phpcs:ignore WordPress.WP.CronInterval.CronSchedulesInterval -- five minutes.
+		add_filter( 'wp_privacy_personal_data_exporters', array( __CLASS__, 'exporter' ) );
+		add_filter( 'wp_privacy_personal_data_erasers', array( __CLASS__, 'eraser' ) );
+		if ( ! wp_next_scheduled( 'gobotdp_alerts_hourly' ) ) {
+			wp_schedule_event( time() + 300, 'hourly', 'gobotdp_alerts_hourly' );
+		}
+	}
+
+	/**
+	 * Settings (kept in the shared Pro option).
+	 *
+	 * @return array
+	 */
+	public static function settings() {
+		$s = get_option( GOBOTDP_Map::OPTION, array() );
+		return wp_parse_args(
+			is_array( $s ) ? $s : array(),
+			array(
+				'alerts'        => 1,
+				'alerts_list'   => 1,
+				'votes'         => 1,
+				'sv'            => 1,
+				'f_near'        => 1,
+				'f_mine'        => 1,
+				'sv_songs'      => '',
+				'sv_picks'      => 3,
+				'sv_live'       => 1,
+				'alerts_new'    => 1,
+				'alerts_onsale' => 1,
+				'alerts_km'     => 100,
+				'alerts_from'   => '',
+			)
+		);
+	}
+
+	/**
+	 * Tables.
+	 *
+	 * @return array
+	 */
+	private static function tables() {
+		global $wpdb;
+		return array(
+			'fans'  => $wpdb->prefix . 'gobotdp_fans',
+			'watch' => $wpdb->prefix . 'gobotdp_watch',
+		);
+	}
+
+	/**
+	 * Create or update the tables.
+	 */
+	public static function install() {
+		global $wpdb;
+		require_once ABSPATH . 'wp-admin/includes/upgrade.php';
+		$t       = self::tables();
+		$charset = $wpdb->get_charset_collate();
+		dbDelta(
+			"CREATE TABLE {$t['fans']} (
+				id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+				email varchar(190) NOT NULL,
+				city varchar(120) NOT NULL DEFAULT '',
+				lat decimal(9,5) DEFAULT NULL,
+				lng decimal(9,5) DEFAULT NULL,
+				status varchar(12) NOT NULL DEFAULT 'pending',
+				token varchar(40) NOT NULL,
+				source varchar(255) NOT NULL DEFAULT '',
+				created datetime NOT NULL,
+				confirmed datetime DEFAULT NULL,
+				PRIMARY KEY  (id),
+				UNIQUE KEY email (email),
+				KEY status (status)
+			) $charset;"
+		);
+		dbDelta(
+			"CREATE TABLE {$t['watch']} (
+				fan_id bigint(20) unsigned NOT NULL,
+				show_id bigint(20) unsigned NOT NULL,
+				sent tinyint(1) NOT NULL DEFAULT 0,
+				PRIMARY KEY  (fan_id,show_id),
+				KEY show_id (show_id)
+			) $charset;"
+		);
+		update_option( 'gobotdp_alerts_db', self::DB_VER );
+	}
+
+	/**
+	 * Install on first run after an update.
+	 */
+	public static function maybe_install() {
+		if ( (int) get_option( 'gobotdp_alerts_db' ) < self::DB_VER ) {
+			self::install();
+		}
+	}
+
+	/**
+	 * Five-minute schedule for sending.
+	 *
+	 * @param array $s Schedules.
+	 * @return array
+	 */
+	public static function schedules( $s ) {
+		$s['gobotdp_five'] = array(
+			'interval' => 300,
+			'display'  => 'Every five minutes (Gobo alerts)',
+		);
+		return $s;
+	}
+
+	/* ---------------------------------------------------------------- Front end */
+
+	/**
+	 * Shortcode: alerts="no" hides the sign-up box under one list.
+	 *
+	 * @param array $out   Parsed.
+	 * @param array $pairs Defaults.
+	 * @param array $atts  Raw.
+	 * @return array
+	 */
+	public static function shortcode_atts( $out, $pairs, $atts ) {
+		$out['alerts'] = isset( $atts['alerts'] ) ? sanitize_key( $atts['alerts'] ) : 'yes';
+		return $out;
+	}
+
+	/**
+	 * Block attribute: showAlerts.
+	 *
+	 * @param array  $args Args.
+	 * @param string $name Block.
+	 * @return array
+	 */
+	public static function block_args( $args, $name ) {
+		if ( 'gobo/tour-dates' === $name ) {
+			$args['attributes']['showAlerts'] = array(
+				'type'    => 'boolean',
+				'default' => true,
+			);
+		}
+		return $args;
+	}
+
+	/**
+	 * The sign-up box under upcoming tour lists.
+	 *
+	 * @param string $html List.
+	 * @param array  $atts Attributes.
+	 * @return string
+	 */
+	public static function list_output( $html, $atts ) {
+		$set = self::settings();
+		if ( ! $set['alerts'] || ! $set['alerts_list'] ) {
+			return $html;
+		}
+		if ( ( isset( $atts['alerts'] ) && 'no' === $atts['alerts'] ) || ( isset( $atts['showAlerts'] ) && ! $atts['showAlerts'] ) || ( isset( $atts['when'] ) && 'past' === $atts['when'] ) ) {
+			return $html;
+		}
+		$cls = preg_match( '/<div class="gobotd gobotd-list([^"]*)"/', $html, $m ) ? $m[1] : '';
+		return $html . self::box( 0, $cls );
+	}
+
+	/**
+	 * [gobo_alerts] on any page.
+	 *
+	 * @return string
+	 */
+	public static function shortcode() {
+		if ( ! self::settings()['alerts'] ) {
+			return '';
+		}
+		return self::box( 0, ' ' . GOBOTD_Settings::style_classes() );
+	}
+
+	/**
+	 * "Tell me when tickets go on sale" on show pages that aren't on sale yet.
+	 *
+	 * @param string $html Extra HTML.
+	 * @param array  $s    Show.
+	 * @return string
+	 */
+	public static function single( $html, $s ) {
+		$set = self::settings();
+		/**
+		 * Show the "Notify me" box on this show page.
+		 *
+		 * @param bool  $show Show it.
+		 * @param array $s    Show.
+		 */
+		if ( ! $set['alerts'] || ! empty( $s['past'] ) || ! in_array( $s['status'], array( 'soon', 'pre', 'out' ), true ) || ! apply_filters( 'gobotdp_alerts_show_box', true, $s ) ) {
+			return $html;
+		}
+		return $html . self::box( (int) $s['id'], '' );
+	}
+
+	/**
+	 * The sign-up form.
+	 *
+	 * @param int    $show Show ID for an on-sale alert, or 0 for tour alerts.
+	 * @param string $cls  Style classes from the list.
+	 * @return string
+	 */
+	public static function box( $show, $cls ) {
+		$artist = GOBOTD_Settings::value( 'artist' );
+		$artist = $artist ? $artist : get_bloginfo( 'name' );
+		$uid    = 'gobotdp-al' . wp_rand( 100, 99999 );
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- display only.
+		$msg  = isset( $_GET['gobotdp_alert'] ) ? sanitize_key( wp_unslash( $_GET['gobotdp_alert'] ) ) : '';
+		$done = array(
+			'confirmed' => __( 'You\'re on the list. We\'ll email you when we play near you.', 'gobo-tour-dates-pro' ),
+			'unsub'     => __( 'You\'re unsubscribed and won\'t get any more alerts.', 'gobo-tour-dates-pro' ),
+			'expired'   => __( 'That link has expired. Sign up again below.', 'gobo-tour-dates-pro' ),
+		);
+		$wait = $show && 'out' === get_post_meta( $show, '_gobotd_status', true );
+		if ( $wait ) {
+			$title = __( 'Join the waitlist', 'gobo-tour-dates-pro' );
+			$sub   = __( 'Sold out, but tickets often come back. We\'ll email you first if they do.', 'gobo-tour-dates-pro' );
+		} elseif ( $show ) {
+			$title = __( 'Tell me when tickets go on sale', 'gobo-tour-dates-pro' );
+			$sub   = __( 'We\'ll email you the moment they\'re available. Nothing else unless you ask.', 'gobo-tour-dates-pro' );
+		} else {
+			$title = __( 'Get tour alerts', 'gobo-tour-dates-pro' );
+			$sub   = __( 'Be first to hear when we play near you, and when tickets go on sale.', 'gobo-tour-dates-pro' );
+		}
+		$out  = $show ? '' : '<div class="gobotd gobotdp-alerts-wrap' . esc_attr( $cls ) . '">';
+		$out .= '<form class="gobotdp-alerts' . ( $wait ? ' is-wait' : '' ) . '" id="gobotdp-alerts" data-gobotdp-alerts data-show="' . esc_attr( $show ) . '"' . ( $wait ? ' data-msgs="' . esc_attr( wp_json_encode( array( 'watching' => __( 'You\'re on the waitlist. If tickets come back, you\'ll hear first.', 'gobo-tour-dates-pro' ) ) ) ) . '"' : '' ) . ' novalidate>';
+		$out .= '<div class="gobotdp-alerts__text"><span class="gobotdp-alerts__bell" aria-hidden="true"></span><div><p class="gobotdp-alerts__t">' . esc_html( $title ) . '</p><p class="gobotdp-alerts__s">' . esc_html( $sub ) . '</p></div></div>';
+		$out .= '<div class="gobotdp-alerts__fields" data-gobotdp-fields>';
+		$out .= '<label class="screen-reader-text" for="' . esc_attr( $uid ) . '-e">' . esc_html__( 'Email', 'gobo-tour-dates-pro' ) . '</label><input id="' . esc_attr( $uid ) . '-e" class="gobotd-input" type="email" name="email" autocomplete="email" placeholder="' . esc_attr__( 'Your email', 'gobo-tour-dates-pro' ) . '" required>';
+		if ( ! $show ) {
+			$out .= '<label class="screen-reader-text" for="' . esc_attr( $uid ) . '-c">' . esc_html__( 'Your city', 'gobo-tour-dates-pro' ) . '</label><input id="' . esc_attr( $uid ) . '-c" class="gobotd-input" name="city" autocomplete="address-level2" maxlength="120" placeholder="' . esc_attr__( 'Your city', 'gobo-tour-dates-pro' ) . '">';
+		}
+		$out .= '<button class="gobotd-btn" type="submit">' . esc_html( $wait ? __( 'Join waitlist', 'gobo-tour-dates-pro' ) : ( $show ? __( 'Notify me', 'gobo-tour-dates-pro' ) : __( 'Sign me up', 'gobo-tour-dates-pro' ) ) ) . '</button>';
+		$out .= '<label class="gobotdp-alerts__hp" aria-hidden="true">Website <input name="website" tabindex="-1" autocomplete="off"></label>';
+		/* translators: %s: artist name */
+		$out .= '<label class="gobotdp-alerts__ok"><input type="checkbox" name="consent" value="1" required> <span>' . esc_html( sprintf( __( 'Email me about %s shows. I can unsubscribe any time.', 'gobo-tour-dates-pro' ), $artist ) ) . '</span></label>';
+		$out .= '</div>';
+		$out .= '<p class="gobotdp-alerts__msg" data-gobotdp-msg role="status" aria-live="polite">' . ( ! $show && isset( $done[ $msg ] ) ? esc_html( $done[ $msg ] ) : '' ) . '</p>';
+		$out .= '</form>';
+		$out .= $show ? '' : '</div>';
+
+		wp_enqueue_style( 'gobotdp-alerts' );
+		wp_enqueue_script( 'gobotdp-alerts' );
+		return $out;
+	}
+
+	/**
+	 * Register front-end assets.
+	 */
+	public static function register_assets() {
+		wp_register_style( 'gobotdp-alerts', GOBOTDP_URL . 'assets/css/alerts.css', array( 'gobotd' ), GOBOTDP_VERSION );
+		wp_register_script( 'gobotdp-alerts', GOBOTDP_URL . 'assets/js/alerts.js', array(), GOBOTDP_VERSION, true );
+		wp_localize_script(
+			'gobotdp-alerts',
+			'GOBOTDP_ALERTS',
+			array(
+				'rest' => esc_url_raw( rest_url( 'gobo-pro/v1/' ) ),
+				'i18n' => array(
+					'email'    => __( 'Please enter your email.', 'gobo-tour-dates-pro' ),
+					'consent'  => __( 'Please tick the box so we can email you.', 'gobo-tour-dates-pro' ),
+					'sending'  => __( 'Signing you up…', 'gobo-tour-dates-pro' ),
+					'check'    => __( 'Nearly there! Check your inbox and tap the link to confirm.', 'gobo-tour-dates-pro' ),
+					'already'  => __( 'You\'re already on the list.', 'gobo-tour-dates-pro' ),
+					'watching' => __( 'Done. We\'ll email you the moment tickets go on sale.', 'gobo-tour-dates-pro' ),
+					'failed'   => __( 'That didn\'t work. Please try again.', 'gobo-tour-dates-pro' ),
+				),
+			)
+		);
+	}
+
+	/* ---------------------------------------------------------------- Sign-up */
+
+	/**
+	 * REST routes.
+	 */
+	public static function routes() {
+		register_rest_route(
+			'gobo-pro/v1',
+			'/alerts',
+			array(
+				'methods'             => 'POST',
+				'callback'            => array( __CLASS__, 'signup' ),
+				'permission_callback' => '__return_true',
+			)
+		);
+	}
+
+	/**
+	 * A fan by email.
+	 *
+	 * @param string $email Email.
+	 * @return object|null
+	 */
+	public static function fan( $email ) {
+		global $wpdb;
+		$t = self::tables();
+		return $wpdb->get_row( $wpdb->prepare( "SELECT * FROM {$t['fans']} WHERE email = %s", $email ) ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress.DB.DirectDatabaseQuery
+	}
+
+	/**
+	 * Sign a fan up (or add a show to watch).
+	 *
+	 * @param WP_REST_Request $req Request.
+	 * @return WP_REST_Response|WP_Error
+	 */
+	public static function signup( $req ) {
+		global $wpdb;
+		if ( ! self::settings()['alerts'] ) {
+			return new WP_Error( 'gobotdp_off', __( 'Alerts are switched off.', 'gobo-tour-dates-pro' ), array( 'status' => 403 ) );
+		}
+		if ( '' !== (string) $req->get_param( 'website' ) ) {
+			return rest_ensure_response( array( 'state' => 'check' ) );
+		}
+		$email = sanitize_email( (string) $req->get_param( 'email' ) );
+		if ( ! is_email( $email ) ) {
+			return new WP_Error( 'gobotdp_email', __( 'Please enter a valid email.', 'gobo-tour-dates-pro' ), array( 'status' => 400 ) );
+		}
+		if ( ! $req->get_param( 'consent' ) ) {
+			return new WP_Error( 'gobotdp_consent', __( 'Please tick the box so we can email you.', 'gobo-tour-dates-pro' ), array( 'status' => 400 ) );
+		}
+		$ip  = isset( $_SERVER['REMOTE_ADDR'] ) ? sanitize_text_field( wp_unslash( $_SERVER['REMOTE_ADDR'] ) ) : '';
+		$key = 'gobotdp_rl_alert_' . substr( wp_hash( $ip ), 0, 16 );
+		$n   = (int) get_transient( $key );
+		if ( $n >= 8 ) {
+			return new WP_Error( 'gobotdp_slow_down', __( 'Please wait a few minutes.', 'gobo-tour-dates-pro' ), array( 'status' => 429 ) );
+		}
+		set_transient( $key, $n + 1, HOUR_IN_SECONDS );
+
+		$show = absint( $req->get_param( 'show' ) );
+		if ( $show && GOBOTD_Post_Types::SHOW !== get_post_type( $show ) ) {
+			$show = 0;
+		}
+		$city   = sanitize_text_field( (string) $req->get_param( 'city' ) );
+		$city   = function_exists( 'mb_substr' ) ? mb_substr( $city, 0, 120 ) : substr( $city, 0, 120 );
+		$source = esc_url_raw( (string) $req->get_header( 'referer' ) );
+		$t      = self::tables();
+		$fan    = self::fan( $email );
+		$now    = current_time( 'mysql', true );
+
+		if ( ! $fan ) {
+			$row = array(
+				'email'   => $email,
+				'city'    => $city,
+				'status'  => 'pending',
+				'token'   => wp_generate_password( 32, false ),
+				'source'  => substr( $source, 0, 255 ),
+				'created' => $now,
+			);
+			if ( $city ) {
+				$hit = GOBOTDP_Map::geocode( $city );
+				if ( $hit ) {
+					$row['lat'] = $hit[0];
+					$row['lng'] = $hit[1];
+				}
+			}
+			$wpdb->insert( $t['fans'], $row ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+			$fan = self::fan( $email );
+		} elseif ( $city && $city !== $fan->city ) {
+			$upd = array( 'city' => $city );
+			$hit = GOBOTDP_Map::geocode( $city );
+			if ( $hit ) {
+				$upd['lat'] = $hit[0];
+				$upd['lng'] = $hit[1];
+			}
+			$wpdb->update( $t['fans'], $upd, array( 'id' => $fan->id ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+		}
+		if ( ! $fan ) {
+			return new WP_Error( 'gobotdp_failed', __( 'That didn\'t work. Please try again.', 'gobo-tour-dates-pro' ), array( 'status' => 500 ) );
+		}
+		if ( $show ) {
+			$wpdb->query( $wpdb->prepare( "INSERT IGNORE INTO {$t['watch']} (fan_id, show_id, sent) VALUES (%d, %d, 0)", $fan->id, $show ) ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress.DB.DirectDatabaseQuery
+			// Joining the waitlist of a sold-out show: hear again when tickets come back.
+			if ( 'out' === get_post_meta( $show, '_gobotd_status', true ) ) {
+				$wpdb->update( // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+					$t['watch'],
+					array( 'sent' => 0 ),
+					array(
+						'fan_id'  => $fan->id,
+						'show_id' => $show,
+					)
+				);
+				update_post_meta( $show, '_gobotdp_waitlist', 1 );
+			}
+		}
+		if ( 'confirmed' === $fan->status ) {
+			return rest_ensure_response( array( 'state' => $show ? 'watching' : 'already' ) );
+		}
+		if ( 'unsubscribed' === $fan->status ) {
+			$wpdb->update( $t['fans'], array( 'status' => 'pending' ), array( 'id' => $fan->id ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+		}
+		// Ask for confirmation, at most once every ten minutes per address.
+		if ( ! get_transient( 'gobotdp_conf_' . $fan->id ) ) {
+			set_transient( 'gobotdp_conf_' . $fan->id, 1, 10 * MINUTE_IN_SECONDS );
+			self::send_confirm( $fan );
+		}
+		return rest_ensure_response( array( 'state' => 'check' ) );
+	}
+
+	/**
+	 * Confirm and unsubscribe links.
+	 */
+	public static function links() {
+		// phpcs:disable WordPress.Security.NonceVerification.Recommended -- the token is the proof.
+		$which = isset( $_GET['gobotdp_confirm'] ) ? 'confirm' : ( isset( $_GET['gobotdp_unsub'] ) ? 'unsub' : '' );
+		if ( ! $which ) {
+			return;
+		}
+		$token = sanitize_text_field( wp_unslash( 'confirm' === $which ? $_GET['gobotdp_confirm'] : $_GET['gobotdp_unsub'] ) );
+		// phpcs:enable
+		global $wpdb;
+		$t   = self::tables();
+		$fan = strlen( $token ) >= 20 ? $wpdb->get_row( $wpdb->prepare( "SELECT * FROM {$t['fans']} WHERE token = %s", $token ) ) : null; // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress.DB.DirectDatabaseQuery
+		$to  = $fan && $fan->source && wp_validate_redirect( $fan->source, false ) ? $fan->source : home_url( '/' );
+		if ( ! $fan ) {
+			$state = 'expired';
+		} elseif ( 'confirm' === $which ) {
+			if ( 'confirmed' !== $fan->status ) {
+				$wpdb->update( // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+					$t['fans'],
+					array(
+						'status'    => 'confirmed',
+						'confirmed' => current_time( 'mysql', true ),
+					),
+					array( 'id' => $fan->id )
+				); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+				$fan->status = 'confirmed';
+				/**
+				 * A fan confirmed their email.
+				 *
+				 * @param object $fan Fan row.
+				 */
+				do_action( 'gobotdp_fan_confirmed', $fan );
+			}
+			$state = 'confirmed';
+		} else {
+			$wpdb->update( $t['fans'], array( 'status' => 'unsubscribed' ), array( 'id' => $fan->id ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+			$wpdb->delete( $t['watch'], array( 'fan_id' => $fan->id ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+			$state = 'unsub';
+		}
+		wp_safe_redirect( add_query_arg( 'gobotdp_alert', $state, remove_query_arg( array( 'gobotdp_alert' ), $to ) ) . '#gobotdp-alerts' );
+		exit;
+	}
+
+	/* ---------------------------------------------------------------- Email */
+
+	/**
+	 * Wrap a message in the artist's colours.
+	 *
+	 * @param object $fan   Fan.
+	 * @param string $head  Heading.
+	 * @param string $body  Paragraphs (plain text, blank lines between).
+	 * @param array  $show  Optional show for a card.
+	 * @param array  $btn   Optional [ label, url ].
+	 * @param string $code  Optional code to show big (presale codes).
+	 * @return string
+	 */
+	public static function render( $fan, $head, $body, $show = null, $btn = null, $code = '' ) {
+		$p      = GOBOTD_Settings::palette();
+		$artist = GOBOTD_Settings::value( 'artist' );
+		$artist = $artist ? $artist : get_bloginfo( 'name' );
+		$font   = '-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif';
+		$grad   = 'linear-gradient(90deg,' . $p['grad1'] . ',' . $p['grad2'] . ',' . $p['grad3'] . ',' . $p['grad4'] . ')';
+		$paras  = '';
+		foreach ( preg_split( "/\n\s*\n/", trim( $body ) ) as $para ) {
+			$paras .= '<p style="margin:0 0 14px;font-size:16px;line-height:1.55;color:' . esc_attr( $p['text'] ) . '">' . nl2br( esc_html( trim( $para ) ) ) . '</p>';
+		}
+		$card = '';
+		if ( $show ) {
+			$when  = $show['date'] ? date_i18n( 'D j M Y', strtotime( $show['date'] ) ) : '';
+			$card  = '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:6px 0 18px;border-radius:14px;background:' . esc_attr( $p['surface'] ) . ';border:1px solid ' . esc_attr( $p['line'] ) . '"><tr><td style="padding:16px 18px">';
+			$card .= '<p style="margin:0;font-size:13px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:' . esc_attr( $p['accent'] ) . '">' . esc_html( $when ) . '</p>';
+			$card .= '<p style="margin:4px 0 0;font-size:20px;font-weight:800;color:' . esc_attr( $p['text'] ) . '">' . esc_html( trim( $show['city'] . ( $show['country'] ? ', ' . $show['country'] : '' ), ', ' ) ) . '</p>';
+			$card .= '<p style="margin:2px 0 0;font-size:15px;color:' . esc_attr( $p['muted'] ) . '">' . esc_html( $show['title'] ) . '</p>';
+			$card .= '</td></tr></table>';
+		}
+		if ( '' !== $code ) {
+			$card .= '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:0 0 18px;border-radius:14px;border:2px dashed ' . esc_attr( $p['accent'] ) . '"><tr><td align="center" style="padding:18px">'
+				. '<p style="margin:0;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:' . esc_attr( $p['muted'] ) . '">' . esc_html__( 'Your code', 'gobo-tour-dates-pro' ) . '</p>'
+				. '<p style="margin:6px 0 0;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:30px;font-weight:800;letter-spacing:.12em;color:' . esc_attr( $p['text'] ) . '">' . esc_html( $code ) . '</p>'
+				. '</td></tr></table>';
+		}
+		$button = '';
+		if ( $btn ) {
+			$button = '<p style="margin:6px 0 20px"><a href="' . esc_url( $btn[1] ) . '" style="display:inline-block;padding:13px 24px;border-radius:999px;background:' . esc_attr( $p['btn_bg'] ) . ';color:' . esc_attr( $p['btn_text'] ) . ';font-weight:700;font-size:16px;text-decoration:none">' . esc_html( $btn[0] ) . '</a></p>';
+		}
+		$unsub = $fan ? add_query_arg( 'gobotdp_unsub', $fan->token, home_url( '/' ) ) : '#';
+		/* translators: %s: site name */
+		$why = sprintf( __( 'You\'re getting this because you signed up for alerts on %s.', 'gobo-tour-dates-pro' ), wp_parse_url( home_url(), PHP_URL_HOST ) );
+
+		return '<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"></head><body style="margin:0;padding:0;background:' . esc_attr( $p['bg'] ) . '">'
+			. '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:' . esc_attr( $p['bg'] ) . ';font-family:' . esc_attr( $font ) . '"><tr><td align="center" style="padding:28px 14px">'
+			. '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px">'
+			. '<tr><td style="height:6px;border-radius:6px;background:' . esc_attr( $p['grad1'] ) . ';background-image:' . esc_attr( $grad ) . '"></td></tr>'
+			. '<tr><td style="padding:22px 4px 6px"><p style="margin:0 0 18px;font-size:14px;font-weight:700;letter-spacing:.04em;color:' . esc_attr( $p['muted'] ) . '">' . esc_html( $artist ) . '</p>'
+			. '<h1 style="margin:0 0 14px;font-size:28px;line-height:1.15;font-weight:800;letter-spacing:-.02em;color:' . esc_attr( $p['text'] ) . '">' . esc_html( $head ) . '</h1>'
+			. $paras . $card . $button
+			. '</td></tr><tr><td style="padding:18px 4px;border-top:1px solid ' . esc_attr( $p['line'] ) . ';font-size:12px;line-height:1.5;color:' . esc_attr( $p['muted'] ) . '">' . esc_html( $why ) . ' <a href="' . esc_url( $unsub ) . '" style="color:' . esc_attr( $p['muted'] ) . '">' . esc_html__( 'Unsubscribe', 'gobo-tour-dates-pro' ) . '</a></td></tr>'
+			. '</table></td></tr></table></body></html>';
+	}
+
+	/**
+	 * Send one email.
+	 *
+	 * @param object $fan     Fan.
+	 * @param string $subject Subject.
+	 * @param string $html    HTML.
+	 * @return bool
+	 */
+	public static function mail( $fan, $subject, $html ) {
+		$headers = array( 'Content-Type: text/html; charset=UTF-8' );
+		$from    = self::settings()['alerts_from'];
+		if ( $from ) {
+			$artist    = GOBOTD_Settings::value( 'artist' );
+			$headers[] = 'From: ' . ( $artist ? $artist : get_bloginfo( 'name' ) ) . ' <' . $from . '>';
+		}
+		if ( 'confirmed' === $fan->status ) {
+			$unsub     = add_query_arg( 'gobotdp_unsub', $fan->token, home_url( '/' ) );
+			$headers[] = 'List-Unsubscribe: <' . esc_url_raw( $unsub ) . '>';
+		}
+		return wp_mail( $fan->email, $subject, $html, $headers );
+	}
+
+	/**
+	 * The confirmation email.
+	 *
+	 * @param object $fan Fan.
+	 */
+	private static function send_confirm( $fan ) {
+		$artist = GOBOTD_Settings::value( 'artist' );
+		$artist = $artist ? $artist : get_bloginfo( 'name' );
+		$link   = add_query_arg( 'gobotdp_confirm', $fan->token, home_url( '/' ) );
+		/* translators: %s: artist */
+		$subject = sprintf( __( 'Confirm your %s tour alerts', 'gobo-tour-dates-pro' ), $artist );
+		$body    = __( 'Tap the button to confirm your email, and we\'ll let you know when we play near you and when tickets go on sale.', 'gobo-tour-dates-pro' ) . "\n\n" . __( 'If you didn\'t sign up, ignore this email and you won\'t hear from us.', 'gobo-tour-dates-pro' );
+		self::mail( $fan, $subject, self::render( null, __( 'One tap and you\'re in', 'gobo-tour-dates-pro' ), $body, null, array( __( 'Confirm my email', 'gobo-tour-dates-pro' ), $link ) ) );
+	}
+
+	/* ---------------------------------------------------------------- Audiences and sending */
+
+	/**
+	 * Distance in km.
+	 *
+	 * @param float $a1 Lat 1.
+	 * @param float $o1 Lng 1.
+	 * @param float $a2 Lat 2.
+	 * @param float $o2 Lng 2.
+	 * @return float
+	 */
+	public static function km( $a1, $o1, $a2, $o2 ) {
+		$r = M_PI / 180;
+		$x = sin( ( $a2 - $a1 ) * $r / 2 ) ** 2 + cos( $a1 * $r ) * cos( $a2 * $r ) * sin( ( $o2 - $o1 ) * $r / 2 ) ** 2;
+		return 12742 * asin( min( 1, sqrt( $x ) ) );
+	}
+
+	/**
+	 * Confirmed fans: everyone, or those within $km of a show.
+	 *
+	 * @param int $show Show ID, or 0 for everyone.
+	 * @param int $km   Radius.
+	 * @return int[] Fan IDs.
+	 */
+	public static function audience( $show = 0, $km = 0 ) {
+		global $wpdb;
+		$t = self::tables();
+		if ( ! $show ) {
+			return array_map( 'intval', $wpdb->get_col( "SELECT id FROM {$t['fans']} WHERE status = 'confirmed' ORDER BY id" ) ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress.DB.DirectDatabaseQuery
+		}
+		$lat = (float) get_post_meta( $show, '_gobotdp_lat', true );
+		$lng = (float) get_post_meta( $show, '_gobotdp_lng', true );
+		if ( ! $lat && ! $lng ) {
+			return array();
+		}
+		$km   = max( 1, (int) $km );
+		$dlat = $km / 111;
+		$rows = $wpdb->get_results( $wpdb->prepare( "SELECT id, lat, lng FROM {$t['fans']} WHERE status = 'confirmed' AND lat BETWEEN %f AND %f", $lat - $dlat, $lat + $dlat ) ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress.DB.DirectDatabaseQuery
+		$out  = array();
+		foreach ( $rows as $r ) {
+			if ( null !== $r->lng && self::km( $lat, $lng, (float) $r->lat, (float) $r->lng ) <= $km ) {
+				$out[] = (int) $r->id;
+			}
+		}
+		return $out;
+	}
+
+	/**
+	 * Queue a send. Jobs go out in batches every few minutes.
+	 *
+	 * @param array $job { kind, subject, head, body, show, btn, fans[], label }.
+	 * @return int Fans queued.
+	 */
+	public static function queue( $job ) {
+		$job['fans'] = array_values( array_unique( array_map( 'intval', $job['fans'] ) ) );
+		if ( ! $job['fans'] ) {
+			self::log( $job, 0, 'nobody' );
+			return 0;
+		}
+		$job['id']    = wp_generate_password( 8, false );
+		$job['total'] = count( $job['fans'] );
+		$job['sent']  = 0;
+		$jobs         = get_option( self::JOBS, array() );
+		$jobs         = is_array( $jobs ) ? $jobs : array();
+		$jobs[]       = $job;
+		update_option( self::JOBS, $jobs, false );
+		if ( ! wp_next_scheduled( 'gobotdp_alerts_tick' ) ) {
+			wp_schedule_event( time() + 5, 'gobotdp_five', 'gobotdp_alerts_tick' );
+		}
+		self::tick();
+		return $job['total'];
+	}
+
+	/**
+	 * Send the next batch.
+	 */
+	public static function tick() {
+		global $wpdb;
+		$jobs = get_option( self::JOBS, array() );
+		if ( ! is_array( $jobs ) || ! $jobs ) {
+			wp_clear_scheduled_hook( 'gobotdp_alerts_tick' );
+			return;
+		}
+		if ( get_transient( 'gobotdp_alerts_lock' ) ) {
+			return;
+		}
+		set_transient( 'gobotdp_alerts_lock', 1, 120 );
+		$t    = self::tables();
+		$left = self::PER_TICK;
+		foreach ( $jobs as $i => $job ) {
+			$show = ! empty( $job['show'] ) ? GOBOTD_Show::get( (int) $job['show'] ) : null;
+			while ( $left > 0 && $job['fans'] ) {
+				$id  = array_shift( $job['fans'] );
+				$fan = $wpdb->get_row( $wpdb->prepare( "SELECT * FROM {$t['fans']} WHERE id = %d AND status = 'confirmed'", $id ) ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress.DB.DirectDatabaseQuery
+				--$left;
+				if ( ! $fan ) {
+					continue;
+				}
+				if ( self::mail( $fan, $job['subject'], self::render( $fan, $job['head'], $job['body'], $show, empty( $job['btn'] ) ? null : $job['btn'], isset( $job['code'] ) ? (string) $job['code'] : '' ) ) ) {
+					++$job['sent'];
+				}
+				if ( 'onsale' === $job['kind'] && $show ) {
+					$wpdb->update( // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+						$t['watch'],
+						array( 'sent' => 1 ),
+						array(
+							'fan_id'  => $fan->id,
+							'show_id' => $show['id'],
+						)
+					); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+				}
+			}
+			if ( ! $job['fans'] ) {
+				if ( empty( $job['quiet'] ) ) {
+					self::log( $job, $job['sent'], 'sent' );
+				}
+				unset( $jobs[ $i ] );
+			} else {
+				$jobs[ $i ] = $job;
+			}
+			if ( $left <= 0 ) {
+				break;
+			}
+		}
+		update_option( self::JOBS, array_values( $jobs ), false );
+		delete_transient( 'gobotdp_alerts_lock' );
+	}
+
+	/**
+	 * Keep a short history of sends.
+	 *
+	 * @param array  $job   Job.
+	 * @param int    $count Sent.
+	 * @param string $state State.
+	 */
+	private static function log( $job, $count, $state ) {
+		$log = get_option( self::LOG, array() );
+		$log = is_array( $log ) ? $log : array();
+		array_unshift(
+			$log,
+			array(
+				'time'    => time(),
+				'subject' => $job['subject'],
+				'label'   => isset( $job['label'] ) ? $job['label'] : '',
+				'count'   => (int) $count,
+				'state'   => $state,
+			)
+		);
+		update_option( self::LOG, array_slice( $log, 0, 30 ), false );
+	}
+
+	/**
+	 * A show was published: email nearby fans a few minutes later (once the map has found it).
+	 *
+	 * @param string  $to   New status.
+	 * @param string  $from Old status.
+	 * @param WP_Post $post Post.
+	 */
+	public static function announced( $to, $from, $post ) {
+		if ( 'publish' !== $to || 'publish' === $from || GOBOTD_Post_Types::SHOW !== $post->post_type ) {
+			return;
+		}
+		if ( ! self::settings()['alerts_new'] || get_post_meta( $post->ID, '_gobotdp_announced', true ) ) {
+			return;
+		}
+		wp_schedule_single_event( time() + 10 * MINUTE_IN_SECONDS, 'gobotdp_alert_new_show', array( $post->ID ) );
+	}
+
+	/**
+	 * Queue the "new show near you" email.
+	 *
+	 * @param int $id Show ID.
+	 */
+	public static function queue_new_show( $id ) {
+		$set = self::settings();
+		if ( ! $set['alerts'] || ! $set['alerts_new'] || 'publish' !== get_post_status( $id ) || get_post_meta( $id, '_gobotdp_announced', true ) ) {
+			return;
+		}
+		$s = GOBOTD_Show::get( $id );
+		if ( $s['past'] || $s['secret'] ) {
+			return;
+		}
+		update_post_meta( $id, '_gobotdp_announced', time() );
+		$artist = GOBOTD_Settings::value( 'artist' );
+		$artist = $artist ? $artist : get_bloginfo( 'name' );
+		/* translators: 1: artist, 2: city */
+		$subject = sprintf( __( '%1$s: new show in %2$s', 'gobo-tour-dates-pro' ), $artist, $s['city'] );
+		$on      = 'on' === $s['status'] || 'near' === $s['status'];
+		self::queue(
+			array(
+				'kind'    => 'new',
+				'subject' => $subject,
+				/* translators: %s: city */
+				'head'    => sprintf( __( 'We\'re playing near you in %s', 'gobo-tour-dates-pro' ), $s['city'] ),
+				'body'    => $on ? __( 'Tickets are on sale now.', 'gobo-tour-dates-pro' ) : __( 'Tickets aren\'t on sale yet. Tap below and choose "Notify me" to hear the moment they are.', 'gobo-tour-dates-pro' ),
+				'show'    => $id,
+				'btn'     => array( $on && $s['ticket_url'] ? __( 'Get tickets', 'gobo-tour-dates-pro' ) : __( 'See the show', 'gobo-tour-dates-pro' ), $on && $s['ticket_url'] ? $s['ticket_url'] : $s['url'] ),
+				'fans'    => self::audience( $id, $set['alerts_km'] ),
+				/* translators: %d: km */
+				'label'   => sprintf( __( 'New show, fans within %d km', 'gobo-tour-dates-pro' ), $set['alerts_km'] ),
+			)
+		);
+	}
+
+	/**
+	 * A show was saved: check for tickets on sale (or back) in a minute, not at the next hourly run.
+	 */
+	public static function soon_check() {
+		if ( ! wp_next_scheduled( 'gobotdp_alerts_soon' ) ) {
+			wp_schedule_single_event( time() + MINUTE_IN_SECONDS, 'gobotdp_alerts_soon' );
+		}
+	}
+
+	/**
+	 * "Waitlist" in a sold-out row's details line.
+	 *
+	 * @param string $html Earlier links.
+	 * @param array  $s    Show.
+	 * @return string
+	 */
+	public static function row_link( $html, $s ) {
+		if ( 'out' !== $s['status'] || $s['past'] || ! self::settings()['alerts'] || ! self::settings()['alerts_onsale'] ) {
+			return $html;
+		}
+		wp_enqueue_style( 'gobotdp-alerts' );
+		return $html . '<a class="gobotdp-wait-link" href="' . esc_url( $s['url'] . '#gobotdp-alerts' ) . '"><svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><path d="M8 2a4.5 4.5 0 0 0-4.5 4.5v2.4L2.4 11a.6.6 0 0 0 .5.9h10.2a.6.6 0 0 0 .5-.9l-1.1-2.1V6.5A4.5 4.5 0 0 0 8 2zM6.3 13.2a1.8 1.8 0 0 0 3.4 0z" fill="currentColor"/></svg>' . esc_html__( 'Join waitlist', 'gobo-tour-dates-pro' ) . '</a>';
+	}
+
+	/**
+	 * Hourly: tickets that have gone on sale for shows fans are watching.
+	 */
+	public static function check_onsale() {
+		global $wpdb;
+		$set = self::settings();
+		if ( ! $set['alerts'] || ! $set['alerts_onsale'] ) {
+			return;
+		}
+		$t   = self::tables();
+		$ids = $wpdb->get_col( "SELECT DISTINCT show_id FROM {$t['watch']} WHERE sent = 0" ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress.DB.DirectDatabaseQuery
+		foreach ( $ids as $id ) {
+			if ( 'publish' !== get_post_status( $id ) ) {
+				continue;
+			}
+			$s  = GOBOTD_Show::get( (int) $id );
+			$on = in_array( $s['status'], array( 'on', 'near' ), true );
+			if ( ! $on && $s['onsale'] ) {
+				$at = date_create_immutable( str_replace( 'T', ' ', $s['onsale'] ), wp_timezone() );
+				$on = $at && $at->getTimestamp() <= time();
+			}
+			if ( ! $on || $s['past'] || 'cancelled' === $s['status'] ) {
+				continue;
+			}
+			$fans = $wpdb->get_col( $wpdb->prepare( "SELECT fan_id FROM {$t['watch']} WHERE show_id = %d AND sent = 0", $id ) ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress.DB.DirectDatabaseQuery
+			$wpdb->query( $wpdb->prepare( "UPDATE {$t['watch']} SET sent = 2 WHERE show_id = %d AND sent = 0", $id ) ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress.DB.DirectDatabaseQuery
+			$back = (bool) get_post_meta( (int) $id, '_gobotdp_waitlist', true );
+			delete_post_meta( (int) $id, '_gobotdp_waitlist' );
+			/* translators: %s: city */
+			$subject = $back ? sprintf( __( 'Tickets are back: %s', 'gobo-tour-dates-pro' ), $s['city'] ) : sprintf( __( 'Tickets are on sale: %s', 'gobo-tour-dates-pro' ), $s['city'] );
+			self::queue(
+				array(
+					'kind'    => 'onsale',
+					'subject' => $subject,
+					'head'    => $back ? __( 'Tickets are back', 'gobo-tour-dates-pro' ) : __( 'Tickets are on sale now', 'gobo-tour-dates-pro' ),
+					'body'    => $back ? __( 'You were on the waitlist, so you\'re hearing first. More tickets have just been released. Be quick.', 'gobo-tour-dates-pro' ) : __( 'You asked us to tell you. Be quick, they won\'t last.', 'gobo-tour-dates-pro' ),
+					'show'    => (int) $id,
+					'btn'     => array( __( 'Get tickets', 'gobo-tour-dates-pro' ), $s['ticket_url'] ? $s['ticket_url'] : $s['url'] ),
+					'fans'    => $fans,
+					'label'   => __( 'On sale, fans who asked', 'gobo-tour-dates-pro' ),
+				)
+			);
+		}
+	}
+
+	/* ---------------------------------------------------------------- Privacy */
+
+	/**
+	 * Register the exporter.
+	 *
+	 * @param array $e Exporters.
+	 * @return array
+	 */
+	public static function exporter( $e ) {
+		$e['gobotdp-alerts'] = array(
+			'exporter_friendly_name' => __( 'Gobo tour alerts', 'gobo-tour-dates-pro' ),
+			'callback'               => array( __CLASS__, 'export' ),
+		);
+		return $e;
+	}
+
+	/**
+	 * Export one person's alert sign-up.
+	 *
+	 * @param string $email Email.
+	 * @return array
+	 */
+	public static function export( $email ) {
+		$fan  = self::fan( $email );
+		$data = array();
+		if ( $fan ) {
+			$data[] = array(
+				'group_id'    => 'gobotdp-alerts',
+				'group_label' => __( 'Tour alerts', 'gobo-tour-dates-pro' ),
+				'item_id'     => 'gobotdp-fan-' . $fan->id,
+				'data'        => array(
+					array(
+						'name'  => __( 'Email', 'gobo-tour-dates-pro' ),
+						'value' => $fan->email,
+					),
+					array(
+						'name'  => __( 'City', 'gobo-tour-dates-pro' ),
+						'value' => $fan->city,
+					),
+					array(
+						'name'  => __( 'Status', 'gobo-tour-dates-pro' ),
+						'value' => $fan->status,
+					),
+					array(
+						'name'  => __( 'Signed up', 'gobo-tour-dates-pro' ),
+						'value' => $fan->created,
+					),
+				),
+			);
+		}
+		return array(
+			'data' => $data,
+			'done' => true,
+		);
+	}
+
+	/**
+	 * Register the eraser.
+	 *
+	 * @param array $e Erasers.
+	 * @return array
+	 */
+	public static function eraser( $e ) {
+		$e['gobotdp-alerts'] = array(
+			'eraser_friendly_name' => __( 'Gobo tour alerts', 'gobo-tour-dates-pro' ),
+			'callback'             => array( __CLASS__, 'erase' ),
+		);
+		return $e;
+	}
+
+	/**
+	 * Erase one person from the list.
+	 *
+	 * @param string $email Email.
+	 * @return array
+	 */
+	public static function erase( $email ) {
+		global $wpdb;
+		$fan = self::fan( $email );
+		if ( $fan ) {
+			$t = self::tables();
+			$wpdb->delete( $t['watch'], array( 'fan_id' => $fan->id ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+			$wpdb->delete( $t['fans'], array( 'id' => $fan->id ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+		}
+		return array(
+			'items_removed'  => (bool) $fan,
+			'items_retained' => false,
+			'messages'       => array(),
+			'done'           => true,
+		);
+	}
+
+	/* ---------------------------------------------------------------- Admin */
+
+	/**
+	 * Admin URL.
+	 *
+	 * @param array $args Args.
+	 * @return string
+	 */
+	public static function url( $args = array() ) {
+		return add_query_arg(
+			array_merge(
+				array(
+					'post_type' => GOBOTD_Post_Types::SHOW,
+					'page'      => self::PAGE,
+				),
+				$args
+			),
+			admin_url( 'edit.php' )
+		);
+	}
+
+	/**
+	 * Menu.
+	 */
+	public static function menu() {
+		add_submenu_page( 'edit.php?post_type=' . GOBOTD_Post_Types::SHOW, __( 'Fans & alerts', 'gobo-tour-dates-pro' ), __( 'Fans & alerts', 'gobo-tour-dates-pro' ), 'manage_options', self::PAGE, array( __CLASS__, 'page' ) );
+	}
+
+	/**
+	 * Admin styles.
+	 *
+	 * @param string $hook Screen.
+	 */
+	public static function admin_assets( $hook ) {
+		if ( false !== strpos( (string) $hook, self::PAGE ) ) {
+			wp_enqueue_style( 'gobotdp-admin', GOBOTDP_URL . 'assets/css/admin.css', array(), GOBOTDP_VERSION );
+		}
+	}
+
+	/**
+	 * Counts for the top of the screen.
+	 *
+	 * @return array
+	 */
+	private static function counts() {
+		global $wpdb;
+		$t    = self::tables();
+		$rows = $wpdb->get_results( "SELECT status, COUNT(*) n FROM {$t['fans']} GROUP BY status", OBJECT_K ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress.DB.DirectDatabaseQuery
+		$week = (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM {$t['fans']} WHERE status = 'confirmed' AND confirmed >= %s", gmdate( 'Y-m-d H:i:s', time() - WEEK_IN_SECONDS ) ) ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress.DB.DirectDatabaseQuery
+		$city = (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$t['fans']} WHERE status = 'confirmed' AND lat IS NOT NULL" ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress.DB.DirectDatabaseQuery
+		return array(
+			'confirmed' => isset( $rows['confirmed'] ) ? (int) $rows['confirmed']->n : 0,
+			'pending'   => isset( $rows['pending'] ) ? (int) $rows['pending']->n : 0,
+			'week'      => $week,
+			'city'      => $city,
+		);
+	}
+
+	/**
+	 * The Fans & alerts screen.
+	 */
+	public static function page() {
+		global $wpdb;
+		if ( ! current_user_can( 'manage_options' ) ) {
+			return;
+		}
+		$t     = self::tables();
+		$set   = self::settings();
+		$c     = self::counts();
+		$fans  = $wpdb->get_results( "SELECT * FROM {$t['fans']} WHERE status != 'unsubscribed' ORDER BY created DESC LIMIT 12" ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress.DB.DirectDatabaseQuery
+		$log   = get_option( self::LOG, array() );
+		$jobs  = get_option( self::JOBS, array() );
+		$shows = GOBOTD_Show::query( array( 'when' => 'upcoming' ) );
+		$top   = $wpdb->get_results( "SELECT city, COUNT(*) n FROM {$t['fans']} WHERE status = 'confirmed' AND city != '' GROUP BY city ORDER BY n DESC LIMIT 8" ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress.DB.DirectDatabaseQuery
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- display only.
+		$done = isset( $_GET['done'] ) ? sanitize_key( wp_unslash( $_GET['done'] ) ) : '';
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- display only.
+		$n = isset( $_GET['n'] ) ? absint( $_GET['n'] ) : 0;
+		?>
+		<div class="wrap gobotdp-wrap">
+			<h1><?php esc_html_e( 'Fans & alerts', 'gobo-tour-dates-pro' ); ?></h1>
+			<p class="gobotdp-lede"><?php esc_html_e( 'Fans who signed up for tour alerts. Everyone here confirmed their email, and every alert has an unsubscribe link. The list stays in your own WordPress site.', 'gobo-tour-dates-pro' ); ?></p>
+			<?php if ( 'sent' === $done ) : ?>
+				<div class="notice notice-success is-dismissible"><p>
+					<?php
+					/* translators: %s: number of fans */
+					echo esc_html( sprintf( _n( 'Sending to %s fan now.', 'Sending to %s fans now. Big lists go out in batches over a few minutes.', $n, 'gobo-tour-dates-pro' ), number_format_i18n( $n ) ) );
+					?>
+				</p></div>
+			<?php elseif ( 'nobody' === $done ) : ?>
+				<div class="notice notice-warning is-dismissible"><p><?php esc_html_e( 'No confirmed fans matched, so nothing was sent.', 'gobo-tour-dates-pro' ); ?></p></div>
+			<?php elseif ( 'settings' === $done ) : ?>
+				<div class="notice notice-success is-dismissible"><p><?php esc_html_e( 'Settings saved.', 'gobo-tour-dates-pro' ); ?></p></div>
+			<?php elseif ( 'test' === $done ) : ?>
+				<div class="notice notice-success is-dismissible"><p><?php esc_html_e( 'Test email sent to you.', 'gobo-tour-dates-pro' ); ?></p></div>
+			<?php endif; ?>
+
+			<div class="gobotdp-stats">
+				<div class="gobotdp-stat"><b><?php echo esc_html( number_format_i18n( $c['confirmed'] ) ); ?></b><span><?php esc_html_e( 'Fans on your list', 'gobo-tour-dates-pro' ); ?></span></div>
+				<div class="gobotdp-stat"><b><?php echo esc_html( '+' . number_format_i18n( $c['week'] ) ); ?></b><span><?php esc_html_e( 'New this week', 'gobo-tour-dates-pro' ); ?></span></div>
+				<div class="gobotdp-stat"><b><?php echo esc_html( number_format_i18n( $c['city'] ) ); ?></b><span><?php esc_html_e( 'Told us their city', 'gobo-tour-dates-pro' ); ?></span></div>
+				<div class="gobotdp-stat"><b><?php echo esc_html( number_format_i18n( $c['pending'] ) ); ?></b><span><?php esc_html_e( 'Still to confirm', 'gobo-tour-dates-pro' ); ?></span></div>
+			</div>
+
+			<div class="gobotdp-cols">
+				<form class="gobotdp-card gobotdp-send" method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
+					<h2><?php esc_html_e( 'Send an alert', 'gobo-tour-dates-pro' ); ?></h2>
+					<input type="hidden" name="action" value="gobotdp_alerts">
+					<input type="hidden" name="do" value="send">
+					<?php wp_nonce_field( 'gobotdp_alerts' ); ?>
+					<label><span><?php esc_html_e( 'Who to send it to', 'gobo-tour-dates-pro' ); ?></span>
+						<select name="show">
+							<option value="0"><?php esc_html_e( 'Everyone on the list', 'gobo-tour-dates-pro' ); ?></option>
+							<?php foreach ( $shows as $s ) : ?>
+								<?php if ( get_post_meta( $s['id'], '_gobotdp_lat', true ) ) : ?>
+									<option value="<?php echo esc_attr( $s['id'] ); ?>">
+										<?php
+										/* translators: 1: city, 2: date */
+										echo esc_html( sprintf( __( 'Fans near %1$s (%2$s)', 'gobo-tour-dates-pro' ), $s['city'], date_i18n( 'j M', strtotime( $s['date'] ) ) ) );
+										?>
+									</option>
+								<?php endif; ?>
+							<?php endforeach; ?>
+						</select>
+					</label>
+					<label class="gobotdp-send__km"><span><?php esc_html_e( 'Within', 'gobo-tour-dates-pro' ); ?></span> <input type="number" name="km" min="5" max="2000" value="<?php echo esc_attr( $set['alerts_km'] ); ?>" class="small-text"> km</label>
+					<label><span><?php esc_html_e( 'Subject', 'gobo-tour-dates-pro' ); ?></span><input type="text" name="subject" class="widefat" required placeholder="<?php esc_attr_e( 'Extra date added in Manchester', 'gobo-tour-dates-pro' ); ?>"></label>
+					<label><span><?php esc_html_e( 'Message', 'gobo-tour-dates-pro' ); ?></span><textarea name="body" rows="5" class="widefat" required placeholder="<?php esc_attr_e( 'Tickets go on sale Friday at 10am.', 'gobo-tour-dates-pro' ); ?>"></textarea></label>
+					<p class="gobotdp-send__acts">
+						<button class="button button-primary" name="go" value="send"><?php esc_html_e( 'Send alert', 'gobo-tour-dates-pro' ); ?></button>
+						<button class="button" name="go" value="test"><?php esc_html_e( 'Send me a test', 'gobo-tour-dates-pro' ); ?></button>
+					</p>
+					<p class="description"><?php esc_html_e( 'Picking a show adds its date and a button to the show page.', 'gobo-tour-dates-pro' ); ?></p>
+				</form>
+
+				<div class="gobotdp-card">
+					<h2><?php esc_html_e( 'Where your fans are', 'gobo-tour-dates-pro' ); ?></h2>
+					<?php if ( $top ) : ?>
+						<?php $max = (int) $top[0]->n; ?>
+						<ul class="gobotdp-cities">
+							<?php foreach ( $top as $row ) : ?>
+								<li><span><?php echo esc_html( $row->city ); ?></span><i style="--w:<?php echo esc_attr( round( 100 * $row->n / max( 1, $max ) ) ); ?>%"></i><b><?php echo esc_html( number_format_i18n( $row->n ) ); ?></b></li>
+							<?php endforeach; ?>
+						</ul>
+					<?php else : ?>
+						<p class="description"><?php esc_html_e( 'Cities appear here as fans sign up.', 'gobo-tour-dates-pro' ); ?></p>
+					<?php endif; ?>
+					<h2 class="gobotdp-mt"><?php esc_html_e( 'Recent alerts', 'gobo-tour-dates-pro' ); ?></h2>
+					<?php if ( is_array( $jobs ) && $jobs ) : ?>
+						<?php foreach ( $jobs as $j ) : ?>
+							<p class="gobotdp-log is-going"><b><?php echo esc_html( $j['subject'] ); ?></b>
+								<?php
+								/* translators: 1: sent, 2: total */
+								echo esc_html( sprintf( __( 'Sending: %1$s of %2$s', 'gobo-tour-dates-pro' ), number_format_i18n( $j['sent'] ), number_format_i18n( $j['total'] ) ) );
+								?>
+							</p>
+						<?php endforeach; ?>
+					<?php endif; ?>
+					<?php if ( is_array( $log ) && $log ) : ?>
+						<?php foreach ( array_slice( $log, 0, 6 ) as $l ) : ?>
+							<p class="gobotdp-log"><b><?php echo esc_html( $l['subject'] ); ?></b>
+								<?php
+								echo esc_html(
+									'nobody' === $l['state'] ? __( 'Nobody matched', 'gobo-tour-dates-pro' ) :
+									/* translators: 1: count, 2: audience, 3: time ago */
+									sprintf( __( '%1$s sent · %2$s · %3$s ago', 'gobo-tour-dates-pro' ), number_format_i18n( $l['count'] ), $l['label'], human_time_diff( $l['time'] ) )
+								);
+								?>
+							</p>
+						<?php endforeach; ?>
+					<?php elseif ( ! $jobs ) : ?>
+						<p class="description"><?php esc_html_e( 'Nothing sent yet.', 'gobo-tour-dates-pro' ); ?></p>
+					<?php endif; ?>
+				</div>
+			</div>
+
+			<div class="gobotdp-card">
+				<div class="gobotdp-card__head">
+					<h2><?php esc_html_e( 'Newest fans', 'gobo-tour-dates-pro' ); ?></h2>
+					<a class="button" href="
+					<?php
+					echo esc_url(
+						wp_nonce_url(
+							add_query_arg(
+								array(
+									'action' => 'gobotdp_alerts',
+									'do'     => 'csv',
+								),
+								admin_url( 'admin-post.php' )
+							),
+							'gobotdp_alerts'
+						)
+					);
+					?>
+											"><?php esc_html_e( 'Download CSV', 'gobo-tour-dates-pro' ); ?></a>
+				</div>
+				<?php if ( $fans ) : ?>
+					<table class="gobotdp-table gobotdp-fans-table">
+						<thead><tr><th><?php esc_html_e( 'Email', 'gobo-tour-dates-pro' ); ?></th><th><?php esc_html_e( 'City', 'gobo-tour-dates-pro' ); ?></th><th><?php esc_html_e( 'Status', 'gobo-tour-dates-pro' ); ?></th><th><?php esc_html_e( 'Joined', 'gobo-tour-dates-pro' ); ?></th><th></th></tr></thead>
+						<tbody>
+							<?php foreach ( $fans as $f ) : ?>
+								<tr>
+									<td><?php echo esc_html( $f->email ); ?></td>
+									<td><?php echo esc_html( $f->city ? $f->city : '–' ); ?></td>
+									<td><span class="gobotdp-pill <?php echo 'confirmed' === $f->status ? 'is-running' : 'is-wait'; ?>"><?php echo esc_html( 'confirmed' === $f->status ? __( 'Confirmed', 'gobo-tour-dates-pro' ) : __( 'To confirm', 'gobo-tour-dates-pro' ) ); ?></span></td>
+									<td><?php echo esc_html( date_i18n( 'j M Y', strtotime( $f->created . ' UTC' ) ) ); ?></td>
+									<td><a class="gobotdp-x" href="
+									<?php
+									echo esc_url(
+										wp_nonce_url(
+											add_query_arg(
+												array(
+													'action' => 'gobotdp_alerts',
+													'do' => 'remove',
+													'id' => $f->id,
+												),
+												admin_url( 'admin-post.php' )
+											),
+											'gobotdp_alerts'
+										)
+									);
+									?>
+																	"><?php esc_html_e( 'Remove', 'gobo-tour-dates-pro' ); ?></a></td>
+								</tr>
+							<?php endforeach; ?>
+						</tbody>
+					</table>
+					<?php if ( $c['confirmed'] + $c['pending'] > count( $fans ) ) : ?>
+						<p class="description">
+							<?php
+							/* translators: 1: shown, 2: total */
+							echo esc_html( sprintf( __( 'Showing the newest %1$s of %2$s. Download the CSV for everyone.', 'gobo-tour-dates-pro' ), number_format_i18n( count( $fans ) ), number_format_i18n( $c['confirmed'] + $c['pending'] ) ) );
+							?>
+						</p>
+					<?php endif; ?>
+				<?php else : ?>
+					<p class="description"><?php esc_html_e( 'No sign-ups yet. The sign-up box appears under your tour list.', 'gobo-tour-dates-pro' ); ?></p>
+				<?php endif; ?>
+			</div>
+
+			<form class="gobotdp-card gobotdp-fanset" method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
+				<h2><?php esc_html_e( 'Settings', 'gobo-tour-dates-pro' ); ?></h2>
+				<input type="hidden" name="action" value="gobotdp_alerts">
+				<input type="hidden" name="do" value="settings">
+				<?php wp_nonce_field( 'gobotdp_alerts' ); ?>
+				<label><input type="checkbox" name="alerts" value="1" <?php checked( $set['alerts'] ); ?>> <?php esc_html_e( 'Turn on tour alerts', 'gobo-tour-dates-pro' ); ?></label>
+				<label><input type="checkbox" name="alerts_list" value="1" <?php checked( $set['alerts_list'] ); ?>> <?php esc_html_e( 'Show the sign-up box under the tour list (or place it anywhere with [gobo_alerts])', 'gobo-tour-dates-pro' ); ?></label>
+				<label><input type="checkbox" name="votes" value="1" <?php checked( $set['votes'] ); ?>> <?php esc_html_e( 'Let fans vote for their city under the tour list (or anywhere with [gobo_city_votes])', 'gobo-tour-dates-pro' ); ?></label>
+				<label><input type="checkbox" name="f_near" value="1" <?php checked( $set['f_near'] ); ?>> <?php esc_html_e( 'Add a "Near me" filter to the tour list', 'gobo-tour-dates-pro' ); ?></label>
+				<label><input type="checkbox" name="f_mine" value="1" <?php checked( $set['f_mine'] ); ?>> <?php esc_html_e( 'Add a "My shows" filter (the shows a fan said they\'re going to)', 'gobo-tour-dates-pro' ); ?></label>
+				<label><input type="checkbox" name="sv" value="1" <?php checked( $set['sv'] ); ?>> <?php esc_html_e( 'Let fans vote for songs on upcoming show pages', 'gobo-tour-dates-pro' ); ?></label>
+				<label><input type="checkbox" name="sv_live" value="1" <?php checked( $set['sv_live'] ); ?>> <?php esc_html_e( 'Show fans the song vote results after they vote', 'gobo-tour-dates-pro' ); ?></label>
+				<div class="gobotdp-fanset__row">
+					<label class="gobotdp-fanset__wide"><?php esc_html_e( 'Songs fans can vote for, one per line (a show can have its own list)', 'gobo-tour-dates-pro' ); ?><br><textarea name="sv_songs" rows="5" class="large-text"><?php echo esc_textarea( $set['sv_songs'] ); ?></textarea></label>
+					<label><?php esc_html_e( 'Picks per fan', 'gobo-tour-dates-pro' ); ?> <input type="number" name="sv_picks" min="1" max="10" value="<?php echo esc_attr( $set['sv_picks'] ); ?>" class="small-text"></label>
+				</div>
+				<label><input type="checkbox" name="alerts_new" value="1" <?php checked( $set['alerts_new'] ); ?>> <?php esc_html_e( 'Email fans nearby when I add a show', 'gobo-tour-dates-pro' ); ?></label>
+				<label><input type="checkbox" name="alerts_onsale" value="1" <?php checked( $set['alerts_onsale'] ); ?>> <?php esc_html_e( 'Email fans who asked when tickets go on sale', 'gobo-tour-dates-pro' ); ?></label>
+				<div class="gobotdp-fanset__row">
+					<label><?php esc_html_e( '"Nearby" means within', 'gobo-tour-dates-pro' ); ?> <input type="number" name="alerts_km" min="5" max="2000" value="<?php echo esc_attr( $set['alerts_km'] ); ?>" class="small-text"> km</label>
+					<label><?php esc_html_e( 'Send from', 'gobo-tour-dates-pro' ); ?> <input type="email" name="alerts_from" value="<?php echo esc_attr( $set['alerts_from'] ); ?>" placeholder="<?php echo esc_attr( get_option( 'admin_email' ) ); ?>"></label>
+				</div>
+				<p class="description"><?php esc_html_e( 'For big lists, use an email sending plugin (such as an SMTP plugin) so alerts land in inboxes. Fans can be exported and erased with WordPress\'s privacy tools.', 'gobo-tour-dates-pro' ); ?></p>
+				<p><button class="button button-primary"><?php esc_html_e( 'Save settings', 'gobo-tour-dates-pro' ); ?></button></p>
+			</form>
+			<?php
+			/**
+			 * More sections at the end of the Fans & alerts screen.
+			 */
+			do_action( 'gobotdp_alerts_page_after' );
+			?>
+		</div>
+		<?php
+	}
+
+	/**
+	 * Admin actions.
+	 */
+	public static function handle() {
+		global $wpdb;
+		if ( ! current_user_can( 'manage_options' ) ) {
+			wp_die( esc_html__( 'Sorry, you can\'t do that.', 'gobo-tour-dates-pro' ) );
+		}
+		check_admin_referer( 'gobotdp_alerts' );
+		$t = self::tables();
+		// phpcs:disable WordPress.Security.NonceVerification -- checked above.
+		$do   = isset( $_REQUEST['do'] ) ? sanitize_key( wp_unslash( $_REQUEST['do'] ) ) : '';
+		$args = array();
+		if ( 'send' === $do ) {
+			$show    = isset( $_POST['show'] ) ? absint( $_POST['show'] ) : 0;
+			$km      = isset( $_POST['km'] ) ? min( 2000, max( 5, absint( $_POST['km'] ) ) ) : 100;
+			$subject = isset( $_POST['subject'] ) ? sanitize_text_field( wp_unslash( $_POST['subject'] ) ) : '';
+			$body    = isset( $_POST['body'] ) ? sanitize_textarea_field( wp_unslash( $_POST['body'] ) ) : '';
+			$s       = $show ? GOBOTD_Show::get( $show ) : null;
+			$btn     = $s ? array( __( 'See the show', 'gobo-tour-dates-pro' ), $s['url'] ) : null;
+			if ( $subject && $body ) {
+				if ( isset( $_POST['go'] ) && 'test' === $_POST['go'] ) {
+					$me = (object) array(
+						'email'  => wp_get_current_user()->user_email,
+						'token'  => 'test',
+						'status' => 'test',
+					);
+					self::mail( $me, '[Test] ' . $subject, self::render( $me, $subject, $body, $s, $btn ) );
+					$args['done'] = 'test';
+				} else {
+					$n    = self::queue(
+						array(
+							'kind'    => 'manual',
+							'subject' => $subject,
+							'head'    => $subject,
+							'body'    => $body,
+							'show'    => $show,
+							'btn'     => $btn,
+							'fans'    => self::audience( $show, $km ),
+							/* translators: 1: km, 2: city */
+							'label'   => $s ? sprintf( __( 'within %1$d km of %2$s', 'gobo-tour-dates-pro' ), $km, $s['city'] ) : __( 'everyone', 'gobo-tour-dates-pro' ),
+						)
+					);
+					$args = array(
+						'done' => $n ? 'sent' : 'nobody',
+						'n'    => $n,
+					);
+				}
+			}
+		} elseif ( 'remove' === $do ) {
+			$id = isset( $_GET['id'] ) ? absint( $_GET['id'] ) : 0;
+			$wpdb->delete( $t['watch'], array( 'fan_id' => $id ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+			$wpdb->delete( $t['fans'], array( 'id' => $id ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+		} elseif ( 'csv' === $do ) {
+			$rows = $wpdb->get_results( "SELECT email, city, status, created, confirmed FROM {$t['fans']} WHERE status = 'confirmed' ORDER BY created", ARRAY_A ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress.DB.DirectDatabaseQuery
+			nocache_headers();
+			header( 'Content-Type: text/csv; charset=utf-8' );
+			header( 'Content-Disposition: attachment; filename=tour-alert-fans-' . gmdate( 'Y-m-d' ) . '.csv' );
+			$out = fopen( 'php://output', 'w' ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fopen
+			fputcsv( $out, array( 'email', 'city', 'status', 'signed_up', 'confirmed' ) );
+			foreach ( $rows as $r ) {
+				// Guard against spreadsheet formulas.
+				fputcsv( $out, array_map( array( __CLASS__, 'csv_safe' ), $r ) );
+			}
+			fclose( $out ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fclose
+			exit;
+		} elseif ( 'settings' === $do ) {
+			$all = get_option( GOBOTDP_Map::OPTION, array() );
+			$all = is_array( $all ) ? $all : array();
+			foreach ( array( 'alerts', 'alerts_list', 'votes', 'sv', 'sv_live', 'f_near', 'f_mine', 'alerts_new', 'alerts_onsale' ) as $k ) {
+				$all[ $k ] = empty( $_POST[ $k ] ) ? 0 : 1;
+			}
+			$all['alerts_km']   = isset( $_POST['alerts_km'] ) ? min( 2000, max( 5, absint( $_POST['alerts_km'] ) ) ) : 100;
+			$all['alerts_from'] = isset( $_POST['alerts_from'] ) ? sanitize_email( wp_unslash( $_POST['alerts_from'] ) ) : '';
+			$all['sv_songs']    = isset( $_POST['sv_songs'] ) ? sanitize_textarea_field( wp_unslash( $_POST['sv_songs'] ) ) : '';
+			$all['sv_picks']    = isset( $_POST['sv_picks'] ) ? min( 10, max( 1, absint( $_POST['sv_picks'] ) ) ) : 3;
+			update_option( GOBOTDP_Map::OPTION, $all );
+			$args['done'] = 'settings';
+		}
+		// phpcs:enable
+		wp_safe_redirect( self::url( $args ) );
+		exit;
+	}
+
+	/**
+	 * Stop a CSV cell being read as a formula.
+	 *
+	 * @param string $v Value.
+	 * @return string
+	 */
+	public static function csv_safe( $v ) {
+		$v = (string) $v;
+		return '' !== $v && in_array( $v[0], array( '=', '+', '-', '@', "\t", "\r" ), true ) ? "'" . $v : $v;
+	}
+}

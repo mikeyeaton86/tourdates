@@ -1,0 +1,1795 @@
+/**
+ * Gobo Pro tour map: a tilted 3D globe of fine land dots, set off to one side so the numbers
+ * get the empty space. Shows stand up from the surface as thin pins coloured by ticket status,
+ * the tour route arcs between them, and "Play the tour" flies the camera from stop to stop.
+ * It mirrors the tour list below: dates hidden by tour buttons or filters leave the globe too.
+ * Every colour and font is read from the Gobo design settings, so Customize changes it live.
+ */
+( function () {
+	'use strict';
+
+	var D2R = Math.PI / 180;
+	// The camera looks from a little south of the dates, so the pins lean up and the globe reads as 3D.
+	var TILT = 16 * D2R;
+	var reduce = window.matchMedia && window.matchMedia( '(prefers-reduced-motion: reduce)' ).matches;
+	var worldCache = {};
+
+	function ease( t ) {
+		return t < 0.5 ? 4 * t * t * t : 1 - Math.pow( -2 * t + 2, 3 ) / 2;
+	}
+	function clamp( v, a, b ) {
+		return Math.max( a, Math.min( b, v ) );
+	}
+	function unit( lat, lng ) {
+		var p = lat * D2R, l = lng * D2R, c = Math.cos( p );
+		return [ c * Math.cos( l ), c * Math.sin( l ), Math.sin( p ) ];
+	}
+	function dot( a, b ) {
+		return a[ 0 ] * b[ 0 ] + a[ 1 ] * b[ 1 ] + a[ 2 ] * b[ 2 ];
+	}
+	function slerp( a, b, t ) {
+		var w = Math.acos( clamp( dot( a, b ), -1, 1 ) ), s = Math.sin( w );
+		if ( s < 1e-6 ) {
+			return a.slice();
+		}
+		var p = Math.sin( ( 1 - t ) * w ) / s, q = Math.sin( t * w ) / s;
+		return [ a[ 0 ] * p + b[ 0 ] * q, a[ 1 ] * p + b[ 1 ] * q, a[ 2 ] * p + b[ 2 ] * q ];
+	}
+	function latLng( v ) {
+		return [ Math.asin( clamp( v[ 2 ], -1, 1 ) ), Math.atan2( v[ 1 ], v[ 0 ] ) ];
+	}
+	// Colours come back from the browser as rgb() or color(srgb ...); keep them as numbers.
+	function parse( str ) {
+		var n = ( str.match( /-?[\d.]+(e-?\d+)?/g ) || [ '0', '0', '0' ] ).map( Number );
+		if ( /^color\(/.test( str ) ) {
+			return [ n[ 0 ] * 255, n[ 1 ] * 255, n[ 2 ] * 255, n.length > 3 ? n[ 3 ] : 1 ];
+		}
+		return [ n[ 0 ], n[ 1 ], n[ 2 ], n.length > 3 ? n[ 3 ] : 1 ];
+	}
+	function rgba( c, a ) {
+		return 'rgba(' + Math.round( c[ 0 ] ) + ',' + Math.round( c[ 1 ] ) + ',' + Math.round( c[ 2 ] ) + ',' + ( c[ 3 ] * ( a === undefined ? 1 : a ) ) + ')';
+	}
+
+	function init( box ) {
+		var pins = JSON.parse( box.getAttribute( 'data-pins' ) || '[]' );
+		var L = JSON.parse( box.getAttribute( 'data-labels' ) || '{}' );
+		var stage = box.querySelector( '[data-stage]' );
+		// A small map inside an opened list row shows just that one show.
+		var mini = box.hasAttribute( 'data-mini' );
+		var list = mini ? null : ( box.parentNode.querySelector( '.gobotd-list' ) || document.querySelector( '.gobotd-list' ) );
+		var canvas = document.createElement( 'canvas' );
+		canvas.className = 'gobotdp-map__canvas';
+		canvas.setAttribute( 'aria-hidden', 'true' );
+		stage.appendChild( canvas );
+		var ctx = canvas.getContext( '2d' );
+		var starEl = document.createElement( 'div' );
+		starEl.className = 'gobotdp-map__star';
+		starEl.hidden = true;
+		starEl.setAttribute( 'aria-hidden', 'true' );
+		starEl.innerHTML = '<i></i><em><b></b><span></span></em>';
+		stage.appendChild( starEl );
+
+		// The numbers, in the empty space beside the globe.
+		var meta = document.createElement( 'div' );
+		meta.className = 'gobotdp-map__meta';
+		meta.innerHTML = '<div class="gobotdp-map__stats"><div class="gobotdp-map__stat"><b data-shows>0</b><span data-shows-l></span></div><div class="gobotdp-map__stat" data-cbox><b data-countries>0</b><span data-countries-l></span></div><div class="gobotdp-map__stat" data-kbox><b data-km>0</b><span data-km-l></span></div></div>' +
+			'<button type="button" class="gobotdp-map__next" data-next><span data-next-l></span><b data-next-v></b><em data-next-w></em></button>';
+		box.appendChild( meta );
+		meta.querySelector( '[data-next-l]' ).textContent = L.next;
+
+		// Controls.
+		var ui = document.createElement( 'div' );
+		ui.className = 'gobotdp-map__ui';
+		ui.innerHTML = '<button type="button" class="gobotdp-map__play" data-play><span class="gobotdp-map__playicon" aria-hidden="true"></span><span data-playtext></span></button>' +
+			'<div class="gobotdp-map__zoom"><button type="button" data-zin aria-label="">+</button><button type="button" data-zout aria-label="">−</button><button type="button" data-fit aria-label=""><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><circle cx="8" cy="8" r="5.5" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="8" cy="8" r="1.6" fill="currentColor"/></svg></button></div>';
+		box.appendChild( ui );
+		var playBtn = ui.querySelector( '[data-play]' );
+		playBtn.querySelector( '[data-playtext]' ).textContent = L.play;
+		ui.querySelector( '[data-zin]' ).setAttribute( 'aria-label', L.zoomIn );
+		ui.querySelector( '[data-zout]' ).setAttribute( 'aria-label', L.zoomOut );
+		ui.querySelector( '[data-fit]' ).setAttribute( 'aria-label', L.fit );
+		var hint = document.createElement( 'div' );
+		hint.className = 'gobotdp-map__hint';
+		hint.textContent = L.hint;
+		box.appendChild( hint );
+		var card = document.createElement( 'div' );
+		card.className = 'gobotdp-map__card';
+		card.hidden = true;
+		box.appendChild( card );
+
+		// Pins, plus a hidden button for each so keyboards and screen readers can reach them.
+		var sr = document.createElement( 'ul' );
+		sr.className = 'gobotdp-map__sr';
+		box.appendChild( sr );
+		pins.forEach( function ( p ) {
+			p.v = unit( p.lat, p.lng );
+			p.on = true;
+			p.inArea = true;
+			p.grow = reduce ? 1 : 0;
+			var li = document.createElement( 'li' );
+			p.btn = document.createElement( 'button' );
+			p.btn.type = 'button';
+			p.btn.textContent = p.venue + ', ' + p.city + ', ' + p.date;
+			p.btn.addEventListener( 'click', function () {
+				pick( p, false, true );
+			} );
+			li.appendChild( p.btn );
+			sr.appendChild( li );
+		} );
+
+		// Colours and type from the design settings.
+		var probe = document.createElement( 'i' );
+		probe.style.display = 'none';
+		box.appendChild( probe );
+		var C = {}, font = 'sans-serif', sig = '';
+		var VARS = { text: 'text', muted: 'muted', accent: 'accent', bg: 'bg', line: 'line', g1: 'grad1', g2: 'grad2', g3: 'grad3', g4: 'grad4', on: 'st-on', pre: 'st-pre', soon: 'st-soon', near: 'st-near', out: 'st-out', fest: 'fest' };
+		// The map's own colours (Tour map settings), each falling back to the design settings.
+		var MAPV = { land: [ 'land', 'muted' ], lit: [ 'lit', 'accent' ], globe: [ 'globe', 'bg' ], glow: [ 'glow', 'accent' ], label: [ 'label', 'text' ], r1: [ 'r1', 'grad1' ], r2: [ 'r2', 'grad2' ], r3: [ 'r3', 'grad3' ], r4: [ 'r4', 'grad4' ] };
+		// Terrain style, strengths and what's switched off.
+		var LOOK = {};
+		try {
+			LOOK = JSON.parse( box.getAttribute( 'data-look' ) || '{}' ) || {};
+		} catch ( e ) {}
+		var OFF = {};
+		( LOOK.off || [] ).forEach( function ( k ) {
+			OFF[ k ] = true;
+		} );
+		var landA = clamp( ( +LOOK.land || 100 ) / 100, 0.1, 1.5 ), glowA = LOOK.glow === undefined ? 1 : clamp( +LOOK.glow / 100, 0, 2 ), dotK = clamp( ( +LOOK.dot || 100 ) / 100, 0.4, 1.8 ), terrain = LOOK.style || 'dots';
+		[ 'stats', 'shows', 'places', 'km', 'next', 'play', 'zoom', 'labels', 'route', 'glow' ].forEach( function ( k ) {
+			box.classList.toggle( 'gobotdp-off-' + k, !! OFF[ k ] );
+		} );
+		function readColours() {
+			var s = '';
+			Object.keys( MAPV ).forEach( function ( k ) {
+				probe.style.color = 'var(--gobotdp-' + MAPV[ k ][ 0 ] + ', var(--gobotd-' + MAPV[ k ][ 1 ] + '))';
+				var c = getComputedStyle( probe ).color;
+				s += c;
+				C[ k ] = parse( c );
+			} );
+			Object.keys( VARS ).forEach( function ( k ) {
+				probe.style.color = 'var(--gobotd-' + VARS[ k ] + ')';
+				var c = getComputedStyle( probe ).color;
+				s += c;
+				C[ k ] = parse( c );
+			} );
+			font = getComputedStyle( box ).fontFamily || font;
+			s += font;
+			if ( s !== sig ) {
+				sig = s;
+				return true;
+			}
+			return false;
+		}
+		function pinColour( p ) {
+			if ( p.fest ) {
+				return C.fest;
+			}
+			return C[ { pre: 'pre', soon: 'soon', near: 'near', out: 'out', cancelled: 'out' }[ p.status ] || 'on' ];
+		}
+
+		// Geometry.
+		var dpr = 1, W = 0, H = 0, cx = 0, cy = 0, R0 = 1, narrow = false;
+		function layout() {
+			W = stage.clientWidth;
+			H = stage.clientHeight;
+			dpr = Math.min( 2, window.devicePixelRatio || 1 );
+			canvas.width = Math.round( W * dpr );
+			canvas.height = Math.round( H * dpr );
+			canvas.style.width = W + 'px';
+			canvas.style.height = H + 'px';
+			narrow = W < 640;
+			box.classList.toggle( 'is-narrow', narrow );
+			if ( mini ) {
+				cx = W / 2;
+				cy = H * 0.55;
+				R0 = region ? Math.min( W * 0.4, H * 0.4 ) : Math.min( W * 0.34, H * 0.4 );
+			} else if ( narrow ) {
+				cx = W / 2;
+				cy = H * 0.62;
+				R0 = region ? Math.min( W * 0.46, H * 0.36 ) : Math.min( W * 0.36, H * 0.3 );
+			} else {
+				cx = W * 0.64;
+				cy = H * 0.5;
+				R0 = region ? Math.min( H * 0.44, W * 0.3 ) : Math.min( H * 0.39, W * 0.25 );
+			}
+			request();
+		}
+
+		// The camera: centre longitude and latitude, and zoom.
+		var view = { l: 0, p: 0.5, k: 1 }, base = { l: 0, p: 0.5 };
+		var sl = 0, cl = 1, sp = 0, cp = 1, Rk = 1;
+		// A country or continent lies on a tilted plane seen in perspective; the world is a globe.
+		var region = null, ct = 1, st = 0, Dp = 1000;
+		function camera() {
+			sl = Math.sin( view.l );
+			cl = Math.cos( view.l );
+			sp = Math.sin( view.p );
+			cp = Math.cos( view.p );
+			Rk = R0 * view.k;
+			var tb = region ? 0.62 : 0;
+			ct = Math.cos( tb );
+			st = Math.sin( tb );
+			Dp = Math.max( W, H, 300 ) * 1.6;
+		}
+		function tiltOff() {
+			return region ? 0 : TILT;
+		}
+		// Screen x, y, depth, and whether it can be seen (a raised point can peek over the edge).
+		function proj( v, lift ) {
+			var f = 1 + ( lift || 0 ), X = v[ 0 ], Y = v[ 1 ], Z = v[ 2 ];
+			var x = ( -sl * X + cl * Y ) * f, t = cl * X + sl * Y, y = ( cp * Z - sp * t ) * f, z = ( sp * Z + cp * t ) * f;
+			if ( region ) {
+				var zz = z - 1, y2 = y * ct + zz * st, z2 = -y * st + zz * ct, k = Dp / ( Dp - Rk * z2 );
+				return { x: cx + Rk * x * k, y: cy - Rk * y2 * k, z: z, s: k, vis: z > 0 };
+			}
+			return { x: cx + Rk * x, y: cy - Rk * y, z: z, s: 1, vis: z > 0 || x * x + y * y > 1 };
+		}
+
+		// Land dots.
+		var DX = null, DY = null, DZ = null, lit = null, nDots = 0, gridStep = 0.9;
+		function world( data ) {
+			var ll = [], i, j;
+			region = null;
+			if ( data.r ) {
+				// Rows of dots on a staggered grid (see tools/build-regions.js).
+				data.r.forEach( function ( row ) {
+					var lat = data.lat0 - ( row[ 0 ] + 0.5 ) * data.step, ls = data.step / Math.cos( lat * D2R ), off = ( row[ 0 ] & 1 ) * 0.5;
+					for ( j = 1; j < row.length; j += 2 ) {
+						for ( var c = row[ j ]; c < row[ j ] + row[ j + 1 ]; c++ ) {
+							ll.push( lat, data.lng0 + ( c + off ) * ls );
+						}
+					}
+				} );
+				gridStep = data.step;
+				region = { c: data.c, f: data.f };
+			} else {
+				for ( i = 0; i < data.d.length; i++ ) {
+					ll.push( data.d[ i ] / 10 );
+				}
+				gridStep = data.step || 0.9;
+			}
+			nDots = ll.length / 2;
+			DX = new Float32Array( nDots );
+			DY = new Float32Array( nDots );
+			DZ = new Float32Array( nDots );
+			lit = new Uint8Array( nDots );
+			for ( i = 0; i < nDots; i++ ) {
+				var u = unit( ll[ i * 2 ], ll[ i * 2 + 1 ] );
+				DX[ i ] = u[ 0 ];
+				DY[ i ] = u[ 1 ];
+				DZ[ i ] = u[ 2 ];
+			}
+			box.classList.toggle( 'is-region', !! region );
+			layout();
+			var rc = region ? unit( region.c[ 0 ], region.c[ 1 ] ) : null, reach = region ? Math.cos( Math.min( 80, region.f * 1.35 + 0.6 ) * D2R ) : -2;
+			var area = box.getAttribute( 'data-area' ) || '', conts = {};
+			try {
+				conts = JSON.parse( box.getAttribute( 'data-continents' ) || '{}' );
+			} catch ( e ) {}
+			pins.forEach( function ( p ) {
+				var cc = p.cc || [ '', '' ];
+				if ( ! region ) {
+					p.inArea = true;
+				} else if ( cc[ 0 ] && /^[A-Z]{2}$/.test( area ) ) {
+					// One country: only its own shows (a map of the USA never shows Toronto).
+					p.inArea = cc[ 0 ] === area;
+				} else if ( cc[ 0 ] && conts[ area ] ) {
+					p.inArea = conts[ area ].indexOf( cc[ 1 ] ) > -1 || conts[ area ].indexOf( cc[ 0 ] ) > -1;
+				} else {
+					p.inArea = dot( p.v, rc ) >= reach;
+				}
+			} );
+			route();
+			light();
+			stats();
+			box.classList.add( 'is-loaded' );
+			if ( mini ) {
+				picked = pins[ 0 ] || null;
+			}
+			entrance();
+		}
+		// Land near a show glows faintly in the accent colour.
+		function light() {
+			if ( ! lit ) {
+				return;
+			}
+			var on = pins.filter( function ( p ) {
+				return p.on;
+			} );
+			var c1 = Math.cos( 1.8 * gridStep * D2R ), c2 = Math.cos( 3.8 * gridStep * D2R );
+			for ( var i = 0; i < nDots; i++ ) {
+				var best = -1;
+				for ( var j = 0; j < on.length; j++ ) {
+					var v = on[ j ].v, dd = DX[ i ] * v[ 0 ] + DY[ i ] * v[ 1 ] + DZ[ i ] * v[ 2 ];
+					if ( dd > best ) {
+						best = dd;
+					}
+				}
+				lit[ i ] = best > c1 ? 2 : ( best > c2 ? 1 : 0 );
+			}
+		}
+
+		// The route joins the visible shows (not festivals) in date order.
+		var stops = [], arcs = [], prog = 0, routeKm = 0;
+		function route() {
+			stops = pins.filter( function ( p ) {
+				return p.on && p.inArea && ! p.fest;
+			} ).sort( function ( a, b ) {
+				return a.iso < b.iso ? -1 : 1;
+			} );
+			arcs = [];
+			routeKm = 0;
+			for ( var i = 1; i < stops.length; i++ ) {
+				var a = stops[ i - 1 ].v, b = stops[ i ].v, w = Math.acos( clamp( dot( a, b ), -1, 1 ) );
+				routeKm += w * 6371;
+				var hgt = 0.01 + 0.2 * Math.min( w, 0.7 ), n = Math.max( 8, Math.round( 10 + w * 40 ) ), pts = [];
+				for ( var j = 0; j <= n; j++ ) {
+					var t = j / n;
+					pts.push( [ slerp( a, b, t ), hgt * Math.sin( Math.PI * t ) ] );
+				}
+				arcs.push( pts );
+			}
+		}
+		function along( q ) {
+			var i = clamp( Math.floor( q ), 0, arcs.length - 1 ), pts = arcs[ i ], f = clamp( q - i, 0, 1 ) * ( pts.length - 1 );
+			var j = Math.min( pts.length - 2, Math.floor( f ) ), t = f - j;
+			return [ slerp( pts[ j ][ 0 ], pts[ j + 1 ][ 0 ], t ), pts[ j ][ 1 ] + ( pts[ j + 1 ][ 1 ] - pts[ j ][ 1 ] ) * t ];
+		}
+
+		// Drawing.
+		var picked = null, hover = null, playing = false, runner = null, t0 = performance.now();
+		function draw( now ) {
+			camera();
+			ctx.setTransform( dpr, 0, 0, dpr, 0, 0 );
+			ctx.clearRect( 0, 0, W, H );
+			if ( ! C.text ) {
+				return;
+			}
+
+			// Atmosphere and the sphere itself: barely there.
+			if ( region && ! OFF.glow ) {
+				var rg = ctx.createRadialGradient( cx, cy, 0, cx, cy, Math.max( W, H ) * 0.6 );
+				rg.addColorStop( 0, rgba( C.glow, 0.08 * glowA ) );
+				rg.addColorStop( 1, rgba( C.glow, 0 ) );
+				ctx.fillStyle = rg;
+				ctx.fillRect( 0, 0, W, H );
+			}
+			var g = ctx.createRadialGradient( cx, cy, Rk, cx, cy, Rk * 1.3 );
+			g.addColorStop( 0, rgba( C.glow, Math.min( 1, 0.16 * glowA ) ) );
+			g.addColorStop( 0.3, rgba( C.glow, Math.min( 1, 0.06 * glowA ) ) );
+			g.addColorStop( 1, rgba( C.glow, 0 ) );
+			ctx.fillStyle = g;
+			if ( ! region && ! OFF.glow ) {
+				ctx.fillRect( 0, 0, W, H );
+			}
+			ctx.beginPath();
+			ctx.arc( cx, cy, Rk, 0, Math.PI * 2 );
+			ctx.fillStyle = rgba( C.globe );
+			if ( ! region ) {
+				ctx.fill();
+			}
+			var s = ctx.createRadialGradient( cx - Rk * 0.35, cy - Rk * 0.4, Rk * 0.05, cx, cy, Rk );
+			s.addColorStop( 0, rgba( C.text, 0.045 ) );
+			s.addColorStop( 1, rgba( C.text, 0 ) );
+			ctx.lineWidth = 1;
+			ctx.strokeStyle = rgba( C.text, 0.12 );
+			if ( ! region ) {
+				ctx.fillStyle = s;
+				ctx.fill();
+				ctx.stroke();
+			}
+
+			// Land: one path per depth band, so the far side fades and shrinks like a real sphere.
+			if ( DX ) {
+				var B = 5, paths = [], i, b;
+				for ( b = 0; b < B * 3 + 1; b++ ) {
+					paths.push( new Path2D() );
+				}
+				var step = Rk * gridStep * D2R, size = clamp( step * 0.52, 0.8, 9 ) * dotK, back = view.k < 1.4 && ! region;
+				// One mark of land, in the chosen terrain style.
+				var mark = function ( path, x0, y0, d, k ) {
+					if ( 'round' === terrain ) {
+						path.moveTo( x0 + d / 2, y0 );
+						path.arc( x0, y0, d / 2, 0, 6.2832 );
+					} else if ( 'lines' === terrain ) {
+						var lw = step * k * 1.04;
+						path.rect( x0 - lw / 2, y0 - Math.max( 0.6, d * 0.2 ), lw, Math.max( 1.2, d * 0.4 ) );
+					} else if ( 'cross' === terrain ) {
+						var th = Math.max( 0.7, d * 0.22 );
+						path.rect( x0 - d / 2, y0 - th / 2, d, th );
+						path.rect( x0 - th / 2, y0 - d / 2, th, d );
+					} else if ( 'solid' === terrain ) {
+						var sd = step * k * 1.12;
+						path.rect( x0 - sd / 2, y0 - sd / 2, sd, sd );
+					} else {
+						path.rect( x0 - d / 2, y0 - d / 2, d, d );
+					}
+				};
+				for ( i = 0; region && i < nDots; i++ ) {
+					var q = proj( [ DX[ i ], DY[ i ], DZ[ i ] ] );
+					if ( ! q.vis || q.x < -10 || q.y < -10 || q.x > W + 10 || q.y > H + 10 ) {
+						continue;
+					}
+					b = isFinite( q.s ) ? clamp( Math.floor( ( q.s - 0.78 ) / 0.42 * B ), 0, B - 1 ) : B - 1;
+					mark( paths[ b + B * lit[ i ] ], q.x, q.y, size * q.s, q.s );
+				}
+				for ( i = 0; ! region && i < nDots; i++ ) {
+					var X = DX[ i ], Y = DY[ i ], Z = DZ[ i ];
+					var x = -sl * X + cl * Y, t = cl * X + sl * Y, y = cp * Z - sp * t, z = sp * Z + cp * t;
+					var px = cx + Rk * x, py = cy - Rk * y;
+					if ( px < -10 || py < -10 || px > W + 10 || py > H + 10 ) {
+						continue;
+					}
+					if ( z <= 0 ) {
+						if ( back && z < -0.2 ) {
+							paths[ B * 3 ].rect( px - 0.5, py - 0.5, 1, 1 );
+						}
+						continue;
+					}
+					b = Math.min( B - 1, Math.floor( z * B ) );
+					var zk = 0.55 + 0.45 * z;
+					mark( paths[ b + B * lit[ i ] ], px, py, size * zk, 'solid' === terrain || 'lines' === terrain ? Math.max( zk, z ) : zk );
+				}
+				var solidK = 'solid' === terrain ? 0.55 : 1;
+				ctx.fillStyle = rgba( C.land, 0.07 * landA );
+				ctx.fill( paths[ B * 3 ] );
+				for ( b = 0; b < B; b++ ) {
+					var a = 0.18 + 0.82 * Math.pow( ( b + 0.5 ) / B, 0.8 );
+					ctx.fillStyle = rgba( C.land, Math.min( 1, a * ( region ? 0.7 : 0.5 ) * landA * solidK ) );
+					ctx.fill( paths[ b ] );
+					ctx.fillStyle = rgba( C.lit, Math.min( 1, a * 0.55 * landA * solidK ) );
+					ctx.fill( paths[ b + B ] );
+					ctx.fillStyle = rgba( C.lit, Math.min( 1, a * landA * solidK ) );
+					ctx.fill( paths[ b + B * 2 ] );
+				}
+			}
+			if ( LOOK.grid ) {
+				graticule();
+			}
+
+			// The route, in the gradient colours, drawn on as it arrives.
+			if ( arcs.length && ! OFF.route ) {
+				var f0 = proj( stops[ 0 ].v ), f1 = proj( stops[ stops.length - 1 ].v );
+				if ( ! isFinite( f0.x + f0.y + f1.x + f1.y ) ) {
+					f0 = { x: 0, y: 0 };
+					f1 = { x: W, y: H };
+				}
+				var lg = ctx.createLinearGradient( f0.x, f0.y, f1.x + ( f1.x === f0.x ? 1 : 0 ), f1.y );
+				lg.addColorStop( 0, rgba( C.r1 ) );
+				lg.addColorStop( 0.33, rgba( C.r2 ) );
+				lg.addColorStop( 0.66, rgba( C.r3 ) );
+				lg.addColorStop( 1, rgba( C.r4 ) );
+				ctx.lineCap = 'round';
+				ctx.lineJoin = 'round';
+				if ( playing ) {
+					strokeRoute( arcs.length, rgba( C.text, 0.14 ), 1 );
+				}
+				strokeRoute( prog, lg, 1.8 );
+			}
+
+			// Pins: thin stems standing out of the globe, nearest drawn last.
+			var vis = pins.filter( function ( p ) {
+				p.seen = false;
+				return p.on && p.inArea && p.grow > 0;
+			} ).map( function ( p ) {
+				p.b = proj( p.v, 0 );
+				return p;
+			} ).filter( function ( p ) {
+				return p.b.z > -0.02;
+			} ).sort( function ( a, c ) {
+				return a.b.z - c.b.z;
+			} );
+			var pr = clamp( 3.6 * Math.sqrt( view.k ), 3.6, 6 );
+			clusters = group( vis );
+			vis.forEach( function ( p ) {
+				if ( p.cl ) {
+					p.h = null;
+					return;
+				}
+				var gr = ease( p.grow ), h = proj( p.v, ( p === picked || p === hover ? 30 : 22 ) / Rk * gr ), col = pinColour( p ), fade = region ? 1 : clamp( p.b.z * 8, 0, 1 );
+				p.h = h;
+				p.seen = fade > 0.4;
+				ctx.globalAlpha = fade;
+				ctx.fillStyle = rgba( col, 0.35 );
+				ctx.beginPath();
+				ctx.ellipse( p.b.x, p.b.y, 3.2, 3.2 * Math.max( 0.25, p.b.z ), 0, 0, Math.PI * 2 );
+				ctx.fill();
+				ctx.strokeStyle = rgba( col, 0.7 );
+				ctx.lineWidth = 1.2;
+				ctx.beginPath();
+				ctx.moveTo( p.b.x, p.b.y );
+				ctx.lineTo( h.x, h.y );
+				ctx.stroke();
+				if ( p === picked ) {
+					var ph = ( ( now - t0 ) % 1600 ) / 1600;
+					ctx.strokeStyle = rgba( col, 0.6 * ( 1 - ph ) );
+					ctx.lineWidth = 1.5;
+					ctx.beginPath();
+					ctx.arc( h.x, h.y, pr + 2 + ph * 16, 0, Math.PI * 2 );
+					ctx.stroke();
+				}
+				var r = pr * ( p === picked || p === hover ? 1.4 : 1 ) * ( 0.4 + 0.6 * gr );
+				ctx.fillStyle = rgba( col );
+				ctx.strokeStyle = rgba( C.bg );
+				ctx.lineWidth = 1.5;
+				ctx.beginPath();
+				if ( p.fest ) {
+					if ( ctx.roundRect ) {
+						ctx.roundRect( h.x - r, h.y - r, r * 2, r * 2, r * 0.45 );
+					} else {
+						ctx.rect( h.x - r, h.y - r, r * 2, r * 2 );
+					}
+				} else {
+					ctx.arc( h.x, h.y, r, 0, Math.PI * 2 );
+				}
+				ctx.fill();
+				ctx.stroke();
+				ctx.globalAlpha = 1;
+			} );
+
+			// The dot that travels the tour.
+			if ( runner ) {
+				var rp = proj( runner[ 0 ], runner[ 1 ] );
+				if ( rp.vis ) {
+					ctx.save();
+					ctx.shadowColor = rgba( C.accent );
+					ctx.shadowBlur = 14;
+					ctx.fillStyle = rgba( C.text );
+					ctx.beginPath();
+					ctx.arc( rp.x, rp.y, 4.5, 0, Math.PI * 2 );
+					ctx.fill();
+					ctx.restore();
+				}
+			}
+			clusters.forEach( function ( g ) {
+				drawCluster( g, now );
+			} );
+			if ( OFF.labels ) {
+				starEl.hidden = true;
+			} else {
+				labels( vis.filter( function ( p ) {
+					return ! p.cl;
+				} ).concat( clusters ), now );
+			}
+		}
+
+		// Lines of latitude and longitude, very faint.
+		function graticule() {
+			ctx.save();
+			ctx.strokeStyle = rgba( C.land, 0.16 * landA );
+			ctx.lineWidth = 0.8;
+			ctx.beginPath();
+			var lat, lng, q, on, v, gs = region ? 10 : 15;
+			var ll = function ( a, o ) {
+				var A = a * D2R, O = o * D2R;
+				return [ Math.cos( A ) * Math.cos( O ), Math.cos( A ) * Math.sin( O ), Math.sin( A ) ];
+			};
+			for ( lat = -90 + gs; lat < 90; lat += gs ) {
+				on = false;
+				for ( lng = -180; lng <= 180; lng += 3 ) {
+					q = proj( ll( lat, lng ) );
+					v = q.z > 0.02 && isFinite( q.x + q.y );
+					if ( v && on ) {
+						ctx.lineTo( q.x, q.y );
+					} else if ( v ) {
+						ctx.moveTo( q.x, q.y );
+					}
+					on = v;
+				}
+			}
+			for ( lng = -180; lng < 180; lng += gs ) {
+				on = false;
+				for ( lat = -88; lat <= 88; lat += 3 ) {
+					q = proj( ll( lat, lng ) );
+					v = q.z > 0.02 && isFinite( q.x + q.y );
+					if ( v && on ) {
+						ctx.lineTo( q.x, q.y );
+					} else if ( v ) {
+						ctx.moveTo( q.x, q.y );
+					}
+					on = v;
+				}
+			}
+			ctx.stroke();
+			ctx.restore();
+		}
+
+		// Dates that sit on top of each other become one bubble with a count; tap it to zoom in.
+		var clusters = [];
+		function group( vis ) {
+			var CR = narrow ? 26 : 22, out = [];
+			vis.forEach( function ( p ) {
+				p.cl = null;
+			} );
+			var order = vis.slice().sort( function ( a, b ) {
+				return a.iso < b.iso ? -1 : 1;
+			} );
+			order.forEach( function ( p ) {
+				if ( p.cl || p === picked || p === hover ) {
+					return;
+				}
+				var m = order.filter( function ( q ) {
+					return ! q.cl && q !== picked && q !== hover && Math.pow( q.b.x - p.b.x, 2 ) + Math.pow( q.b.y - p.b.y, 2 ) < CR * CR;
+				} );
+				if ( m.length < 2 ) {
+					return;
+				}
+				var g = { members: m, v: [ 0, 0, 0 ], z: 0, cl: null, seen: false };
+				m.forEach( function ( q ) {
+					q.cl = g;
+					g.v[ 0 ] += q.v[ 0 ];
+					g.v[ 1 ] += q.v[ 1 ];
+					g.v[ 2 ] += q.v[ 2 ];
+					g.z = Math.max( g.z, q.b.z );
+				} );
+				var n = Math.hypot( g.v[ 0 ], g.v[ 1 ], g.v[ 2 ] ) || 1;
+				g.v = [ g.v[ 0 ] / n, g.v[ 1 ] / n, g.v[ 2 ] / n ];
+				var cities = [];
+				m.forEach( function ( q ) {
+					if ( cities.indexOf( q.city ) < 0 ) {
+						cities.push( q.city );
+					}
+				} );
+				g.city = cities[ 0 ] + ( cities.length > 1 ? ' +' + ( cities.length - 1 ) : '' );
+				g.date = ( L.nDates || '%d dates' ).replace( '%d', m.length );
+				g.iso = m[ 0 ].iso;
+				out.push( g );
+			} );
+			return out;
+		}
+		function drawCluster( g, now ) {
+			var b = proj( g.v, 0 ), h = proj( g.v, ( g === hoverCl ? 30 : 24 ) / Rk ), fade = region ? 1 : clamp( g.z * 8, 0, 1 );
+			g.b = b;
+			g.h = h;
+			g.seen = fade > 0.4 && isFinite( h.x ) && isFinite( h.y );
+			if ( ! g.seen ) {
+				return;
+			}
+			var txt = String( g.members.length ), r = ( txt.length > 1 ? 12 : 10 ) * ( g === hoverCl ? 1.15 : 1 );
+			ctx.globalAlpha = fade;
+			ctx.strokeStyle = rgba( C.muted, 0.6 );
+			ctx.lineWidth = 1.2;
+			ctx.beginPath();
+			ctx.moveTo( b.x, b.y );
+			ctx.lineTo( h.x, h.y );
+			ctx.stroke();
+			var rg = ctx.createLinearGradient( h.x - r, h.y - r, h.x + r, h.y + r );
+			rg.addColorStop( 0, rgba( C.g1 ) );
+			rg.addColorStop( 0.33, rgba( C.g2 ) );
+			rg.addColorStop( 0.66, rgba( C.g3 ) );
+			rg.addColorStop( 1, rgba( C.g4 ) );
+			ctx.fillStyle = rgba( C.bg, 0.92 );
+			ctx.beginPath();
+			ctx.arc( h.x, h.y, r, 0, Math.PI * 2 );
+			ctx.fill();
+			ctx.strokeStyle = rg;
+			ctx.lineWidth = 2;
+			ctx.stroke();
+			ctx.fillStyle = rgba( C.text );
+			ctx.font = '700 11px ' + font;
+			ctx.textAlign = 'center';
+			ctx.textBaseline = 'middle';
+			ctx.fillText( txt, h.x, h.y + 0.5 );
+			ctx.textAlign = 'left';
+			ctx.globalAlpha = 1;
+		}
+		function hitCluster( x, y, slop ) {
+			var best = null, bd = slop * slop;
+			clusters.forEach( function ( g ) {
+				if ( ! g.seen || ! g.h ) {
+					return;
+				}
+				var d = Math.pow( g.h.x - x, 2 ) + Math.pow( g.h.y - y, 2 );
+				if ( d < bd ) {
+					bd = d;
+					best = g;
+				}
+			} );
+			return best;
+		}
+		function openCluster( g ) {
+			var ll = latLng( g.v ), far = 0;
+			g.members.forEach( function ( q ) {
+				far = Math.max( far, Math.acos( clamp( dot( g.v, q.v ), -1, 1 ) ) );
+			} );
+			var want = region ? view.k * 2.2 : Math.max( view.k * 1.8, 0.3 / Math.sin( Math.max( far, 0.01 ) * 1.3 ) );
+			flyTo( ll[ 0 ] - tiltOff(), ll[ 1 ], Math.min( want, kMax ), 800 );
+		}
+		var hoverCl = null;
+		function strokeRoute( upto, style, width ) {
+			ctx.strokeStyle = style;
+			ctx.lineWidth = width;
+			ctx.beginPath();
+			for ( var i = 0; i < arcs.length && i < upto; i++ ) {
+				var pts = arcs[ i ], last = Math.min( 1, upto - i ) * ( pts.length - 1 ), pen = false;
+				for ( var j = 0; j <= Math.ceil( last ); j++ ) {
+					var q = j > last ? along( i + last / ( pts.length - 1 ) ) : pts[ j ], pt = proj( q[ 0 ], q[ 1 ] );
+					if ( region ? ! pt.vis : proj( q[ 0 ], 0 ).z < 0.02 ) {
+						pen = false;
+						continue;
+					}
+					if ( pen ) {
+						ctx.lineTo( pt.x, pt.y );
+					} else {
+						ctx.moveTo( pt.x, pt.y );
+						pen = true;
+					}
+				}
+			}
+			ctx.stroke();
+		}
+
+		// City and date beside each pin, skipping any that would collide.
+		var labelIn = 0;
+		function labels( vis, now ) {
+			var boxes = [], next = nextShow();
+			var order = vis.filter( function ( p ) {
+				return p.seen;
+			} ).sort( function ( a, b ) {
+				return rank( b ) - rank( a ) || ( a.iso < b.iso ? -1 : 1 );
+			} );
+			function rank( p ) {
+				return ( p === picked || p === hover || p === hoverCl ? 4 : 0 ) + ( p === next || ( p.members && p.members.indexOf( next ) > -1 ) ? 2 : 0 ) + ( p.members ? 1 : 0 );
+			}
+			var alpha = reduce ? 1 : clamp( ( now - labelIn ) / 500, 0, 1 );
+			if ( ! alpha ) {
+				return;
+			}
+			var dots = order.map( function ( p ) {
+				var d = p.members ? 12 : 6;
+				return [ p.h.x - d, p.h.y - d, p.h.x + d, p.h.y + d, p ];
+			} );
+			function clash( b, self ) {
+				return boxes.some( function ( o ) {
+					return b[ 0 ] < o[ 2 ] && b[ 2 ] > o[ 0 ] && b[ 1 ] < o[ 3 ] && b[ 3 ] > o[ 1 ];
+				} ) || dots.some( function ( o ) {
+					return o[ 4 ] !== self && b[ 0 ] < o[ 2 ] && b[ 2 ] > o[ 0 ] && b[ 1 ] < o[ 3 ] && b[ 3 ] > o[ 1 ];
+				} );
+			}
+			// Keep labels off the big numbers and the next show.
+			if ( ! mini ) {
+				var sr = stage.getBoundingClientRect();
+				[ '.gobotdp-map__stats', '.gobotdp-map__next', '.gobotdp-map__play' ].forEach( function ( sel ) {
+					var el = box.querySelector( sel );
+					if ( el && ! el.hidden && el.offsetParent ) {
+						var r = el.getBoundingClientRect();
+						boxes.push( [ r.left - sr.left - 8, r.top - sr.top - 6, r.right - sr.left + 8, r.bottom - sr.top + 6 ] );
+					}
+				} );
+			}
+			ctx.textBaseline = 'middle';
+			ctx.lineJoin = 'round';
+			// The date in focus is bigger and gently pulses; every other city name steps back.
+			var focus = hover || hoverCl || picked || next, starOn = false;
+			order.forEach( function ( p ) {
+				var star = !! focus && ( p === focus || ( p.members && p.members.indexOf( focus ) > -1 ) ), dim = !! focus && ! star;
+				var fc = star ? '700 16px ' : ( dim ? '500 11px ' : '600 12px ' ), fd = star ? '600 13px ' : ( dim ? '500 11px ' : '500 12px ' );
+				ctx.font = fc + font;
+				var wc = ctx.measureText( p.city ).width;
+				ctx.font = fd + font;
+				var wd = ctx.measureText( p.date ).width, gap = star ? 7 : 5, w = wc + gap + wd, hh = star ? 11 : 8;
+				var x = p.h.x, y = p.h.y, off = p.members ? 16 : ( star ? 13 : 10 );
+				var right = [ x + off, y - hh, x + off + w, y + hh ], left = [ x - off - w, y - hh, x - off, y + hh ];
+				var fitsR = right[ 2 ] < W - 6, fitsL = left[ 0 ] > 6;
+				var flip = ( ! fitsR && fitsL ) || ( fitsL && clash( right, p ) && ! clash( left, p ) );
+				var b = flip ? left : right, must = star || p === picked || p === hover || p === hoverCl;
+				if ( ! must && ( ! ( flip ? fitsL : fitsR ) || clash( b, p ) ) ) {
+					return;
+				}
+				boxes.push( b );
+				if ( star ) {
+					// Drawn as HTML on top, so it can pulse without redrawing the globe.
+					starOn = true;
+					starEl.style.transform = 'translate(' + Math.round( x ) + 'px,' + Math.round( y ) + 'px)';
+					starEl.style.opacity = alpha;
+					starEl.classList.toggle( 'is-left', !! flip );
+					starEl.classList.toggle( 'is-group', !! p.members );
+					starEl.style.setProperty( '--gobotdp-off', off + 'px' );
+					starEl.style.setProperty( '--gobotdp-pin', rgba( p.members ? C.accent : pinColour( p ) ) );
+					if ( starEl.k !== p.city + p.date ) {
+						starEl.k = p.city + p.date;
+						starEl.querySelector( 'b' ).textContent = p.city;
+						starEl.querySelector( 'span' ).textContent = p.date;
+					}
+					return;
+				}
+				ctx.globalAlpha = alpha * ( dim ? 0.4 : 1 );
+				ctx.lineWidth = 4;
+				ctx.strokeStyle = rgba( C.bg, 0.85 );
+				ctx.font = fc + font;
+				ctx.fillStyle = rgba( C.label );
+				ctx.strokeText( p.city, b[ 0 ], y );
+				ctx.fillText( p.city, b[ 0 ], y );
+				ctx.font = fd + font;
+				ctx.fillStyle = star ? rgba( C.accent ) : rgba( C.muted );
+				ctx.strokeText( p.date, b[ 0 ] + wc + gap, y );
+				ctx.fillText( p.date, b[ 0 ] + wc + gap, y );
+				ctx.globalAlpha = 1;
+			} );
+			starEl.hidden = ! starOn;
+		}
+
+		// The loop: runs only while the map is on screen.
+		var inView = true, raf = null, need = true, tween = null, inertia = null, lastTouch = 0, driftFrom = 0;
+		function request() {
+			need = true;
+			if ( ! raf ) {
+				raf = requestAnimationFrame( frame );
+			}
+		}
+		function frame( now ) {
+			raf = null;
+			var busy = false;
+			if ( tween ) {
+				var k = ease( clamp( ( now - tween.t ) / tween.ms, 0, 1 ) );
+				view.l = tween.a.l + tween.dl * k;
+				view.p = tween.a.p + ( tween.b.p - tween.a.p ) * k;
+				view.k = tween.a.k + ( tween.b.k - tween.a.k ) * k - ( tween.hop || 0 ) * Math.sin( Math.PI * k );
+				base.l = view.l;
+				base.p = view.p;
+				if ( k >= 1 ) {
+					tween = null;
+					driftFrom = now;
+				}
+				busy = true;
+			} else if ( inertia ) {
+				view.l += inertia.l;
+				view.p = clamp( view.p + inertia.p, -1.2, 1.35 );
+				base.l = view.l;
+				base.p = view.p;
+				inertia.l *= 0.93;
+				inertia.p *= 0.93;
+				if ( Math.abs( inertia.l ) + Math.abs( inertia.p ) < 0.0002 ) {
+					inertia = null;
+					driftFrom = now;
+				}
+				busy = true;
+			} else if ( ! reduce && ! playing && ! drag ) {
+				// A slow sway, so the globe feels alive without spinning away from the dates.
+				var idle = clamp( ( now - lastTouch - 2500 ) / 3000, 0, 1 );
+				view.l = base.l + idle * Math.sin( ( now - driftFrom ) * 0.00016 ) * 0.1 / Math.max( 1, view.k );
+				busy = idle > 0 || busy;
+			}
+			pins.forEach( function ( p ) {
+				if ( p.grow < 1 && p.growAt !== undefined ) {
+					p.grow = clamp( ( now - p.growAt ) / 600, 0, 1 );
+					busy = true;
+				}
+			} );
+			if ( playing || picked || prog < arcs.length || now - labelIn < 600 ) {
+				busy = true;
+			}
+			if ( playStep ) {
+				playStep( now );
+			}
+			if ( need || busy ) {
+				need = false;
+				draw( now );
+			}
+			if ( busy && inView && ! document.hidden ) {
+				raf = requestAnimationFrame( frame );
+			}
+		}
+		if ( 'IntersectionObserver' in window ) {
+			new IntersectionObserver( function ( e ) {
+				inView = e[ 0 ].isIntersecting;
+				if ( inView ) {
+					request();
+				}
+			} ).observe( box );
+		}
+		document.addEventListener( 'visibilitychange', request );
+
+		var kMin = 0.8, kMax = 6, fromDone = false, glide = false, quiet = box.hasAttribute( 'data-quiet' );
+		function flyTo( lat, lng, k, ms, hop ) {
+			var a = { l: view.l, p: view.p, k: view.k }, b = { l: lng, p: clamp( lat, -1.2, 1.35 ), k: clamp( k, kMin, kMax ) };
+			var dl = b.l - a.l;
+			dl = ( ( dl + Math.PI ) % ( 2 * Math.PI ) + 2 * Math.PI ) % ( 2 * Math.PI ) - Math.PI;
+			inertia = null;
+			if ( reduce || ! ms ) {
+				view.l = base.l = a.l + dl;
+				view.p = base.p = b.p;
+				view.k = b.k;
+				tween = null;
+				request();
+				return;
+			}
+			tween = { a: a, b: b, dl: dl, ms: ms, t: performance.now(), hop: hop || 0 };
+			request();
+		}
+		// Point the globe at the middle of the visible dates, zoomed so they all fit.
+		function fit( ms, all ) {
+			if ( mini && pins[ 0 ] ) {
+				// Close in on the venue: its country around it, or the globe turned to face it.
+				var mk = 4.2;
+				if ( region ) {
+					mk = 2.6 * 0.95 / Math.sin( clamp( region.f, 0.2, 80 ) * D2R );
+					kMin = mk * 0.3;
+					kMax = mk * 4;
+				}
+				var fromPin = pins[ 1 ];
+				if ( fromPin && ! fromDone && ! reduce ) {
+					fromDone = true;
+					var sameArea = fromPin.inArea;
+					if ( ! sameArea ) {
+						flyTo( pins[ 0 ].lat * D2R - tiltOff() * ( region ? 1 : 0.2 ), pins[ 0 ].lng * D2R, mk * 0.7, 0 );
+					} else if ( ! glide ) {
+						flyTo( fromPin.lat * D2R - tiltOff() * ( region ? 1 : 0.2 ), fromPin.lng * D2R, mk, 0 );
+					}
+					glide = false;
+					var far = Math.acos( clamp( dot( pins[ 0 ].v, fromPin.v ), -1, 1 ) );
+					flyTo( pins[ 0 ].lat * D2R - tiltOff() * ( region ? 1 : 0.2 ), pins[ 0 ].lng * D2R, mk, sameArea ? clamp( 1500 + far * 1100, 1650, 3000 ) : 1300, sameArea ? mk * clamp( 0.12 + far * 1.1, 0.12, 0.72 ) : 0 );
+					return;
+				}
+				flyTo( pins[ 0 ].lat * D2R - tiltOff() * ( region ? 1 : 0.2 ), pins[ 0 ].lng * D2R, mk, ms );
+				return;
+			}
+			if ( region ) {
+				var rk = 0.95 / Math.sin( clamp( region.f, 0.2, 80 ) * D2R );
+				kMin = rk * 0.6;
+				kMax = rk * 5;
+				flyTo( region.c[ 0 ] * D2R, region.c[ 1 ] * D2R, rk, ms );
+				return;
+			}
+			kMin = 0.8;
+			kMax = 6;
+			var on = pins.filter( function ( p ) {
+				return p.on;
+			} );
+			if ( ! on.length ) {
+				on = pins;
+			}
+			var c = [ 0, 0, 0 ];
+			on.forEach( function ( p ) {
+				c[ 0 ] += p.v[ 0 ];
+				c[ 1 ] += p.v[ 1 ];
+				c[ 2 ] += p.v[ 2 ];
+			} );
+			var n = Math.hypot( c[ 0 ], c[ 1 ], c[ 2 ] ) || 1;
+			c = [ c[ 0 ] / n, c[ 1 ] / n, c[ 2 ] / n ];
+			var far = 0;
+			on.forEach( function ( p ) {
+				far = Math.max( far, Math.acos( clamp( dot( c, p.v ), -1, 1 ) ) );
+			} );
+			var nx = nextShow();
+			if ( nx && ! all && ! mini && on.length > 6 ) {
+				// Open on the next show's part of the world, close enough to read the cities.
+				var leg = on.filter( function ( p ) {
+					return Math.acos( clamp( dot( nx.v, p.v ), -1, 1 ) ) < 0.42;
+				} ), lc = [ 0, 0, 0 ], lf = 0;
+				leg.forEach( function ( p ) {
+					lc[ 0 ] += p.v[ 0 ];
+					lc[ 1 ] += p.v[ 1 ];
+					lc[ 2 ] += p.v[ 2 ];
+				} );
+				var ln = Math.hypot( lc[ 0 ], lc[ 1 ], lc[ 2 ] ) || 1;
+				lc = [ lc[ 0 ] / ln, lc[ 1 ] / ln, lc[ 2 ] / ln ];
+				leg.forEach( function ( p ) {
+					lf = Math.max( lf, Math.acos( clamp( dot( lc, p.v ), -1, 1 ) ) );
+				} );
+				var lll = latLng( lc );
+				flyTo( lll[ 0 ] - tiltOff() * 0.5, lll[ 1 ], ( narrow ? clamp( 0.45 / Math.sin( Math.max( lf, 0.08 ) + 0.12 ), 1.4, 1.9 ) : clamp( 0.55 / Math.sin( Math.max( lf, 0.08 ) + 0.12 ), 1.8, 2.6 ) ), ms );
+				return;
+			}
+			var ll = latLng( c ), k = clamp( 0.7 / Math.sin( Math.min( far + 0.1, 1.5 ) ), 1, 1.4 );
+			flyTo( ll[ 0 ] - tiltOff(), ll[ 1 ], k, ms );
+		}
+
+		// The numbers beside the globe.
+		function nextShow() {
+			var n = null;
+			pins.forEach( function ( p ) {
+				if ( p.on && p.inArea && ( ! n || p.iso < n.iso ) ) {
+					n = p;
+				}
+			} );
+			return n;
+		}
+		var counts = { shows: 0, countries: 0, km: 0 };
+		var big = window.Intl && Intl.NumberFormat ? new Intl.NumberFormat( document.documentElement.lang || undefined, { notation: 'compact', maximumFractionDigits: 1 } ) : null;
+		var big0 = big ? new Intl.NumberFormat( document.documentElement.lang || undefined, { notation: 'compact', maximumFractionDigits: 0 } ) : null;
+		function fmt( key, v ) {
+			v = Math.round( v );
+			return 'km' === key && big && v >= 100000 ? big0.format( v ) : 'km' === key && big && v >= 10000 ? big.format( v ) : ( 'km' === key && v >= 1000 ? v.toLocaleString() : String( v ) );
+		}
+		function count( key, to ) {
+			var el = meta.querySelector( '[data-' + key + ']' ), from = counts[ key ], ts = performance.now();
+			counts[ key ] = to;
+			if ( reduce || from === to ) {
+				el.textContent = fmt( key, to );
+				return;
+			}
+			( function step( now ) {
+				var k = ease( clamp( ( now - ts ) / 900, 0, 1 ) );
+				el.textContent = fmt( key, from + ( to - from ) * k );
+				if ( k < 1 ) {
+					requestAnimationFrame( step );
+				}
+			} )( ts );
+		}
+		// The numbers describe the map on show: the world, one continent or one country.
+		function stats() {
+			var on = pins.filter( function ( p ) {
+				return p.on && p.inArea;
+			} ), seen = {}, nc = 0, has = false, one = region && /^[A-Z]{2}$/.test( box.getAttribute( 'data-area' ) || '' );
+			on.forEach( function ( p ) {
+				// On a country map count its cities; otherwise count countries.
+				var key = one ? ( p.city || '' ).toLowerCase() : ( p.country || '' ).toLowerCase();
+				if ( key ) {
+					has = true;
+					if ( ! seen[ key ] ) {
+						seen[ key ] = 1;
+						nc++;
+					}
+				}
+			} );
+			var name = box.getAttribute( 'data-area-name' ) || '';
+			count( 'shows', on.length );
+			count( 'countries', nc );
+			meta.querySelector( '[data-shows-l]' ).textContent = region && name && L.datesIn ? ( 1 === on.length ? L.dateIn : L.datesIn ).replace( '%s', name ) : ( 1 === on.length ? L.show : L.shows );
+			meta.querySelector( '[data-countries-l]' ).textContent = one ? ( 1 === nc ? L.city : L.cities ) : ( 1 === nc ? L.country : L.countries );
+			meta.querySelector( '[data-cbox]' ).hidden = ! has || OFF.places;
+			// Nothing to count: say nothing rather than "0 dates".
+			meta.querySelector( '[data-shows]' ).parentNode.hidden = ! on.length || OFF.shows;
+			var mi = 'mi' === box.getAttribute( 'data-unit' );
+			count( 'km', routeKm * ( mi ? 0.621371 : 1 ) );
+			meta.querySelector( '[data-km-l]' ).textContent = ( mi ? L.mi : L.km ) || '';
+			meta.querySelector( '[data-kbox]' ).hidden = routeKm < 1 || OFF.km || OFF.route;
+			var n = nextShow(), nb = meta.querySelector( '[data-next]' );
+			nb.hidden = ! n || OFF.next;
+			if ( n ) {
+				nb.querySelector( '[data-next-v]' ).textContent = n.venue;
+				nb.querySelector( '[data-next-w]' ).textContent = n.city + ' · ' + n.date;
+				nb.pin = n;
+			}
+		}
+		meta.querySelector( '[data-next]' ).addEventListener( 'click', function () {
+			if ( this.pin ) {
+				pick( this.pin, false, true );
+			}
+		} );
+
+		// Entrance: the globe turns into place, pins rise one by one, then the route draws on.
+		function entrance() {
+			var now = performance.now();
+			if ( reduce || quiet ) {
+				quiet = false;
+				prog = arcs.length;
+				pins.forEach( function ( p ) {
+					p.grow = 1;
+				} );
+				labelIn = now;
+				fit( 0 );
+				request();
+				return;
+			}
+			var order = pins.slice().sort( function ( a, b ) {
+				return a.iso < b.iso ? -1 : 1;
+			} );
+			order.forEach( function ( p, i ) {
+				p.grow = 0;
+				p.growAt = now + 500 + i * 45;
+			} );
+			labelIn = now + 700 + order.length * 45;
+			fit( 0 );
+			var to = { l: view.l, p: view.p, k: view.k };
+			view.l = base.l = to.l + 0.9;
+			view.p = base.p = to.p - 0.25;
+			view.k = to.k * 0.82;
+			flyTo( to.p, to.l, to.k, 1800 );
+			drawOn( 900, 1800 );
+		}
+		function drawOn( delay, ms ) {
+			if ( reduce ) {
+				prog = arcs.length;
+				request();
+				return;
+			}
+			var ts = performance.now() + delay, total = arcs.length;
+			prog = 0;
+			( function step( now ) {
+				prog = total * ease( clamp( ( now - ts ) / ms, 0, 1 ) );
+				request();
+				if ( prog < total && ! playing ) {
+					requestAnimationFrame( step );
+				}
+			} )( performance.now() );
+		}
+
+		// Follow the list: rows hidden by tour buttons or filters hide their pins.
+		function rowOf( p ) {
+			return list ? list.querySelector( '.gobotd-row[data-id="' + p.id + '"]' ) : null;
+		}
+		function sync( first ) {
+			var changed = false;
+			pins.forEach( function ( p ) {
+				var r = rowOf( p ), on = ! r || ! r.hidden;
+				if ( on !== p.on ) {
+					changed = true;
+					p.on = on;
+				}
+				p.btn.parentNode.hidden = ! p.on;
+			} );
+			if ( changed || first ) {
+				stop();
+				closeCard();
+				route();
+				light();
+				stats();
+				if ( ! first ) {
+					drawOn( 300, 1000 );
+					fit( 900 );
+				}
+			}
+		}
+		if ( list ) {
+			new MutationObserver( function () {
+				clearTimeout( sync.t );
+				sync.t = setTimeout( sync, 30 );
+			} ).observe( list, { subtree: true, attributes: true, attributeFilter: [ 'hidden' ] } );
+		}
+
+		var hoverRow = null, hoverT = null, backT = null;
+		if ( list && window.matchMedia && window.matchMedia( '(hover: hover) and (pointer: fine)' ).matches ) {
+			list.addEventListener( 'mouseover', function ( e ) {
+				var row = e.target.closest && e.target.closest( '.gobotd-row' );
+				if ( ! row || row === hoverRow ) {
+					return;
+				}
+				hoverRow = row;
+				clearTimeout( hoverT );
+				clearTimeout( backT );
+				hoverT = setTimeout( function () {
+					var id = Number( row.getAttribute( 'data-id' ) ), p = pins.filter( function ( q ) {
+						return q.id === id && q.on && q.inArea;
+					} )[ 0 ];
+					if ( ! p || playing ) {
+						return;
+					}
+					card.hidden = true;
+					pick( p, true, ! region );
+					if ( region ) {
+						request();
+					}
+				}, 120 );
+			} );
+			list.addEventListener( 'mouseleave', function () {
+				hoverRow = null;
+				clearTimeout( hoverT );
+				clearTimeout( backT );
+				backT = setTimeout( function () {
+					if ( playing || ! picked || ! card.hidden ) {
+						return;
+					}
+					closeCard();
+					fit( 900 );
+				}, 900 );
+			} );
+		}
+
+		// Open a date in the list to see its own small map underneath (artist can switch this off).
+		var regionsUrl = box.getAttribute( 'data-regions' ) || '', rowWorld = regionsUrl ? regionsUrl.replace( 'regions/%s', 'world-dots' ) : box.getAttribute( 'data-world' );
+		if ( list && box.hasAttribute( 'data-rowmap' ) ) {
+			var openRow = null;
+			pins.forEach( function ( p ) {
+				var row = rowOf( p ), meta = row && row.querySelector( '.gobotd-meta' );
+				if ( ! meta || row.gobotdpRow ) {
+					return;
+				}
+				// A cached or saved copy of the page can carry a button with nothing behind it.
+				var stale = row.querySelector( '.gobotdp-rowmap-btn' );
+				if ( stale ) {
+					stale.parentNode.removeChild( stale );
+				}
+				row.gobotdpRow = true;
+				var b = document.createElement( 'button' );
+				b.type = 'button';
+				b.className = 'gobotdp-rowmap-btn';
+				b.setAttribute( 'aria-expanded', 'false' );
+				b.innerHTML = '<svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><path d="M8 14.5s4.5-4.2 4.5-8a4.5 4.5 0 0 0-9 0c0 3.8 4.5 8 4.5 8z" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="8" cy="6.5" r="1.6" fill="currentColor"/></svg><span></span>';
+				b.querySelector( 'span' ).textContent = L.showMap || 'Map';
+				meta.appendChild( b );
+				row.classList.add( 'has-rowmap' );
+				b.addEventListener( 'click', function ( e ) {
+					e.stopPropagation();
+					toggleRow( row, p );
+				} );
+				row.addEventListener( 'click', function ( e ) {
+					if ( e.target.closest( 'a, button, input, select, label, .gobotdp-rowmap' ) ) {
+						return;
+					}
+					toggleRow( row, p );
+				} );
+			} );
+			var pinOfRow = function ( row ) {
+				var id = row.getAttribute( 'data-id' );
+				for ( var i = 0; i < pins.length; i++ ) {
+					if ( String( pins[ i ].id ) === id ) {
+						return pins[ i ];
+					}
+				}
+				return null;
+			};
+			var neighbours = function ( row ) {
+				var rows = Array.prototype.filter.call( list.querySelectorAll( '.gobotd-row.has-rowmap' ), function ( r ) {
+					return ! r.hidden && r.offsetParent !== null;
+				} ), i = rows.indexOf( row );
+				return [ i > 0 ? rows[ i - 1 ] : null, i > -1 && i < rows.length - 1 ? rows[ i + 1 ] : null ];
+			};
+			var goRow = function ( from, to, dir ) {
+				var fp = pinOfRow( from ), tp = pinOfRow( to ), wrap = from.querySelector( '.gobotdp-rowmap' ), m = wrap && wrap.querySelector( '[data-gobotdp-map]' );
+				if ( ! tp ) {
+					return;
+				}
+				if ( ! m || ! m.gobotdpGoTo ) {
+					toggleRow( to, tp, fp, true );
+				} else {
+					var y0 = wrap.getBoundingClientRect().top, html = document.documentElement, sb = html.style.scrollBehavior;
+					// FLIP: note where every row is, so after the move they glide to their new places instead of jumping.
+					var vh = window.innerHeight, others = Array.prototype.filter.call( list.querySelectorAll( '.gobotd-row' ), function ( r ) {
+						return r !== to && r.offsetParent !== null;
+					} ), before = others.map( function ( r ) {
+						return r.getBoundingClientRect().top;
+					} ), toTop = to.getBoundingClientRect().top;
+					// The row we leave drops its highlight at once, so it never sits over the next one.
+					from.style.transition = 'none';
+					setTimeout( function () {
+						from.style.transition = '';
+					}, 60 );
+					others.concat( [ to, wrap ] ).forEach( function ( r ) {
+						( r.getAnimations ? r.getAnimations() : [] ).forEach( function ( a ) {
+							a.cancel();
+						} );
+					} );
+					from.classList.remove( 'is-open' );
+					var b1 = from.querySelector( '.gobotdp-rowmap-btn' ), b2 = to.querySelector( '.gobotdp-rowmap-btn' );
+					if ( b1 ) {
+						b1.setAttribute( 'aria-expanded', 'false' );
+					}
+					to.appendChild( wrap );
+					to.classList.add( 'is-open' );
+					if ( b2 ) {
+						b2.setAttribute( 'aria-expanded', 'true' );
+					}
+					openRow = to;
+					var oa = html.style.overflowAnchor;
+					html.style.overflowAnchor = 'none';
+					html.style.scrollBehavior = 'auto';
+					window.scrollBy( 0, wrap.getBoundingClientRect().top - y0 );
+					html.style.scrollBehavior = sb;
+					requestAnimationFrame( function () {
+						html.style.overflowAnchor = oa;
+					} );
+					if ( ! reduce && to.animate ) {
+						// The map is the fixed window: the list slides past it, and the dates go in and out under its edges.
+						var ease = { duration: 820, easing: 'cubic-bezier(.22,1,.36,1)' }, mapTop = wrap.getBoundingClientRect().top;
+						others.forEach( function ( r, i ) {
+							var now = r.getBoundingClientRect().top, dy = before[ i ] - now;
+							if ( 'prev' === dir && r === from ) {
+								// Going back: the date we left comes out from under the map's bottom edge.
+								var h = r.offsetHeight;
+								r.animate( [ { transform: 'translateY(' + -h + 'px)', clipPath: 'inset(' + h + 'px 0 0 0)' }, { transform: 'none', clipPath: 'inset(0px 0 0 0)' } ], ease );
+							} else if ( Math.abs( dy ) > 0.5 && Math.min( now, before[ i ] ) < vh + 40 && Math.max( now, before[ i ] ) > -400 ) {
+								r.animate( [ { transform: 'translateY(' + dy + 'px)' }, { transform: 'none' } ], ease );
+							}
+						} );
+						var head = mapTop - to.getBoundingClientRect().top;
+						if ( 'next' === dir ) {
+							// Going on: the next date rises out of the map's top edge as the one we left slides away.
+							to.animate( [ { clipPath: 'inset(' + head + 'px -40px -40px -40px)' }, { clipPath: 'inset(0px -40px -40px -40px)' } ], ease );
+						} else {
+							var d2 = toTop - to.getBoundingClientRect().top;
+							to.animate( [ { transform: 'translateY(' + d2 + 'px)' }, { transform: 'none' } ], ease );
+							wrap.animate( [ { transform: 'translateY(' + -d2 + 'px)' }, { transform: 'none' } ], ease );
+						}
+					}
+					m.setAttribute( 'aria-label', tp.venue + ', ' + tp.city );
+					m.gobotdpGoTo( tp, fp, rowWorld, 'world' );
+					buildNav( to, wrap.querySelector( '.gobotdp-rownav' ), dir );
+					// If the new date's heading is off screen, ease it into view.
+					var rt = to.getBoundingClientRect().top;
+					if ( rt < 70 ) {
+						window.scrollTo( { top: window.pageYOffset + rt - 90, behavior: reduce ? 'auto' : 'smooth' } );
+					}
+				}
+				to.classList.remove( 'is-arrive', 'is-arrive--next', 'is-arrive--prev' );
+				to.getBoundingClientRect();
+				to.classList.add( 'is-arrive', 'is-arrive--' + dir );
+				setTimeout( function () {
+					to.classList.remove( 'is-arrive', 'is-arrive--next', 'is-arrive--prev' );
+				}, 1400 );
+			};
+			var buildNav = function ( row, nav, dir ) {
+				var nb = neighbours( row ), had = nav.querySelector( ':focus' ), btns = nav.querySelectorAll( '[data-rownav]' );
+				// Moving along: keep the buttons and slide their new places in, so nothing flashes.
+				if ( dir && btns.length === 2 ) {
+					[ [ 0, nb[ 0 ] ], [ 1, nb[ 1 ] ] ].forEach( function ( d ) {
+						var b = btns[ d[ 0 ] ], tp = d[ 1 ] && pinOfRow( d[ 1 ] ), w = b.querySelector( 'b' );
+						b.gobotdpTo = d[ 1 ];
+						b.disabled = ! tp;
+						if ( b.disabled && b === document.activeElement ) {
+							var other = btns[ 1 - d[ 0 ] ];
+							if ( ! other.disabled || nb[ 1 - d[ 0 ] ] ) {
+								other.focus( { preventScroll: true } );
+							}
+						}
+						w.textContent = tp ? tp.city + ' · ' + tp.date : '–';
+						if ( ! reduce && w.animate ) {
+							var off = 'next' === dir ? 10 : -10;
+							w.animate( [ { opacity: 0, transform: 'translateY(' + off + 'px)' }, { opacity: 1, transform: 'none' } ], { duration: 520, delay: 90 + d[ 0 ] * 50, easing: 'cubic-bezier(.22,1,.36,1)', fill: 'backwards' } );
+						}
+					} );
+					nav.gobotdpRow = row;
+					return;
+				}
+				had = had && had.getAttribute( 'data-rownav' );
+				nav.innerHTML = '';
+				[ [ 'prev', nb[ 0 ], L.prevShow || 'Previous show' ], [ 'next', nb[ 1 ], L.nextShow || 'Next show' ] ].forEach( function ( d ) {
+					var b = document.createElement( 'button' ), tp = d[ 1 ] && pinOfRow( d[ 1 ] );
+					b.type = 'button';
+					b.className = 'gobotdp-rownav__btn gobotdp-rownav__btn--' + d[ 0 ];
+					b.setAttribute( 'data-rownav', d[ 0 ] );
+					b.disabled = ! tp;
+					var k = document.createElement( 'span' ), w = document.createElement( 'b' );
+					k.textContent = d[ 2 ];
+					w.textContent = tp ? tp.city + ' · ' + tp.date : '–';
+					b.append( k, w );
+					b.gobotdpTo = d[ 1 ];
+					nav.gobotdpRow = row;
+					b.addEventListener( 'click', function ( e ) {
+						e.stopPropagation();
+						if ( b.gobotdpTo ) {
+							goRow( nav.gobotdpRow, b.gobotdpTo, d[ 0 ] );
+						}
+					} );
+					nav.appendChild( b );
+				} );
+				if ( had ) {
+					var f = nav.querySelector( '[data-rownav="' + had + '"]' );
+					if ( f && ! f.disabled ) {
+						f.focus( { preventScroll: true } );
+					}
+				}
+			};
+			var toggleRow = function ( row, p, from, instant ) {
+				var was = openRow === row;
+				if ( openRow ) {
+					var old = openRow, box2 = old.querySelector( '.gobotdp-rowmap' ), btn2 = old.querySelector( '.gobotdp-rowmap-btn' );
+					old.classList.remove( 'is-open' );
+					if ( btn2 ) {
+						btn2.setAttribute( 'aria-expanded', 'false' );
+					}
+					if ( box2 && instant ) {
+						box2.parentNode.removeChild( box2 );
+					} else if ( box2 ) {
+						box2.classList.remove( 'is-in' );
+						setTimeout( function () {
+							if ( box2.parentNode ) {
+								box2.parentNode.removeChild( box2 );
+							}
+						}, reduce ? 0 : 350 );
+					}
+					openRow = null;
+				}
+				if ( was ) {
+					return;
+				}
+				var url = rowWorld;
+				var wrap = document.createElement( 'div' );
+				wrap.className = 'gobotdp-rowmap';
+				var m = document.createElement( 'div' );
+				m.className = box.className.replace( /\bis-[a-z-]+/g, '' ) + ' gobotdp-map--mini';
+				m.setAttribute( 'data-gobotdp-map', '' );
+				m.setAttribute( 'data-mini', '' );
+				m.setAttribute( 'data-world', url );
+				m.setAttribute( 'data-area', 'world' );
+				var mp = [ p ];
+				if ( from && from !== p ) {
+					mp.push( from );
+				}
+				m.setAttribute( 'data-pins', JSON.stringify( mp.map( function ( q ) {
+					return { id: q.id, lat: q.lat, lng: q.lng, city: q.city, venue: q.venue, date: q.date, iso: q.iso, status: q.status, fest: q.fest, country: q.country, cc: q.cc, url: q.url };
+				} ) ) );
+				m.setAttribute( 'data-labels', box.getAttribute( 'data-labels' ) );
+				[ 'data-look', 'style' ].forEach( function ( a ) {
+					if ( box.hasAttribute( a ) ) {
+						m.setAttribute( a, box.getAttribute( a ) );
+					}
+				} );
+				m.setAttribute( 'role', 'img' );
+				m.setAttribute( 'aria-label', p.venue + ', ' + p.city );
+				m.innerHTML = '<div class="gobotdp-map__stage" data-stage></div>';
+				var inner = document.createElement( 'div' );
+				inner.className = 'gobotdp-rowmap__in';
+				inner.appendChild( m );
+				var nav = document.createElement( 'div' );
+				nav.className = 'gobotdp-rownav';
+				buildNav( row, nav );
+				inner.appendChild( nav );
+				wrap.appendChild( inner );
+				row.appendChild( wrap );
+				row.classList.add( 'is-open' );
+				var btn = row.querySelector( '.gobotdp-rowmap-btn' );
+				if ( btn ) {
+					btn.setAttribute( 'aria-expanded', 'true' );
+				}
+				openRow = row;
+				boot();
+				wrap.getBoundingClientRect();
+				wrap.classList.add( 'is-in' );
+			};
+		}
+
+		// Picking a pin: a small card, and the row lights up in the list.
+		function closeCard() {
+			card.hidden = true;
+			if ( picked ) {
+				var r = rowOf( picked );
+				if ( r ) {
+					r.classList.remove( 'is-mapped' );
+				}
+			}
+			picked = null;
+			request();
+		}
+		function pick( p, quiet, fly ) {
+			closeCard();
+			picked = p;
+			var r = rowOf( p );
+			if ( r ) {
+				r.classList.add( 'is-mapped' );
+			}
+			if ( ! quiet ) {
+				card.innerHTML = '';
+				var b = document.createElement( 'b' );
+				b.textContent = p.venue;
+				var s = document.createElement( 'span' );
+				s.textContent = p.city + ' · ' + p.date;
+				var a = document.createElement( 'a' );
+				a.href = p.url;
+				a.className = 'gobotd-btn gobotd-btn--line';
+				a.textContent = L.see;
+				card.append( b, s, a );
+				card.hidden = false;
+			}
+			if ( fly ) {
+				flyTo( p.lat * D2R - tiltOff(), p.lng * D2R, view.k, 900 );
+			}
+			request();
+		}
+		function hit( x, y, slop ) {
+			var best = null, bd = slop * slop;
+			pins.forEach( function ( p ) {
+				if ( ! p.on || ! p.inArea || ! p.seen || ! p.h ) {
+					return;
+				}
+				var d = Math.pow( p.h.x - x, 2 ) + Math.pow( p.h.y - y, 2 );
+				if ( d < bd ) {
+					bd = d;
+					best = p;
+				}
+			} );
+			return best;
+		}
+
+		// Play the tour: the camera follows a dot from stop to stop; each stop lights up in the list.
+		var playStep = null;
+		function stop() {
+			if ( playing ) {
+				prog = arcs.length;
+			}
+			playing = false;
+			playStep = null;
+			runner = null;
+			box.classList.remove( 'is-playing' );
+			playBtn.querySelector( '[data-playtext]' ).textContent = L.play;
+			request();
+		}
+		function play() {
+			if ( stops.length < 2 ) {
+				return;
+			}
+			closeCard();
+			playing = true;
+			box.classList.add( 'is-playing' );
+			playBtn.querySelector( '[data-playtext]' ).textContent = L.stop;
+			var LEG = reduce ? 900 : 1500, MOVE = reduce ? 1 : 1100, ts = performance.now() + 400, last = -1, legs = arcs.length;
+			// The camera closes in on the dot, and pulls back for the long legs.
+			var kClose = Math.min( kMax, region ? view.k * 2.2 : 3.2 ), tOff = region ? tiltOff() : tiltOff() * 0.3;
+			flyTo( stops[ 0 ].lat * D2R - tOff, stops[ 0 ].lng * D2R, kClose, 900 );
+			ts += 500;
+			playStep = function ( now ) {
+				var e = now - ts;
+				if ( e < 0 ) {
+					return;
+				}
+				var leg = Math.floor( e / LEG ), t = clamp( ( e - leg * LEG ) / MOVE, 0, 1 );
+				if ( leg >= legs ) {
+					prog = legs;
+					runner = null;
+					pick( stops[ legs ], true );
+					playStep = null;
+					setTimeout( function () {
+						if ( playing ) {
+							stop();
+							closeCard();
+							fit( 1000 );
+						}
+					}, 1200 );
+					return;
+				}
+				prog = leg + ease( t );
+				var at = along( prog );
+				runner = reduce ? null : at;
+				var stopNow = t >= 1 ? leg + 1 : leg;
+				if ( stopNow !== last ) {
+					last = stopNow;
+					pick( stops[ stopNow ], true );
+				}
+				if ( ! tween ) {
+					// Ease the camera towards the dot.
+					var ll = latLng( at[ 0 ] ), dl = ll[ 1 ] - view.l;
+					dl = ( ( dl + Math.PI ) % ( 2 * Math.PI ) + 2 * Math.PI ) % ( 2 * Math.PI ) - Math.PI;
+					view.l += dl * 0.06;
+					view.p += ( clamp( ll[ 0 ] - tOff, -1.2, 1.35 ) - view.p ) * 0.06;
+					if ( ! reduce && leg < legs ) {
+						var w = Math.acos( clamp( dot( stops[ leg ].v, stops[ leg + 1 ].v ), -1, 1 ) );
+						var kFar = clamp( 0.55 / Math.sin( Math.min( w * 0.75 + 0.06, 1.5 ) ), region ? kMin : 1, kClose );
+						var kWant = kClose - ( kClose - kFar ) * Math.sin( Math.PI * t );
+						view.k += ( kWant - view.k ) * 0.07;
+					}
+					base.l = view.l;
+					base.p = view.p;
+				}
+			};
+			request();
+		}
+		playBtn.addEventListener( 'click', function () {
+			if ( playing ) {
+				stop();
+				closeCard();
+			} else {
+				play();
+			}
+		} );
+
+		// Zoom buttons.
+		ui.querySelector( '[data-zin]' ).addEventListener( 'click', function () {
+			flyTo( view.p, view.l, view.k * 1.5, 350 );
+		} );
+		ui.querySelector( '[data-zout]' ).addEventListener( 'click', function () {
+			flyTo( view.p, view.l, view.k / 1.5, 350 );
+		} );
+		ui.querySelector( '[data-fit]' ).addEventListener( 'click', function () {
+			stop();
+			fit( 700, true );
+		} );
+
+		// Wheel and trackpad: pinch always zooms; scrolling zooms once the map has been clicked,
+		// so the page still scrolls past it.
+		var active = false, hintT;
+		stage.addEventListener( 'wheel', function ( e ) {
+			if ( ! active && ! e.ctrlKey ) {
+				box.classList.add( 'is-hinting' );
+				clearTimeout( hintT );
+				hintT = setTimeout( function () {
+					box.classList.remove( 'is-hinting' );
+				}, 1300 );
+				return;
+			}
+			e.preventDefault();
+			tween = null;
+			lastTouch = performance.now();
+			view.k = clamp( view.k * Math.exp( -e.deltaY * ( e.ctrlKey ? 0.01 : 0.002 ) ), kMin, kMax );
+			request();
+		}, { passive: false } );
+		document.addEventListener( 'pointerdown', function ( e ) {
+			active = box.contains( e.target );
+			box.classList.toggle( 'is-active', active );
+		} );
+
+		// Drag to turn the globe (with a little momentum), two fingers to pinch.
+		var ptrs = {}, drag = false, moved = false, start = null, vel = { l: 0, p: 0 }, lastMove = null;
+		function pos( e ) {
+			var r = stage.getBoundingClientRect();
+			return [ e.clientX - r.left, e.clientY - r.top ];
+		}
+		stage.addEventListener( 'pointerdown', function ( e ) {
+			ptrs[ e.pointerId ] = pos( e );
+			stage.setPointerCapture( e.pointerId );
+			start = { ptrs: JSON.parse( JSON.stringify( ptrs ) ), l: view.l, p: view.p, k: view.k };
+			drag = true;
+			moved = false;
+			tween = null;
+			inertia = null;
+			lastTouch = performance.now();
+			lastMove = { t: lastTouch, l: view.l, p: view.p };
+		} );
+		stage.addEventListener( 'pointermove', function ( e ) {
+			var at = pos( e );
+			if ( ! ptrs[ e.pointerId ] ) {
+				if ( e.pointerType === 'mouse' ) {
+					var hv = hit( at[ 0 ], at[ 1 ], 14 ), hc = hv ? null : hitCluster( at[ 0 ], at[ 1 ], 16 );
+					if ( hv !== hover || hc !== hoverCl ) {
+						hover = hv;
+						hoverCl = hc;
+						stage.style.cursor = hv || hc ? 'pointer' : '';
+						request();
+					}
+				}
+				return;
+			}
+			ptrs[ e.pointerId ] = at;
+			var ids = Object.keys( ptrs ), now = performance.now();
+			lastTouch = now;
+			if ( ids.length === 1 && start.ptrs[ ids[ 0 ] ] ) {
+				var dx = at[ 0 ] - start.ptrs[ ids[ 0 ] ][ 0 ], dy = at[ 1 ] - start.ptrs[ ids[ 0 ] ][ 1 ];
+				if ( Math.abs( dx ) + Math.abs( dy ) > 4 ) {
+					moved = true;
+					stage.classList.add( 'is-dragging' );
+				}
+				if ( moved ) {
+					view.l = base.l = start.l - dx / Rk;
+					view.p = base.p = clamp( start.p + dy / Rk, -1.2, 1.35 );
+					var dt = Math.max( 1, now - lastMove.t );
+					vel = { l: ( view.l - lastMove.l ) / dt * 16, p: ( view.p - lastMove.p ) / dt * 16 };
+					lastMove = { t: now, l: view.l, p: view.p };
+					request();
+				}
+			} else if ( ids.length === 2 && start.ptrs[ ids[ 0 ] ] && start.ptrs[ ids[ 1 ] ] ) {
+				moved = true;
+				var a0 = start.ptrs[ ids[ 0 ] ], b0 = start.ptrs[ ids[ 1 ] ], a1 = ptrs[ ids[ 0 ] ], b1 = ptrs[ ids[ 1 ] ];
+				var f = Math.hypot( a1[ 0 ] - b1[ 0 ], a1[ 1 ] - b1[ 1 ] ) / Math.max( 1, Math.hypot( a0[ 0 ] - b0[ 0 ], a0[ 1 ] - b0[ 1 ] ) );
+				view.k = clamp( start.k * f, kMin, kMax );
+				vel = { l: 0, p: 0 };
+				request();
+			}
+		} );
+		function up( e ) {
+			if ( ! ptrs[ e.pointerId ] ) {
+				return;
+			}
+			var at = ptrs[ e.pointerId ];
+			delete ptrs[ e.pointerId ];
+			stage.classList.remove( 'is-dragging' );
+			start = { ptrs: JSON.parse( JSON.stringify( ptrs ) ), l: view.l, p: view.p, k: view.k };
+			if ( Object.keys( ptrs ).length ) {
+				return;
+			}
+			drag = false;
+			lastTouch = performance.now();
+			if ( moved ) {
+				if ( ! reduce && performance.now() - lastMove.t < 80 && Math.abs( vel.l ) + Math.abs( vel.p ) > 0.002 ) {
+					inertia = vel;
+				}
+				driftFrom = performance.now();
+				request();
+				return;
+			}
+			if ( e.type === 'pointercancel' ) {
+				return;
+			}
+			var p = hit( at[ 0 ], at[ 1 ], e.pointerType === 'touch' ? 24 : 16 ), g = p ? null : hitCluster( at[ 0 ], at[ 1 ], e.pointerType === 'touch' ? 26 : 18 );
+			if ( g ) {
+				closeCard();
+				openCluster( g );
+			} else if ( p ) {
+				pick( p, false, false );
+			} else {
+				closeCard();
+			}
+		}
+		stage.addEventListener( 'pointerup', up );
+		stage.addEventListener( 'pointercancel', up );
+		stage.addEventListener( 'dblclick', function () {
+			flyTo( view.p, view.l, view.k * 1.6, 400 );
+		} );
+
+		if ( 'ResizeObserver' in window ) {
+			new ResizeObserver( layout ).observe( stage );
+		} else {
+			window.addEventListener( 'resize', layout );
+		}
+		// Customize changes the colours without reloading the page: keep up with it.
+		var poll = setInterval( function () {
+			if ( ! box.isConnected ) {
+				clearInterval( poll );
+				return;
+			}
+			if ( inView && readColours() ) {
+				request();
+			}
+		}, 800 );
+
+		if ( mini ) {
+			box.gobotdpGoTo = function ( np, fp, url, area ) {
+				var same = box.getAttribute( 'data-area' ) === area;
+				sr.innerHTML = '';
+				pins = [ np, fp ].filter( Boolean ).map( function ( q ) {
+					var c = {};
+					[ 'id', 'lat', 'lng', 'city', 'venue', 'date', 'iso', 'status', 'fest', 'country', 'cc', 'url' ].forEach( function ( k ) {
+						c[ k ] = q[ k ];
+					} );
+					c.v = unit( c.lat, c.lng );
+					c.on = true;
+					c.inArea = true;
+					c.grow = 1;
+					return c;
+				} );
+				picked = pins[ 0 ];
+				fromDone = false;
+				if ( same ) {
+					pins.forEach( function ( q ) {
+						var cc = q.cc || [ '', '' ];
+						q.inArea = ! /^[A-Z]{2}$/.test( area ) || cc[ 0 ] === area;
+					} );
+					glide = true;
+					route();
+					light();
+					prog = 0;
+					fit( 0 );
+					drawOn( 250, 1700 );
+					return;
+				}
+				// Another country: draw it underneath, then fade the old map away.
+				var shot = document.createElement( 'canvas' );
+				shot.width = canvas.width;
+				shot.height = canvas.height;
+				shot.className = 'gobotdp-map__canvas gobotdp-map__shot';
+				shot.getContext( '2d' ).drawImage( canvas, 0, 0 );
+				stage.appendChild( shot );
+				var load = worldCache[ url ] = worldCache[ url ] || fetch( url ).then( function ( r ) {
+					return r.json();
+				} );
+				load.then( function ( data ) {
+					box.setAttribute( 'data-area', area );
+					box.setAttribute( 'data-world', url );
+					quiet = true;
+					world( data );
+					requestAnimationFrame( function () {
+						shot.classList.add( 'is-out' );
+						setTimeout( function () {
+							if ( shot.parentNode ) {
+								shot.parentNode.removeChild( shot );
+							}
+						}, 700 );
+					} );
+				} ).catch( function () {
+					if ( shot.parentNode ) {
+						shot.parentNode.removeChild( shot );
+					}
+				} );
+			};
+		}
+
+		readColours();
+		layout();
+		sync( true );
+		fit( 0 );
+		var url = box.getAttribute( 'data-world' );
+		( worldCache[ url ] = worldCache[ url ] || fetch( url ).then( function ( r ) {
+			return r.json();
+		} ) ).then( world ).catch( function () {
+			prog = arcs.length;
+			pins.forEach( function ( p ) {
+				p.grow = 1;
+			} );
+			request();
+		} );
+	}
+
+	function boot() {
+		document.querySelectorAll( '[data-gobotdp-map]' ).forEach( function ( m ) {
+			if ( ! m.gobotdpMap ) {
+				m.gobotdpMap = true;
+				init( m );
+			}
+		} );
+	}
+	window.gobotdpMapBoot = boot;
+	if ( document.readyState === 'loading' ) {
+		document.addEventListener( 'DOMContentLoaded', boot );
+	} else {
+		boot();
+	}
+} )();

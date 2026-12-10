@@ -1,0 +1,61 @@
+=== Gobo Tour Dates Pro ===
+Requires at least: 6.5
+Requires PHP: 7.4
+Requires Plugins: gobo-tour-dates
+Stable tag: 0.1.0
+License: GPLv2 or later
+
+Pro add-on for Gobo Tour Dates. Needs the free Gobo Tour Dates plugin.
+
+== Description ==
+
+= A/B tests of your saved styles =
+
+Find out which look sells more tickets. Save two or three styles in Gobo > Settings > Saved styles, then start a test in Gobo > A/B tests. Visitors are split at random between the styles and keep seeing the same one. Gobo counts how many people in each group click a ticket button, tells you when one style is clearly ahead, and switches your whole site to the winner in one click.
+
+* Works with page caching: the style is picked in the visitor's browser.
+* Logged-in visitors (you) are not counted.
+* Add `?gobo_style=style-b` to a page address to see a particular style without counting.
+* Use it with the block's "A/B test (Pro)" setting or `[gobo_tour_dates ab="Test name"]`.
+
+= 3D tour globe =
+
+A tilted 3D globe of your tour sits above the tour list, drawn as fine land dots in your own colours, with the number of shows, countries and your next show set large in the space beside it. Each show stands up from the globe as a thin pin coloured by ticket status (festivals are rounded squares), and the route arcs between them in your gradient. The globe follows the tour buttons and filters, so fans only see the dates they picked. Fans can drag to turn it, zoom with the buttons, a pinch or a trackpad, and tap a pin to see the show. "Play the tour" flies from stop to stop. Motion is switched off for visitors who ask their device for reduced motion.
+
+Gobo finds each show on the map from its venue, city and country when you save it, and you can type the exact spot under "Map location". To place shows you already have, use "Find them on the map" on the Shows screen. Place lookups use OpenStreetMap's Nominatim service and send only the venue, city and country.
+
+Under Tour dates > Tour map you can choose the map area: the whole world as a globe, one continent, or one country (for example just the UK), with a live preview. A continent or country shows on its own, tilted in 3D, with the shows inside it. Set a different area on one list with `[gobo_tour_dates map_area="GB"]` or `map_area="europe"`, or in the block settings.
+
+Hide the map on one list with `[gobo_tour_dates map="no"]`, or switch off "Show map" on the block.
+
+= Tour alerts and your email list =
+
+A "Get tour alerts" box sits under your tour list (turn it off for one list with `alerts="no"`, or place it anywhere with `[gobo_alerts]`). Fans give their email and, if they like, their city. Every sign-up is confirmed by email first, and every alert has a one-click unsubscribe link.
+
+Gobo then sends alerts on its own:
+* When you add a show, fans within 100 km of it hear about it (you set the distance).
+* On show pages where tickets aren't on sale yet, fans can tap "Notify me" and get an email the moment tickets go on sale.
+
+Under Tour dates > Fans & alerts you can see your list, which cities your fans are in and what's been sent. You can send your own alert to everyone or to fans near one show, send yourself a test, and download the list as a CSV. Emails use your Gobo colours. The list stays in your own WordPress database, and WordPress's privacy export and erase tools include it. For big lists, use an SMTP or email sending plugin so alerts reach inboxes.
+
+= Fan photos, memories and "I was there" =
+
+From show day, a show page asks "Were you there?". Fans can tap "I was there" and add their photos and a memory of the night. Nothing goes on your site until you approve it under Tour dates > Fan uploads, where a bubble shows how many are waiting. You choose how long uploads stay open after a show (30 days to start), how many photos a fan can add at once, and the largest file size. You can also get an email when new photos arrive.
+
+Photos are resized to 2400px and saved without hidden location data. Fans give only a first name, their IP address isn't kept, and they tick a box to confirm the photos are theirs. Memories are stored as WordPress comments of their own type, so WordPress's privacy export and erase tools include them.
+
+= No Gobo branding =
+
+With Pro active, the "Made with Gobo" badge, the mark on share cards and the upgrade prompts are gone.
+
+More Pro features (map, alerts, fan features, merch shop sync, fan insights) are on the way.
+
+== Changelog ==
+
+= 0.1.0 =
+* A/B tests of saved styles.
+* Removes Gobo branding.
+
+== Credits ==
+
+The globe's land dots are made from Natural Earth data (public domain) via the world-atlas package (ISC licence). Place search uses OpenStreetMap Nominatim, data © OpenStreetMap contributors (ODbL).

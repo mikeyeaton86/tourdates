@@ -1,0 +1,83 @@
+<?php
+/**
+ * Plugin Name:       Gobo Tour Dates Pro
+ * Plugin URI:        https://example.com/gobo
+ * Description:       Pro add-on for Gobo Tour Dates: an animated tour map, tour alerts by email, fan photos and "I was there" on show pages, and A/B tests of your saved styles, with more Pro features to come. Removes all Gobo branding.
+ * Version:           0.1.0
+ * Requires at least: 6.5
+ * Requires PHP:      7.4
+ * Requires Plugins:  gobo-tour-dates
+ * Author:            Gobo
+ * License:           GPL-2.0-or-later
+ * License URI:       https://www.gnu.org/licenses/gpl-2.0.html
+ * Text Domain:       gobo-tour-dates-pro
+ * Domain Path:       /languages
+ *
+ * @package GoboTourDatesPro
+ */
+
+defined( 'ABSPATH' ) || exit;
+
+define( 'GOBOTDP_VERSION', '0.1.0' );
+define( 'GOBOTDP_FILE', __FILE__ );
+define( 'GOBOTDP_DIR', plugin_dir_path( __FILE__ ) );
+define( 'GOBOTDP_URL', plugin_dir_url( __FILE__ ) );
+
+require_once GOBOTDP_DIR . 'includes/class-gobotdp-ab.php';
+require_once GOBOTDP_DIR . 'includes/class-gobotdp-map.php';
+require_once GOBOTDP_DIR . 'includes/class-gobotdp-fans.php';
+require_once GOBOTDP_DIR . 'includes/class-gobotdp-alerts.php';
+require_once GOBOTDP_DIR . 'includes/class-gobotdp-showday.php';
+require_once GOBOTDP_DIR . 'includes/class-gobotdp-presale.php';
+require_once GOBOTDP_DIR . 'includes/class-gobotdp-vip.php';
+require_once GOBOTDP_DIR . 'includes/class-gobotdp-votes.php';
+require_once GOBOTDP_DIR . 'includes/class-gobotdp-setlist.php';
+require_once GOBOTDP_DIR . 'includes/class-gobotdp-club.php';
+require_once GOBOTDP_DIR . 'includes/class-gobotdp-near.php';
+
+register_activation_hook( __FILE__, array( 'GOBOTDP_AB', 'install' ) );
+register_activation_hook( __FILE__, array( 'GOBOTDP_Alerts', 'install' ) );
+register_deactivation_hook( __FILE__, 'gobotdp_deactivate' );
+
+/**
+ * Start once Gobo Tour Dates (Lite) has loaded. Pro builds on it and does nothing without it.
+ */
+function gobotdp_boot() {
+	if ( ! class_exists( 'GOBOTD_Settings' ) || ! class_exists( 'GOBOTD_Styles' ) ) {
+		add_action( 'admin_notices', 'gobotdp_needs_lite' );
+		return;
+	}
+	// Tells Lite that Pro is here: Lite then hides its upgrade prompts and Gobo branding.
+	add_action( 'gobotd_pro_loaded', '__return_true' );
+	add_filter( 'gobotd_share_mark', '__return_false' );
+	GOBOTDP_AB::init();
+	GOBOTDP_Map::init();
+	GOBOTDP_Fans::init();
+	GOBOTDP_Alerts::init();
+	GOBOTDP_Showday::init();
+	GOBOTDP_Presale::init();
+	GOBOTDP_Vip::init();
+	GOBOTDP_Votes::init();
+	GOBOTDP_Setlist::init();
+	GOBOTDP_Club::init();
+	GOBOTDP_Near::init();
+}
+add_action( 'plugins_loaded', 'gobotdp_boot', 20 );
+
+/**
+ * Notice when Lite is missing.
+ */
+function gobotdp_needs_lite() {
+	if ( ! current_user_can( 'activate_plugins' ) ) {
+		return;
+	}
+	echo '<div class="notice notice-error"><p>' . esc_html__( 'Gobo Tour Dates Pro needs the free Gobo Tour Dates plugin. Install and activate it, and Pro switches on.', 'gobo-tour-dates-pro' ) . '</p></div>';
+}
+
+/**
+ * Stop scheduled sends when Pro is switched off.
+ */
+function gobotdp_deactivate() {
+	wp_clear_scheduled_hook( 'gobotdp_alerts_hourly' );
+	wp_clear_scheduled_hook( 'gobotdp_alerts_tick' );
+}
