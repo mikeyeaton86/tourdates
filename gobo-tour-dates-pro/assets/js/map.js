@@ -1312,10 +1312,17 @@
 					p.side = 1 - p.side;
 				}
 				var flip = p.side === 1, b = flip ? left : right;
-				var show = must || ( ( flip ? fitsL : fitsR ) && ! clash( b, p ) );
+				// A name waits a moment before it hides or shows, so a passing crowd during a
+				// zoom doesn't make it blink.
+				var free = must || ( ( flip ? fitsL : fitsR ) && ! clash( b, p ) );
+				if ( p.want !== free ) {
+					p.want = free;
+					p.wantAt = now;
+				}
+				var show = must || ( p.lv > 0.5 ? free || now - p.wantAt < 450 : free && now - p.wantAt > 250 ) || ( p.lv === undefined && free );
 				p.lv = ( p.lv || 0 ) + ( ( show ? 1 : 0 ) - ( p.lv || 0 ) ) * ease1;
 				p.sm = p.sm === undefined ? p.side : p.sm + ( p.side - p.sm ) * easeS;
-				if ( Math.abs( ( show ? 1 : 0 ) - p.lv ) > 0.01 || Math.abs( p.side - p.sm ) > 0.01 ) {
+				if ( Math.abs( ( show ? 1 : 0 ) - p.lv ) > 0.01 || Math.abs( p.side - p.sm ) > 0.01 || p.want !== show ) {
 					labelsMoving = true;
 				}
 				if ( ! show ) {
@@ -2127,9 +2134,11 @@
 					view.p += ( clamp( ll[ 0 ] - tOff, -1.2, 1.35 ) - view.p ) * 0.06;
 					if ( ! reduce && leg < legs ) {
 						var w = Math.acos( clamp( dot( stops[ leg ].v, stops[ leg + 1 ].v ), -1, 1 ) );
-						var kFar = clamp( 0.55 / Math.sin( Math.min( w * 0.75 + 0.06, 1.5 ) ), region ? kMin : 1, kClose );
+						// Hold the zoom steady and let the camera glide with the dot; only very long
+						// legs (an ocean crossing) pull back, so names don't shuffle on every hop.
+						var kFar = w < 0.45 || R0 * kClose * w < 0.42 * Math.min( W, H ) ? kClose : clamp( 0.55 / Math.sin( Math.min( w * 0.75 + 0.06, 1.5 ) ), region ? kMin : 1, kClose );
 						var kWant = kClose - ( kClose - kFar ) * Math.sin( Math.PI * t );
-						view.k += ( kWant - view.k ) * 0.07;
+						view.k += ( kWant - view.k ) * 0.045;
 					}
 					base.l = view.l;
 					base.p = view.p;
