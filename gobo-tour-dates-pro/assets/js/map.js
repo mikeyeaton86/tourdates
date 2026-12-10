@@ -1327,6 +1327,14 @@
 			var focus = hover || hoverCl || picked || next, starOn = false;
 			order.forEach( function ( p ) {
 				var star = !! focus && ( p === focus || ( p.members && p.members.indexOf( focus ) > -1 ) ), dim = !! focus && ! star;
+				if ( playing && ! star ) {
+					// On the tour only the current city is named; the two stops either side
+					// (in tour order) pulse softly instead, darker the further away they are.
+					var d = playNear( p );
+					if ( d < 2.7 && p.h ) {
+						pulse( p, d, now, alpha );
+					}
+				}
 				// Focus is a value from 0 to 1 that eases over time, so a name grows and
 				// brightens smoothly when it becomes the date in focus, and settles back after.
 				p.fo = p.fo === undefined ? ( star ? 1 : 0 ) : p.fo + ( ( star ? 1 : 0 ) - p.fo ) * easeF;
@@ -1351,7 +1359,7 @@
 				var flip = p.side === 1, b = flip ? left : right;
 				// A name waits a moment before it hides or shows, so a passing crowd during a
 				// zoom doesn't make it blink.
-				var free = must || ( ( flip ? fitsL : fitsR ) && ! clash( b, p ) && ! ( playing && playNear( p ) > 2.7 ) );
+				var free = must || ( ! playing && ( flip ? fitsL : fitsR ) && ! clash( b, p ) );
 				if ( p.want !== free ) {
 					p.want = free;
 					p.wantAt = now;
@@ -1375,8 +1383,13 @@
 					// The pulsing ring is HTML on top, so it can pulse without redrawing the globe;
 					// the name itself is drawn on the map below, growing as it comes into focus.
 					starOn = true;
-					starEl.style.transform = 'translate(' + Math.round( x ) + 'px,' + Math.round( y ) + 'px)';
+					starEl.style.transform = 'translate3d(' + x.toFixed( 1 ) + 'px,' + y.toFixed( 1 ) + 'px,0)';
 					starEl.style.opacity = alpha;
+					starEl.classList.toggle( 'is-tour', playing );
+					if ( playing ) {
+						tourName( p, x, y );
+						return;
+					}
 					starEl.classList.toggle( 'is-left', !! flip );
 					starEl.classList.toggle( 'is-group', !! p.members );
 					starEl.style.setProperty( '--gobotdp-off', off + 'px' );
@@ -1385,6 +1398,63 @@
 				paint( p, b[ 0 ], y, s1, s2, gap, fo2, dim, p.lv );
 			} );
 			starEl.hidden = ! starOn;
+			if ( ! playing ) {
+				starEl.k = '';
+			}
+		}
+		// The tour's current city: its name rises in letter by letter, and the last one
+		// drifts up and away where it was.
+		function tourName( p, x, y ) {
+			var k = p.city + p.date;
+			if ( starEl.k === k ) {
+				return;
+			}
+			var old = starEl.querySelector( 'em' );
+			if ( starEl.k && old && old.textContent ) {
+				var ghost = document.createElement( 'div' );
+				ghost.className = starEl.className + ' gobotdp-map__star--out';
+				ghost.setAttribute( 'aria-hidden', 'true' );
+				ghost.style.cssText = starEl.style.cssText;
+				ghost.appendChild( old.cloneNode( true ) );
+				stage.appendChild( ghost );
+				setTimeout( function () {
+					ghost.remove();
+				}, 700 );
+			}
+			starEl.k = k;
+			var em = document.createElement( 'em' ), b = document.createElement( 'b' ), sp = document.createElement( 'span' );
+			Array.from( p.city ).forEach( function ( ch, i ) {
+				var c = document.createElement( 'i' );
+				c.textContent = ch === ' ' ? ' ' : ch;
+				c.style.setProperty( '--i', i );
+				b.appendChild( c );
+			} );
+			sp.textContent = p.date;
+			sp.style.setProperty( '--i', Array.from( p.city ).length );
+			em.append( b, sp );
+			if ( old ) {
+				old.replaceWith( em );
+			} else {
+				starEl.appendChild( em );
+			}
+		}
+		// A soft pulse on a stop just before or after the tour's current city.
+		function pulse( p, d, now, alpha ) {
+			var ph = ( ( now / 1600 ) + stops.indexOf( p.members ? p.members[ 0 ] : p ) * 0.27 ) % 1, a = alpha * clamp( ( 2.7 - d ) / 0.7, 0, 1 ) * ( 1 - 0.3 * Math.min( d, 2 ) );
+			var col = p.members ? C.accent : pinColour( p );
+			ctx.save();
+			ctx.globalAlpha = a * ( 1 - ph );
+			ctx.strokeStyle = rgba( col );
+			ctx.lineWidth = 1.5;
+			ctx.beginPath();
+			ctx.arc( p.h.x, p.h.y, 5 + 11 * ph, 0, Math.PI * 2 );
+			ctx.stroke();
+			ctx.globalAlpha = a * 0.35;
+			ctx.fillStyle = rgba( col );
+			ctx.beginPath();
+			ctx.arc( p.h.x, p.h.y, 7, 0, Math.PI * 2 );
+			ctx.fill();
+			ctx.restore();
 		}
 
 		// The loop: runs only while the map is on screen.

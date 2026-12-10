@@ -108,12 +108,21 @@
 /* The date in focus: bigger, with a gentle pulse. */
 .gobotdp-map__star { position: absolute; left: 0; top: 0; z-index: 1; pointer-events: none; width: 0; height: 0; transition: opacity .3s; }
 .gobotdp-map__star[hidden] { display: none; }
-.gobotdp-map__star i { position: absolute; left: -7px; top: -7px; width: 14px; height: 14px; border-radius: 50%; border: 1.5px solid var(--gobotdp-pin, var(--gobotd-accent)); animation: gobotdp-ring 1.8s cubic-bezier(.2,.6,.3,1) infinite; }
-.gobotdp-map__star.is-group i { display: none; }
+.gobotdp-map__star > i { position: absolute; left: -7px; top: -7px; width: 14px; height: 14px; border-radius: 50%; border: 1.5px solid var(--gobotdp-pin, var(--gobotd-accent)); animation: gobotdp-ring 1.8s cubic-bezier(.2,.6,.3,1) infinite; }
+.gobotdp-map__star.is-group > i { display: none; }
 .gobotdp-map__star em { position: absolute; top: 0; left: var(--gobotdp-off, 13px); transform: translateY(-50%); display: flex; align-items: baseline; gap: 7px; white-space: nowrap; font-style: normal; font-family: var(--gobotd-font-body); }
 .gobotdp-map__star.is-left em { left: auto; right: var(--gobotdp-off, 13px); }
 /* The name in focus is drawn on the map canvas so it can grow smoothly; only the ring is HTML. */
 .gobotdp-map__star em { display: none; }
+/* Play the tour: the current city's name rises in letter by letter. */
+.gobotdp-map__star.is-tour em { display: flex; }
+.gobotdp-map__star.is-tour b i { display: inline-block; white-space: pre; font-style: normal; animation: gobotdp-ch .8s cubic-bezier(.16, 1, .3, 1) both; animation-delay: calc(var(--i) * 32ms + 80ms); }
+.gobotdp-map__star.is-tour span { animation: gobotdp-ch .8s cubic-bezier(.16, 1, .3, 1) both; animation-delay: calc(var(--i) * 32ms + 200ms); }
+@keyframes gobotdp-ch { from { opacity: 0; transform: translateY(9px) scale(.92); filter: blur(5px); } }
+.gobotdp-map__star--out > i { display: none; }
+.gobotdp-map__star--out em { display: flex; animation: gobotdp-name-out .6s cubic-bezier(.4, 0, .2, 1) forwards; }
+.gobotdp-map__star.gobotdp-map__star--out b i, .gobotdp-map__star.gobotdp-map__star--out span { display: inline-block; white-space: pre; font-style: normal; animation: none; }
+@keyframes gobotdp-name-out { to { opacity: 0; margin-top: -10px; filter: blur(6px); } }
 .gobotdp-map__star b { font-size: 16px; font-weight: 700; color: var(--gobotd-text); -webkit-text-stroke: 0; paint-order: stroke; text-shadow: 0 0 3px var(--gobotd-bg), 0 0 3px var(--gobotd-bg); animation: gobotdp-glow-text 2.2s ease-in-out infinite; }
 .gobotdp-map__star span { font-size: 13px; font-weight: 600; color: var(--gobotd-accent); text-shadow: 0 0 3px var(--gobotd-bg), 0 0 3px var(--gobotd-bg); }
 @keyframes gobotdp-ring { from { transform: scale(1); opacity: .9; } to { transform: scale(3.4); opacity: 0; } }
@@ -121,7 +130,7 @@
 	0%, 100% { text-shadow: 0 0 3px var(--gobotd-bg), 0 0 3px var(--gobotd-bg), 0 0 0 transparent; }
 	50% { text-shadow: 0 0 3px var(--gobotd-bg), 0 0 3px var(--gobotd-bg), 0 0 16px color-mix(in srgb, var(--gobotd-accent) 75%, transparent); }
 }
-@media (prefers-reduced-motion: reduce) { .gobotdp-map__star i, .gobotdp-map__star b { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .gobotdp-map__star > i, .gobotdp-map__star b, .gobotdp-map__star b i, .gobotdp-map__star span, .gobotdp-map__star--out em { animation: none; } }
 
 /* Parts the artist switched off in Tour map settings. */
 .gobotdp-off-stats .gobotdp-map__stats, .gobotdp-off-next .gobotdp-map__next, .gobotdp-off-play .gobotdp-map__play, .gobotdp-off-zoom .gobotdp-map__zoom { display: none !important; }
