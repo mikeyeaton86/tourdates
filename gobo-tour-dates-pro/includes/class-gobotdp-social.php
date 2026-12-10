@@ -148,6 +148,42 @@ class GOBOTDP_Social {
 	 * @return string
 	 */
 	public static function auto_tag( $s ) {
+		$tag = self::base_tag( $s );
+		if ( '' === $tag || empty( $s['date'] ) ) {
+			return $tag;
+		}
+		static $bases = null;
+		if ( null === $bases ) {
+			$bases = array();
+			$ids   = get_posts(
+				array(
+					'post_type'      => GOBOTD_Post_Types::SHOW,
+					'post_status'    => 'publish',
+					'posts_per_page' => 500,
+					'fields'         => 'ids',
+					'no_found_rows'  => true,
+				)
+			);
+			foreach ( $ids as $id ) {
+				$b = self::base_tag( GOBOTD_Show::get( $id ) );
+				$bases[ strtolower( $b ) ][] = (int) $id;
+			}
+		}
+		$same = isset( $bases[ strtolower( $tag ) ] ) ? $bases[ strtolower( $tag ) ] : array();
+		if ( count( array_diff( $same, array( (int) $s['id'] ) ) ) ) {
+			// Two shows would share a tag (a second night, or two venues in one city): add the date.
+			$tag .= gmdate( 'Mj', strtotime( $s['date'] ) );
+		}
+		return $tag;
+	}
+
+	/**
+	 * The pattern's tag before clashes are sorted out.
+	 *
+	 * @param array $s Show.
+	 * @return string
+	 */
+	private static function base_tag( $s ) {
 		$artist = GOBOTD_Settings::value( 'artist' );
 		$artist = $artist ? $artist : get_bloginfo( 'name' );
 		$year   = $s['date'] ? substr( $s['date'], 0, 4 ) : '';

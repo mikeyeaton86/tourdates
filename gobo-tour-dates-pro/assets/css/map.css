@@ -63,8 +63,30 @@
 
 /* The list row for the picked pin */
 .gobotd-row.is-mapped { background: color-mix(in srgb, var(--gobotd-accent) 12%, transparent); box-shadow: inset 3px 0 0 var(--gobotd-accent); }
+/* Tapped on the map: a gradient sheen sweeps the row twice and its edge glows, in the list's own colours */
+.gobotd-row.is-flash {
+	border-radius: 14px;
+	background-image: linear-gradient(100deg, transparent 0 28%, color-mix(in srgb, var(--gobotd-grad1) 30%, transparent) 40%, color-mix(in srgb, var(--gobotd-grad2) 34%, transparent) 50%, color-mix(in srgb, var(--gobotd-grad3) 30%, transparent) 60%, transparent 72% 100%);
+	background-size: 320% 100%;
+	background-repeat: no-repeat;
+	animation: gobotdp-rowsweep 1.6s cubic-bezier(.45,.05,.35,1) both, gobotdp-rowring 1.6s ease-out both;
+}
+@keyframes gobotdp-rowsweep {
+	0% { background-position: 100% 0; }
+	46% { background-position: 0% 0; }
+	47% { background-position: 100% 0; }
+	100% { background-position: 0% 0; }
+}
+@keyframes gobotdp-rowring {
+	0% { box-shadow: inset 3px 0 0 var(--gobotd-accent), 0 0 0 0 transparent; }
+	18% { box-shadow: inset 3px 0 0 var(--gobotd-accent), 0 0 0 2px color-mix(in srgb, var(--gobotd-grad2) 75%, transparent), 0 0 32px color-mix(in srgb, var(--gobotd-grad2) 40%, transparent); }
+	44% { box-shadow: inset 3px 0 0 var(--gobotd-accent), 0 0 0 1px color-mix(in srgb, var(--gobotd-grad2) 20%, transparent), 0 0 0 transparent; }
+	64% { box-shadow: inset 3px 0 0 var(--gobotd-accent), 0 0 0 2px color-mix(in srgb, var(--gobotd-grad3) 65%, transparent), 0 0 26px color-mix(in srgb, var(--gobotd-grad3) 32%, transparent); }
+	100% { box-shadow: inset 3px 0 0 var(--gobotd-accent), 0 0 0 0 transparent; }
+}
 
 @media (prefers-reduced-motion: reduce) {
+	.gobotd-row.is-flash { animation: none; }
 	.gobotdp-map *, .gobotdp-map__card { animation: none !important; transition: none !important; }
 }
 .gobotdp-map.is-narrow .gobotdp-map__card { top: auto; right: 12px; left: 12px; bottom: 64px; max-width: none; }

@@ -112,6 +112,7 @@
 			p.btn.textContent = p.venue + ', ' + p.city + ', ' + p.date;
 			p.btn.addEventListener( 'click', function () {
 				pick( p, false, true );
+				flashRow( p );
 			} );
 			li.appendChild( p.btn );
 			sr.appendChild( li );
@@ -1798,10 +1799,48 @@
 			} ).observe( list, { subtree: true, attributes: true, attributeFilter: [ 'hidden' ] } );
 		}
 
-		var hoverRow = null, hoverT = null, backT = null;
+		var hoverRow = null, hoverT = null, backT = null, holdHover = 0;
+
+		// Tapping a show on the map brings its row into view and flashes it once it arrives.
+		function flashRow( p ) {
+			var r = rowOf( p );
+			if ( ! r || r.hidden || ! r.offsetParent ) {
+				return;
+			}
+			holdHover = Date.now() + 1800;
+			hoverRow = r;
+			clearTimeout( hoverT );
+			clearTimeout( backT );
+			var flash = function () {
+				if ( flash.done ) {
+					return;
+				}
+				flash.done = true;
+				window.removeEventListener( 'scrollend', flash );
+				r.classList.remove( 'is-flash' );
+				void r.offsetWidth;
+				r.classList.add( 'is-flash' );
+				clearTimeout( flashRow.t );
+				flashRow.t = setTimeout( function () {
+					r.classList.remove( 'is-flash' );
+				}, 1700 );
+			};
+			var rc = r.getBoundingClientRect(), vh = window.innerHeight;
+			if ( rc.top >= 70 && rc.bottom <= vh - 20 ) {
+				flash();
+				return;
+			}
+			window.addEventListener( 'scrollend', flash );
+			setTimeout( flash, reduce ? 50 : 1100 );
+			r.scrollIntoView( { behavior: reduce ? 'auto' : 'smooth', block: 'center' } );
+		}
 		if ( list && window.matchMedia && window.matchMedia( '(hover: hover) and (pointer: fine)' ).matches ) {
 			list.addEventListener( 'mouseover', function ( e ) {
 				var row = e.target.closest && e.target.closest( '.gobotd-row' );
+				if ( Date.now() < holdHover ) {
+					hoverRow = row;
+					return;
+				}
 				if ( ! row || row === hoverRow ) {
 					return;
 				}
@@ -2404,6 +2443,7 @@
 				openCluster( g );
 			} else if ( p ) {
 				pick( p, false, false );
+				flashRow( p );
 			} else {
 				closeCard();
 			}
