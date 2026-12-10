@@ -14,6 +14,11 @@
 .gobotdp-map__stat[hidden], .gobotdp-map__next[hidden] { display: none; }
 .gobotdp-map__stat b { display: block; font-family: var(--gobotd-font-head); font-weight: var(--gobotd-head-weight, 800); font-size: clamp(40px, 8.4cqw, 96px); line-height: .86; letter-spacing: -0.045em; font-variant-numeric: tabular-nums; }
 .gobotdp-map__stat span { display: block; margin-top: 8px; font-size: 13px; font-weight: 600; color: var(--gobotd-muted); }
+.gobotdp-map.is-tight .gobotdp-map__stats { gap: 10px; }
+.gobotdp-map.is-tight .gobotdp-map__stat b { font-size: clamp(36px, 6cqw, 72px); }
+.gobotdp-map.is-tight .gobotdp-map__stat span { margin-top: 5px; }
+.gobotdp-map.is-tighter .gobotdp-map__stat b { font-size: clamp(30px, 4.6cqw, 52px); }
+.gobotdp-map.is-tighter .gobotdp-map__next { padding-top: 10px; }
 .gobotdp-map__next { pointer-events: auto; display: grid; gap: 3px; justify-items: start; text-align: left; padding: 14px 0 0; margin: 0; border: 0; border-top: 1px solid var(--gobotd-line); background: none; color: inherit; font: inherit; cursor: pointer; max-width: 260px; }
 .gobotdp-map__next span { font-size: 12px; font-weight: 600; color: var(--gobotd-muted); }
 .gobotdp-map__next b { font-family: var(--gobotd-font-head); font-weight: var(--gobotd-head-weight, 800); font-size: 17px; line-height: 1.15; letter-spacing: var(--gobotd-tracking, -0.01em); }

@@ -157,7 +157,7 @@
 			items.filter( function ( it ) {
 				return it.kind === 'country';
 			} ).slice().sort( function ( a, c ) {
-				return q ? ( a.rank - c.rank ) || a.label.localeCompare( c.label ) : a.rank - c.rank;
+				return q ? ( a.rank - c.rank ) || ( a.label.length - c.label.length ) || a.label.localeCompare( c.label ) : a.rank - c.rank;
 			} ).forEach( function ( it ) {
 				// A to Z headers while browsing; none while searching, where the best match leads.
 				var ch = norm( it.label ).charAt( 0 ).toUpperCase();
@@ -184,7 +184,7 @@
 			} );
 			none.hidden = visible().length > 0;
 			var v = visible().slice().sort( function ( a, c ) {
-				return q ? a.rank - c.rank : 0;
+				return q ? ( a.rank - c.rank ) || ( a.label.length - c.label.length ) : 0;
 			} );
 			activate( v[ 0 ] || null );
 		}

@@ -179,6 +179,16 @@
 			canvas.style.height = H + 'px';
 			narrow = W < 640;
 			box.classList.toggle( 'is-narrow', narrow );
+			// On a short, wide map (an iPad, say) the big numbers can crowd the next show
+			// and Play the tour: step the numbers down until everything fits.
+			var meta = box.querySelector( '.gobotdp-map__meta' );
+			box.classList.remove( 'is-tight', 'is-tighter' );
+			if ( meta && ! narrow && ! mini && meta.scrollHeight > meta.clientHeight + 1 ) {
+				box.classList.add( 'is-tight' );
+				if ( meta.scrollHeight > meta.clientHeight + 1 ) {
+					box.classList.add( 'is-tighter' );
+				}
+			}
 			if ( mini ) {
 				cx = W / 2;
 				cy = H * 0.55;
@@ -1241,7 +1251,7 @@
 			var focus = hover || hoverCl || picked || next, starOn = false;
 			order.forEach( function ( p ) {
 				var star = !! focus && ( p === focus || ( p.members && p.members.indexOf( focus ) > -1 ) ), dim = !! focus && ! star;
-				var fc = star ? '700 16px ' : ( dim ? '500 11px ' : '600 12px ' ), fd = star ? '600 13px ' : ( dim ? '500 11px ' : '500 12px ' );
+				var fc = star ? '700 16px ' : '600 12px ', fd = star ? '600 13px ' : '500 12px ';
 				ctx.font = fc + font;
 				var wc = ctx.measureText( p.city ).width;
 				ctx.font = fd + font;
@@ -1271,16 +1281,21 @@
 					}
 					return;
 				}
-				ctx.globalAlpha = alpha * ( dim ? 0.4 : 1 );
-				ctx.lineWidth = 4;
-				ctx.strokeStyle = rgba( C.bg, 0.85 );
+				// Cities out of focus step back a little but stay easy to read: a solid halo
+				// keeps the land dots from showing through the letters.
+				ctx.lineWidth = 5;
+				ctx.strokeStyle = rgba( C.bg, 0.92 );
+				ctx.globalAlpha = alpha;
+				ctx.font = fc + font;
+				ctx.strokeText( p.city, b[ 0 ], y );
+				ctx.font = fd + font;
+				ctx.strokeText( p.date, b[ 0 ] + wc + gap, y );
+				ctx.globalAlpha = alpha * ( dim ? 0.78 : 1 );
 				ctx.font = fc + font;
 				ctx.fillStyle = rgba( C.label );
-				ctx.strokeText( p.city, b[ 0 ], y );
 				ctx.fillText( p.city, b[ 0 ], y );
 				ctx.font = fd + font;
 				ctx.fillStyle = star ? rgba( C.accent ) : rgba( C.muted );
-				ctx.strokeText( p.date, b[ 0 ] + wc + gap, y );
 				ctx.fillText( p.date, b[ 0 ] + wc + gap, y );
 				ctx.globalAlpha = 1;
 			} );
