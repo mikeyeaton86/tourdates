@@ -1222,7 +1222,7 @@
 		}
 
 		// City and date beside each pin, skipping any that would collide.
-		var labelIn = 0;
+		var labelIn = 0, labelsMoving = false;
 		function labels( vis, now ) {
 			var boxes = [], next = nextShow();
 			var order = vis.filter( function ( p ) {
@@ -1231,9 +1231,14 @@
 				return rank( b ) - rank( a ) || ( a.iso < b.iso ? -1 : 1 );
 			} );
 			function rank( p ) {
-				return ( p === picked || p === hover || p === hoverCl ? 4 : 0 ) + ( p === next || ( p.members && p.members.indexOf( next ) > -1 ) ? 2 : 0 ) + ( p.members ? 1 : 0 );
+				// Names already showing keep their place, so they don't swap in and out.
+				return ( p === picked || p === hover || p === hoverCl ? 4 : 0 ) + ( p === next || ( p.members && p.members.indexOf( next ) > -1 ) ? 2 : 0 ) + ( p.members ? 1 : 0 ) + ( p.lv > 0.5 ? 0.5 : 0 );
 			}
 			var alpha = reduce ? 1 : clamp( ( now - labelIn ) / 500, 0, 1 );
+			// Names fade in and out and glide between sides rather than popping or jumping.
+			var dt = clamp( now - ( labels.last || now ), 0, 100 ), ease1 = reduce ? 1 : 1 - Math.exp( -dt / 260 ), easeS = reduce ? 1 : 1 - Math.exp( -dt / 420 );
+			labels.last = now;
+			labelsMoving = false;
 			if ( ! alpha ) {
 				return;
 			}
@@ -1261,6 +1266,31 @@
 			}
 			ctx.textBaseline = 'middle';
 			ctx.lineJoin = 'round';
+			function paint( p, b, y, fc, fd, wc, gap, star, dim, lv ) {
+				// Cities out of focus step back a little but stay easy to read: a solid halo
+				// keeps the land dots from showing through the letters.
+				ctx.lineWidth = 5;
+				ctx.strokeStyle = rgba( C.bg, 0.92 );
+				ctx.globalAlpha = alpha * lv;
+				ctx.font = fc + font;
+				ctx.strokeText( p.city, b[ 0 ], y );
+				ctx.font = fd + font;
+				ctx.strokeText( p.date, b[ 0 ] + wc + gap, y );
+				ctx.globalAlpha = alpha * lv * ( playing ? 0.4 + 0.6 * playLit( p ) : ( dim ? 0.78 : 1 ) );
+				ctx.font = fc + font;
+				ctx.fillStyle = rgba( C.label );
+				ctx.fillText( p.city, b[ 0 ], y );
+				ctx.font = fd + font;
+				ctx.fillStyle = star ? rgba( C.accent ) : rgba( C.muted );
+				ctx.fillText( p.date, b[ 0 ] + wc + gap, y );
+				ctx.globalAlpha = 1;
+			}
+			// A name that no longer fits fades out where it was, instead of vanishing.
+			function fade( p, b ) {
+				ctx.font = '600 12px ' + font;
+				var wc = ctx.measureText( p.city ).width;
+				paint( p, b, p.h.y, '600 12px ', '500 12px ', wc, 5, false, true, p.lv );
+			}
 			// The date in focus is bigger and gently pulses; every other city name steps back.
 			var focus = hover || hoverCl || picked || next, starOn = false;
 			order.forEach( function ( p ) {
@@ -1273,12 +1303,30 @@
 				var x = p.h.x, y = p.h.y, off = p.members ? 16 : ( star ? 13 : 10 );
 				var right = [ x + off, y - hh, x + off + w, y + hh ], left = [ x - off - w, y - hh, x - off, y + hh ];
 				var fitsR = right[ 2 ] < W - 6, fitsL = left[ 0 ] > 6;
-				var flip = ( ! fitsR && fitsL ) || ( fitsL && clash( right, p ) && ! clash( left, p ) );
-				var b = flip ? left : right, must = star || p === picked || p === hover || p === hoverCl;
-				if ( ! must && ( ! ( flip ? fitsL : fitsR ) || clash( b, p ) ) ) {
+				var must = star || p === picked || p === hover || p === hoverCl;
+				// Each name keeps its side. It only changes side while it is hidden, or when
+				// the edge of the map pushes it over, and then it glides across.
+				if ( p.side === undefined || ( p.lv || 0 ) < 0.05 ) {
+					p.side = ( ! fitsR && fitsL ) || ( fitsL && clash( right, p ) && ! clash( left, p ) ) ? 1 : 0;
+				} else if ( p.side ? ! fitsL && fitsR : ! fitsR && fitsL ) {
+					p.side = 1 - p.side;
+				}
+				var flip = p.side === 1, b = flip ? left : right;
+				var show = must || ( ( flip ? fitsL : fitsR ) && ! clash( b, p ) );
+				p.lv = ( p.lv || 0 ) + ( ( show ? 1 : 0 ) - ( p.lv || 0 ) ) * ease1;
+				p.sm = p.sm === undefined ? p.side : p.sm + ( p.side - p.sm ) * easeS;
+				if ( Math.abs( ( show ? 1 : 0 ) - p.lv ) > 0.01 || Math.abs( p.side - p.sm ) > 0.01 ) {
+					labelsMoving = true;
+				}
+				if ( ! show ) {
+					if ( p.lv > 0.01 && ! star ) {
+						fade( p, p.sm < 0.5 ? right : left );
+					}
 					return;
 				}
-				boxes.push( b );
+				var bx = right[ 0 ] + ( left[ 0 ] - right[ 0 ] ) * p.sm;
+				b = [ bx, b[ 1 ], bx + w, b[ 3 ] ];
+				boxes.push( flip ? left : right );
 				if ( star ) {
 					// Drawn as HTML on top, so it can pulse without redrawing the globe.
 					starOn = true;
@@ -1292,26 +1340,15 @@
 						starEl.k = p.city + p.date;
 						starEl.querySelector( 'b' ).textContent = p.city;
 						starEl.querySelector( 'span' ).textContent = p.date;
+						// The new name drifts softly into focus.
+						var em = starEl.querySelector( 'em' );
+						em.style.animation = 'none';
+						void em.offsetWidth;
+						em.style.animation = '';
 					}
 					return;
 				}
-				// Cities out of focus step back a little but stay easy to read: a solid halo
-				// keeps the land dots from showing through the letters.
-				ctx.lineWidth = 5;
-				ctx.strokeStyle = rgba( C.bg, 0.92 );
-				ctx.globalAlpha = alpha;
-				ctx.font = fc + font;
-				ctx.strokeText( p.city, b[ 0 ], y );
-				ctx.font = fd + font;
-				ctx.strokeText( p.date, b[ 0 ] + wc + gap, y );
-				ctx.globalAlpha = alpha * ( playing ? 0.4 + 0.6 * playLit( p ) : ( dim ? 0.78 : 1 ) );
-				ctx.font = fc + font;
-				ctx.fillStyle = rgba( C.label );
-				ctx.fillText( p.city, b[ 0 ], y );
-				ctx.font = fd + font;
-				ctx.fillStyle = star ? rgba( C.accent ) : rgba( C.muted );
-				ctx.fillText( p.date, b[ 0 ] + wc + gap, y );
-				ctx.globalAlpha = 1;
+				paint( p, b, y, fc, fd, wc, gap, star, dim, p.lv );
 			} );
 			starEl.hidden = ! starOn;
 		}
@@ -1373,7 +1410,7 @@
 					busy = true;
 				}
 			} );
-			if ( playing || picked || prog < arcs.length || now - labelIn < 600 ) {
+			if ( playing || picked || labelsMoving || prog < arcs.length || now - labelIn < 600 ) {
 				busy = true;
 			}
 			if ( playStep ) {
@@ -2051,7 +2088,7 @@
 			playBtn.querySelector( '[data-playtext]' ).textContent = L.stop;
 			var LEG = reduce ? 900 : 2300, MOVE = reduce ? 1 : 1700, ts = performance.now() + 400, last = -1, legs = arcs.length;
 			// The camera closes in on the dot, and pulls back for the long legs.
-			var kClose = Math.min( kMax, region ? view.k * 2.2 : 3.2 ), tOff = region ? tiltOff() : tiltOff() * 0.3;
+			var kClose = Math.min( kMax, region ? view.k * 3.2 : 5 ), tOff = region ? tiltOff() : tiltOff() * 0.3;
 			flyTo( stops[ 0 ].lat * D2R - tOff, stops[ 0 ].lng * D2R, kClose, 900 );
 			ts += 500;
 			playStep = function ( now ) {
