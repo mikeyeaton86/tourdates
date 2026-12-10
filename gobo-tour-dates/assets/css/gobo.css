@@ -420,8 +420,10 @@ a.gobotd-merch__card:hover .gobotd-merch__img { transform: scale(1.05); }
 .gobotd-cal__ic { flex: none; display: grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; color: var(--gobotd-bg); background: var(--gobotd-grad, var(--gobotd-accent)); box-shadow: 0 0 0 3px color-mix(in srgb, var(--gobotd-accent) 18%, transparent); transition: transform .3s cubic-bezier(.2,1.6,.4,1); }
 .gobotd-cal__btn:hover .gobotd-cal__ic { transform: rotate(-8deg) scale(1.08); }
 .gobotd-cal__ic svg { display: block; }
-.gobotd-cal__menu { position: absolute; z-index: 30; top: calc(100% + 8px); left: 0; display: grid; min-width: 180px; padding: 6px; border-radius: 16px; background: color-mix(in srgb, var(--gobotd-bg) 78%, transparent); -webkit-backdrop-filter: blur(20px) saturate(1.6); backdrop-filter: blur(20px) saturate(1.6); box-shadow: inset 0 0 0 1px var(--gobotd-line), 0 18px 40px rgba(0,0,0,.28); transform-origin: 20px 0; animation: gobotd-cal-in .35s cubic-bezier(.2,1.2,.3,1); }
+.gobotd-cal__menu { position: absolute; z-index: 30; top: calc(100% + 8px); left: 0; display: grid; min-width: 180px; padding: 6px; border-radius: 16px; background: color-mix(in srgb, var(--gobotd-bg) 94%, var(--gobotd-text) 6%); -webkit-backdrop-filter: blur(20px) saturate(1.6); backdrop-filter: blur(20px) saturate(1.6); box-shadow: inset 0 0 0 1px var(--gobotd-line), 0 18px 40px rgba(0,0,0,.28); transform-origin: 20px 0; animation: gobotd-cal-in .35s cubic-bezier(.2,1.2,.3,1); }
 .gobotd-cal__menu[hidden] { display: none; }
+/* The open menu sits above the rows below it, whatever they do with layers */
+.gobotd-row:has(.gobotd-cal.is-open), .gobotd-show:has(.gobotd-cal.is-open) { position: relative; z-index: 40; }
 .gobotd-cal__menu a { display: flex; align-items: center; min-height: 40px; padding: 0 12px; border-radius: 11px; color: var(--gobotd-text); font: 600 14px/1.2 var(--gobotd-font-btn); text-decoration: none; white-space: nowrap; }
 .gobotd-cal__menu a:hover, .gobotd-cal__menu a:focus-visible { outline: none; background: color-mix(in srgb, var(--gobotd-text) 10%, transparent); }
 @keyframes gobotd-cal-in { from { opacity: 0; transform: translateY(-6px) scale(.95); } }
