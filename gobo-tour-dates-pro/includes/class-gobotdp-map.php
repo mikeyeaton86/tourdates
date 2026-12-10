@@ -69,6 +69,7 @@ class GOBOTDP_Map {
 			'lines' => __( 'Scan lines', 'gobo-tour-dates-pro' ),
 			'cross' => __( 'Crosses', 'gobo-tour-dates-pro' ),
 			'solid' => __( 'Solid land', 'gobo-tour-dates-pro' ),
+			'real'  => __( 'Realistic', 'gobo-tour-dates-pro' ),
 		);
 	}
 
@@ -594,7 +595,8 @@ class GOBOTDP_Map {
 	 */
 	public static function register_assets() {
 		wp_register_style( 'gobotdp-map', GOBOTDP_URL . 'assets/css/map.css', array(), GOBOTDP_VERSION );
-		wp_register_script( 'gobotdp-map', GOBOTDP_URL . 'assets/js/map.js', array(), GOBOTDP_VERSION, true );
+		wp_register_script( 'gobotdp-geo', GOBOTDP_URL . 'assets/js/vendor/geo.min.js', array(), '3.0.2', true );
+		wp_register_script( 'gobotdp-map', GOBOTDP_URL . 'assets/js/map.js', array( 'gobotdp-geo' ), GOBOTDP_VERSION, true );
 	}
 
 	/**
@@ -706,7 +708,7 @@ class GOBOTDP_Map {
 			'street'    => __( 'Street map', 'gobo-tour-dates-pro' ),
 			'globe'     => __( 'Zoom out', 'gobo-tour-dates-pro' ),
 		);
-		return '<div class="gobotd gobotdp-map ' . esc_attr( $classes ) . '" data-gobotdp-map' . ( self::settings()['map_rows'] ? ' data-rowmap' : '' ) . ' data-regions="' . esc_url( GOBOTDP_URL . 'assets/data/regions/' ) . '%s.json?v=' . esc_attr( GOBOTDP_VERSION ) . '" data-area="' . esc_attr( self::clean_area( $area ) ) . '" data-area-name="' . esc_attr( self::area_name( $area ) ) . '" data-unit="' . esc_attr( self::settings()['map_unit'] ) . '" data-continents="' . esc_attr( wp_json_encode( self::continent_codes() ) ) . '" data-world="' . esc_url( self::area_url( $area ) ) . '" data-pins="' . esc_attr( wp_json_encode( $pins ) ) . '"' . self::look_attrs( self::look() ) . self::tiles_attr() . ' data-labels="' . esc_attr( wp_json_encode( $labels ) ) . '" role="region" aria-label="' . esc_attr( $labels['map'] ) . '"><div class="gobotdp-map__stage" data-stage></div></div>';
+		return '<div class="gobotd gobotdp-map ' . esc_attr( $classes ) . '" data-gobotdp-map' . ( self::settings()['map_rows'] ? ' data-rowmap' : '' ) . ' data-regions="' . esc_url( GOBOTDP_URL . 'assets/data/regions/' ) . '%s.json?v=' . esc_attr( GOBOTDP_VERSION ) . '" data-area="' . esc_attr( self::clean_area( $area ) ) . '" data-area-name="' . esc_attr( self::area_name( $area ) ) . '" data-unit="' . esc_attr( self::settings()['map_unit'] ) . '" data-continents="' . esc_attr( wp_json_encode( self::continent_codes() ) ) . '" data-world="' . esc_url( self::area_url( $area ) ) . '" data-pins="' . esc_attr( wp_json_encode( $pins ) ) . '"' . self::look_attrs( self::look() ) . self::tiles_attr() . ' data-land="' . esc_url( GOBOTDP_URL . 'assets/data/land.json?v=' . GOBOTDP_VERSION ) . '" data-labels="' . esc_attr( wp_json_encode( $labels ) ) . '" role="region" aria-label="' . esc_attr( $labels['map'] ) . '"><div class="gobotdp-map__stage" data-stage></div></div>';
 	}
 
 	/**
@@ -925,6 +927,6 @@ class GOBOTDP_Map {
 			</div>
 		</div>
 		<?php
-		wp_add_inline_script( 'gobotdp-map', "document.getElementById('gobotdp-area').addEventListener('change',function(){var u=JSON.parse(this.getAttribute('data-urls'))[this.value],o=document.querySelector('.gobotdp-map-preview [data-gobotdp-map]');if(!u||!o){return;}var n=document.createElement('div');n.className=o.className.replace(/\\bis-[a-z-]+/g,'');['data-gobotdp-map','data-pins','data-labels','data-look','style','role','aria-label'].forEach(function(a){if(o.hasAttribute(a)){n.setAttribute(a,o.getAttribute(a));}});n.setAttribute('data-world',u);n.innerHTML='<div class=\"gobotdp-map__stage\" data-stage></div>';o.parentNode.replaceChild(n,o);if(window.gobotdpMapBoot){window.gobotdpMapBoot();}});" );
+		wp_add_inline_script( 'gobotdp-map', "document.getElementById('gobotdp-area').addEventListener('change',function(){var u=JSON.parse(this.getAttribute('data-urls'))[this.value],o=document.querySelector('.gobotdp-map-preview [data-gobotdp-map]');if(!u||!o){return;}var n=document.createElement('div');n.className=o.className.replace(/\\bis-[a-z-]+/g,'');['data-gobotdp-map','data-pins','data-labels','data-look','data-land','data-tiles','style','role','aria-label'].forEach(function(a){if(o.hasAttribute(a)){n.setAttribute(a,o.getAttribute(a));}});n.setAttribute('data-world',u);n.innerHTML='<div class=\"gobotdp-map__stage\" data-stage></div>';o.parentNode.replaceChild(n,o);if(window.gobotdpMapBoot){window.gobotdpMapBoot();}});" );
 	}
 }

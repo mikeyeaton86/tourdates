@@ -197,7 +197,7 @@
 		} );
 		var n = document.createElement( 'div' );
 		n.className = o.className.replace( /\b(is|gobotdp-off)-[a-z-]+/g, '' ).replace( /\s+/g, ' ' );
-		[ 'data-gobotdp-map', 'data-pins', 'data-labels', 'data-world', 'data-regions', 'data-area', 'data-area-name', 'data-unit', 'data-continents', 'data-rowmap', 'role', 'aria-label' ].forEach( function ( a ) {
+		[ 'data-gobotdp-map', 'data-pins', 'data-labels', 'data-world', 'data-regions', 'data-area', 'data-area-name', 'data-unit', 'data-continents', 'data-rowmap', 'data-land', 'data-tiles', 'role', 'aria-label' ].forEach( function ( a ) {
 			if ( o.hasAttribute( a ) ) {
 				n.setAttribute( a, o.getAttribute( a ) );
 			}

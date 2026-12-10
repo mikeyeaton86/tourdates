@@ -12,7 +12,7 @@
 	// The camera looks from a little south of the dates, so the pins lean up and the globe reads as 3D.
 	var TILT = 16 * D2R;
 	var reduce = window.matchMedia && window.matchMedia( '(prefers-reduced-motion: reduce)' ).matches;
-	var worldCache = {};
+	var worldCache = {}, landCache = {};
 
 	function ease( t ) {
 		return t < 0.5 ? 4 * t * t * t : 1 - Math.pow( -2 * t + 2, 3 ) / 2;
@@ -384,7 +384,12 @@
 
 			var landV = landA * ( 1 - tA );
 			// Land: one path per depth band, so the far side fades and shrinks like a real sphere.
-			if ( DX ) {
+			if ( shapes && shaped() ) {
+				drawShapes( landV );
+			} else if ( DX ) {
+				if ( shaped() ) {
+					loadShapes();
+				}
 				var B = 5, paths = [], i, b;
 				for ( b = 0; b < B * 3 + 1; b++ ) {
 					paths.push( new Path2D() );
@@ -823,6 +828,209 @@
 			ctx.restore();
 		}
 
+
+		// Solid and Realistic land: smooth outlines of every country (assets/data/land.json).
+		var LANDURL = box.getAttribute( 'data-land' ), shapes = null;
+		function shaped() {
+			return ( 'solid' === terrain || 'real' === terrain ) && !! LANDURL && !! window.gobotdpGeo;
+		}
+		function loadShapes() {
+			if ( shapes || ! shaped() ) {
+				return;
+			}
+			var G = window.gobotdpGeo;
+			landCache[ LANDURL ] = landCache[ LANDURL ] || fetch( LANDURL ).then( function ( r ) {
+				return r.json();
+			} ).then( function ( d ) {
+				var t = d.topo, all = t.objects.countries;
+				return { d: d, all: G.merge( t, all.geometries ), borders: G.mesh( t, all, function ( a, b ) {
+					return a !== b;
+				} ), areas: {} };
+			} );
+			landCache[ LANDURL ].then( function ( s ) {
+				shapes = s;
+				request();
+			} ).catch( function () {} );
+		}
+		// The land to fill: the whole world, or only the country or continent this map shows.
+		function landShape() {
+			var a = box.getAttribute( 'data-area' ) || 'world';
+			if ( ! region || 'world' === a ) {
+				return shapes.all;
+			}
+			if ( ! ( a in shapes.areas ) ) {
+				var t = shapes.d.topo, gs = t.objects.countries.geometries.filter( function ( g ) {
+					return g.id === a;
+				} );
+				shapes.areas[ a ] = shapes.d.cont[ a ] ? { type: 'MultiPolygon', coordinates: shapes.d.cont[ a ] } : ( gs.length ? window.gobotdpGeo.merge( t, gs ) : null );
+			}
+			return shapes.areas[ a ];
+		}
+		// Borders to draw: all of them on the globe, those inside a continent on a continent map, none on a country map.
+		var CONT = { africa: [ 'AF' ], asia: [ 'AS', 'RU' ], europe: [ 'EU' ], 'north-america': [ 'NA' ], 'south-america': [ 'SA' ], oceania: [ 'OC' ] };
+		function borderShape() {
+			var a = box.getAttribute( 'data-area' ) || 'world';
+			if ( ! region || 'world' === a ) {
+				return shapes.borders;
+			}
+			if ( ! CONT[ a ] ) {
+				return null;
+			}
+			var key = 'b:' + a;
+			if ( ! ( key in shapes.areas ) ) {
+				var t = shapes.d.topo;
+				shapes.areas[ key ] = window.gobotdpGeo.mesh( t, { type: 'GeometryCollection', geometries: t.objects.countries.geometries.filter( function ( g ) {
+					return CONT[ a ].indexOf( g.properties.c ) > -1 || CONT[ a ].indexOf( g.id ) > -1;
+				} ) }, function ( x, y ) {
+					return x !== y;
+				} );
+			}
+			return shapes.areas[ key ];
+		}
+		// Outlines as unit vectors, worked out once per shape.
+		function rings( geom ) {
+			if ( ! geom._r ) {
+				var out = [], polys = 'MultiPolygon' === geom.type ? geom.coordinates : 'Polygon' === geom.type || 'MultiLineString' === geom.type ? [ geom.coordinates ] : [ [ geom.coordinates ] ];
+				polys.forEach( function ( poly ) {
+					poly.forEach( function ( ring ) {
+						var v = new Float64Array( ring.length * 3 );
+						ring.forEach( function ( q, i ) {
+							var la = q[ 1 ] * D2R, lo = q[ 0 ] * D2R, c = Math.cos( la );
+							v[ i * 3 ] = c * Math.cos( lo );
+							v[ i * 3 + 1 ] = c * Math.sin( lo );
+							v[ i * 3 + 2 ] = Math.sin( la );
+						} );
+						out.push( v );
+					} );
+				} );
+				geom._r = out;
+			}
+			return geom._r;
+		}
+		// Add outlines to the current path, with the same camera as proj(). On the globe, the parts of a
+		// shape round the back are pressed onto the rim, so land that runs over the edge still fills
+		// cleanly; lines just stop there. Points closer than a pixel are skipped.
+		function trace( geom, closed ) {
+			rings( geom ).forEach( function ( v ) {
+				var n = v.length / 3, i, started = false, any = false, lx = -1e9, ly = -1e9, buf = [];
+				for ( i = 0; i < n; i++ ) {
+					var X = v[ i * 3 ], Y = v[ i * 3 + 1 ], Z = v[ i * 3 + 2 ];
+					var x = -sl * X + cl * Y, t = cl * X + sl * Y, y = cp * Z - sp * t, z = sp * Z + cp * t, sx, sy;
+					if ( region ) {
+						var zz = z - 1, y2 = y * ct + zz * st, z2 = -y * st + zz * ct, k = Dp / ( Dp - Rk * z2 );
+						if ( z < 0.05 || k <= 0 || k > 8 ) {
+							if ( ! closed ) {
+								started = false;
+							}
+							continue;
+						}
+						sx = cx + Rk * x * k;
+						sy = cy - Rk * y2 * k;
+						any = true;
+					} else if ( z > 0 ) {
+						sx = cx + Rk * x;
+						sy = cy - Rk * y;
+						any = true;
+					} else if ( closed ) {
+						var d = Math.sqrt( x * x + y * y ) || 1;
+						sx = cx + Rk * x / d;
+						sy = cy - Rk * y / d;
+					} else {
+						started = false;
+						continue;
+					}
+					if ( closed ) {
+						if ( ! buf.length || Math.abs( sx - lx ) + Math.abs( sy - ly ) > 0.8 || i === n - 1 ) {
+							buf.push( sx, sy );
+							lx = sx;
+							ly = sy;
+						}
+					} else if ( ! started ) {
+						ctx.moveTo( sx, sy );
+						started = true;
+						lx = sx;
+						ly = sy;
+					} else if ( Math.abs( sx - lx ) + Math.abs( sy - ly ) > 0.8 || i === n - 1 ) {
+						ctx.lineTo( sx, sy );
+						lx = sx;
+						ly = sy;
+					}
+				}
+				if ( closed && any && buf.length > 4 ) {
+					ctx.moveTo( buf[ 0 ], buf[ 1 ] );
+					// GeoJSON rings end where they start, so no closePath (which is slow on thousands of islands).
+					for ( i = 2; i < buf.length; i += 2 ) {
+						ctx.lineTo( buf[ i ], buf[ i + 1 ] );
+					}
+				}
+			} );
+		}
+		function drawShapes( a ) {
+			var geom = landShape();
+			if ( ! geom || a <= 0 ) {
+				return;
+			}
+			var real = 'real' === terrain;
+			ctx.save();
+			if ( real && ! region ) {
+				// Sea: a little light where the sun is, deeper towards the edge.
+				var sea = ctx.createRadialGradient( cx - Rk * 0.35, cy - Rk * 0.4, Rk * 0.05, cx, cy, Rk );
+				sea.addColorStop( 0, rgba( C.lit, 0.07 * a ) );
+				sea.addColorStop( 0.7, rgba( C.globe, 0 ) );
+				sea.addColorStop( 1, 'rgba(0,0,0,' + 0.22 * a + ')' );
+				ctx.beginPath();
+				ctx.arc( cx, cy, Rk, 0, Math.PI * 2 );
+				ctx.fillStyle = sea;
+				ctx.fill();
+			}
+			ctx.beginPath();
+			trace( geom, true );
+			if ( real ) {
+				var lx = region ? cx - W * 0.25 : cx - Rk * 0.4, ly = region ? cy - H * 0.35 : cy - Rk * 0.45, lr = region ? Math.max( W, H ) : Rk * 1.5;
+				var sun = ctx.createRadialGradient( lx, ly, lr * 0.05, lx, ly, lr );
+				sun.addColorStop( 0, rgba( C.land, Math.min( 1, 0.75 * a ) ) );
+				sun.addColorStop( 1, rgba( C.land, Math.min( 1, 0.3 * a ) ) );
+				ctx.fillStyle = sun;
+				ctx.fill();
+				// Coastlines catch the light.
+				ctx.lineJoin = 'round';
+				ctx.strokeStyle = rgba( C.lit, 0.45 * a );
+				ctx.lineWidth = 0.8;
+				ctx.stroke();
+				// Borders between countries, faint.
+				ctx.beginPath();
+				var bl = borderShape();
+				if ( bl ) {
+					trace( bl, false );
+				}
+				ctx.strokeStyle = rgba( C.label, 0.16 * a );
+				ctx.lineWidth = 0.6;
+				ctx.stroke();
+				// The places on the tour glow like city lights.
+				pins.forEach( function ( p ) {
+					if ( ! p.on || ! p.inArea ) {
+						return;
+					}
+					var b = proj( p.v, 0 );
+					if ( ! b.vis || ( ! region && b.z < 0.08 ) ) {
+						return;
+					}
+					var r = 14 + 10 * clamp( view.k - 1, 0, 2 ), gl = ctx.createRadialGradient( b.x, b.y, 0, b.x, b.y, r );
+					gl.addColorStop( 0, rgba( C.lit, 0.4 * a ) );
+					gl.addColorStop( 1, rgba( C.lit, 0 ) );
+					ctx.fillStyle = gl;
+					ctx.fillRect( b.x - r, b.y - r, r * 2, r * 2 );
+				} );
+			} else {
+				ctx.fillStyle = rgba( C.land, Math.min( 1, 0.5 * a ) );
+				ctx.fill();
+				ctx.strokeStyle = rgba( C.land, Math.min( 1, 0.7 * a ) );
+				ctx.lineWidth = 0.8;
+				ctx.stroke();
+			}
+			ctx.restore();
+		}
+
 		// Lines of latitude and longitude, very faint.
 		function graticule() {
 			ctx.save();
@@ -1093,6 +1301,7 @@
 				LOOK[ k ] = o[ k ];
 			} );
 			terrain = LOOK.style || 'dots';
+			loadShapes();
 			box.setAttribute( 'data-look', JSON.stringify( LOOK ) );
 			request();
 		};
@@ -1708,7 +1917,7 @@
 					return { id: q.id, lat: q.lat, lng: q.lng, city: q.city, venue: q.venue, date: q.date, iso: q.iso, status: q.status, fest: q.fest, country: q.country, cc: q.cc, url: q.url };
 				} ) ) );
 				m.setAttribute( 'data-labels', box.getAttribute( 'data-labels' ) );
-				[ 'data-look', 'data-tiles', 'style' ].forEach( function ( a ) {
+				[ 'data-look', 'data-tiles', 'data-land', 'style' ].forEach( function ( a ) {
 					if ( box.hasAttribute( a ) ) {
 						m.setAttribute( a, box.getAttribute( a ) );
 					}
