@@ -98,6 +98,26 @@ class GOBOTD_Admin {
 			}
 			wp_register_script( 'gobotd-font-picker', GOBOTD_URL . 'assets/js/font-picker.js', array(), GOBOTD_VERSION, true );
 			wp_enqueue_script( 'gobotd-admin', GOBOTD_URL . 'assets/js/admin.js', array( 'jquery', 'jquery-ui-sortable', 'wp-color-picker' ), GOBOTD_VERSION, true );
+			if ( GOBOTD_Post_Types::SHOW === $screen->post_type && 'post' === $screen->base ) {
+				wp_enqueue_script( 'gobotd-setlist-paste', GOBOTD_URL . 'assets/js/setlist-paste.js', array(), GOBOTD_VERSION, true );
+				wp_localize_script(
+					'gobotd-setlist-paste',
+					'gobotdPaste',
+					array(
+						'open'        => __( 'Paste set list', 'gobo-tour-dates' ),
+						'hint'        => __( 'Paste a song list copied from anywhere: your notes, a set list website, a spreadsheet or an email. Numbers, times and bullets are removed, "Encore" lines start the encore, and words in brackets become notes. Nothing is sent anywhere.', 'gobo-tour-dates' ),
+						'label'       => __( 'Pasted set list', 'gobo-tour-dates' ),
+						'placeholder' => __( "1. Kites (acoustic)\n2. Paper Moon 4:12\n...\nEncore:\n12. Satellite", 'gobo-tour-dates' ),
+						'replace'     => __( 'Use this set list', 'gobo-tour-dates' ),
+						'append'      => __( 'Add to the end', 'gobo-tour-dates' ),
+						'cancel'      => __( 'Cancel', 'gobo-tour-dates' ),
+						'encore'      => __( 'Encore', 'gobo-tour-dates' ),
+						/* translators: 1: number of songs, 2: songs in the encore, 3: songs with notes */
+						'found'       => __( '%1$s songs, %2$s in the encore, %3$s with notes. Check the list, then use it.', 'gobo-tour-dates' ),
+						'confirm'     => __( 'Replace the set list that is already there?', 'gobo-tour-dates' ),
+					)
+				);
+			}
 			if ( $is_settings ) {
 				wp_enqueue_style( 'gobotd', GOBOTD_URL . 'assets/css/gobo.css', array(), GOBOTD_VERSION );
 				$palettes = array();

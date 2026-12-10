@@ -708,6 +708,8 @@
 		var EASE = 'cubic-bezier(.2,.8,.2,1)', n = links.length, idx = start, last = document.activeElement, busy = false;
 		var m = document.createElement( 'div' );
 		m.className = 'gobotd gobotd-lb';
+		var lookEl = links[ 0 ] && links[ 0 ].closest( '[class*="gobotd--ig-"]' ), look = lookEl && lookEl.className.match( /gobotd--ig-[a-z]+/ );
+		m.className += ' ' + ( look ? look[ 0 ] : 'gobotd--ig-brand' );
 		m.setAttribute( 'role', 'dialog' );
 		m.setAttribute( 'aria-modal', 'true' );
 		m.innerHTML = '<div class="gobotd-lb__bg"></div><div class="gobotd-lb__track"></div>' +
@@ -769,13 +771,18 @@
 			var ig = links[ idx ].getAttribute( 'data-ig' );
 			if ( ig ) {
 				cap.textContent = cap.textContent.replace( ' · @' + ig, '' ).replace( '@' + ig, '' );
-				var il = document.createElement( 'a' );
-				il.href = 'https://www.instagram.com/' + encodeURIComponent( ig ) + '/';
-				il.target = '_blank';
-				il.rel = 'noopener';
-				il.className = 'gobotd-lb__ig';
-				il.textContent = '@' + ig;
-				cap.appendChild( document.createTextNode( cap.textContent ? ' · ' : '' ) );
+				var pill = links[ idx ].parentNode.querySelector( '.gobotd-igpill' ), il;
+				if ( pill ) {
+					il = pill.cloneNode( true );
+				} else {
+					il = document.createElement( 'a' );
+					il.href = 'https://www.instagram.com/' + encodeURIComponent( ig ) + '/';
+					il.target = '_blank';
+					il.rel = 'noopener';
+					il.className = 'gobotd-ig gobotd-igpill';
+					il.textContent = '@' + ig;
+				}
+				il.classList.add( 'gobotd-lb__ig' );
 				cap.appendChild( il );
 			}
 			$$( strip, '.gobotd-lb__thumb' ).forEach( function ( b, i ) {
@@ -1388,7 +1395,89 @@
 		}
 	} );
 
+	/* A past show page plays in: heading, then the set list song by song, then the photos. */
+	function initReveal( page ) {
+		if ( page.gobotdRevealed ) {
+			return;
+		}
+		page.gobotdRevealed = true;
+		$$( page, '.gobotd-rv' ).forEach( function ( el ) {
+			el.classList.remove( 'gobotd-rv', 'is-rv-in' );
+		} );
+		var reduce = window.matchMedia && window.matchMedia( '(prefers-reduced-motion: reduce)' ).matches;
+		if ( reduce || ! ( 'IntersectionObserver' in window ) || ! page.classList.contains( 'gobotd-single--past' ) ) {
+			return;
+		}
+		function mark( els, step, base ) {
+			els.forEach( function ( el, i ) {
+				el.classList.add( 'gobotd-rv' );
+				el.style.setProperty( '--rv', ( base + Math.min( i, 24 ) * step ) + 'ms' );
+			} );
+			return els;
+		}
+		var head = mark( $$( page, ':scope > .gobotd-kicker, :scope > .gobotd-place, :scope > .gobotd-times' ), 90, 0 );
+		var groups = [];
+		$$( page, '.gobotd-setlist' ).forEach( function ( sec ) {
+			var items = $$( sec, '.gobotd-gallery__head, .gobotd-sl li, .gobotd-sl__enc > .gobotd-lbl' );
+			groups.push( [ sec, mark( items, 38, 120 ) ] );
+		} );
+		$$( page, '[data-gobotd-photos]' ).forEach( function ( ul ) {
+			var sec = ul.closest( 'section' ) || ul;
+			var items = $$( sec, '.gobotd-gallery__head, .gobotd-gallery__tabs' ).concat( $$( ul, ':scope > li' ) );
+			groups.push( [ sec, mark( items, 60, 60 ) ] );
+		} );
+		requestAnimationFrame( function () {
+			requestAnimationFrame( function () {
+				head.forEach( function ( el ) {
+					el.classList.add( 'is-rv-in' );
+				} );
+			} );
+		} );
+		var io = new IntersectionObserver( function ( entries ) {
+			entries.forEach( function ( en ) {
+				if ( ! en.isIntersecting ) {
+					return;
+				}
+				io.unobserve( en.target );
+				groups.forEach( function ( g ) {
+					if ( g[ 0 ] === en.target ) {
+						g[ 1 ].forEach( function ( el ) {
+							el.classList.add( 'is-rv-in' );
+						} );
+					}
+				} );
+				$$( en.target, '.gobotd-gallery__n' ).forEach( countUp );
+			} );
+		}, { rootMargin: '0px 0px -8% 0px' } );
+		groups.forEach( function ( g ) {
+			io.observe( g[ 0 ] );
+		} );
+		/* Once each item has played, drop the classes so hovers and filters are not delayed. */
+		page.addEventListener( 'transitionend', function ( e ) {
+			var t = e.target;
+			if ( t.classList && t.classList.contains( 'is-rv-in' ) && 'transform' === e.propertyName ) {
+				t.classList.remove( 'gobotd-rv', 'is-rv-in' );
+				t.style.removeProperty( '--rv' );
+			}
+		} );
+	}
+	function countUp( el ) {
+		var m = ( el.textContent || '' ).match( /^(\D*)(\d+)(.*)$/ );
+		if ( ! m ) {
+			return;
+		}
+		var to = parseInt( m[ 2 ], 10 ), t0 = performance.now(), dur = Math.min( 1100, 300 + to * 30 );
+		( function tick( t ) {
+			var k = Math.min( 1, Math.max( 0, ( t - t0 ) / dur ) ), e = 1 - Math.pow( 1 - k, 3 );
+			el.textContent = m[ 1 ] + Math.round( to * e ) + m[ 3 ];
+			if ( k < 1 ) {
+				requestAnimationFrame( tick );
+			}
+		} )( t0 );
+	}
+
 	function boot() {
+		$$( document, '.gobotd-single' ).forEach( initReveal );
 		$$( document, '[data-gobotd-photos]' ).forEach( initPhotos );
 		$$( document, '[data-gobotd-list]' ).forEach( initList );
 		$$( document, '.gobotd-chips' ).forEach( initChips );

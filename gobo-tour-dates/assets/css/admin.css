@@ -78,3 +78,18 @@
 .gobotd-sections__move button { padding: 0 4px; font-size: 14px; text-decoration: none; }
 .gobotd-sections .ui-sortable-placeholder { visibility: visible !important; border: 2px dashed #c3c4c7; background: transparent; height: 22px; }
 .gobotd-sections .ui-sortable-helper { box-shadow: 0 6px 18px rgba(0,0,0,.15); }
+
+/* Paste set list helper (setlist-paste.js). */
+.gobotd-paste { margin: 0 0 10px; }
+.gobotd-paste__panel { margin-top: 10px; padding: 14px 16px; border: 1px solid #dcdcde; border-radius: 10px; background: #f6f7f7; }
+.gobotd-paste__panel .gobotd-hint { margin-top: 0; }
+.gobotd-paste__in { width: 100%; font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 12px; }
+.gobotd-paste__sum { margin: 10px 0 6px; font-weight: 600; }
+.gobotd-paste__out { list-style: none; margin: 0 0 12px; padding: 0; columns: 2 260px; column-gap: 24px; }
+.gobotd-paste__out li { display: flex; gap: 8px; align-items: baseline; padding: 3px 0; break-inside: avoid; border-bottom: 1px solid #e5e5e5; }
+.gobotd-paste__n { min-width: 1.6em; color: #8c8f94; font-variant-numeric: tabular-nums; font-size: 11px; }
+.gobotd-paste__t { font-weight: 600; }
+.gobotd-paste__note { color: #646970; font-size: 12px; }
+.gobotd-paste__enc { font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: #2271b1; border: 0 !important; padding-top: 8px !important; }
+.gobotd-paste__acts { display: flex; gap: 8px; align-items: center; margin: 0; }
+.gobotd-paste__flash { transition: box-shadow .3s, background-color .3s; box-shadow: 0 0 0 2px #2271b1; background-color: #f0f6fc; }

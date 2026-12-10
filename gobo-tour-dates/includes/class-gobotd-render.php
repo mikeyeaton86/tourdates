@@ -672,12 +672,11 @@ class GOBOTD_Render {
 			if ( count( $tags ) > 1 && isset( $labels[ $it['tag'] ] ) ) {
 				$out .= '<span class="gobotd-ph-tag is-' . esc_attr( $it['tag'] ) . '">' . esc_html( $labels[ $it['tag'] ] ) . '</span>';
 			}
-			if ( $it['credit'] || $ig ) {
-				$out .= '<span class="gobotd-credit">' . esc_html( $it['credit'] );
-				if ( $ig ) {
-					$out .= ' <a class="gobotd-ig" href="' . esc_url( 'https://www.instagram.com/' . $it['ig'] . '/' ) . '" target="_blank" rel="noopener">' . esc_html( $ig ) . '</a>';
-				}
-				$out .= '</span>';
+			if ( $it['credit'] ) {
+				$out .= '<span class="gobotd-credit">' . esc_html( $it['credit'] ) . '</span>';
+			}
+			if ( $ig ) {
+				$out .= self::ig_pill( $it['ig'] );
 			}
 			$out .= '</li>';
 		}
@@ -737,6 +736,32 @@ class GOBOTD_Render {
 			$o .= '</ol></div>';
 		}
 		return $o . '</section>';
+	}
+
+	/**
+	 * The Instagram logo.
+	 *
+	 * @return string
+	 */
+	public static function ig_logo() {
+		return '<svg class="gobotd-ig__logo" viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" focusable="false"><rect x="2.5" y="2.5" width="19" height="19" rx="5.5" fill="none" stroke="currentColor" stroke-width="2.2"/><circle cx="12" cy="12" r="4.3" fill="none" stroke="currentColor" stroke-width="2.2"/><circle cx="17.4" cy="6.6" r="1.4" fill="currentColor"/></svg>';
+	}
+
+	/**
+	 * A photographer's Instagram handle as a tag with the Instagram logo.
+	 *
+	 * @param string $handle Handle without the @.
+	 * @param string $extra  Extra class.
+	 * @return string
+	 */
+	public static function ig_pill( $handle, $extra = '' ) {
+		$handle = GOBOTD_Admin::ig( $handle );
+		if ( '' === $handle ) {
+			return '';
+		}
+		/* translators: %s: Instagram handle */
+		$label = sprintf( __( '@%s on Instagram', 'gobo-tour-dates' ), $handle );
+		return '<a class="gobotd-ig gobotd-igpill' . ( $extra ? ' ' . esc_attr( $extra ) : '' ) . '" href="' . esc_url( 'https://www.instagram.com/' . $handle . '/' ) . '" target="_blank" rel="noopener" aria-label="' . esc_attr( $label ) . '"><span class="gobotd-igpill__mark">' . self::ig_logo() . '</span><span class="gobotd-igpill__h">@' . esc_html( $handle ) . '</span></a>';
 	}
 
 	/**
@@ -936,7 +961,7 @@ class GOBOTD_Render {
 
 		ob_start();
 		?>
-		<div class="gobotd gobotd-single <?php echo esc_attr( GOBOTD_Settings::style_classes() ); ?>">
+		<div class="gobotd gobotd-single<?php echo $s['past'] ? ' gobotd-single--past' : ''; ?> <?php echo esc_attr( GOBOTD_Settings::style_classes() ); ?>">
 			<p class="gobotd-kicker"><?php echo self::tag( $s ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?><span><?php echo esc_html( $when ); ?></span></p>
 			<p class="gobotd-place"><?php echo esc_html( trim( $s['city'] . ( $s['country'] ? ', ' . $s['country'] : '' ), ', ' ) ); ?></p>
 			<?php
