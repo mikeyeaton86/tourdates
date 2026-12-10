@@ -110,6 +110,8 @@
 .gobotdp-map__star[hidden] { display: none; }
 .gobotdp-map__star > i { position: absolute; left: -7px; top: -7px; width: 14px; height: 14px; border-radius: 50%; border: 1.5px solid var(--gobotdp-pin, var(--gobotd-accent)); animation: gobotdp-ring 1.8s cubic-bezier(.2,.6,.3,1) infinite; }
 .gobotdp-map__star.is-group > i { display: none; }
+.gobotdp-map__star > i { transition: opacity .4s; }
+.gobotdp-map__star.is-moving > i { opacity: 0; }
 .gobotdp-map__star em { position: absolute; top: 0; left: var(--gobotdp-off, 13px); transform: translateY(-50%); display: flex; align-items: baseline; gap: 7px; white-space: nowrap; font-style: normal; font-family: var(--gobotd-font-body); }
 .gobotdp-map__star.is-left em { left: auto; right: var(--gobotdp-off, 13px); }
 /* The name in focus is drawn on the map canvas so it can grow smoothly; only the ring is HTML. */

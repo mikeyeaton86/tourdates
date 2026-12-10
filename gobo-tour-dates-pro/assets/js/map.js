@@ -1387,7 +1387,8 @@
 					starEl.style.opacity = alpha;
 					starEl.classList.toggle( 'is-tour', playing );
 					if ( playing ) {
-						tourName( p, x, y );
+						tourName( tourAt ? p : null );
+						starEl.classList.toggle( 'is-moving', ! tourAt );
 						return;
 					}
 					starEl.classList.toggle( 'is-left', !! flip );
@@ -1404,8 +1405,8 @@
 		}
 		// The tour's current city: its name rises in letter by letter, and the last one
 		// drifts up and away where it was.
-		function tourName( p, x, y ) {
-			var k = p.city + p.date;
+		function tourName( p ) {
+			var k = p ? p.city + p.date : '';
 			if ( starEl.k === k ) {
 				return;
 			}
@@ -1423,6 +1424,13 @@
 			}
 			starEl.k = k;
 			var em = document.createElement( 'em' ), b = document.createElement( 'b' ), sp = document.createElement( 'span' );
+			if ( ! p ) {
+				// In flight: no name until the dot lands.
+				if ( old ) {
+					old.replaceWith( em );
+				}
+				return;
+			}
 			Array.from( p.city ).forEach( function ( ch, i ) {
 				var c = document.createElement( 'i' );
 				c.textContent = ch === ' ' ? ' ' : ch;
@@ -2170,7 +2178,7 @@
 		}
 
 		// Play the tour: the camera follows a dot from stop to stop; each stop lights up in the list.
-		var playStep = null;
+		var playStep = null, tourAt = true;
 		function stop() {
 			if ( playing ) {
 				prog = arcs.length;
@@ -2188,13 +2196,15 @@
 			}
 			closeCard();
 			playing = true;
+			tourAt = true;
+			pick( stops[ 0 ], true );
 			box.classList.add( 'is-playing' );
 			playBtn.querySelector( '[data-playtext]' ).textContent = L.stop;
-			var LEG = reduce ? 900 : 2300, MOVE = reduce ? 1 : 1700, ts = performance.now() + 400, last = -1, legs = arcs.length;
+			var LEG = reduce ? 900 : 3300, MOVE = reduce ? 1 : 1900, ts = performance.now() + 400, last = -1, legs = arcs.length;
 			// The camera closes in on the dot, and pulls back for the long legs.
 			var kClose = Math.min( kMax, region ? view.k * 3.2 : 5 ), tOff = region ? tiltOff() : tiltOff() * 0.3;
 			flyTo( stops[ 0 ].lat * D2R - tOff, stops[ 0 ].lng * D2R, kClose, 900 );
-			ts += 500;
+			ts += 1500;
 			playStep = function ( now ) {
 				var e = now - ts;
 				if ( e < 0 ) {
@@ -2216,6 +2226,9 @@
 					return;
 				}
 				prog = leg + ease( t );
+				// The name shows while the dot rests at a stop, leaves as it sets off, and the
+				// next one arrives with it.
+				tourAt = t >= 1 || t < 0.04;
 				var at = along( prog );
 				runner = reduce ? null : at;
 				var stopNow = t >= 1 ? leg + 1 : leg;
