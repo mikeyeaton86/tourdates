@@ -35,7 +35,7 @@ class GOBOTDP_Showday {
 	public static function init() {
 		add_action( 'add_meta_boxes', array( __CLASS__, 'meta_box' ) );
 		add_action( 'save_post_' . GOBOTD_Post_Types::SHOW, array( __CLASS__, 'save' ), 20 );
-		add_filter( 'gobotd_single_top', array( __CLASS__, 'panel' ), 10, 2 );
+		GOBOTDP_Sections::add( 'showday', __( 'Show-day panel (Pro)', 'gobo-tour-dates-pro' ), array( __CLASS__, 'panel' ), 'top', 10 );
 		add_filter( 'gobotd_row_attr', array( __CLASS__, 'row_attr' ), 10, 2 );
 		add_action( 'wp_enqueue_scripts', array( __CLASS__, 'register_assets' ), 20 );
 	}

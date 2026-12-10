@@ -34,7 +34,7 @@ class GOBOTDP_Alerts {
 		add_filter( 'shortcode_atts_gobo_tour_dates', array( __CLASS__, 'shortcode_atts' ), 10, 3 );
 		add_filter( 'register_block_type_args', array( __CLASS__, 'block_args' ), 10, 2 );
 		add_filter( 'gobotd_tour_list_output', array( __CLASS__, 'list_output' ), 30, 2 );
-		add_filter( 'gobotd_single_extra', array( __CLASS__, 'single' ), 5, 2 );
+		GOBOTDP_Sections::add( 'alerts', __( 'Alerts and waitlist sign-up (Pro)', 'gobo-tour-dates-pro' ), array( __CLASS__, 'single' ), 'end', 5 );
 		add_action( 'wp_enqueue_scripts', array( __CLASS__, 'register_assets' ) );
 		add_action( 'rest_api_init', array( __CLASS__, 'routes' ) );
 		add_action( 'admin_menu', array( __CLASS__, 'menu' ) );

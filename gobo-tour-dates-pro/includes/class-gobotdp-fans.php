@@ -24,7 +24,7 @@ class GOBOTDP_Fans {
 	 * Hooks.
 	 */
 	public static function init() {
-		add_filter( 'gobotd_single_extra', array( __CLASS__, 'section' ), 10, 2 );
+		GOBOTDP_Sections::add( 'fans', __( 'Fan photos, memories and I was there (Pro)', 'gobo-tour-dates-pro' ), array( __CLASS__, 'section' ), 'end', 10 );
 		add_action( 'rest_api_init', array( __CLASS__, 'routes' ) );
 		add_action( 'wp_enqueue_scripts', array( __CLASS__, 'register_assets' ) );
 		add_action( 'admin_menu', array( __CLASS__, 'menu' ) );

@@ -23,6 +23,7 @@ define( 'GOBOTDP_FILE', __FILE__ );
 define( 'GOBOTDP_DIR', plugin_dir_path( __FILE__ ) );
 define( 'GOBOTDP_URL', plugin_dir_url( __FILE__ ) );
 
+require_once GOBOTDP_DIR . 'includes/class-gobotdp-sections.php';
 require_once GOBOTDP_DIR . 'includes/class-gobotdp-ab.php';
 require_once GOBOTDP_DIR . 'includes/class-gobotdp-map.php';
 require_once GOBOTDP_DIR . 'includes/class-gobotdp-fans.php';
@@ -50,6 +51,7 @@ function gobotdp_boot() {
 	// Tells Lite that Pro is here: Lite then hides its upgrade prompts and Gobo branding.
 	add_action( 'gobotd_pro_loaded', '__return_true' );
 	add_filter( 'gobotd_share_mark', '__return_false' );
+	GOBOTDP_Sections::init();
 	GOBOTDP_AB::init();
 	GOBOTDP_Map::init();
 	GOBOTDP_Fans::init();
