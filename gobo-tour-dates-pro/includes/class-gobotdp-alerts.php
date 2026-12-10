@@ -87,7 +87,7 @@ class GOBOTDP_Alerts {
 	 *
 	 * @return array
 	 */
-	private static function tables() {
+	public static function tables() {
 		global $wpdb;
 		return array(
 			'fans'  => $wpdb->prefix . 'gobotdp_fans',

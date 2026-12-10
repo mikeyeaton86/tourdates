@@ -4,6 +4,8 @@
  */
 ( function () {
 	'use strict';
+	// Fill in like the rest of the page (Gobo Lite plays these in as they come into view).
+	( window.gobotdPlayInMore = window.gobotdPlayInMore || [] ).push( [ '.gobotdp-sq__head, .gobotdp-sq__card, .gobotdp-sq__steps > li, .gobotdp-sq__mine', { step: 80 } ] );
 
 	var C = window.GOBOTDP_SQUAD || { rest: '', i18n: {} }, L = C.i18n || {};
 	var KEY = 'gobotdp_squads';

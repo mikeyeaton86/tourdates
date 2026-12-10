@@ -4,6 +4,9 @@
  */
 ( function () {
 	'use strict';
+	// Fill in like the rest of the page (Gobo Lite plays these in as they come into view).
+	( window.gobotdPlayInMore = window.gobotdPlayInMore || [] ).push( [ '.gobotdp-sb__head, .gobotdp-sb__chips, .gobotdp-sb__bar, .gobotdp-sbt', { step: 70 } ] );
+	( window.gobotdPlayInMore = window.gobotdPlayInMore || [] ).push( [ '.gobotdp-sb__list > li', { step: 35 } ] );
 
 	var reduce = window.matchMedia && window.matchMedia( '(prefers-reduced-motion: reduce)' ).matches;
 

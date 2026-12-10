@@ -306,6 +306,32 @@ class GOBOTDP_Giveaways {
 	}
 
 	/**
+	 * Giveaways a fan entered, for their profile.
+	 *
+	 * @param object $fan Fan.
+	 * @return array
+	 */
+	public static function entered( $fan ) {
+		global $wpdb;
+		$t    = self::table();
+		$rows = $wpdb->get_results( $wpdb->prepare( "SELECT give_id, status, bonus FROM {$t} WHERE email = %s AND status IN ('valid','winner','pending') ORDER BY id DESC LIMIT 20", $fan->email ) ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress.DB.DirectDatabaseQuery
+		$out  = array();
+		foreach ( $rows ? $rows : array() as $r ) {
+			$p = get_post( (int) $r->give_id );
+			if ( ! $p || 'publish' !== $p->post_status ) {
+				continue;
+			}
+			$out[] = array(
+				'title'   => get_the_title( $p ),
+				'url'     => self::page_url() ? self::page_url() . '#give-' . (int) $p->ID : '',
+				'entries' => 1 + (int) $r->bonus,
+				'won'     => 'winner' === $r->status,
+			);
+		}
+		return $out;
+	}
+
+	/**
 	 * Who won, as fans see it: first name and city.
 	 *
 	 * @param int $id Giveaway.

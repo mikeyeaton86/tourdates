@@ -52,7 +52,32 @@ class GOBOTDP_Songbook {
 				'teaser' => 1,
 				'page'   => 0,
 				'extra'  => '',
+				'thumb'  => 'art',
+				'shape'  => 'square',
 			)
+		);
+	}
+
+	/**
+	 * Albums, EPs and singles the artist added: id => { name, type, year, cover, link }.
+	 *
+	 * @return array
+	 */
+	public static function releases() {
+		$o = get_option( self::OPTION, array() );
+		return is_array( $o ) && isset( $o['releases'] ) && is_array( $o['releases'] ) ? $o['releases'] : array();
+	}
+
+	/**
+	 * Release types.
+	 *
+	 * @return array
+	 */
+	public static function release_types() {
+		return array(
+			'album'  => __( 'Album', 'gobo-tour-dates-pro' ),
+			'ep'     => __( 'EP', 'gobo-tour-dates-pro' ),
+			'single' => __( 'Single', 'gobo-tour-dates-pro' ),
 		);
 	}
 
@@ -109,21 +134,26 @@ class GOBOTDP_Songbook {
 			}
 		}
 		$meta  = self::meta();
+		$rels  = self::releases();
 		$songs = array();
-		$add   = function ( $name ) use ( &$songs, $meta ) {
+		$add   = function ( $name ) use ( &$songs, $meta, $rels ) {
 			$name = trim( $name );
 			$k    = self::key( $name );
 			if ( '' === $name || isset( $songs[ $k ] ) ) {
 				return $k;
 			}
-			$m           = isset( $meta[ $k ] ) ? $meta[ $k ] : array();
+			$m = isset( $meta[ $k ] ) ? $meta[ $k ] : array();
+			// A song takes its release's name, year, artwork and link unless it has its own.
+			$r           = ! empty( $m['release'] ) && isset( $rels[ $m['release'] ] ) ? $rels[ $m['release'] ] : array();
+			$cid         = ! empty( $m['cover'] ) ? (int) $m['cover'] : ( ! empty( $r['cover'] ) ? (int) $r['cover'] : 0 );
 			$songs[ $k ] = array(
 				'key'    => $k,
 				'name'   => $name,
-				'album'  => isset( $m['album'] ) ? (string) $m['album'] : '',
-				'year'   => isset( $m['year'] ) ? (string) $m['year'] : '',
-				'cover'  => ! empty( $m['cover'] ) ? (string) wp_get_attachment_image_url( (int) $m['cover'], 'thumbnail' ) : '',
-				'link'   => isset( $m['link'] ) ? (string) $m['link'] : '',
+				'album'  => ! empty( $m['album'] ) ? (string) $m['album'] : ( isset( $r['name'] ) ? (string) $r['name'] : '' ),
+				'type'   => isset( $r['type'] ) ? (string) $r['type'] : '',
+				'year'   => ! empty( $m['year'] ) ? (string) $m['year'] : ( isset( $r['year'] ) ? (string) $r['year'] : '' ),
+				'cover'  => $cid ? (string) wp_get_attachment_image_url( $cid, 'medium' ) : '',
+				'link'   => ! empty( $m['link'] ) ? (string) $m['link'] : ( isset( $r['link'] ) ? (string) $r['link'] : '' ),
 				'story'  => isset( $m['story'] ) ? (string) $m['story'] : '',
 				'hide'   => ! empty( $m['hide'] ),
 				'plays'  => array(),
@@ -424,7 +454,8 @@ class GOBOTDP_Songbook {
 		);
 		$top    = $played ? reset( $played ) : null;
 		$rare   = $played ? end( $played ) : null;
-		$o      = '<div class="gobotd gobotdp-sb ' . esc_attr( GOBOTD_Settings::style_classes() ) . '" data-gobotdp-songbook>';
+		$set    = self::settings();
+		$o      = '<div class="gobotd gobotdp-sb gobotdp-sb--thumb-' . esc_attr( $set['thumb'] ) . ' gobotdp-sb--shape-' . esc_attr( $set['shape'] ) . ' ' . esc_attr( GOBOTD_Settings::style_classes() ) . '" data-gobotdp-songbook>';
 		$o     .= '<header class="gobotdp-sb__head"><h2 class="gobotdp-sb__title">' . esc_html( $title ) . '</h2>';
 		$o     .= '<p class="gobotdp-sb__lede">' . esc_html__( 'Every song from the tour: how often it gets played, when it last came out, and your chances of hearing it next.', 'gobo-tour-dates-pro' ) . '</p>';
 		$o     .= '<dl class="gobotdp-sb__stats">';
@@ -463,9 +494,11 @@ class GOBOTDP_Songbook {
 			$o .= '<li class="gobotdp-sb__song" data-key="' . esc_attr( $x['key'] ) . '" data-tag="' . esc_attr( $x['tag'] ) . '" data-plays="' . (int) $c . '" data-last="' . ( $c ? (int) end( $x['plays'] )[0] : -1 ) . '" data-name="' . esc_attr( strtolower( $x['name'] ) ) . '">';
 			$o .= '<button type="button" class="gobotdp-sb__row" aria-expanded="false">';
 			$o .= '<span class="gobotdp-sb__rank">' . ( $c ? (int) ( $rank + 1 ) : '·' ) . '</span>';
-			$o .= $x['cover'] ? '<img class="gobotdp-sb__cover" src="' . esc_url( $x['cover'] ) . '" alt="" loading="lazy">' : '<span class="gobotdp-sb__cover is-blank" aria-hidden="true">' . esc_html( function_exists( 'mb_substr' ) ? mb_substr( $x['name'], 0, 1 ) : substr( $x['name'], 0, 1 ) ) . '</span>';
+			$o .= $x['cover'] && 'art' === $set['thumb'] ? '<img class="gobotdp-sb__cover" src="' . esc_url( $x['cover'] ) . '" alt="" loading="lazy">' : '<span class="gobotdp-sb__cover is-blank" aria-hidden="true">' . esc_html( function_exists( 'mb_substr' ) ? mb_substr( $x['name'], 0, 1 ) : substr( $x['name'], 0, 1 ) ) . '</span>';
 			$o .= '<span class="gobotdp-sb__name"><b>' . esc_html( $x['name'] ) . '</b>';
-			$sub = trim( $x['album'] . ( $x['album'] && $x['year'] ? ' · ' : '' ) . $x['year'] );
+			$types = self::release_types();
+			$alb   = $x['album'] . ( $x['album'] && 'single' === $x['type'] ? ' (' . $types['single'] . ')' : '' );
+			$sub   = trim( $alb . ( $alb && $x['year'] ? ' · ' : '' ) . $x['year'] );
 			if ( $last ) {
 				/* translators: 1: city, 2: date */
 				$sub .= ( $sub ? ' · ' : '' ) . sprintf( __( 'Last played %1$s, %2$s', 'gobo-tour-dates-pro' ), $last['city'], self::when( $last['date'] ) );
@@ -619,6 +652,63 @@ class GOBOTDP_Songbook {
 							<span class="description"><?php esc_html_e( 'Or put [gobo_songbook] on any page.', 'gobo-tour-dates-pro' ); ?></span>
 						<?php endif; ?>
 					</p>
+					<p>
+						<label><b><?php esc_html_e( 'Song thumbnails', 'gobo-tour-dates-pro' ); ?></b>
+						<select name="thumb">
+							<?php foreach ( array( 'art' => __( 'Artwork (letter tile when a song has none)', 'gobo-tour-dates-pro' ), 'tile' => __( 'Letter tiles in my colours', 'gobo-tour-dates-pro' ), 'none' => __( 'No thumbnails', 'gobo-tour-dates-pro' ) ) as $v => $l ) : ?>
+								<option value="<?php echo esc_attr( $v ); ?>" <?php selected( $set['thumb'], $v ); ?>><?php echo esc_html( $l ); ?></option>
+							<?php endforeach; ?>
+						</select></label>
+						<label><b><?php esc_html_e( 'Shape', 'gobo-tour-dates-pro' ); ?></b>
+						<select name="shape">
+							<?php foreach ( array( 'square' => __( 'Square, like a sleeve', 'gobo-tour-dates-pro' ), 'round' => __( 'Round, like a record', 'gobo-tour-dates-pro' ) ) as $v => $l ) : ?>
+								<option value="<?php echo esc_attr( $v ); ?>" <?php selected( $set['shape'], $v ); ?>><?php echo esc_html( $l ); ?></option>
+							<?php endforeach; ?>
+						</select></label>
+					</p>
+				</div>
+				<?php
+				$rels  = self::releases();
+				$types = self::release_types();
+				$blank = array(
+					'name'  => '',
+					'type'  => 'album',
+					'year'  => '',
+					'cover' => 0,
+					'link'  => '',
+				);
+				$list  = $rels;
+				for ( $i = 1; $i <= 3; $i++ ) {
+					$list[ 'new' . $i ] = $blank;
+				}
+				?>
+				<div class="gobotdp-sba__card">
+					<h2><?php esc_html_e( 'Albums, EPs and singles', 'gobo-tour-dates-pro' ); ?></h2>
+					<p class="description"><?php esc_html_e( 'Add a release once with its artwork, then pick it for each song below. Songs show the artwork on the Songbook. A cover chosen on a song wins over its release.', 'gobo-tour-dates-pro' ); ?></p>
+					<table class="widefat striped gobotdp-sba__rel">
+						<thead><tr><th><?php esc_html_e( 'Artwork', 'gobo-tour-dates-pro' ); ?></th><th><?php esc_html_e( 'Title', 'gobo-tour-dates-pro' ); ?></th><th><?php esc_html_e( 'Type', 'gobo-tour-dates-pro' ); ?></th><th><?php esc_html_e( 'Year', 'gobo-tour-dates-pro' ); ?></th><th><?php esc_html_e( 'Listen link', 'gobo-tour-dates-pro' ); ?></th></tr></thead>
+						<tbody>
+						<?php foreach ( $list as $rid => $r ) : ?>
+							<?php $rf = 'rel[' . $rid . ']'; ?>
+							<tr>
+								<td class="gobotdp-sba__cover">
+									<span data-preview><?php echo ! empty( $r['cover'] ) ? wp_get_attachment_image( (int) $r['cover'], array( 56, 56 ) ) : ''; ?></span>
+									<input type="hidden" name="<?php echo esc_attr( $rf ); ?>[cover]" value="<?php echo (int) $r['cover']; ?>" data-cover>
+									<button type="button" class="button button-small" data-pick><?php esc_html_e( 'Choose', 'gobo-tour-dates-pro' ); ?></button>
+								</td>
+								<td><input type="text" name="<?php echo esc_attr( $rf ); ?>[name]" value="<?php echo esc_attr( $r['name'] ); ?>" placeholder="<?php echo esc_attr( 0 === strpos( (string) $rid, 'new' ) ? __( 'Add a release', 'gobo-tour-dates-pro' ) : '' ); ?>"></td>
+								<td><select name="<?php echo esc_attr( $rf ); ?>[type]">
+									<?php foreach ( $types as $tv => $tl ) : ?>
+										<option value="<?php echo esc_attr( $tv ); ?>" <?php selected( $r['type'], $tv ); ?>><?php echo esc_html( $tl ); ?></option>
+									<?php endforeach; ?>
+								</select></td>
+								<td><input type="text" class="small-text" name="<?php echo esc_attr( $rf ); ?>[year]" value="<?php echo esc_attr( $r['year'] ); ?>"></td>
+								<td><input type="url" class="regular-text" name="<?php echo esc_attr( $rf ); ?>[link]" value="<?php echo esc_attr( $r['link'] ); ?>" placeholder="https://open.spotify.com/album/…"></td>
+							</tr>
+						<?php endforeach; ?>
+						</tbody>
+					</table>
+					<p class="description"><?php esc_html_e( 'To remove a release, clear its title and save.', 'gobo-tour-dates-pro' ); ?></p>
 				</div>
 				<div class="gobotdp-sba__card">
 					<h2>
@@ -628,7 +718,7 @@ class GOBOTDP_Songbook {
 						?>
 					</h2>
 					<table class="widefat striped gobotdp-sba__table">
-						<thead><tr><th><?php esc_html_e( 'Song', 'gobo-tour-dates-pro' ); ?></th><th><?php esc_html_e( 'Played', 'gobo-tour-dates-pro' ); ?></th><th><?php esc_html_e( 'Album and year', 'gobo-tour-dates-pro' ); ?></th><th><?php esc_html_e( 'Cover', 'gobo-tour-dates-pro' ); ?></th><th><?php esc_html_e( 'Listen link and story', 'gobo-tour-dates-pro' ); ?></th><th><?php esc_html_e( 'Hide', 'gobo-tour-dates-pro' ); ?></th></tr></thead>
+						<thead><tr><th><?php esc_html_e( 'Song', 'gobo-tour-dates-pro' ); ?></th><th><?php esc_html_e( 'Played', 'gobo-tour-dates-pro' ); ?></th><th><?php esc_html_e( 'Release', 'gobo-tour-dates-pro' ); ?></th><th><?php esc_html_e( 'Own cover', 'gobo-tour-dates-pro' ); ?></th><th><?php esc_html_e( 'Listen link and story', 'gobo-tour-dates-pro' ); ?></th><th><?php esc_html_e( 'Hide', 'gobo-tour-dates-pro' ); ?></th></tr></thead>
 						<tbody>
 						<?php
 						foreach ( $rows as $x ) :
@@ -639,7 +729,14 @@ class GOBOTDP_Songbook {
 							<tr>
 								<td><b><?php echo esc_html( $x['name'] ); ?></b><input type="hidden" name="<?php echo esc_attr( $f ); ?>[name]" value="<?php echo esc_attr( $x['name'] ); ?>"><?php if ( $x['tag'] ) : ?><br><span class="gobotdp-sba__tag is-<?php echo esc_attr( $x['tag'] ); ?>"><?php echo esc_html( $tags[ $x['tag'] ] ); ?></span><?php endif; ?></td>
 								<td><?php echo (int) count( $x['plays'] ); ?> / <?php echo (int) $n; ?></td>
-								<td><input type="text" name="<?php echo esc_attr( $f ); ?>[album]" value="<?php echo esc_attr( isset( $m['album'] ) ? $m['album'] : '' ); ?>" placeholder="<?php esc_attr_e( 'Album', 'gobo-tour-dates-pro' ); ?>"><input type="text" class="small-text" name="<?php echo esc_attr( $f ); ?>[year]" value="<?php echo esc_attr( isset( $m['year'] ) ? $m['year'] : '' ); ?>" placeholder="<?php esc_attr_e( 'Year', 'gobo-tour-dates-pro' ); ?>"></td>
+								<td>
+									<select name="<?php echo esc_attr( $f ); ?>[release]">
+										<option value=""><?php esc_html_e( 'None, or type one', 'gobo-tour-dates-pro' ); ?></option>
+										<?php foreach ( $rels as $rid => $r ) : ?>
+											<option value="<?php echo esc_attr( $rid ); ?>" <?php selected( isset( $m['release'] ) ? $m['release'] : '', $rid ); ?>><?php echo esc_html( $r['name'] . ' · ' . $types[ $r['type'] ] . ( $r['year'] ? ' · ' . $r['year'] : '' ) ); ?></option>
+										<?php endforeach; ?>
+									</select><br>
+									<input type="text" name="<?php echo esc_attr( $f ); ?>[album]" value="<?php echo esc_attr( isset( $m['album'] ) ? $m['album'] : '' ); ?>" placeholder="<?php esc_attr_e( 'Album', 'gobo-tour-dates-pro' ); ?>"><input type="text" class="small-text" name="<?php echo esc_attr( $f ); ?>[year]" value="<?php echo esc_attr( isset( $m['year'] ) ? $m['year'] : '' ); ?>" placeholder="<?php esc_attr_e( 'Year', 'gobo-tour-dates-pro' ); ?>"></td>
 								<td class="gobotdp-sba__cover">
 									<?php $cid = isset( $m['cover'] ) ? (int) $m['cover'] : 0; ?>
 									<span data-preview><?php echo $cid ? wp_get_attachment_image( $cid, array( 44, 44 ) ) : ''; ?></span>
@@ -667,7 +764,11 @@ class GOBOTDP_Songbook {
 			f.on( 'select', function () {
 				var a = f.state().get( 'selection' ).first().toJSON();
 				td.querySelector( '[data-cover]' ).value = a.id;
-				td.querySelector( '[data-preview]' ).innerHTML = '<img src="' + ( a.sizes && a.sizes.thumbnail ? a.sizes.thumbnail.url : a.url ) + '" width="44" height="44" alt="">';
+				var im = document.createElement( 'img' );
+				im.src = a.sizes && a.sizes.thumbnail ? a.sizes.thumbnail.url : a.url;
+				im.width = im.height = 44;
+				im.alt = '';
+				td.querySelector( '[data-preview]' ).replaceChildren( im );
 			} );
 			f.open();
 		} );
@@ -687,6 +788,26 @@ class GOBOTDP_Songbook {
 		$set['on']     = empty( $_POST['on'] ) ? 0 : 1;
 		$set['teaser'] = empty( $_POST['teaser'] ) ? 0 : 1;
 		$set['extra']  = isset( $_POST['extra'] ) ? sanitize_textarea_field( wp_unslash( $_POST['extra'] ) ) : '';
+		$set['thumb']  = isset( $_POST['thumb'] ) && in_array( $_POST['thumb'], array( 'art', 'tile', 'none' ), true ) ? sanitize_key( $_POST['thumb'] ) : 'art';
+		$set['shape']  = isset( $_POST['shape'] ) && 'round' === $_POST['shape'] ? 'round' : 'square';
+		$rels          = array();
+		$rin           = isset( $_POST['rel'] ) && is_array( $_POST['rel'] ) ? wp_unslash( $_POST['rel'] ) : array(); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- each field is sanitized below.
+		foreach ( $rin as $rid => $r ) {
+			$name = is_array( $r ) ? sanitize_text_field( isset( $r['name'] ) ? $r['name'] : '' ) : '';
+			if ( '' === $name ) {
+				continue;
+			}
+			$rid          = 0 === strpos( (string) $rid, 'new' ) ? 'r' . substr( md5( $name . wp_rand() ), 0, 8 ) : sanitize_key( $rid );
+			$type         = isset( $r['type'] ) ? sanitize_key( $r['type'] ) : 'album';
+			$rels[ $rid ] = array(
+				'name'  => $name,
+				'type'  => isset( self::release_types()[ $type ] ) ? $type : 'album',
+				'year'  => substr( preg_replace( '/[^0-9]/', '', isset( $r['year'] ) ? (string) $r['year'] : '' ), 0, 4 ),
+				'cover' => absint( isset( $r['cover'] ) ? $r['cover'] : 0 ),
+				'link'  => esc_url_raw( isset( $r['link'] ) ? $r['link'] : '' ),
+			);
+		}
+		$set['releases'] = $rels;
 		$songs         = array();
 		$in            = isset( $_POST['song'] ) && is_array( $_POST['song'] ) ? wp_unslash( $_POST['song'] ) : array(); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- each field is sanitized below.
 		foreach ( $in as $k => $m ) {
@@ -703,7 +824,11 @@ class GOBOTDP_Songbook {
 				'story' => sanitize_textarea_field( isset( $m['story'] ) ? $m['story'] : '' ),
 				'hide'  => empty( $m['hide'] ) ? 0 : 1,
 			);
-			if ( $row['album'] || $row['year'] || $row['cover'] || $row['link'] || $row['story'] || $row['hide'] ) {
+			$rel = isset( $m['release'] ) ? sanitize_key( $m['release'] ) : '';
+			if ( $rel && isset( $rels[ $rel ] ) ) {
+				$row['release'] = $rel;
+			}
+			if ( ! empty( $row['release'] ) || $row['album'] || $row['year'] || $row['cover'] || $row['link'] || $row['story'] || $row['hide'] ) {
 				$songs[ $k ] = $row;
 			}
 		}

@@ -4,6 +4,8 @@
  */
 ( function () {
 	'use strict';
+	// Fill in like the rest of the page (Gobo Lite plays these in as they come into view).
+	( window.gobotdPlayInMore = window.gobotdPlayInMore || [] ).push( [ '.gobotdp-gv__head, .gobotdp-gv__card', { step: 90 } ] );
 
 	var C = window.GOBOTDP_GIVE || { rest: '', i18n: {} }, L = C.i18n || {};
 	var reduce = window.matchMedia && window.matchMedia( '(prefers-reduced-motion: reduce)' ).matches;

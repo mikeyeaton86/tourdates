@@ -487,6 +487,49 @@ class GOBOTDP_Squads {
 	}
 
 	/**
+	 * A squad as a fan profile lists it, if the token is one of its people.
+	 *
+	 * @param string $code  Code.
+	 * @param string $token The person's private token.
+	 * @return array|null
+	 */
+	public static function summary( $code, $token ) {
+		global $wpdb;
+		$sq = self::squad( $code );
+		if ( ! $sq || ! self::settings()['on'] ) {
+			return null;
+		}
+		$me = self::me( $sq, $token );
+		$s  = $me ? GOBOTD_Show::get( $sq->show_id ) : null;
+		if ( ! $s ) {
+			return null;
+		}
+		$t     = self::t();
+		$faces = $wpdb->get_results( $wpdb->prepare( "SELECT name, hue FROM {$t['pp']} WHERE squad_id = %d ORDER BY owner DESC, id LIMIT 4", $sq->id ) ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress.DB.DirectDatabaseQuery
+		$n     = (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM {$t['pp']} WHERE squad_id = %d", $sq->id ) ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress.DB.DirectDatabaseQuery
+		return array(
+			'code'  => $sq->code,
+			'name'  => $sq->name,
+			'url'   => self::link( $sq->show_id, $sq->code ),
+			'show'  => $s['title'],
+			'city'  => $s['city'],
+			'when'  => wp_date( 'D j M', strtotime( $s['date'] . ' 12:00' ) ),
+			'ts'    => GOBOTD_Show::ts( $s['date'], $s['doors'] ? $s['doors'] : $s['time'] ),
+			'count' => $n,
+			'faces' => array_map(
+				function ( $p ) {
+					return array(
+						'name' => $p->name,
+						'hue'  => (int) $p->hue,
+					);
+				},
+				$faces ? $faces : array()
+			),
+			'tix'   => (bool) $me->tickets,
+		);
+	}
+
+	/**
 	 * Squad by code.
 	 *
 	 * @param string $code Code.

@@ -5,6 +5,8 @@
  */
 ( function () {
 	'use strict';
+	// Fill in like the rest of the page (Gobo Lite plays these in as they come into view).
+	( window.gobotdPlayInMore = window.gobotdPlayInMore || [] ).push( [ '.gobotdp-memory, .gobotdp-up', { step: 70 } ] );
 
 	var C = window.GOBOTDP_FANS || { rest: '', i18n: {} };
 	function t( k ) {

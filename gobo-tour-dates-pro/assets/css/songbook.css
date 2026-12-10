@@ -143,3 +143,14 @@
 	.gobotdp-sb__song { opacity: 1; transform: none; }
 	.gobotdp-sb__meter i, .gobotdp-sb__strip i.is-on { transform: none; }
 }
+
+/* Song thumbnails: artwork, letter tiles or none; sleeve or record shape (Songbook settings). */
+.gobotdp-sb--thumb-none .gobotdp-sb__cover { visibility: hidden; width: 0; }
+.gobotdp-sb--thumb-none .gobotdp-sb__row { grid-template-columns: 26px 0 minmax(0, 1fr) auto 92px 104px 16px; column-gap: 7px; }
+@container gobotdp-sb (max-width: 760px) { .gobotdp-sb--thumb-none .gobotdp-sb__row { grid-template-columns: 22px 0 minmax(0, 1fr) 64px 16px; } }
+.gobotdp-sb--shape-round .gobotdp-sb__cover { border-radius: 50%; }
+.gobotdp-sb--shape-round img.gobotdp-sb__cover { -webkit-mask: radial-gradient(circle, transparent 0 7%, #000 7.5%); mask: radial-gradient(circle, transparent 0 7%, #000 7.5%); }
+.gobotdp-sb__song.is-open img.gobotdp-sb__cover { transform: scale(1.06); }
+.gobotdp-sb--shape-round .gobotdp-sb__song.is-open img.gobotdp-sb__cover { animation: gobotdp-spin 6s linear infinite; }
+@keyframes gobotdp-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .gobotdp-sb--shape-round .gobotdp-sb__song.is-open img.gobotdp-sb__cover { animation: none; } }

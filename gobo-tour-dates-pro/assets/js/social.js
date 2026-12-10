@@ -4,6 +4,8 @@
  */
 ( function () {
 	'use strict';
+	// Fill in like the rest of the page (Gobo Lite plays these in as they come into view).
+	( window.gobotdPlayInMore = window.gobotdPlayInMore || [] ).push( [ '.gobotdp-sw__head, .gobotdp-sw__tile', { step: 60 } ] );
 
 	var CFG = window.GOBOTDP_SOCIAL || { i18n: {} };
 	var T = CFG.i18n || {};

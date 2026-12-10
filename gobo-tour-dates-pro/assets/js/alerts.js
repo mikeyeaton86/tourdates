@@ -5,6 +5,8 @@
  */
 ( function () {
 	'use strict';
+	// Fill in like the rest of the page (Gobo Lite plays these in as they come into view).
+	( window.gobotdPlayInMore = window.gobotdPlayInMore || [] ).push( [ '.gobotdp-alerts', { step: 80 } ] );
 
 	var C = window.GOBOTDP_ALERTS || { rest: '', i18n: {} };
 	function t( k ) {
