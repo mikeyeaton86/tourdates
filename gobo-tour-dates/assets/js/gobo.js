@@ -35,8 +35,15 @@
 		var openBtn = list.querySelector( '[data-gobotd-open]' );
 		var fxCount = list.querySelector( '[data-gobotd-fxcount]' );
 
+		// Add-ons can add their own filters: list.gobotdTests is a map of name => { test( row ), on() , clear() }.
+		list.gobotdTests = list.gobotdTests || {};
 		function matches( row ) {
 			var d = row.dataset;
+			for ( var x in list.gobotdTests ) {
+				if ( list.gobotdTests[ x ].on() && ! list.gobotdTests[ x ].test( row ) ) {
+					return false;
+				}
+			}
 			if ( state.chip && d.tour !== state.chip ) {
 				return false;
 			}
@@ -89,7 +96,13 @@
 			for ( var g in state.fx ) {
 				picks += state.fx[ g ].length;
 			}
-			var filtered = !! ( state.chip || state.loc || picks );
+			var extra = 0;
+			for ( var x in list.gobotdTests ) {
+				if ( list.gobotdTests[ x ].on() ) {
+					extra++;
+				}
+			}
+			var filtered = !! ( state.chip || state.loc || picks || extra );
 			if ( count ) {
 				count.textContent = n === 1 ? t( 'result' ) : t( 'results' ).replace( '%d', n );
 			}
@@ -216,13 +229,18 @@
 				$$( list, '.gobotd-fx input' ).forEach( function ( i ) {
 					i.checked = false;
 				} );
+				for ( var x in list.gobotdTests ) {
+					list.gobotdTests[ x ].clear();
+				}
 				apply();
 			} );
 		} );
 
+		list.gobotdApply = apply;
 		if ( count ) {
 			apply();
 		}
+		list.dispatchEvent( new CustomEvent( 'gobotd:list', { bubbles: true } ) );
 	}
 
 	/* ---------- Passcode ---------- */

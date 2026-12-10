@@ -501,6 +501,13 @@ class GOBOTD_Render {
 		if ( $panel ) {
 			$html .= '<button type="button" class="gobotd-ddbtn" data-gobotd-open aria-expanded="false"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M7 12h10M10 18h4"/></svg> ' . esc_html__( 'Filters', 'gobo-tour-dates' ) . ' <b data-gobotd-fxcount hidden></b></button>';
 		}
+		/**
+		 * Extra buttons in the filter bar, from add-ons.
+		 *
+		 * @param string $extra HTML (escaped by the add-on).
+		 * @param array  $shows Shows in the list.
+		 */
+		$html .= apply_filters( 'gobotd_filter_bar', '', $shows );
 		$html .= '<span class="gobotd-count" data-gobotd-count aria-live="polite"></span>';
 		$html .= '<button type="button" class="gobotd-link" data-gobotd-clear hidden>' . esc_html__( 'Clear all', 'gobo-tour-dates' ) . '</button>';
 		$html .= '</div>';
