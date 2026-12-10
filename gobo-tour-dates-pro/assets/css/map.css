@@ -112,10 +112,8 @@
 .gobotdp-map__star.is-group i { display: none; }
 .gobotdp-map__star em { position: absolute; top: 0; left: var(--gobotdp-off, 13px); transform: translateY(-50%); display: flex; align-items: baseline; gap: 7px; white-space: nowrap; font-style: normal; font-family: var(--gobotd-font-body); }
 .gobotdp-map__star.is-left em { left: auto; right: var(--gobotdp-off, 13px); }
-.gobotdp-map__star em { animation: gobotdp-star-in .9s cubic-bezier(.2, .8, .2, 1) both; }
-@keyframes gobotdp-star-in { from { opacity: 0; filter: blur(6px); margin-left: -6px; } }
-.gobotdp-map__star.is-left em { animation-name: gobotdp-star-in-l; }
-@keyframes gobotdp-star-in-l { from { opacity: 0; filter: blur(6px); margin-right: -6px; } }
+/* The name in focus is drawn on the map canvas so it can grow smoothly; only the ring is HTML. */
+.gobotdp-map__star em { display: none; }
 .gobotdp-map__star b { font-size: 16px; font-weight: 700; color: var(--gobotd-text); -webkit-text-stroke: 0; paint-order: stroke; text-shadow: 0 0 3px var(--gobotd-bg), 0 0 3px var(--gobotd-bg); animation: gobotdp-glow-text 2.2s ease-in-out infinite; }
 .gobotdp-map__star span { font-size: 13px; font-weight: 600; color: var(--gobotd-accent); text-shadow: 0 0 3px var(--gobotd-bg), 0 0 3px var(--gobotd-bg); }
 @keyframes gobotdp-ring { from { transform: scale(1); opacity: .9; } to { transform: scale(3.4); opacity: 0; } }
@@ -123,7 +121,7 @@
 	0%, 100% { text-shadow: 0 0 3px var(--gobotd-bg), 0 0 3px var(--gobotd-bg), 0 0 0 transparent; }
 	50% { text-shadow: 0 0 3px var(--gobotd-bg), 0 0 3px var(--gobotd-bg), 0 0 16px color-mix(in srgb, var(--gobotd-accent) 75%, transparent); }
 }
-@media (prefers-reduced-motion: reduce) { .gobotdp-map__star i, .gobotdp-map__star b, .gobotdp-map__star em { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .gobotdp-map__star i, .gobotdp-map__star b { animation: none; } }
 
 /* Parts the artist switched off in Tour map settings. */
 .gobotdp-off-stats .gobotdp-map__stats, .gobotdp-off-next .gobotdp-map__next, .gobotdp-off-play .gobotdp-map__play, .gobotdp-off-zoom .gobotdp-map__zoom { display: none !important; }

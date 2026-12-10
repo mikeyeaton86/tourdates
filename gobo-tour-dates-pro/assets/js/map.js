@@ -1236,7 +1236,7 @@
 			}
 			var alpha = reduce ? 1 : clamp( ( now - labelIn ) / 500, 0, 1 );
 			// Names fade in and out and glide between sides rather than popping or jumping.
-			var dt = clamp( now - ( labels.last || now ), 0, 100 ), ease1 = reduce ? 1 : 1 - Math.exp( -dt / 260 ), easeS = reduce ? 1 : 1 - Math.exp( -dt / 420 );
+			var dt = clamp( now - ( labels.last || now ), 0, 100 ), ease1 = reduce ? 1 : 1 - Math.exp( -dt / 260 ), easeS = reduce ? 1 : 1 - Math.exp( -dt / 420 ), easeF = reduce ? 1 : 1 - Math.exp( -dt / 240 );
 			labels.last = now;
 			labelsMoving = false;
 			if ( ! alpha ) {
@@ -1266,9 +1266,10 @@
 			}
 			ctx.textBaseline = 'middle';
 			ctx.lineJoin = 'round';
-			function paint( p, b, y, fc, fd, wc, gap, star, dim, lv ) {
+			function paint( p, b, y, fc, fd, wc, gap, fo, dim, lv ) {
 				// Cities out of focus step back a little but stay easy to read: a solid halo
 				// keeps the land dots from showing through the letters.
+				var rest = playing ? 0.4 + 0.6 * playLit( p ) : ( dim ? 0.78 : 1 );
 				ctx.lineWidth = 5;
 				ctx.strokeStyle = rgba( C.bg, 0.92 );
 				ctx.globalAlpha = alpha * lv;
@@ -1276,31 +1277,49 @@
 				ctx.strokeText( p.city, b[ 0 ], y );
 				ctx.font = fd + font;
 				ctx.strokeText( p.date, b[ 0 ] + wc + gap, y );
-				ctx.globalAlpha = alpha * lv * ( playing ? 0.4 + 0.6 * playLit( p ) : ( dim ? 0.78 : 1 ) );
+				ctx.globalAlpha = alpha * lv * ( rest + ( 1 - rest ) * fo );
 				ctx.font = fc + font;
 				ctx.fillStyle = rgba( C.label );
+				if ( fo > 0.02 ) {
+					ctx.shadowColor = rgba( C.label, 0.45 * fo );
+					ctx.shadowBlur = 10 * fo;
+				}
 				ctx.fillText( p.city, b[ 0 ], y );
+				ctx.shadowBlur = 0;
 				ctx.font = fd + font;
-				ctx.fillStyle = star ? rgba( C.accent ) : rgba( C.muted );
+				ctx.fillStyle = rgba( C.muted );
 				ctx.fillText( p.date, b[ 0 ] + wc + gap, y );
+				if ( fo > 0.02 ) {
+					// The date warms to the accent colour as it comes into focus.
+					ctx.globalAlpha = alpha * lv * fo;
+					ctx.fillStyle = rgba( C.accent );
+					ctx.fillText( p.date, b[ 0 ] + wc + gap, y );
+				}
 				ctx.globalAlpha = 1;
 			}
 			// A name that no longer fits fades out where it was, instead of vanishing.
 			function fade( p, b ) {
 				ctx.font = '600 12px ' + font;
 				var wc = ctx.measureText( p.city ).width;
-				paint( p, b, p.h.y, '600 12px ', '500 12px ', wc, 5, false, true, p.lv );
+				paint( p, b, p.h.y, '600 12px ', '500 12px ', wc, 5, 0, true, p.lv );
 			}
 			// The date in focus is bigger and gently pulses; every other city name steps back.
 			var focus = hover || hoverCl || picked || next, starOn = false;
 			order.forEach( function ( p ) {
 				var star = !! focus && ( p === focus || ( p.members && p.members.indexOf( focus ) > -1 ) ), dim = !! focus && ! star;
-				var fc = star ? '700 16px ' : '600 12px ', fd = star ? '600 13px ' : '500 12px ';
+				// Focus is a value from 0 to 1 that eases over time, so a name grows and
+				// brightens smoothly when it becomes the date in focus, and settles back after.
+				p.fo = p.fo === undefined ? ( star ? 1 : 0 ) : p.fo + ( ( star ? 1 : 0 ) - p.fo ) * easeF;
+				if ( Math.abs( ( star ? 1 : 0 ) - p.fo ) > 0.005 ) {
+					labelsMoving = true;
+				}
+				var fo = p.fo, fo2 = fo * fo * ( 3 - 2 * fo );
+				var fc = '600 ' + ( 12 + 4 * fo2 ).toFixed( 2 ) + 'px ', fd = '500 ' + ( 12 + fo2 ).toFixed( 2 ) + 'px ';
 				ctx.font = fc + font;
 				var wc = ctx.measureText( p.city ).width;
 				ctx.font = fd + font;
-				var wd = ctx.measureText( p.date ).width, gap = star ? 7 : 5, w = wc + gap + wd, hh = star ? 11 : 8;
-				var x = p.h.x, y = p.h.y, off = p.members ? 16 : ( star ? 13 : 10 );
+				var wd = ctx.measureText( p.date ).width, gap = 5 + 2 * fo2, w = wc + gap + wd, hh = 8 + 3 * fo2;
+				var x = p.h.x, y = p.h.y, off = p.members ? 16 : 10 + 3 * fo2;
 				var right = [ x + off, y - hh, x + off + w, y + hh ], left = [ x - off - w, y - hh, x - off, y + hh ];
 				var fitsR = right[ 2 ] < W - 6, fitsL = left[ 0 ] > 6;
 				var must = star || p === picked || p === hover || p === hoverCl;
@@ -1335,7 +1354,8 @@
 				b = [ bx, b[ 1 ], bx + w, b[ 3 ] ];
 				boxes.push( flip ? left : right );
 				if ( star ) {
-					// Drawn as HTML on top, so it can pulse without redrawing the globe.
+					// The pulsing ring is HTML on top, so it can pulse without redrawing the globe;
+					// the name itself is drawn on the map below, growing as it comes into focus.
 					starOn = true;
 					starEl.style.transform = 'translate(' + Math.round( x ) + 'px,' + Math.round( y ) + 'px)';
 					starEl.style.opacity = alpha;
@@ -1343,19 +1363,8 @@
 					starEl.classList.toggle( 'is-group', !! p.members );
 					starEl.style.setProperty( '--gobotdp-off', off + 'px' );
 					starEl.style.setProperty( '--gobotdp-pin', rgba( p.members ? C.accent : pinColour( p ) ) );
-					if ( starEl.k !== p.city + p.date ) {
-						starEl.k = p.city + p.date;
-						starEl.querySelector( 'b' ).textContent = p.city;
-						starEl.querySelector( 'span' ).textContent = p.date;
-						// The new name drifts softly into focus.
-						var em = starEl.querySelector( 'em' );
-						em.style.animation = 'none';
-						void em.offsetWidth;
-						em.style.animation = '';
-					}
-					return;
 				}
-				paint( p, b, y, fc, fd, wc, gap, star, dim, p.lv );
+				paint( p, b, y, fc, fd, wc, gap, fo2, dim, p.lv );
 			} );
 			starEl.hidden = ! starOn;
 		}
