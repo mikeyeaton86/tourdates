@@ -70,3 +70,11 @@
 .gobotd-thumbs li { cursor: grab; }
 .gobotd-thumbs li:first-child img { outline: 2px solid #2271b1; outline-offset: 2px; }
 .gobotd-thumbs .ui-sortable-placeholder { width: 90px; height: 90px; border: 2px dashed #c3c4c7; border-radius: 6px; visibility: visible !important; }
+
+.gobotd-sections { max-width: 520px; margin: 0; }
+.gobotd-sections li { display: flex; align-items: center; gap: 10px; margin: 0 0 6px; padding: 8px 10px; background: #fff; border: 1px solid #c3c4c7; border-radius: 6px; cursor: grab; }
+.gobotd-sections li label { flex: 1; }
+.gobotd-sections__grip { width: 10px; height: 14px; background: radial-gradient(circle, #8c8f94 1.2px, transparent 1.4px) 0 0 / 5px 5px; }
+.gobotd-sections__move button { padding: 0 4px; font-size: 14px; text-decoration: none; }
+.gobotd-sections .ui-sortable-placeholder { visibility: visible !important; border: 2px dashed #c3c4c7; background: transparent; height: 22px; }
+.gobotd-sections .ui-sortable-helper { box-shadow: 0 6px 18px rgba(0,0,0,.15); }

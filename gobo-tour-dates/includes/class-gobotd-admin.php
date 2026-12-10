@@ -593,6 +593,27 @@ class GOBOTD_Admin {
 					</td></tr>
 				</table>
 
+				<h2><?php esc_html_e( 'Show pages', 'gobo-tour-dates' ); ?></h2>
+				<table class="form-table" role="presentation">
+					<tr><th><?php esc_html_e( 'Sections and their order', 'gobo-tour-dates' ); ?></th><td>
+						<?php
+						$gobotd_on  = GOBOTD_Settings::section_order();
+						$gobotd_all = GOBOTD_Settings::section_list();
+						$gobotd_ord = array_unique( array_merge( array_values( array_intersect( (array) $s['sections'], array_keys( $gobotd_all ) ) ), array_keys( $gobotd_all ) ) );
+						?>
+						<ul class="gobotd-sections" data-gobotd-sections>
+							<?php foreach ( $gobotd_ord as $gobotd_id ) : ?>
+								<li><span class="gobotd-sections__grip" aria-hidden="true"></span>
+									<input type="hidden" name="<?php echo esc_attr( $name ); ?>[sections][]" value="<?php echo esc_attr( $gobotd_id ); ?>">
+									<label><input type="checkbox" name="<?php echo esc_attr( $name ); ?>[sections_on][]" value="<?php echo esc_attr( $gobotd_id ); ?>" <?php checked( in_array( $gobotd_id, $gobotd_on, true ) ); ?>> <?php echo esc_html( $gobotd_all[ $gobotd_id ] ); ?></label>
+									<span class="gobotd-sections__move"><button type="button" class="button-link" data-move="-1" aria-label="<?php esc_attr_e( 'Move up', 'gobo-tour-dates' ); ?>">&uarr;</button><button type="button" class="button-link" data-move="1" aria-label="<?php esc_attr_e( 'Move down', 'gobo-tour-dates' ); ?>">&darr;</button></span>
+								</li>
+							<?php endforeach; ?>
+						</ul>
+						<p class="description"><?php esc_html_e( 'Drag the sections into the order you want on each show page, and untick any you don\'t want. Sections only appear when a show has something for them.', 'gobo-tour-dates' ); ?></p>
+					</td></tr>
+				</table>
+
 				<h2><?php esc_html_e( 'Sample tour', 'gobo-tour-dates' ); ?></h2>
 				<table class="form-table" role="presentation">
 					<tr><th><?php esc_html_e( 'Try it with sample dates', 'gobo-tour-dates' ); ?></th><td>

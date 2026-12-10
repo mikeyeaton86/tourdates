@@ -153,6 +153,20 @@
 		function syncIds() {
 			$g.val( $thumbs.children().map( function () { return $( this ).data( 'id' ); } ).get().join( ',' ) );
 		}
+		// Show page sections: drag, or use the arrow buttons.
+		var $secs = $( '[data-gobotd-sections]' );
+		if ( $secs.sortable ) {
+			$secs.sortable( { axis: 'y', tolerance: 'pointer' } );
+		}
+		$secs.on( 'click', '[data-move]', function () {
+			var $li = $( this ).closest( 'li' );
+			if ( '-1' === String( $( this ).data( 'move' ) ) ) {
+				$li.prev().before( $li );
+			} else {
+				$li.next().after( $li );
+			}
+			$( this ).trigger( 'focus' );
+		} );
 		if ( $thumbs.sortable ) {
 			$thumbs.sortable( { tolerance: 'pointer', update: syncIds } );
 		}

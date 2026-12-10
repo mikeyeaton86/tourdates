@@ -242,6 +242,64 @@ class GOBOTD_Settings {
 	}
 
 	/**
+	 * Sections of a show page, in their default order. Add-ons add theirs with the
+	 * gobotd_section_list filter (see section_insert()).
+	 *
+	 * @return array id => label.
+	 */
+	public static function section_list() {
+		$list = array(
+			'tickets'  => __( 'Tickets and on-sale countdown', 'gobo-tour-dates' ),
+			'buttons'  => __( 'I\'m going, calendar and share buttons', 'gobo-tour-dates' ),
+			'facts'    => __( 'Accessibility and age', 'gobo-tour-dates' ),
+			'setlist'  => __( 'Set list (past shows)', 'gobo-tour-dates' ),
+			'playlist' => __( 'Playlist link (past shows)', 'gobo-tour-dates' ),
+			'photos'   => __( 'Photos (past shows)', 'gobo-tour-dates' ),
+		);
+		/**
+		 * Filters the sections an artist can order and switch off on show pages.
+		 *
+		 * @param array $list id => label, in default order.
+		 */
+		return apply_filters( 'gobotd_section_list', $list );
+	}
+
+	/**
+	 * Put sections into a list before another one (or at the end).
+	 *
+	 * @param array  $items  id => label.
+	 * @param array  $add    id => label to add.
+	 * @param string $before Id to go before; '' for the end.
+	 * @return array
+	 */
+	public static function section_insert( $items, $add, $before = '' ) {
+		$at = $before ? array_search( $before, array_keys( $items ), true ) : false;
+		if ( false === $at ) {
+			return array_merge( $items, $add );
+		}
+		return array_merge( array_slice( $items, 0, $at, true ), $add, array_slice( $items, $at, null, true ) );
+	}
+
+	/**
+	 * Show page sections in the artist's order, without the ones switched off.
+	 *
+	 * @return array ids.
+	 */
+	public static function section_order() {
+		$set  = self::get();
+		$all  = array_keys( self::section_list() );
+		$mine = array_values( array_intersect( (array) $set['sections'], $all ) );
+		// Sections added since the artist last saved go where they belong by default.
+		foreach ( $all as $i => $id ) {
+			if ( ! in_array( $id, $mine, true ) ) {
+				$prev = $i ? array_search( $all[ $i - 1 ], $mine, true ) : -1;
+				array_splice( $mine, false === $prev ? count( $mine ) : $prev + 1, 0, array( $id ) );
+			}
+		}
+		return array_values( array_diff( $mine, (array) $set['sections_off'] ) );
+	}
+
+	/**
 	 * Default settings.
 	 *
 	 * @return array
@@ -271,6 +329,8 @@ class GOBOTD_Settings {
 			'merch_discount' => 'percent',
 			'play_label'     => '',
 			'play_pos'       => 'before',
+			'sections'       => array(),
+			'sections_off'   => array(),
 		);
 	}
 
@@ -748,6 +808,10 @@ class GOBOTD_Settings {
 		$out['play_label']     = isset( $in['play_label'] ) ? mb_substr( sanitize_text_field( $in['play_label'] ), 0, 40 ) : '';
 		$out['play_pos']       = isset( $in['play_pos'] ) && 'after' === $in['play_pos'] ? 'after' : 'before';
 		$out['filters']        = isset( $in['filters'] ) ? array_values( array_intersect( array_keys( self::filter_list() ), (array) $in['filters'] ) ) : array();
+
+		$known               = array_keys( self::section_list() );
+		$out['sections']     = isset( $in['sections'] ) ? array_values( array_intersect( array_map( 'sanitize_key', (array) $in['sections'] ), $known ) ) : array();
+		$out['sections_off'] = isset( $in['sections'] ) ? array_values( array_diff( $known, isset( $in['sections_on'] ) ? array_map( 'sanitize_key', (array) $in['sections_on'] ) : array() ) ) : array();
 
 		$out['font_btn'] = isset( $in['font_btn'] ) ? preg_replace( '/[^A-Za-z0-9 \-]/', '', $in['font_btn'] ) : '';
 

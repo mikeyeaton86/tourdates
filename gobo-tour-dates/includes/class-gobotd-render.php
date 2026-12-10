@@ -831,7 +831,9 @@ class GOBOTD_Render {
 			 */
 			echo apply_filters( 'gobotd_single_top', '', $s ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- add-ons escape their own output.
 			?>
+			<?php $parts = array(); ?>
 			<?php if ( ! $s['past'] ) : ?>
+				<?php ob_start(); ?>
 				<div class="gobotd-acts gobotd-acts--big"><?php echo self::badge( $s ) . self::cta( $s, true ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></div>
 				<?php if ( $s['onsale'] && ( 'soon' === $s['status'] || 'pre' === $s['status'] ) ) : ?>
 					<?php $on = date_create_immutable( str_replace( 'T', ' ', $s['onsale'] ), wp_timezone() ); ?>
@@ -842,6 +844,10 @@ class GOBOTD_Render {
 						</div>
 					<?php endif; ?>
 				<?php endif; ?>
+				<?php $parts['tickets'] = ob_get_clean(); ?>
+			<?php endif; ?>
+			<?php if ( ! $s['past'] ) : ?>
+				<?php ob_start(); ?>
 				<div class="gobotd-sbtns">
 					<?php if ( $set['going'] ) : ?>
 						<button type="button" class="gobotd-btn gobotd-btn--line" data-gobotd-going="<?php echo (int) $s['id']; ?>" data-title="<?php echo esc_attr( $s['title'] ); ?>" data-url="<?php echo esc_url( $s['url'] ); ?>" data-card="<?php echo esc_attr( wp_json_encode( self::card_data( $s ) ) ); ?>" aria-pressed="false"><span data-gobotd-going-label><?php esc_html_e( 'I\'m going', 'gobo-tour-dates' ); ?></span> <b data-gobotd-going-n><?php echo esc_html( number_format_i18n( $s['going'] ) ); ?></b></button>
@@ -850,6 +856,10 @@ class GOBOTD_Render {
 					<a class="gobotd-btn gobotd-btn--line" href="<?php echo esc_url( GOBOTD_Calendar::google_url( $s ) ); ?>" target="_blank" rel="noopener"><?php esc_html_e( 'Google Calendar', 'gobo-tour-dates' ); ?></a>
 					<button type="button" class="gobotd-btn gobotd-btn--line" data-gobotd-share data-title="<?php echo esc_attr( $s['title'] ); ?>" data-url="<?php echo esc_url( $s['url'] ); ?>" data-card="<?php echo esc_attr( wp_json_encode( self::card_data( $s ) ) ); ?>"><?php esc_html_e( 'Share card', 'gobo-tour-dates' ); ?></button>
 				</div>
+				<?php $parts['buttons'] = ob_get_clean(); ?>
+			<?php endif; ?>
+			<?php if ( ! $s['past'] ) : ?>
+				<?php ob_start(); ?>
 				<?php
 				$acc = GOBOTD_Show::access();
 				if ( $s['access'] || ( $s['age'] && 'all' !== $s['age'] ) ) :
@@ -863,7 +873,10 @@ class GOBOTD_Render {
 						<?php endif; ?>
 					</ul>
 				<?php endif; ?>
-			<?php else : ?>
+				<?php $parts['facts'] = ob_get_clean(); ?>
+			<?php endif; ?>
+			<?php if ( $s['past'] ) : ?>
+				<?php ob_start(); ?>
 				<?php $sl = GOBOTD_Show::setlist( $s['setlist'] ); ?>
 				<?php if ( $sl['main'] ) : ?>
 					<div class="gobotd-setlist">
@@ -883,11 +896,35 @@ class GOBOTD_Render {
 						<?php endif; ?>
 					</div>
 				<?php endif; ?>
+				<?php $parts['setlist'] = ob_get_clean(); ?>
+			<?php endif; ?>
+			<?php if ( $s['past'] ) : ?>
+				<?php ob_start(); ?>
 				<?php if ( $s['playlist'] ) : ?>
 					<p><a class="gobotd-btn gobotd-btn--line" href="<?php echo esc_url( $s['playlist'] ); ?>" target="_blank" rel="noopener"><?php esc_html_e( 'Play as playlist', 'gobo-tour-dates' ); ?></a></p>
 				<?php endif; ?>
-				<?php echo self::gallery( $s ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in method. ?>
+				<?php $parts['playlist'] = ob_get_clean(); ?>
 			<?php endif; ?>
+			<?php if ( $s['past'] ) : ?>
+				<?php ob_start(); ?>
+				<?php echo self::gallery( $s ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in method. ?>
+				<?php $parts['photos'] = ob_get_clean(); ?>
+			<?php endif; ?>
+			<?php
+			/**
+			 * Filters the sections of a show page before they are put in the artist's order
+			 * (Settings > Show pages). Add a label for a new section with gobotd_section_list.
+			 *
+			 * @param array $parts id => HTML.
+			 * @param array $s     Show.
+			 */
+			$parts = apply_filters( 'gobotd_single_sections', $parts, $s );
+			foreach ( GOBOTD_Settings::section_order() as $gobotd_part ) {
+				if ( ! empty( $parts[ $gobotd_part ] ) ) {
+					echo $parts[ $gobotd_part ]; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where each part is built.
+				}
+			}
+			?>
 			<?php
 			/**
 			 * Extra sections at the end of a show page (used by add-ons).
