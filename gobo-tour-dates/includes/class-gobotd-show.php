@@ -299,6 +299,24 @@ class GOBOTD_Show {
 	 * @return array main, encore.
 	 */
 	public static function setlist( $raw ) {
+		$items = self::setlist_items( $raw );
+		$name  = static function ( $i ) {
+			return $i['name'];
+		};
+		return array(
+			'main'   => array_map( $name, $items['main'] ),
+			'encore' => array_map( $name, $items['encore'] ),
+		);
+	}
+
+	/**
+	 * Set list songs with their notes. A note follows the song after a "|", such as
+	 * "Kites | Live debut" or "Northern Sky | Acoustic".
+	 *
+	 * @param string $raw Textarea value.
+	 * @return array main, encore: lists of [ name, note ].
+	 */
+	public static function setlist_items( $raw ) {
 		$main   = array();
 		$encore = array();
 		$in_enc = false;
@@ -311,10 +329,18 @@ class GOBOTD_Show {
 				$in_enc = true;
 				continue;
 			}
+			$bits = array_map( 'trim', explode( '|', $line, 2 ) );
+			if ( '' === $bits[0] ) {
+				continue;
+			}
+			$item = array(
+				'name' => $bits[0],
+				'note' => isset( $bits[1] ) ? $bits[1] : '',
+			);
 			if ( $in_enc ) {
-				$encore[] = $line;
+				$encore[] = $item;
 			} else {
-				$main[] = $line;
+				$main[] = $item;
 			}
 		}
 		return array(

@@ -462,6 +462,7 @@ class GOBOTD_Settings {
 			'gallery'      => array(
 				__( 'Past show photos', 'gobo-tour-dates' ),
 				array(
+					'flow'   => __( 'Natural rows, every photo keeps its shape', 'gobo-tour-dates' ),
 					'mosaic' => __( 'Mosaic, first photo large', 'gobo-tour-dates' ),
 					'grid'   => __( 'Even grid', 'gobo-tour-dates' ),
 					'slider' => __( 'Swipeable strip', 'gobo-tour-dates' ),
@@ -578,7 +579,7 @@ class GOBOTD_Settings {
 			'scroll_fade'  => 'mobile',
 			'left_line'    => 'rainbow',
 			'left_anim'    => 'view',
-			'gallery'      => 'mosaic',
+			'gallery'      => 'flow',
 			'merch_cutout' => 'auto',
 			'btn_line'     => 'gradient',
 			'btn_size'     => 'm',

@@ -19,6 +19,8 @@ class GOBOTD_Admin {
 		add_action( 'add_meta_boxes', array( __CLASS__, 'meta_boxes' ) );
 		add_action( 'save_post_' . GOBOTD_Post_Types::SHOW, array( __CLASS__, 'save' ), 10, 2 );
 		add_action( 'admin_menu', array( __CLASS__, 'menu' ) );
+		add_filter( 'attachment_fields_to_edit', array( __CLASS__, 'photo_fields' ), 10, 2 );
+		add_filter( 'attachment_fields_to_save', array( __CLASS__, 'photo_fields_save' ), 10, 2 );
 		add_action( 'admin_enqueue_scripts', array( __CLASS__, 'assets' ) );
 		add_filter( 'manage_' . GOBOTD_Post_Types::SHOW . '_posts_columns', array( __CLASS__, 'columns' ) );
 		add_action( 'manage_' . GOBOTD_Post_Types::SHOW . '_posts_custom_column', array( __CLASS__, 'column' ), 10, 2 );
@@ -253,13 +255,66 @@ class GOBOTD_Admin {
 	}
 
 	/**
+	 * The photographer's Instagram handle, in the image details.
+	 *
+	 * @param array   $fields Fields.
+	 * @param WP_Post $post   Attachment.
+	 * @return array
+	 */
+	public static function photo_fields( $fields, $post ) {
+		if ( ! wp_attachment_is_image( $post ) ) {
+			return $fields;
+		}
+		$fields['gobotd_ig'] = array(
+			'label' => __( 'Photographer\'s Instagram', 'gobo-tour-dates' ),
+			'input' => 'text',
+			'value' => self::ig( get_post_meta( $post->ID, '_gobotd_ig', true ) ),
+			'helps' => __( 'Shown with the photo on show pages, such as @anaruiz.photo', 'gobo-tour-dates' ),
+		);
+		return $fields;
+	}
+
+	/**
+	 * Save the Instagram handle.
+	 *
+	 * @param array $post       Attachment data.
+	 * @param array $attachment Submitted fields.
+	 * @return array
+	 */
+	public static function photo_fields_save( $post, $attachment ) {
+		if ( isset( $attachment['gobotd_ig'] ) && current_user_can( 'edit_post', $post['ID'] ) ) {
+			$ig = self::ig( $attachment['gobotd_ig'] );
+			if ( $ig ) {
+				update_post_meta( $post['ID'], '_gobotd_ig', $ig );
+			} else {
+				delete_post_meta( $post['ID'], '_gobotd_ig' );
+			}
+		}
+		return $post;
+	}
+
+	/**
+	 * Clean an Instagram handle: letters, numbers, dots and underscores, without the @
+	 * or a pasted instagram.com address.
+	 *
+	 * @param string $v Value.
+	 * @return string
+	 */
+	public static function ig( $v ) {
+		$v = trim( (string) $v );
+		$v = preg_replace( '#^(https?://)?(www\.)?instagram\.com/#i', '', $v );
+		$v = ltrim( strtok( $v, '/?#' ) ? strtok( $v, '/?#' ) : '', '@' );
+		return substr( preg_replace( '/[^A-Za-z0-9._]/', '', $v ), 0, 30 );
+	}
+
+	/**
 	 * Set list box.
 	 *
 	 * @param WP_Post $post Post.
 	 */
 	public static function box_setlist( $post ) {
-		echo '<p class="gobotd-hint">' . esc_html__( 'One song per line. Add a line with "Encore" before the encore songs.', 'gobo-tour-dates' ) . '</p>';
-		printf( '<textarea name="gobotd[setlist]" rows="8" style="width:100%%">%s</textarea>', esc_textarea( self::v( $post->ID, 'setlist' ) ) );
+		echo '<p class="gobotd-hint">' . esc_html__( 'One song per line. Add a line with "Encore" before the encore songs. To add a note, put it after a | sign, such as "Kites | Live debut".', 'gobo-tour-dates' ) . '</p>';
+		printf( '<textarea name="gobotd[setlist]" rows="14" style="width:100%%">%s</textarea>', esc_textarea( self::v( $post->ID, 'setlist' ) ) );
 		printf( '<p><label><strong>%s</strong><br><input type="url" name="gobotd[playlist]" value="%s" placeholder="https://open.spotify.com/playlist/..." style="width:100%%"></label></p>', esc_html__( 'Playlist link (Spotify, Apple Music…)', 'gobo-tour-dates' ), esc_attr( self::v( $post->ID, 'playlist' ) ) );
 	}
 
@@ -270,7 +325,7 @@ class GOBOTD_Admin {
 	 */
 	public static function box_gallery( $post ) {
 		$ids = array_filter( array_map( 'absint', explode( ',', (string) self::v( $post->ID, 'gallery' ) ) ) );
-		echo '<p class="gobotd-hint">' . esc_html__( 'Photos from the night, shown on the show page once it has passed. Pick as many as you like at once, drag them into order (the first is shown largest), and use each image caption as the photo credit. Choose the layout in Settings.', 'gobo-tour-dates' ) . '</p>';
+		echo '<p class="gobotd-hint">' . esc_html__( 'Photos from the night, shown on the show page once it has passed. Pick as many as you like at once, drag them into order (the first is shown largest), use each image\'s caption as the photo credit, and add the photographer\'s Instagram handle in the image details. Choose the layout in Settings.', 'gobo-tour-dates' ) . '</p>';
 		echo '<ul class="gobotd-thumbs" data-gobotd-thumbs>';
 		foreach ( $ids as $id ) {
 			echo '<li data-id="' . (int) $id . '">' . wp_get_attachment_image( $id, 'thumbnail' ) . '<button type="button" class="gobotd-thumb-x" aria-label="' . esc_attr__( 'Remove photo', 'gobo-tour-dates' ) . '">×</button></li>';

@@ -657,7 +657,33 @@
 	 * and closes by shrinking back into its photo, or by flicking the photo up or down.
 	 */
 	function initPhotos( ul ) {
-		var links = $$( ul, 'a' ), head = ul.parentNode && ul.parentNode.querySelector( '.gobotd-gallery__nav' );
+		var links = $$( ul, 'a[data-credit]' ), box = ul.parentNode, head = box && box.querySelector( '.gobotd-gallery__nav' );
+		// From the band / From fans tabs.
+		$$( box, '.gobotd-gallery__tabs button' ).forEach( function ( b, i, all ) {
+			b.addEventListener( 'click', function () {
+				var tag = b.getAttribute( 'data-tag' );
+				all.forEach( function ( o ) {
+					o.setAttribute( 'aria-pressed', o === b ? 'true' : 'false' );
+				} );
+				$$( ul, ':scope > li' ).forEach( function ( li ) {
+					li.classList.toggle( 'is-out', !! tag && li.getAttribute( 'data-tag' ) !== tag );
+				} );
+				if ( tag ) {
+					ul.classList.add( 'is-all' );
+				}
+				var more = box.querySelector( '[data-gobotd-photos-all]' );
+				if ( more ) {
+					more.hidden = ul.classList.contains( 'is-all' );
+				}
+			} );
+		} );
+		var all = box && box.querySelector( '[data-gobotd-photos-all]' );
+		if ( all ) {
+			all.addEventListener( 'click', function () {
+				ul.classList.add( 'is-all' );
+				all.hidden = true;
+			} );
+		}
 		// Swipeable strip: the arrow buttons scroll it by most of a screen.
 		if ( head ) {
 			$$( head, 'button' ).forEach( function ( b ) {
@@ -669,7 +695,11 @@
 		links.forEach( function ( a, i ) {
 			a.addEventListener( 'click', function ( e ) {
 				e.preventDefault();
-				openLightbox( links, i );
+				var vis = links.filter( function ( l ) {
+					var li = l.closest( 'li' );
+					return ! li.classList.contains( 'is-out' ) && ( ! li.classList.contains( 'is-more' ) || ul.classList.contains( 'is-all' ) || ! ul.closest( '.gobotd--gallery-flow' ) );
+				} );
+				openLightbox( vis, Math.max( 0, vis.indexOf( a ) ) );
 			} );
 		} );
 	}
@@ -736,6 +766,18 @@
 		function label() {
 			count.textContent = ( idx + 1 ) + ' / ' + n;
 			cap.textContent = links[ idx ].getAttribute( 'data-credit' ) || '';
+			var ig = links[ idx ].getAttribute( 'data-ig' );
+			if ( ig ) {
+				cap.textContent = cap.textContent.replace( ' · @' + ig, '' ).replace( '@' + ig, '' );
+				var il = document.createElement( 'a' );
+				il.href = 'https://www.instagram.com/' + encodeURIComponent( ig ) + '/';
+				il.target = '_blank';
+				il.rel = 'noopener';
+				il.className = 'gobotd-lb__ig';
+				il.textContent = '@' + ig;
+				cap.appendChild( document.createTextNode( cap.textContent ? ' · ' : '' ) );
+				cap.appendChild( il );
+			}
 			$$( strip, '.gobotd-lb__thumb' ).forEach( function ( b, i ) {
 				b.classList.toggle( 'is-on', i === idx );
 				if ( i === idx ) {
