@@ -570,7 +570,7 @@ class GOBOTD_Render {
 		}
 		$html .= '<p class="gobotd-meta"><span class="gobotd-meta__txt">' . $txt . $price . '</span>' . apply_filters( 'gobotd_row_meta', '', $s ) . '</p>';
 		$html .= self::day_strip( $s );
-		$html .= self::going_button( $s );
+		$html .= self::row_actions( $s );
 		$html .= '</div>';
 		if ( ! $s['past'] ) {
 			$html .= '<div class="gobotd-acts">' . self::badge( $s ) . self::cta( $s ) . '</div>';
@@ -764,6 +764,26 @@ class GOBOTD_Render {
 		}
 		$card = self::card_show( $s );
 		return '<button type="button" class="gobotd-going" data-gobotd-going="' . (int) $s['id'] . '" data-title="' . esc_attr( $s['title'] ) . '" data-url="' . esc_url( $s['url'] ) . '" data-card="' . esc_attr( wp_json_encode( $card ) ) . '" aria-pressed="false"><span class="gobotd-going__ic" aria-hidden="true"></span><span data-gobotd-going-label>' . esc_html__( 'I\'m going', 'gobo-tour-dates' ) . '</span><b data-gobotd-going-n>' . esc_html( number_format_i18n( $s['going'] ) ) . '</b></button>';
+	}
+
+	/**
+	 * I'm going plus a matching "Add to calendar" pill, for a list row. On phones the two
+	 * stack in the row's top corner; on wider screens they sit side by side.
+	 *
+	 * @param array $s Show.
+	 * @return string
+	 */
+	public static function row_actions( $s ) {
+		$going = self::going_button( $s );
+		if ( ! $going ) {
+			return '';
+		}
+		$label = __( 'Add to calendar', 'gobo-tour-dates' );
+		/* translators: %s: show title */
+		$aria = sprintf( __( 'Add %s to your calendar', 'gobo-tour-dates' ), $s['title'] );
+		$cal  = '<span class="gobotd-cal" data-gobotd-cal><button type="button" class="gobotd-cal__btn" aria-haspopup="true" aria-expanded="false" aria-label="' . esc_attr( $aria ) . '"><span class="gobotd-cal__ic" aria-hidden="true"><svg viewBox="0 0 12 12" width="12" height="12"><rect x="1.5" y="2.5" width="9" height="8" rx="1.8" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M1.5 5.2h9M4 1.2v2.4M8 1.2v2.4" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg></span><span class="gobotd-cal__t">' . esc_html( $label ) . '</span></button>'
+			. '<span class="gobotd-cal__menu" role="menu" hidden><b>' . esc_html( $label . ' · ' . $s['title'] ) . '</b><a role="menuitem" href="' . esc_url( GOBOTD_Calendar::ics_url( $s['id'] ) ) . '">' . esc_html__( 'Apple / Outlook', 'gobo-tour-dates' ) . '</a><a role="menuitem" href="' . esc_url( GOBOTD_Calendar::google_url( $s ) ) . '" target="_blank" rel="noopener">' . esc_html__( 'Google Calendar', 'gobo-tour-dates' ) . '</a></span></span>';
+		return '<span class="gobotd-gc">' . $going . $cal . '</span>';
 	}
 
 	/**

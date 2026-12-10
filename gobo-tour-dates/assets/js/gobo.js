@@ -1270,6 +1270,82 @@
 		} );
 	}
 
+	// Add to calendar on a list row: a small menu (Apple / Outlook file, or Google). On a
+	// phone it rises as a sheet from the bottom of the screen. Delegated, so rows the list
+	// redraws keep working.
+	var calOpen = null;
+	function calMenu( cal ) {
+		return cal.gobotdMenu || ( cal.gobotdMenu = cal.querySelector( '.gobotd-cal__menu' ) );
+	}
+	function closeCal( refocus ) {
+		if ( ! calOpen ) {
+			return;
+		}
+		var cal = calOpen, menu = calMenu( cal );
+		calOpen = null;
+		cal.classList.remove( 'is-open' );
+		cal.querySelector( '.gobotd-cal__btn' ).setAttribute( 'aria-expanded', 'false' );
+		menu.hidden = true;
+		menu.classList.remove( 'is-sheet' );
+		if ( menu.parentNode !== cal ) {
+			cal.appendChild( menu );
+		}
+		var layer = document.querySelector( '.gobotd-cal-layer' );
+		if ( layer ) {
+			layer.remove();
+		}
+		if ( refocus ) {
+			cal.querySelector( '.gobotd-cal__btn' ).focus();
+		}
+	}
+	function openCal( cal ) {
+		closeCal();
+		var menu = calMenu( cal ), list = cal.closest( '.gobotd' ) || document.body;
+		calOpen = cal;
+		cal.classList.add( 'is-open' );
+		cal.querySelector( '.gobotd-cal__btn' ).setAttribute( 'aria-expanded', 'true' );
+		if ( window.matchMedia( '(max-width: 600px)' ).matches ) {
+			// Lifted out of the list onto the page (keeping the list's colours and fonts),
+			// so nothing in the row can clip or cover it.
+			var layer = document.createElement( 'div' ), shade = document.createElement( 'div' );
+			layer.className = ( list.className || '' ) + ' gobotd-cal-layer';
+			shade.className = 'gobotd-cal-shade';
+			layer.append( shade, menu );
+			document.body.appendChild( layer );
+			menu.classList.add( 'is-sheet' );
+		}
+		menu.hidden = false;
+		menu.querySelector( 'a' ).focus( { preventScroll: true } );
+	}
+	document.addEventListener( 'click', function ( e ) {
+		var t = e.target.closest ? e.target : e.target.parentNode;
+		var btn = t.closest( '.gobotd-cal__btn' );
+		if ( btn ) {
+			e.preventDefault();
+			e.stopPropagation();
+			var cal = btn.closest( '[data-gobotd-cal]' );
+			if ( calOpen === cal ) {
+				closeCal();
+			} else {
+				openCal( cal );
+			}
+		} else if ( calOpen && t.closest( '.gobotd-cal__menu' ) ) {
+			e.stopPropagation();
+			setTimeout( closeCal, 150 );
+		} else if ( calOpen ) {
+			if ( t.closest( '.gobotd-cal-shade' ) ) {
+				e.preventDefault();
+				e.stopPropagation();
+			}
+			closeCal();
+		}
+	}, true );
+	document.addEventListener( 'keydown', function ( e ) {
+		if ( 'Escape' === e.key && calOpen ) {
+			closeCal( true );
+		}
+	} );
+
 	function boot() {
 		$$( document, '[data-gobotd-photos]' ).forEach( initPhotos );
 		$$( document, '[data-gobotd-list]' ).forEach( initList );

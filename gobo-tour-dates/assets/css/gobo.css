@@ -409,11 +409,40 @@ a.gobotd-merch__card:hover .gobotd-merch__img { transform: scale(1.05); }
 .gobotd-toast .gobotd-btn { min-width: 0; min-height: 38px; padding: 0 16px; }
 .gobotd-toast .gobotd-link { color: var(--gobotd-muted); text-decoration: none; }
 @keyframes gobotd-toast { from { opacity: 0; transform: translate(-50%, 16px) scale(.97); } }
-/* Phones: I'm going becomes a small round pill in the row's top corner, beside the venue */
+/* Add to calendar: a pill that matches I'm going */
+.gobotd-gc { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 10px; }
+.gobotd-gc .gobotd-going { margin-top: 0; }
+.gobotd-cal { position: relative; display: inline-flex; }
+.gobotd-cal__btn { display: inline-flex; align-items: center; justify-content: center; gap: 7px; height: 32px; padding: 0 12px 0 8px; border-radius: var(--gobotd-btn-radius); border: 1px solid var(--gobotd-line); background: transparent; color: var(--gobotd-text); font-family: var(--gobotd-font-btn); font-size: 13px; font-weight: 600; cursor: pointer; transition: transform .2s cubic-bezier(.2,1.4,.4,1), border-color .2s, background .2s; }
+.gobotd-cal__btn:hover, .gobotd-cal.is-open .gobotd-cal__btn { transform: translateY(-1px); border-color: var(--gobotd-accent); }
+.gobotd-cal__btn:active { transform: scale(.96); }
+.gobotd-cal__btn:focus-visible { outline: 2px solid var(--gobotd-accent); outline-offset: 2px; }
+.gobotd-cal__ic { flex: none; display: grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; color: var(--gobotd-bg); background: var(--gobotd-grad, var(--gobotd-accent)); box-shadow: 0 0 0 3px color-mix(in srgb, var(--gobotd-accent) 18%, transparent); transition: transform .3s cubic-bezier(.2,1.6,.4,1); }
+.gobotd-cal__btn:hover .gobotd-cal__ic { transform: rotate(-8deg) scale(1.08); }
+.gobotd-cal__ic svg { display: block; }
+.gobotd-cal__menu { position: absolute; z-index: 30; top: calc(100% + 8px); left: 0; display: grid; min-width: 180px; padding: 6px; border-radius: 16px; background: color-mix(in srgb, var(--gobotd-bg) 78%, transparent); -webkit-backdrop-filter: blur(20px) saturate(1.6); backdrop-filter: blur(20px) saturate(1.6); box-shadow: inset 0 0 0 1px var(--gobotd-line), 0 18px 40px rgba(0,0,0,.28); transform-origin: 20px 0; animation: gobotd-cal-in .35s cubic-bezier(.2,1.2,.3,1); }
+.gobotd-cal__menu[hidden] { display: none; }
+.gobotd-cal__menu a { display: flex; align-items: center; min-height: 40px; padding: 0 12px; border-radius: 11px; color: var(--gobotd-text); font: 600 14px/1.2 var(--gobotd-font-btn); text-decoration: none; white-space: nowrap; }
+.gobotd-cal__menu a:hover, .gobotd-cal__menu a:focus-visible { outline: none; background: color-mix(in srgb, var(--gobotd-text) 10%, transparent); }
+@keyframes gobotd-cal-in { from { opacity: 0; transform: translateY(-6px) scale(.95); } }
+.gobotd-cal__menu b { display: block; padding: 6px 12px 10px; font: 600 12px/1.3 var(--gobotd-font-body); color: var(--gobotd-muted); }
+.gobotd-cal__menu:not(.is-sheet) b { display: none; }
+.gobotd.gobotd-cal-layer { position: static; container-type: normal; contain: none; display: block; width: auto; height: 0; margin: 0; padding: 0; border: 0; background: none; box-shadow: none; overflow: visible; }
+.gobotd-cal-shade { position: fixed; inset: 0; z-index: 99998; background: rgba(5, 5, 15, .4); -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px); animation: gobotd-shade-in .3s; }
+.gobotd-cal__menu.is-sheet { position: fixed; z-index: 99999; top: auto; left: 8px; right: 8px; bottom: calc(8px + env(safe-area-inset-bottom)); min-width: 0; padding: 10px; border-radius: 26px; background: color-mix(in srgb, var(--gobotd-bg) 84%, transparent); animation: gobotd-sheet-up .45s cubic-bezier(.2, 1.1, .3, 1); }
+.gobotd-cal__menu.is-sheet a { min-height: 52px; padding: 0 16px; font-size: 16px; border-radius: 16px; }
+.gobotd-cal__menu.is-sheet a + a { margin-top: 4px; }
+@keyframes gobotd-sheet-up { from { opacity: 0; transform: translateY(40px) scale(.97); } }
+@keyframes gobotd-shade-in { from { opacity: 0; } }
+/* Phones: I'm going and Add to calendar become two small matching pills, stacked in the row's top corner */
 @container gobotd (max-width: 480px) {
 	.gobotd-row:has(.gobotd-going) { position: relative; }
 	.gobotd-row:has(.gobotd-going) .gobotd-venue { padding-right: 64px; }
-	.gobotd-row .gobotd-going { position: absolute; top: 16px; right: 10px; margin: 0; height: 30px; padding: 0 10px 0 6px; gap: 5px; }
+	.gobotd-row .gobotd-gc { position: absolute; top: 16px; right: 10px; z-index: 2; margin: 0; display: grid; gap: 6px; }
+	.gobotd-row .gobotd-going { position: static; margin: 0; height: 30px; padding: 0 10px 0 6px; gap: 5px; }
+	.gobotd-row .gobotd-cal__btn { width: 100%; height: 30px; padding: 0 6px; }
+	.gobotd-row .gobotd-cal__t { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+	.gobotd-row .gobotd-cal__menu { left: auto; right: 0; transform-origin: calc(100% - 20px) 0; }
 	.gobotd-row .gobotd-going [data-gobotd-going-label] { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 	.gobotd-row .gobotd-going b { font-size: 12px; }
 }
@@ -423,5 +452,5 @@ a.gobotd-merch__card:hover .gobotd-merch__img { transform: scale(1.05); }
 	.gobotd-toast__btns { width: 100%; justify-content: flex-end; }
 }
 @media (prefers-reduced-motion: reduce) {
-	.gobotd-going, .gobotd-nudge, .gobotd-toast, .gobotd-going.is-nudge::after { animation: none !important; transition: none !important; }
+	.gobotd-going, .gobotd-nudge, .gobotd-toast, .gobotd-going.is-nudge::after, .gobotd-cal__btn, .gobotd-cal__ic, .gobotd-cal__menu, .gobotd-cal-shade { animation: none !important; transition: none !important; }
 }
