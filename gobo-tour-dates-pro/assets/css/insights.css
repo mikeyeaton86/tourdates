@@ -47,3 +47,4 @@
 .gobotdp-in__sub { display: block; color: #646970; font-size: 12px; }
 .gobotdp-in__pulse .gobotdp-in__trend { padding: 1px 5px; font-size: 10px; }
 .gobotdp-in__pulse td:last-child { text-align: right; white-space: nowrap; }
+.gobotdp-in .gobotdp-stats { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
