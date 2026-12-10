@@ -177,6 +177,7 @@
 			var fd = new FormData();
 			fd.append( 'name', name );
 			fd.append( 'text', text );
+			fd.append( 'ig', form.elements.ig ? form.elements.ig.value : '' );
 			fd.append( 'consent', '1' );
 			fd.append( 'website', form.elements.website.value );
 			files.forEach( function ( f ) {

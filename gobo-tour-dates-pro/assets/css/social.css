@@ -1,5 +1,5 @@
 /* Social wall: show hashtag, rail of fan posts, story viewer. Colours and fonts follow the list style. */
-.gobotdp-sw { margin: 40px 0; position: relative; }
+.gobotdp-sw { margin: 28px 0 4px; position: relative; }
 .gobotdp-sw__head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 14px 24px; margin-bottom: 18px; }
 .gobotdp-sw__title { margin: 0; font-family: var(--gobotd-font-head); font-weight: var(--gobotd-head-weight); letter-spacing: var(--gobotd-tracking); text-transform: var(--gobotd-head-case); font-size: clamp(24px, 3.2vw, 34px); line-height: 1.05; color: var(--gobotd-text); }
 .gobotdp-sw__cta { margin: 8px 0 0; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; color: var(--gobotd-muted); font-size: 15px; }

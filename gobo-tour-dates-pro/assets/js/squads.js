@@ -148,10 +148,10 @@
 
 	function bootStart( wrap ) {
 		var btn = wrap.querySelector( '[data-sq-new]' ), form = wrap.querySelector( '[data-sq-start]' );
-		if ( ! btn || ! form || form.dataset.ready ) {
+		if ( ! btn || ! form || form.gobotdpReady ) {
 			return;
 		}
-		form.dataset.ready = 1;
+		form.gobotdpReady = true;
 		var crew = form.querySelector( '[data-sq-crew]' ), pick = form.querySelector( 'select[name=show]' ), touched = false;
 		crew.addEventListener( 'input', function () {
 			touched = true;
@@ -232,9 +232,31 @@
 		paintAllMine();
 	}
 
+	// The room sits outside the list, so it takes the list's colours and fonts with it.
+	var VARS = [ 'bg', 'surface', 'text', 'muted', 'line', 'accent', 'accent2', 'grad', 'grad1', 'grad2', 'grad3', 'grad4', 'font-head', 'font-body', 'font-btn', 'head-weight', 'head-case', 'tracking', 'btn-radius', 'radius', 'btn-bg', 'btn-text', 'st-out' ];
+	function dress( l, from ) {
+		var src = ( from && from.closest && from.closest( '.gobotd' ) ) || document.querySelector( '.gobotd[data-gobotdp-squad], [data-gobotdp-squad] .gobotd, .gobotd:not(.gobotdp-sq-layer)' );
+		if ( ! src ) {
+			return;
+		}
+		var cs = getComputedStyle( src );
+		VARS.forEach( function ( v ) {
+			var val = cs.getPropertyValue( '--gobotd-' + v );
+			if ( val && val.trim() ) {
+				l.style.setProperty( '--gobotd-' + v, val.trim() );
+			}
+		} );
+		[ 'font-head', 'font-body', 'font-btn' ].forEach( function ( v ) {
+			if ( ! cs.getPropertyValue( '--gobotd-' + v ).trim() ) {
+				l.style.setProperty( '--gobotd-' + v, cs.fontFamily );
+			}
+		} );
+	}
+
 	function open( code, from, fresh ) {
 		close();
 		var l = layer();
+		dress( l, from );
 		var root = el( 'div', 'gobotdp-sq-room' );
 		root.setAttribute( 'role', 'dialog' );
 		root.setAttribute( 'aria-modal', 'true' );
@@ -759,6 +781,9 @@
 	}
 	window.gobotdpSquadBoot = boot;
 	window.gobotdpSquadOpen = open;
+	window.gobotdpSquadRefresh = function () {
+		load( false );
+	};
 	if ( 'loading' === document.readyState ) {
 		document.addEventListener( 'DOMContentLoaded', boot );
 	} else {
