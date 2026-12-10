@@ -173,7 +173,7 @@ class GOBOTDP_Fans {
 				$ig      = (string) get_comment_meta( $c->comment_ID, '_gobotdp_ig', true );
 				$hue     = absint( crc32( $c->comment_author ) ) % 360;
 				$by      = '<span class="gobotdp-memory__face" style="--h:' . (int) $hue . '" aria-hidden="true">' . esc_html( function_exists( 'mb_substr' ) ? mb_strtoupper( mb_substr( $c->comment_author, 0, 1 ) ) : strtoupper( substr( $c->comment_author, 0, 1 ) ) ) . '</span><b>' . esc_html( $c->comment_author ) . '</b>';
-				$by     .= $ig ? ' <a class="gobotd-ig" href="' . esc_url( 'https://www.instagram.com/' . $ig . '/' ) . '" target="_blank" rel="noopener">@' . esc_html( $ig ) . '</a>' : '';
+				$by     .= $ig ? ' ' . GOBOTD_Render::ig_pill( $ig, 'is-sm' ) : '';
 				$quotes .= '<li class="gobotdp-memory"><blockquote>' . wpautop( esc_html( $c->comment_content ) ) . '</blockquote><p class="gobotdp-memory__by">' . $by . '</p></li>';
 			}
 		}

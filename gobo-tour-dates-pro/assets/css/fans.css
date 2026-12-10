@@ -60,6 +60,7 @@
 .gobotdp-memory blockquote p:last-child::after { content: "\201D"; color: var(--gobotd-accent); margin-left: 1px; }
 .gobotdp-memory__by { display: flex; align-items: center; gap: 8px; margin: 10px 0 0; font-size: 13px; color: var(--gobotd-muted); }
 .gobotdp-memory__by b { color: var(--gobotd-text); font-weight: 600; }
-.gobotdp-memory__by .gobotd-ig { color: var(--gobotd-muted); text-decoration: none; }
-.gobotdp-memory__by .gobotd-ig:hover { color: var(--gobotd-accent); }
+.gobotdp-memory__by .gobotd-igpill.is-sm { height: 22px; font-size: 11px; padding-right: 8px; margin-left: 6px; vertical-align: middle; }
+.gobotdp-memory__by .gobotd-igpill.is-sm .gobotd-igpill__mark { width: 16px; height: 16px; }
+.gobotdp-memory__by .gobotd-igpill.is-sm svg { width: 10px; height: 10px; }
 .gobotdp-memory__face { display: inline-grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: linear-gradient(140deg, hsl(var(--h) 80% 62%), hsl(calc(var(--h) + 40) 75% 48%)); color: #fff; font: 700 11px/1 var(--gobotd-font-btn); }
