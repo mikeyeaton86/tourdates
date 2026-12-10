@@ -62,31 +62,27 @@
 @keyframes gobotdp-card { from { opacity: 0; transform: translateY(-6px) scale(.97); } }
 
 /* The list row for the picked pin */
-.gobotd-row.is-mapped { background: color-mix(in srgb, var(--gobotd-accent) 12%, transparent); box-shadow: inset 3px 0 0 var(--gobotd-accent); }
-/* Tapped on the map: a gradient sheen sweeps the row twice and its edge glows, in the list's own colours */
-.gobotd-row.is-flash {
-	border-radius: 14px;
-	background-image: linear-gradient(100deg, transparent 0 28%, color-mix(in srgb, var(--gobotd-grad1) 30%, transparent) 40%, color-mix(in srgb, var(--gobotd-grad2) 34%, transparent) 50%, color-mix(in srgb, var(--gobotd-grad3) 30%, transparent) 60%, transparent 72% 100%);
-	background-size: 320% 100%;
-	background-repeat: no-repeat;
-	animation: gobotdp-rowsweep 1.6s cubic-bezier(.45,.05,.35,1) both, gobotdp-rowring 1.6s ease-out both;
-}
-@keyframes gobotdp-rowsweep {
-	0% { background-position: 100% 0; }
-	46% { background-position: 0% 0; }
-	47% { background-position: 100% 0; }
-	100% { background-position: 0% 0; }
-}
-@keyframes gobotdp-rowring {
-	0% { box-shadow: inset 3px 0 0 var(--gobotd-accent), 0 0 0 0 transparent; }
-	18% { box-shadow: inset 3px 0 0 var(--gobotd-accent), 0 0 0 2px color-mix(in srgb, var(--gobotd-grad2) 75%, transparent), 0 0 32px color-mix(in srgb, var(--gobotd-grad2) 40%, transparent); }
-	44% { box-shadow: inset 3px 0 0 var(--gobotd-accent), 0 0 0 1px color-mix(in srgb, var(--gobotd-grad2) 20%, transparent), 0 0 0 transparent; }
-	64% { box-shadow: inset 3px 0 0 var(--gobotd-accent), 0 0 0 2px color-mix(in srgb, var(--gobotd-grad3) 65%, transparent), 0 0 26px color-mix(in srgb, var(--gobotd-grad3) 32%, transparent); }
-	100% { box-shadow: inset 3px 0 0 var(--gobotd-accent), 0 0 0 0 transparent; }
-}
+.gobotd-row.is-mapped { background: linear-gradient(90deg, color-mix(in srgb, var(--gobotd-accent) 16%, transparent), color-mix(in srgb, var(--gobotd-accent) 4%, transparent) 70%, transparent); box-shadow: inset 3px 0 0 var(--gobotd-accent); border-radius: 14px; }
+.gobotdp-map__hint { position: absolute; left: 0; top: 0; z-index: 3; display: inline-flex; align-items: center; gap: 5px; padding: 5px 10px 5px 11px; border-radius: 999px; font: 700 12px/1 var(--gobotd-font-btn, inherit); color: var(--gobotd-text); white-space: nowrap; background: color-mix(in srgb, var(--gobotd-bg) 70%, transparent); border: 1px solid color-mix(in srgb, var(--gobotd-text) 22%, transparent); backdrop-filter: blur(10px) saturate(1.4); -webkit-backdrop-filter: blur(10px) saturate(1.4); box-shadow: 0 6px 18px rgba(0,0,0,.25); pointer-events: none; opacity: 0; translate: -50% 4px; transition: opacity .18s ease, translate .25s cubic-bezier(.2,.9,.3,1.2); }
+.gobotdp-map__hint.is-on { opacity: 1; translate: -50% 0; }
+.gobotdp-map__hint svg { color: var(--gobotd-accent); }
+/* Tapped on the map: a comet flies from the pin to the row, then a ripple, a sheen and a light around the edge */
+@property --gobotdp-a { syntax: '<angle>'; inherits: false; initial-value: 0deg; }
+.gobotdp-comet { position: fixed; left: 0; top: 0; z-index: 100000; width: 0; height: 0; pointer-events: none; will-change: transform; }
+.gobotdp-comet::before { content: ""; position: absolute; left: -7px; top: -7px; width: 14px; height: 14px; border-radius: 50%; background: #fff; box-shadow: 0 0 0 3px var(--gobotdp-pin), 0 0 18px 6px var(--gobotdp-pin), 0 0 46px 14px color-mix(in srgb, var(--gobotdp-pin) 45%, transparent); }
+.gobotdp-comet i { position: absolute; right: 0; top: -4px; height: 8px; width: 20px; border-radius: 8px; transform-origin: 100% 50%; background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--gobotdp-pin) 55%, transparent) 55%, var(--gobotdp-pin)); filter: blur(1.5px); }
+.gobotd-row.is-land { position: relative; isolation: isolate; }
+.gobotdp-rowfx { position: absolute; inset: 0; z-index: -1; border-radius: 14px; pointer-events: none; overflow: hidden; }
+.gobotdp-rowfx__ripple { position: absolute; left: var(--x); top: var(--y); width: 24px; height: 24px; margin: -12px 0 0 -12px; border-radius: 50%; background: radial-gradient(circle, color-mix(in srgb, var(--gobotdp-pin) 55%, transparent) 0, color-mix(in srgb, var(--gobotdp-pin) 22%, transparent) 45%, transparent 70%); transform: scale(0); animation: gobotdp-ripple 1.1s cubic-bezier(.2,.7,.2,1) forwards; }
+.gobotdp-rowfx__sheen { position: absolute; inset: 0; background: linear-gradient(100deg, transparent 0 30%, color-mix(in srgb, var(--gobotd-grad1) 26%, transparent) 42%, color-mix(in srgb, var(--gobotd-grad2) 30%, transparent) 50%, color-mix(in srgb, var(--gobotd-grad3) 26%, transparent) 58%, transparent 70% 100%) no-repeat; background-size: 320% 100%; background-position: 100% 0; animation: gobotdp-sheen 1.1s .18s cubic-bezier(.45,.05,.3,1) forwards; }
+.gobotdp-rowfx__trace { position: absolute; inset: 0; border-radius: inherit; padding: 2px; background: conic-gradient(from var(--gobotdp-a), transparent 0 52%, var(--gobotd-grad1) 66%, var(--gobotd-grad2) 80%, var(--gobotd-grad3) 92%, transparent 100%); -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); animation: gobotdp-trace 1.5s .05s cubic-bezier(.5,.1,.3,1) both, gobotdp-fxout .6s 1.5s ease forwards; }
+@keyframes gobotdp-ripple { 60% { opacity: 1; } to { transform: scale(60); opacity: 0; } }
+@keyframes gobotdp-sheen { to { background-position: 0% 0; } }
+@keyframes gobotdp-trace { from { --gobotdp-a: -90deg; opacity: 0; } 12% { opacity: 1; } to { --gobotdp-a: 270deg; opacity: 1; } }
+@keyframes gobotdp-fxout { to { opacity: 0; } }
 
 @media (prefers-reduced-motion: reduce) {
-	.gobotd-row.is-flash { animation: none; }
+	.gobotdp-rowfx, .gobotdp-comet { display: none; }
 	.gobotdp-map *, .gobotdp-map__card { animation: none !important; transition: none !important; }
 }
 .gobotdp-map.is-narrow .gobotdp-map__card { top: auto; right: 12px; left: 12px; bottom: 64px; max-width: none; }

@@ -68,6 +68,12 @@
 		starEl.setAttribute( 'aria-hidden', 'true' );
 		starEl.innerHTML = '<i></i><em><b></b><span></span></em>';
 		stage.appendChild( starEl );
+		// Hovering a show with a mouse: a small glass hint says it can be clicked.
+		var hintEl = document.createElement( 'div' );
+		hintEl.className = 'gobotdp-map__hint';
+		hintEl.setAttribute( 'aria-hidden', 'true' );
+		hintEl.innerHTML = '<span></span><svg viewBox="0 0 16 16" width="12" height="12"><path d="M8 3v10m0 0 4-4m-4 4-4-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+		stage.appendChild( hintEl );
 
 		// The numbers, in the empty space beside the globe.
 		var meta = document.createElement( 'div' );
@@ -366,6 +372,7 @@
 		}
 
 		// Drawing.
+		var hoverMoving = false;
 		var picked = null, hover = null, playing = false, runner = null, t0 = performance.now();
 		function draw( now ) {
 			camera();
@@ -521,13 +528,22 @@
 				return a.b.z - c.b.z;
 			} );
 			var pr = clamp( 3.6 * Math.sqrt( view.k ), 3.6, 6 );
+			hoverMoving = false;
 			clusters = group( vis );
 			vis.forEach( function ( p ) {
 				if ( p.cl ) {
 					p.h = null;
 					return;
 				}
-				var gr = ease( p.grow ), h = proj( p.v, ( p === picked || p === hover ? 30 : 22 ) / Rk * gr ), col = pinColour( p ), fade = region ? 1 : clamp( p.b.z * 8, 0, 1 );
+				var hvT = p === hover ? 1 : 0;
+				p.hv = p.hv === undefined ? hvT : p.hv + ( hvT - p.hv ) * ( reduce ? 1 : 0.22 );
+				if ( Math.abs( hvT - p.hv ) > 0.004 ) {
+					hoverMoving = true;
+				} else {
+					p.hv = hvT;
+				}
+				var hq = p.hv * p.hv * ( 3 - 2 * p.hv ), lift = p === picked ? 1 : hq;
+				var gr = ease( p.grow ), h = proj( p.v, ( 22 + 8 * lift ) / Rk * gr ), col = pinColour( p ), fade = region ? 1 : clamp( p.b.z * 8, 0, 1 );
 				p.h = h;
 				p.seen = fade > 0.4;
 				ctx.globalAlpha = fade * ( 1 - tA );
@@ -549,7 +565,23 @@
 					ctx.arc( h.x, h.y, pr + 2 + ph * 16, 0, Math.PI * 2 );
 					ctx.stroke();
 				}
-				var r = pr * ( p === picked || p === hover ? 1.4 : 1 ) * ( 0.4 + 0.6 * gr );
+				var r = pr * ( 1 + 0.45 * lift ) * ( 0.4 + 0.6 * gr );
+				if ( hq > 0.01 && p !== picked ) {
+					// Hover: a soft glow and a ring that opens around the pin, so it reads as something to tap.
+					ctx.save();
+					ctx.shadowColor = rgba( col, 0.9 * hq );
+					ctx.shadowBlur = 18 * hq;
+					ctx.fillStyle = rgba( col, 0.16 * hq );
+					ctx.beginPath();
+					ctx.arc( h.x, h.y, r + 9 * hq, 0, Math.PI * 2 );
+					ctx.fill();
+					ctx.restore();
+					ctx.strokeStyle = rgba( C.text, 0.85 * hq );
+					ctx.lineWidth = 1.6;
+					ctx.beginPath();
+					ctx.arc( h.x, h.y, r + 3 + 5 * hq, 0, Math.PI * 2 );
+					ctx.stroke();
+				}
 				ctx.fillStyle = rgba( col );
 				ctx.strokeStyle = rgba( C.bg );
 				ctx.lineWidth = 1.5;
@@ -1372,6 +1404,7 @@
 					labelsMoving = true;
 				}
 				if ( ! show ) {
+					p.lb = null;
 					if ( p.lv > 0.01 && ! star ) {
 						fade( p, p.sm < 0.5 ? right : left );
 					}
@@ -1379,6 +1412,7 @@
 				}
 				var bx = right[ 0 ] + ( left[ 0 ] - right[ 0 ] ) * p.sm;
 				b = [ bx, b[ 1 ], bx + w, b[ 3 ] ];
+				p.lb = p.lv > 0.5 ? b : null;
 				boxes.push( flip ? left : right );
 				if ( star ) {
 					// The pulsing ring is HTML on top, so it can pulse without redrawing the globe;
@@ -1400,6 +1434,15 @@
 				paint( p, b[ 0 ], y, s1, s2, gap, fo2, dim, p.lv );
 			} );
 			starEl.hidden = ! starOn;
+			var hp = hover && hover.h && ! playing && ! hover.members ? hover : null;
+			if ( hp ) {
+				if ( hintEl.k !== hp ) {
+					hintEl.k = hp;
+					hintEl.firstChild.textContent = L.jump || L.see;
+				}
+				hintEl.style.transform = 'translate3d(' + hp.h.x.toFixed( 1 ) + 'px,' + ( hp.h.y + 16 ).toFixed( 1 ) + 'px,0)';
+			}
+			hintEl.classList.toggle( 'is-on', !! hp );
 			if ( ! playing ) {
 				starEl.k = '';
 			}
@@ -1523,7 +1566,7 @@
 					busy = true;
 				}
 			} );
-			if ( playing || picked || labelsMoving || prog < arcs.length || now - labelIn < 600 ) {
+			if ( playing || picked || labelsMoving || hoverMoving || prog < arcs.length || now - labelIn < 600 ) {
 				busy = true;
 			}
 			if ( playStep ) {
@@ -1801,38 +1844,112 @@
 
 		var hoverRow = null, hoverT = null, backT = null, holdHover = 0;
 
-		// Tapping a show on the map brings its row into view and flashes it once it arrives.
+		// Tapping a show on the map: a comet of the pin's colour leaves the pin and swoops
+		// down to the show's row while the page glides after it; where it lands a ripple
+		// spreads through the row and a light runs once around its edge.
+		var flight = null;
 		function flashRow( p ) {
 			var r = rowOf( p );
 			if ( ! r || r.hidden || ! r.offsetParent ) {
 				return;
 			}
-			holdHover = Date.now() + 1800;
+			if ( flight ) {
+				flight.end( true );
+			}
+			holdHover = Date.now() + 2600;
 			hoverRow = r;
 			clearTimeout( hoverT );
 			clearTimeout( backT );
-			var flash = function () {
-				if ( flash.done ) {
-					return;
+			var col = rgba( pinColour( p ) ), dateEl = r.querySelector( '.gobotd-date' ) || r;
+			var aim = function () {
+				var d = dateEl.getBoundingClientRect();
+				return [ d.left + d.width / 2, d.top + d.height / 2 ];
+			};
+			var land = function () {
+				var rr = r.getBoundingClientRect(), a = aim();
+				var fx = document.createElement( 'span' );
+				fx.className = 'gobotdp-rowfx';
+				fx.setAttribute( 'aria-hidden', 'true' );
+				fx.style.setProperty( '--gobotdp-pin', col );
+				fx.style.setProperty( '--x', ( a[ 0 ] - rr.left ).toFixed( 1 ) + 'px' );
+				fx.style.setProperty( '--y', ( a[ 1 ] - rr.top ).toFixed( 1 ) + 'px' );
+				fx.innerHTML = '<i class="gobotdp-rowfx__ripple"></i><i class="gobotdp-rowfx__sheen"></i><i class="gobotdp-rowfx__trace"></i>';
+				var old = r.querySelector( '.gobotdp-rowfx' );
+				if ( old ) {
+					old.remove();
 				}
-				flash.done = true;
-				window.removeEventListener( 'scrollend', flash );
-				r.classList.remove( 'is-flash' );
-				void r.offsetWidth;
-				r.classList.add( 'is-flash' );
+				r.classList.add( 'is-land' );
+				r.appendChild( fx );
+				if ( ! reduce && dateEl.animate ) {
+					dateEl.animate( [ { transform: 'scale(1)' }, { transform: 'scale(1.14)', offset: 0.28 }, { transform: 'scale(1)' } ], { duration: 700, easing: 'cubic-bezier(.3,1.5,.5,1)' } );
+				}
 				clearTimeout( flashRow.t );
 				flashRow.t = setTimeout( function () {
-					r.classList.remove( 'is-flash' );
-				}, 1700 );
+					fx.remove();
+					r.classList.remove( 'is-land' );
+				}, 2200 );
 			};
-			var rc = r.getBoundingClientRect(), vh = window.innerHeight;
-			if ( rc.top >= 70 && rc.bottom <= vh - 20 ) {
-				flash();
+			var se = document.scrollingElement || document.documentElement, vh = window.innerHeight;
+			var rc = r.getBoundingClientRect(), y0 = window.pageYOffset;
+			var y1 = Math.max( 0, Math.min( se.scrollHeight - vh, y0 + rc.top + rc.height / 2 - vh * 0.52 ) );
+			if ( reduce ) {
+				window.scrollTo( 0, y1 );
+				land();
 				return;
 			}
-			window.addEventListener( 'scrollend', flash );
-			setTimeout( flash, reduce ? 50 : 1100 );
-			r.scrollIntoView( { behavior: reduce ? 'auto' : 'smooth', block: 'center' } );
+			var dist = Math.abs( y1 - y0 ), T = Math.min( 1500, 760 + dist * 0.16 );
+			var sb = stage.getBoundingClientRect(), S = [ sb.left + p.h.x, sb.top + p.h.y ];
+			var comet = document.createElement( 'span' );
+			comet.className = 'gobotdp-comet';
+			comet.setAttribute( 'aria-hidden', 'true' );
+			comet.style.setProperty( '--gobotdp-pin', col );
+			comet.innerHTML = '<i></i>';
+			document.body.appendChild( comet );
+			var tail = comet.firstChild, t0 = performance.now(), last = S, side = S[ 0 ] > window.innerWidth * 0.55 ? -1 : 1, stopped = false;
+			var easeIO = function ( t ) {
+				return t < 0.5 ? 4 * t * t * t : 1 - Math.pow( -2 * t + 2, 3 ) / 2;
+			};
+			var quit = function () {
+				stopped = true;
+			};
+			window.addEventListener( 'wheel', quit, { passive: true } );
+			window.addEventListener( 'touchstart', quit, { passive: true } );
+			flight = {
+				end: function ( now ) {
+					window.removeEventListener( 'wheel', quit );
+					window.removeEventListener( 'touchstart', quit );
+					cancelAnimationFrame( flight.raf );
+					comet.remove();
+					flight = null;
+					if ( ! now ) {
+						land();
+					}
+				}
+			};
+			var step = function ( now ) {
+				var t = Math.min( 1, ( now - t0 ) / T ), e = easeIO( t );
+				if ( ! stopped && dist > 2 ) {
+					window.scrollTo( 0, y0 + ( y1 - y0 ) * e );
+				}
+				// A curve from the pin to the row's date, bowing out to one side.
+				var A = aim(), c = e, mx = ( S[ 0 ] + A[ 0 ] ) / 2 + side * Math.min( 240, 90 + Math.abs( A[ 1 ] - S[ 1 ] ) * 0.25 ), my = ( S[ 1 ] + A[ 1 ] ) / 2;
+				var x = ( 1 - c ) * ( 1 - c ) * S[ 0 ] + 2 * ( 1 - c ) * c * mx + c * c * A[ 0 ];
+				var y = ( 1 - c ) * ( 1 - c ) * S[ 1 ] + 2 * ( 1 - c ) * c * my + c * c * A[ 1 ];
+				var dx = x - last[ 0 ], dy = y - last[ 1 ], v = Math.sqrt( dx * dx + dy * dy );
+				last = [ x, y ];
+				var len = Math.min( 120, 14 + v * 2.4 ), grow = t < 0.12 ? t / 0.12 : ( t > 0.9 ? ( 1 - t ) / 0.1 * 0.6 + 0.4 : 1 );
+				comet.style.transform = 'translate3d(' + x.toFixed( 1 ) + 'px,' + y.toFixed( 1 ) + 'px,0) scale(' + grow.toFixed( 3 ) + ')';
+				if ( v > 0.3 ) {
+					tail.style.transform = 'rotate(' + Math.atan2( dy, dx ).toFixed( 3 ) + 'rad)';
+				}
+				tail.style.width = len.toFixed( 1 ) + 'px';
+				if ( t < 1 ) {
+					flight.raf = requestAnimationFrame( step );
+				} else {
+					flight.end();
+				}
+			};
+			flight.raf = requestAnimationFrame( step );
 		}
 		if ( list && window.matchMedia && window.matchMedia( '(hover: hover) and (pointer: fine)' ).matches ) {
 			list.addEventListener( 'mouseover', function ( e ) {
@@ -2213,6 +2330,15 @@
 					best = p;
 				}
 			} );
+			if ( ! best ) {
+				// The city name next to a pin can be tapped too.
+				pins.forEach( function ( p ) {
+					var b = p.on && p.inArea && p.seen && p.h && p.lb;
+					if ( ! best && b && x > b[ 0 ] - 4 && x < b[ 2 ] + 4 && y > b[ 1 ] - 4 && y < b[ 3 ] + 4 ) {
+						best = p;
+					}
+				} );
+			}
 			return best;
 		}
 
