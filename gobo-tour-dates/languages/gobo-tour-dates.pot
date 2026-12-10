@@ -1,0 +1,2179 @@
+# Copyright (C) 2026 Gobo
+# This file is distributed under the GPL-2.0-or-later.
+msgid ""
+msgstr ""
+"Content-Transfer-Encoding: 8bit\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"MIME-Version: 1.0\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"POT-Creation-Date: 2026-12-10T21:33:31+00:00\n"
+"Project-Id-Version: Gobo Tour Dates 0.1.0\n"
+"Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/gobo-tour-dates\n"
+"X-Domain: gobo-tour-dates\n"
+"X-Generator: WP-CLI 3.0.1\n"
+
+#. Plugin Name of the plugin
+#: gobo-tour-dates.php:3
+msgid "Gobo Tour Dates"
+msgstr ""
+
+#. Plugin URI of the plugin
+#: gobo-tour-dates.php:4
+msgid "https://example.com/gobo"
+msgstr ""
+
+#. Description of the plugin
+#: gobo-tour-dates.php:5
+msgid "Beautiful tour dates for bands, comedians and theatre companies: named tours, festivals, ticket badges, filters, show pages and past shows."
+msgstr ""
+
+#. Author of the plugin
+#: gobo-tour-dates.php:9
+#: includes/class-gobotd-elementor.php:32
+#: includes/class-gobotd-post-types.php:81
+msgid "Gobo"
+msgstr ""
+
+#: includes/class-gobotd-admin.php:107
+msgid "Paste set list"
+msgstr ""
+
+#: includes/class-gobotd-admin.php:108
+msgid "Paste a song list copied from anywhere: your notes, a set list website, a spreadsheet or an email. Numbers, times and bullets are removed, \"Encore\" lines start the encore, and words in brackets become notes. Nothing is sent anywhere."
+msgstr ""
+
+#: includes/class-gobotd-admin.php:109
+msgid "Pasted set list"
+msgstr ""
+
+#: includes/class-gobotd-admin.php:110
+msgid ""
+"1. Kites (acoustic)\n"
+"2. Paper Moon 4:12\n"
+"...\n"
+"Encore:\n"
+"12. Satellite"
+msgstr ""
+
+#: includes/class-gobotd-admin.php:111
+msgid "Use this set list"
+msgstr ""
+
+#: includes/class-gobotd-admin.php:112
+msgid "Add to the end"
+msgstr ""
+
+#: includes/class-gobotd-admin.php:113
+msgid "Cancel"
+msgstr ""
+
+#: includes/class-gobotd-admin.php:114
+#: includes/class-gobotd-render.php:732
+msgid "Encore"
+msgstr ""
+
+#. translators: 1: number of songs, 2: songs in the encore, 3: songs with notes
+#: includes/class-gobotd-admin.php:116
+#, php-format
+msgid "%1$s songs, %2$s in the encore, %3$s with notes. Check the list, then use it."
+msgstr ""
+
+#: includes/class-gobotd-admin.php:117
+msgid "Replace the set list that is already there?"
+msgstr ""
+
+#: includes/class-gobotd-admin.php:135
+msgid "Google fonts"
+msgstr ""
+
+#: includes/class-gobotd-admin.php:136
+msgid "No Google font matches. You can still use this name for a theme or uploaded font."
+msgstr ""
+
+#: includes/class-gobotd-admin.php:151
+#: includes/class-gobotd-admin.php:511
+msgid "Settings"
+msgstr ""
+
+#: includes/class-gobotd-admin.php:159
+msgid "Show details"
+msgstr ""
+
+#: includes/class-gobotd-admin.php:160
+#: includes/class-gobotd-post-types.php:100
+#: includes/elementor/class-gobotd-widget-tour-dates.php:94
+msgid "Tour"
+msgstr ""
+
+#: includes/class-gobotd-admin.php:161
+msgid "Set list (after the show)"
+msgstr ""
+
+#: includes/class-gobotd-admin.php:162
+msgid "Photos (after the show)"
+msgstr ""
+
+#: includes/class-gobotd-admin.php:199
+msgid "The title is the venue or festival name, for example \"Wembley Stadium\" or \"Glastonbury Festival\"."
+msgstr ""
+
+#: includes/class-gobotd-admin.php:201
+msgid "Type"
+msgstr ""
+
+#: includes/class-gobotd-admin.php:206
+#: includes/class-gobotd-admin.php:724
+#: includes/class-gobotd-post-types.php:76
+#: includes/class-gobotd-render.php:569
+#: includes/elementor/class-gobotd-widget-tour-dates.php:82
+#: blocks/tour-dates/editor.js:32
+msgid "Show"
+msgstr ""
+
+#: includes/class-gobotd-admin.php:207
+msgid "Festival appearance"
+msgstr ""
+
+#: includes/class-gobotd-admin.php:213
+msgid "Date"
+msgstr ""
+
+#: includes/class-gobotd-admin.php:213
+msgid "(first day for festivals)"
+msgstr ""
+
+#: includes/class-gobotd-admin.php:214
+msgid "Last day"
+msgstr ""
+
+#: includes/class-gobotd-admin.php:215
+msgid "The day you play"
+msgstr ""
+
+#: includes/class-gobotd-admin.php:216
+msgid "Other days you play"
+msgstr ""
+
+#: includes/class-gobotd-admin.php:221
+msgid "Another day you play"
+msgstr ""
+
+#: includes/class-gobotd-admin.php:223
+msgid "+ Add another day"
+msgstr ""
+
+#: includes/class-gobotd-admin.php:225
+msgid "Stage"
+msgstr ""
+
+#: includes/class-gobotd-admin.php:225
+#: includes/class-gobotd-sample.php:230
+msgid "Main stage"
+msgstr ""
+
+#: includes/class-gobotd-admin.php:226
+msgid "Doors"
+msgstr ""
+
+#: includes/class-gobotd-admin.php:227
+msgid "Show time"
+msgstr ""
+
+#: includes/class-gobotd-admin.php:227
+msgid "(leave empty for \"Set time TBA\")"
+msgstr ""
+
+#: includes/class-gobotd-admin.php:228
+#: includes/class-gobotd-admin.php:397
+msgid "City"
+msgstr ""
+
+#: includes/class-gobotd-admin.php:229
+msgid "Country"
+msgstr ""
+
+#: includes/class-gobotd-admin.php:230
+msgid "Region"
+msgstr ""
+
+#: includes/class-gobotd-admin.php:232
+#: includes/class-gobotd-admin.php:398
+#: includes/class-gobotd-admin.php:773
+#: includes/class-gobotd-render.php:167
+#: includes/class-gobotd-render.php:169
+#: includes/class-gobotd-render.php:485
+#: includes/class-gobotd-settings.php:235
+msgid "Tickets"
+msgstr ""
+
+#: includes/class-gobotd-admin.php:234
+msgid "Tickets left (%)"
+msgstr ""
+
+#: includes/class-gobotd-admin.php:234
+msgid "for \"Nearly sold out\""
+msgstr ""
+
+#: includes/class-gobotd-admin.php:235
+msgid "On-sale date and time"
+msgstr ""
+
+#: includes/class-gobotd-admin.php:235
+msgid "shows a countdown"
+msgstr ""
+
+#: includes/class-gobotd-admin.php:236
+msgid "Ticket link"
+msgstr ""
+
+#: includes/class-gobotd-admin.php:236
+msgid "(the festival's own ticket page)"
+msgstr ""
+
+#: includes/class-gobotd-admin.php:237
+msgid "Price text"
+msgstr ""
+
+#: includes/class-gobotd-admin.php:238
+msgid "Lowest price (number, for the price filter)"
+msgstr ""
+
+#: includes/class-gobotd-admin.php:239
+#: includes/class-gobotd-render.php:487
+#: includes/class-gobotd-settings.php:237
+msgid "Venue size"
+msgstr ""
+
+#: includes/class-gobotd-admin.php:241
+#: includes/class-gobotd-render.php:489
+#: includes/class-gobotd-settings.php:239
+msgid "Age"
+msgstr ""
+
+#: includes/class-gobotd-admin.php:243
+#: includes/class-gobotd-render.php:488
+#: includes/class-gobotd-settings.php:238
+msgid "Accessibility"
+msgstr ""
+
+#: includes/class-gobotd-admin.php:248
+msgid "Secret show: only fans with the passcode can see it"
+msgstr ""
+
+#: includes/class-gobotd-admin.php:267
+msgid "No tour"
+msgstr ""
+
+#: includes/class-gobotd-admin.php:274
+msgid "Add or edit tours"
+msgstr ""
+
+#: includes/class-gobotd-admin.php:289
+msgid "Photographer's Instagram"
+msgstr ""
+
+#: includes/class-gobotd-admin.php:292
+msgid "Shown with the photo on show pages, such as @anaruiz.photo"
+msgstr ""
+
+#: includes/class-gobotd-admin.php:336
+msgid "One song per line. Add a line with \"Encore\" before the encore songs. To add a note, put it after a | sign, such as \"Kites | Live debut\"."
+msgstr ""
+
+#: includes/class-gobotd-admin.php:338
+msgid "Playlist link (Spotify, Apple Music…)"
+msgstr ""
+
+#: includes/class-gobotd-admin.php:348
+msgid "Photos from the night, shown on the show page once it has passed. Pick as many as you like at once, drag them into order (the first is shown largest), use each image's caption as the photo credit, and add the photographer's Instagram handle in the image details. Choose the layout in Settings."
+msgstr ""
+
+#: includes/class-gobotd-admin.php:351
+msgid "Remove photo"
+msgstr ""
+
+#: includes/class-gobotd-admin.php:355
+msgid "Photos from the night"
+msgstr ""
+
+#: includes/class-gobotd-admin.php:355
+msgid "Add to show"
+msgstr ""
+
+#: includes/class-gobotd-admin.php:355
+msgid "Add photos"
+msgstr ""
+
+#: includes/class-gobotd-admin.php:396
+msgid "Show date"
+msgstr ""
+
+#: includes/class-gobotd-admin.php:399
+msgid "Going"
+msgstr ""
+
+#: includes/class-gobotd-admin.php:417
+#: includes/class-gobotd-admin.php:755
+#: includes/class-gobotd-render.php:281
+#: includes/class-gobotd-render.php:862
+msgid "Festival"
+msgstr ""
+
+#: includes/class-gobotd-admin.php:420
+msgid "Secret"
+msgstr ""
+
+#: includes/class-gobotd-admin.php:471
+#: includes/class-gobotd-admin.php:484
+msgid "Subtitle"
+msgstr ""
+
+#: includes/class-gobotd-admin.php:471
+msgid "Stadiums 2027"
+msgstr ""
+
+#: includes/class-gobotd-admin.php:472
+#: includes/class-gobotd-admin.php:485
+msgid "Tag colour"
+msgstr ""
+
+#: includes/class-gobotd-admin.php:511
+#: includes/class-gobotd-admin.php:538
+msgid "Gobo settings"
+msgstr ""
+
+#: includes/class-gobotd-admin.php:513
+#: includes/class-gobotd-admin.php:805
+msgid "Gobo Pro"
+msgstr ""
+
+#: includes/class-gobotd-admin.php:513
+msgid "Upgrade to Pro"
+msgstr ""
+
+#: includes/class-gobotd-admin.php:527
+#: includes/class-gobotd-settings.php:556
+msgid "Headlines"
+msgstr ""
+
+#: includes/class-gobotd-admin.php:528
+#: includes/class-gobotd-settings.php:370
+msgid "Text"
+msgstr ""
+
+#: includes/class-gobotd-admin.php:529
+#: includes/class-gobotd-settings.php:376
+msgid "Buttons"
+msgstr ""
+
+#: includes/class-gobotd-admin.php:532
+msgid "Venue name size"
+msgstr ""
+
+#: includes/class-gobotd-admin.php:533
+msgid "Date number size"
+msgstr ""
+
+#: includes/class-gobotd-admin.php:534
+msgid "Text size"
+msgstr ""
+
+#. translators: %s: shortcode
+#: includes/class-gobotd-admin.php:546
+#, php-format
+msgid "Add the tour list to any page with the Gobo tour dates block, or the shortcode %s."
+msgstr ""
+
+#: includes/class-gobotd-admin.php:553
+msgid "Look"
+msgstr ""
+
+#: includes/class-gobotd-admin.php:555
+msgid "Artist name"
+msgstr ""
+
+#: includes/class-gobotd-admin.php:555
+msgid "Used in show pages and Google event data."
+msgstr ""
+
+#: includes/class-gobotd-admin.php:556
+msgid "Preset"
+msgstr ""
+
+#: includes/class-gobotd-admin.php:560
+msgid "A preset is a starting point. Every colour, font and button below can be changed."
+msgstr ""
+
+#: includes/class-gobotd-admin.php:564
+msgid "Colours"
+msgstr ""
+
+#: includes/class-gobotd-admin.php:565
+msgid "Leave a colour empty to follow the preset."
+msgstr ""
+
+#: includes/class-gobotd-admin.php:565
+msgid "Clear all my colours"
+msgstr ""
+
+#: includes/class-gobotd-admin.php:579
+msgid "Fonts"
+msgstr ""
+
+#: includes/class-gobotd-admin.php:585
+msgid "Font file URL (optional)"
+msgstr ""
+
+#: includes/class-gobotd-admin.php:586
+msgid "Choose a font file"
+msgstr ""
+
+#: includes/class-gobotd-admin.php:586
+msgid "Use this font"
+msgstr ""
+
+#: includes/class-gobotd-admin.php:586
+msgid "Upload font"
+msgstr ""
+
+#: includes/class-gobotd-admin.php:591
+msgid "Pick from every Google font, type a font your theme already loads, or give your own font a name and upload its file. Empty uses your theme's fonts."
+msgstr ""
+
+#: includes/class-gobotd-admin.php:592
+msgid "Where Google fonts load from"
+msgstr ""
+
+#: includes/class-gobotd-admin.php:593
+msgid "Host Google fonts on my site (recommended: fast, and no visitor data goes to Google)"
+msgstr ""
+
+#: includes/class-gobotd-admin.php:594
+msgid "Load Google fonts from Google (sends visitors' IP addresses to Google; mention it in your privacy policy)"
+msgstr ""
+
+#: includes/class-gobotd-admin.php:595
+msgid "Don't load Google fonts (use theme or uploaded fonts only)"
+msgstr ""
+
+#: includes/class-gobotd-admin.php:609
+msgid "Buttons, badges and headlines"
+msgstr ""
+
+#: includes/class-gobotd-admin.php:620
+msgid "Gradient angle"
+msgstr ""
+
+#: includes/class-gobotd-admin.php:623
+msgid "The gradient uses Gradient colours 1–4 under Buttons. It shows on the second button's outline, and on the main button if you choose a gradient fill."
+msgstr ""
+
+#: includes/class-gobotd-admin.php:625
+msgid "Sold out style"
+msgstr ""
+
+#: includes/class-gobotd-admin.php:626
+msgid "Bold stamp"
+msgstr ""
+
+#: includes/class-gobotd-admin.php:627
+msgid "Quiet badge"
+msgstr ""
+
+#: includes/class-gobotd-admin.php:629
+msgid "Festival play day label"
+msgstr ""
+
+#: includes/class-gobotd-admin.php:630
+#: includes/class-gobotd-render.php:245
+msgid "We play"
+msgstr ""
+
+#: includes/class-gobotd-admin.php:631
+msgid "Label position"
+msgstr ""
+
+#: includes/class-gobotd-admin.php:632
+msgid "Before the date"
+msgstr ""
+
+#: includes/class-gobotd-admin.php:633
+msgid "After the date"
+msgstr ""
+
+#: includes/class-gobotd-admin.php:635
+msgid "Shown on festival listings next to the day you perform, for example \"On stage\" or \"Our set\". Leave empty for \"We play\"."
+msgstr ""
+
+#: includes/class-gobotd-admin.php:637
+msgid "Currency for the price filter"
+msgstr ""
+
+#: includes/class-gobotd-admin.php:642
+#: includes/class-gobotd-render.php:693
+msgid "Fans"
+msgstr ""
+
+#: includes/class-gobotd-admin.php:644
+msgid "Passcode for secret shows"
+msgstr ""
+
+#: includes/class-gobotd-admin.php:644
+msgid "Share it with super fans. Shows marked \"Secret\" appear once they enter it. Changing it locks everyone out again."
+msgstr ""
+
+#: includes/class-gobotd-admin.php:645
+#: includes/class-gobotd-render.php:831
+#: includes/class-gobotd-render.php:894
+#: includes/class-gobotd-render.php:1001
+msgid "I'm going"
+msgstr ""
+
+#: includes/class-gobotd-admin.php:645
+msgid "Show an \"I'm going\" button and count on show pages"
+msgstr ""
+
+#: includes/class-gobotd-admin.php:646
+msgid "Also show it on every date in the tour list"
+msgstr ""
+
+#: includes/class-gobotd-admin.php:647
+msgid "Show a prompt above the list asking fans to tap \"I'm going\" and share it"
+msgstr ""
+
+#: includes/class-gobotd-admin.php:648
+msgid "Prompt text"
+msgstr ""
+
+#: includes/class-gobotd-admin.php:649
+msgid "Prompt text. Leave empty to use the wording shown. After a fan taps \"I'm going\" they are offered their share card to post or send."
+msgstr ""
+
+#: includes/class-gobotd-admin.php:651
+#: includes/class-gobotd-admin.php:656
+msgid "Share card photo"
+msgstr ""
+
+#: includes/class-gobotd-admin.php:656
+msgid "Use this photo"
+msgstr ""
+
+#: includes/class-gobotd-admin.php:656
+msgid "Choose photo"
+msgstr ""
+
+#: includes/class-gobotd-admin.php:657
+msgid "Remove"
+msgstr ""
+
+#: includes/class-gobotd-admin.php:659
+msgid "Use it when a show has no featured image"
+msgstr ""
+
+#: includes/class-gobotd-admin.php:660
+msgid "Use it on every card"
+msgstr ""
+
+#: includes/class-gobotd-admin.php:661
+msgid "A photo of you or the band for fans' share cards. Portrait or square works best. With no photo, cards show your gradient instead."
+msgstr ""
+
+#: includes/class-gobotd-admin.php:663
+#: includes/class-gobotd-render.php:504
+#: includes/class-gobotd-render.php:517
+#: includes/elementor/class-gobotd-widget-tour-dates.php:122
+#: blocks/tour-dates/editor.js:71
+msgid "Filters"
+msgstr ""
+
+#: includes/class-gobotd-admin.php:667
+msgid "A filter only appears when your shows have more than one option for it."
+msgstr ""
+
+#: includes/class-gobotd-admin.php:671
+msgid "Show pages"
+msgstr ""
+
+#: includes/class-gobotd-admin.php:673
+msgid "Sections and their order"
+msgstr ""
+
+#: includes/class-gobotd-admin.php:684
+msgid "Move up"
+msgstr ""
+
+#: includes/class-gobotd-admin.php:684
+msgid "Move down"
+msgstr ""
+
+#: includes/class-gobotd-admin.php:688
+msgid "Drag the sections into the order you want on each show page, and untick any you don't want. Sections only appear when a show has something for them."
+msgstr ""
+
+#: includes/class-gobotd-admin.php:692
+msgid "Sample tour"
+msgstr ""
+
+#: includes/class-gobotd-admin.php:694
+msgid "Try it with sample dates"
+msgstr ""
+
+#: includes/class-gobotd-admin.php:696
+msgid "Adds shows, a festival, merch and a sample tour page for a made-up band, so you can see your design on real-looking dates. Removing it only deletes the sample content."
+msgstr ""
+
+#: includes/class-gobotd-admin.php:700
+#: includes/class-gobotd-merch.php:36
+#: includes/class-gobotd-merch.php:41
+#: includes/elementor/class-gobotd-widget-merch.php:64
+#: blocks/merch/editor.js:21
+msgid "Merch"
+msgstr ""
+
+#: includes/class-gobotd-admin.php:702
+msgid "Discounts"
+msgstr ""
+
+#: includes/class-gobotd-admin.php:704
+msgid "Show % off"
+msgstr ""
+
+#: includes/class-gobotd-admin.php:705
+msgid "Show amount saved"
+msgstr ""
+
+#: includes/class-gobotd-admin.php:706
+msgid "Only show the old price crossed out"
+msgstr ""
+
+#. translators: %s: shortcode
+#: includes/class-gobotd-admin.php:711
+#, php-format
+msgid "Add merch under Gobo > Merch, then show it with the Gobo merch block or %s. Selling through Shopify or WooCommerce? Gobo Pro syncs your store."
+msgstr ""
+
+#: includes/class-gobotd-admin.php:717
+msgid "Branding"
+msgstr ""
+
+#: includes/class-gobotd-admin.php:719
+msgid "\"Made with Gobo\" badge"
+msgstr ""
+
+#: includes/class-gobotd-admin.php:719
+msgid "Show a small \"Made with Gobo\" badge under the tour list"
+msgstr ""
+
+#: includes/class-gobotd-admin.php:719
+msgid "Off unless you switch it on. It helps other artists find Gobo. Thank you!"
+msgstr ""
+
+#: includes/class-gobotd-admin.php:723
+msgid "Preview"
+msgstr ""
+
+#: includes/class-gobotd-admin.php:724
+msgid "Live preview"
+msgstr ""
+
+#: includes/class-gobotd-admin.php:724
+msgid "Hide"
+msgstr ""
+
+#: includes/class-gobotd-admin.php:740
+#: includes/class-gobotd-settings.php:389
+#: includes/class-gobotd-show.php:22
+msgid "On sale"
+msgstr ""
+
+#: includes/class-gobotd-admin.php:741
+msgid "12% left"
+msgstr ""
+
+#: includes/class-gobotd-admin.php:742
+#: includes/class-gobotd-show.php:26
+msgid "Sold out"
+msgstr ""
+
+#: includes/class-gobotd-admin.php:743
+#: includes/class-gobotd-settings.php:390
+#: includes/class-gobotd-show.php:24
+msgid "Pre-sale"
+msgstr ""
+
+#: includes/class-gobotd-admin.php:748
+#: includes/class-gobotd-render.php:397
+#: includes/elementor/class-gobotd-widget-tour-dates.php:64
+msgid "Everything"
+msgstr ""
+
+#: includes/class-gobotd-admin.php:748
+msgid "World tour"
+msgstr ""
+
+#: includes/class-gobotd-admin.php:748
+#: includes/class-gobotd-render.php:403
+#: includes/class-gobotd-render.php:445
+msgid "Festivals"
+msgstr ""
+
+#: includes/class-gobotd-admin.php:757
+#: includes/class-gobotd-render.php:556
+msgid "Secret show"
+msgstr ""
+
+#: includes/class-gobotd-admin.php:771
+#: includes/class-gobotd-render.php:161
+#: includes/class-gobotd-render.php:164
+msgid "Details"
+msgstr ""
+
+#: includes/class-gobotd-admin.php:788
+msgid "Animated tour map"
+msgstr ""
+
+#: includes/class-gobotd-admin.php:788
+msgid "Pins, routes and Play the tour."
+msgstr ""
+
+#: includes/class-gobotd-admin.php:789
+msgid "Near me and My shows filters"
+msgstr ""
+
+#: includes/class-gobotd-admin.php:789
+msgid "Fans find the closest show."
+msgstr ""
+
+#: includes/class-gobotd-admin.php:790
+msgid "Alerts and email list"
+msgstr ""
+
+#: includes/class-gobotd-admin.php:790
+msgid "On-sale and near-you emails, with Mailchimp and Klaviyo sync."
+msgstr ""
+
+#: includes/class-gobotd-admin.php:791
+msgid "Waitlist for sold-out shows"
+msgstr ""
+
+#: includes/class-gobotd-admin.php:791
+msgid "Returned tickets offered in order."
+msgstr ""
+
+#: includes/class-gobotd-admin.php:792
+msgid "Super-fan tiers"
+msgstr ""
+
+#: includes/class-gobotd-admin.php:792
+msgid "One-time codes, verified fans and Patreon members."
+msgstr ""
+
+#: includes/class-gobotd-admin.php:793
+msgid "Bring us to your city"
+msgstr ""
+
+#: includes/class-gobotd-admin.php:793
+msgid "Fan votes on a demand map."
+msgstr ""
+
+#: includes/class-gobotd-admin.php:794
+msgid "Set list voting"
+msgstr ""
+
+#: includes/class-gobotd-admin.php:794
+msgid "Fans pick songs for upcoming shows."
+msgstr ""
+
+#: includes/class-gobotd-admin.php:795
+msgid "I was there and memories"
+msgstr ""
+
+#: includes/class-gobotd-admin.php:795
+msgid "Gig history and shareable fan memories."
+msgstr ""
+
+#: includes/class-gobotd-admin.php:796
+msgid "Fan photo uploads"
+msgstr ""
+
+#: includes/class-gobotd-admin.php:796
+msgid "Per-show uploads with an approval queue."
+msgstr ""
+
+#: includes/class-gobotd-admin.php:797
+msgid "Merch shop"
+msgstr ""
+
+#: includes/class-gobotd-admin.php:797
+msgid "Shopify and WooCommerce sync, with discounts."
+msgstr ""
+
+#: includes/class-gobotd-admin.php:798
+msgid "Photo share cards"
+msgstr ""
+
+#: includes/class-gobotd-admin.php:798
+msgid "Your live photos and logo, with no Gobo mark."
+msgstr ""
+
+#: includes/class-gobotd-admin.php:799
+msgid "Fan insights"
+msgstr ""
+
+#: includes/class-gobotd-admin.php:799
+msgid "Where fans are, where to add a date, smart emails and promoter reports."
+msgstr ""
+
+#: includes/class-gobotd-admin.php:800
+msgid "One-click import"
+msgstr ""
+
+#: includes/class-gobotd-admin.php:800
+msgid "From Bandsintown, Songkick, Ticketmaster or Eventbrite."
+msgstr ""
+
+#: includes/class-gobotd-admin.php:801
+msgid "Roster mode"
+msgstr ""
+
+#: includes/class-gobotd-admin.php:801
+msgid "Many artists on one site."
+msgstr ""
+
+#: includes/class-gobotd-admin.php:806
+msgid "Pro is an add-on that sits on top of Gobo. It removes all Gobo branding and adds these features."
+msgstr ""
+
+#: includes/class-gobotd-admin.php:812
+msgid "Get Gobo Pro"
+msgstr ""
+
+#: includes/class-gobotd-admin.php:835
+msgid "Thanks for using Gobo!"
+msgstr ""
+
+#: includes/class-gobotd-admin.php:835
+msgid "Would you like to show a small \"Made with Gobo\" badge under your tour list? It stays off unless you say yes, and it helps other artists find us."
+msgstr ""
+
+#: includes/class-gobotd-admin.php:836
+msgid "Show the badge"
+msgstr ""
+
+#: includes/class-gobotd-admin.php:836
+msgid "No thanks"
+msgstr ""
+
+#: includes/class-gobotd-admin.php:847
+#: includes/class-gobotd-sample.php:86
+#: includes/class-gobotd-sample.php:99
+msgid "Sorry, you are not allowed to do that."
+msgstr ""
+
+#: includes/class-gobotd-fonts.php:177
+msgid "Gobo could not download the fonts from Google, so it is using your theme's fonts for now. Save the settings again to retry, or choose \"Load from Google\"."
+msgstr ""
+
+#: includes/class-gobotd-merch.php:37
+msgid "Merch item"
+msgstr ""
+
+#: includes/class-gobotd-merch.php:38
+msgid "Add merch"
+msgstr ""
+
+#: includes/class-gobotd-merch.php:39
+msgid "Add merch item"
+msgstr ""
+
+#: includes/class-gobotd-merch.php:40
+msgid "Edit merch item"
+msgstr ""
+
+#: includes/class-gobotd-merch.php:42
+msgid "No merch yet."
+msgstr ""
+
+#: includes/class-gobotd-merch.php:89
+msgid "Item"
+msgstr ""
+
+#: includes/class-gobotd-merch.php:105
+#: includes/class-gobotd-render.php:490
+#: includes/class-gobotd-settings.php:240
+msgid "Price"
+msgstr ""
+
+#: includes/class-gobotd-merch.php:106
+msgid "Was"
+msgstr ""
+
+#: includes/class-gobotd-merch.php:106
+msgid "(optional, shows a discount)"
+msgstr ""
+
+#: includes/class-gobotd-merch.php:107
+msgid "Shop link"
+msgstr ""
+
+#: includes/class-gobotd-merch.php:108
+msgid "Small label"
+msgstr ""
+
+#: includes/class-gobotd-merch.php:108
+msgid "(optional)"
+msgstr ""
+
+#: includes/class-gobotd-merch.php:108
+#: includes/class-gobotd-sample.php:249
+msgid "Tour exclusive"
+msgstr ""
+
+#: includes/class-gobotd-merch.php:110
+msgid "Set the photo as the featured image. Use \"Order\" to sort items. Photos look best on one plain background: Gobo takes that background out so every card shows your \"Merch photo background\" colour. Transparent PNGs work too."
+msgstr ""
+
+#: includes/class-gobotd-merch.php:201
+#, php-format
+msgid "Save %s"
+msgstr ""
+
+#: includes/class-gobotd-merch.php:203
+#, php-format
+msgid "%d%% off"
+msgstr ""
+
+#: includes/class-gobotd-merch.php:215
+msgid "Buy"
+msgstr ""
+
+#: includes/class-gobotd-post-types.php:75
+msgid "Shows"
+msgstr ""
+
+#: includes/class-gobotd-post-types.php:77
+msgid "Add show"
+msgstr ""
+
+#: includes/class-gobotd-post-types.php:78
+msgid "Add show or festival"
+msgstr ""
+
+#: includes/class-gobotd-post-types.php:79
+msgid "Edit show"
+msgstr ""
+
+#: includes/class-gobotd-post-types.php:80
+msgid "All shows"
+msgstr ""
+
+#: includes/class-gobotd-post-types.php:82
+msgid "Search shows"
+msgstr ""
+
+#: includes/class-gobotd-post-types.php:83
+msgid "No shows yet."
+msgstr ""
+
+#: includes/class-gobotd-post-types.php:99
+#: includes/class-gobotd-post-types.php:102
+#: includes/class-gobotd-render.php:396
+msgid "Tours"
+msgstr ""
+
+#: includes/class-gobotd-post-types.php:101
+msgid "Add tour"
+msgstr ""
+
+#: includes/class-gobotd-render.php:38
+#: includes/class-gobotd-render.php:465
+#: includes/class-gobotd-render.php:466
+msgid "Everywhere"
+msgstr ""
+
+#. translators: %d: number of shows
+#: includes/class-gobotd-render.php:40
+#, php-format
+msgid "%d shows"
+msgstr ""
+
+#: includes/class-gobotd-render.php:41
+msgid "1 show"
+msgstr ""
+
+#: includes/class-gobotd-render.php:42
+#: includes/class-gobotd-render.php:334
+msgid "No shows match these filters."
+msgstr ""
+
+#: includes/class-gobotd-render.php:43
+#: includes/class-gobotd-rest.php:89
+msgid "That code didn't work. Check it and try again."
+msgstr ""
+
+#: includes/class-gobotd-render.php:44
+msgid "More tours"
+msgstr ""
+
+#: includes/class-gobotd-render.php:45
+msgid "On sale now"
+msgstr ""
+
+#: includes/class-gobotd-render.php:46
+msgid "You're going!"
+msgstr ""
+
+#: includes/class-gobotd-render.php:47
+msgid "You're going! Share it so your friends can come too."
+msgstr ""
+
+#: includes/class-gobotd-render.php:48
+#: includes/class-gobotd-render.php:841
+msgid "Share"
+msgstr ""
+
+#: includes/class-gobotd-render.php:49
+msgid "Not now"
+msgstr ""
+
+#: includes/class-gobotd-render.php:50
+msgid "d"
+msgstr ""
+
+#: includes/class-gobotd-render.php:51
+msgid "h"
+msgstr ""
+
+#: includes/class-gobotd-render.php:52
+msgid "m"
+msgstr ""
+
+#: includes/class-gobotd-render.php:53
+msgid "s"
+msgstr ""
+
+#: includes/class-gobotd-render.php:54
+#: includes/class-gobotd-render.php:845
+msgid "Close"
+msgstr ""
+
+#: includes/class-gobotd-render.php:55
+msgid "Previous photo"
+msgstr ""
+
+#: includes/class-gobotd-render.php:56
+msgid "Next photo"
+msgstr ""
+
+#. translators: %d: percent of tickets left
+#: includes/class-gobotd-render.php:135
+#, php-format
+msgid "%d%% left"
+msgstr ""
+
+#: includes/class-gobotd-render.php:159
+msgid "Resale"
+msgstr ""
+
+#: includes/class-gobotd-render.php:167
+msgid "Get festival tickets"
+msgstr ""
+
+#: includes/class-gobotd-render.php:169
+msgid "Buy tickets"
+msgstr ""
+
+#. translators: %s: show time
+#. translators: %s: time
+#: includes/class-gobotd-render.php:213
+#: includes/class-gobotd-render.php:954
+#, php-format
+msgid "Show %s"
+msgstr ""
+
+#. translators: joins the last two days, e.g. "Sat 26 & Sun 27 Jun"
+#: includes/class-gobotd-render.php:270
+#: includes/class-gobotd-render.php:942
+msgid " & "
+msgstr ""
+
+#: includes/class-gobotd-render.php:324
+msgid "No past shows yet."
+msgstr ""
+
+#: includes/class-gobotd-render.php:324
+msgid "No dates announced yet. Check back soon."
+msgstr ""
+
+#: includes/class-gobotd-render.php:327
+msgid "Dismiss"
+msgstr ""
+
+#: includes/class-gobotd-render.php:334
+msgid "Clear filters"
+msgstr ""
+
+#: includes/class-gobotd-render.php:366
+msgid "Made with"
+msgstr ""
+
+#: includes/class-gobotd-render.php:445
+msgid "Headline shows"
+msgstr ""
+
+#. translators: 1: currency symbol, 2: amount
+#: includes/class-gobotd-render.php:457
+#, php-format
+msgid "Under %1$s%2$s"
+msgstr ""
+
+#: includes/class-gobotd-render.php:465
+#: includes/class-gobotd-settings.php:233
+msgid "Location"
+msgstr ""
+
+#: includes/class-gobotd-render.php:468
+msgid "Regions"
+msgstr ""
+
+#: includes/class-gobotd-render.php:475
+msgid "Countries"
+msgstr ""
+
+#: includes/class-gobotd-render.php:484
+#: includes/class-gobotd-settings.php:234
+msgid "Month"
+msgstr ""
+
+#: includes/class-gobotd-render.php:486
+#: includes/class-gobotd-settings.php:236
+msgid "Show type"
+msgstr ""
+
+#: includes/class-gobotd-render.php:514
+#: includes/class-gobotd-render.php:517
+msgid "Clear all"
+msgstr ""
+
+#: includes/class-gobotd-render.php:517
+msgid "Close filters"
+msgstr ""
+
+#: includes/class-gobotd-render.php:517
+msgid "Show results"
+msgstr ""
+
+#. translators: %d: number of songs
+#: includes/class-gobotd-render.php:578
+#: includes/class-gobotd-render.php:725
+msgid "Set list"
+msgstr ""
+
+#. translators: %d: number of secret shows
+#: includes/class-gobotd-render.php:591
+#, php-format
+msgid "%d secret show is waiting"
+msgid_plural "%d secret shows are waiting"
+msgstr[0] ""
+msgstr[1] ""
+
+#: includes/class-gobotd-render.php:592
+msgid "Got a fan passcode? Enter it to unlock them."
+msgstr ""
+
+#: includes/class-gobotd-render.php:592
+msgid "Passcode"
+msgstr ""
+
+#: includes/class-gobotd-render.php:592
+msgid "Unlock"
+msgstr ""
+
+#: includes/class-gobotd-render.php:658
+#: includes/class-gobotd-render.php:692
+msgid "Band"
+msgstr ""
+
+#: includes/class-gobotd-render.php:659
+msgid "Fan"
+msgstr ""
+
+#. translators: %d: number of photos
+#: includes/class-gobotd-render.php:685
+#, php-format
+msgid "%d photo"
+msgid_plural "%d photos"
+msgstr[0] ""
+msgstr[1] ""
+
+#: includes/class-gobotd-render.php:686
+msgid "Photos"
+msgstr ""
+
+#: includes/class-gobotd-render.php:687
+msgid "Previous photos"
+msgstr ""
+
+#: includes/class-gobotd-render.php:687
+msgid "More photos"
+msgstr ""
+
+#: includes/class-gobotd-render.php:689
+msgid "Show photos from"
+msgstr ""
+
+#: includes/class-gobotd-render.php:690
+msgid "All"
+msgstr ""
+
+#. translators: %d: number of photos
+#: includes/class-gobotd-render.php:704
+#, php-format
+msgid "Show all %d photos"
+msgstr ""
+
+#: includes/class-gobotd-render.php:725
+#, php-format
+msgid "%d song"
+msgid_plural "%d songs"
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %s: Instagram handle
+#: includes/class-gobotd-render.php:763
+#, php-format
+msgid "@%s on Instagram"
+msgstr ""
+
+#: includes/class-gobotd-render.php:840
+msgid "Your share card"
+msgstr ""
+
+#: includes/class-gobotd-render.php:842
+msgid "Download"
+msgstr ""
+
+#: includes/class-gobotd-render.php:843
+msgid "Copy link"
+msgstr ""
+
+#: includes/class-gobotd-render.php:844
+msgid "Link copied"
+msgstr ""
+
+#: includes/class-gobotd-render.php:846
+msgid "Post it to your story, or send it to whoever you're going with."
+msgstr ""
+
+#: includes/class-gobotd-render.php:879
+msgid "Going to one of these? Tap this dot on your date to say you're going, and let your friends know."
+msgstr ""
+
+#: includes/class-gobotd-render.php:909
+#: includes/class-gobotd-render.php:1003
+msgid "Add to calendar"
+msgstr ""
+
+#. translators: %s: show title
+#: includes/class-gobotd-render.php:911
+#, php-format
+msgid "Add %s to your calendar"
+msgstr ""
+
+#: includes/class-gobotd-render.php:913
+msgid "Apple / Outlook"
+msgstr ""
+
+#: includes/class-gobotd-render.php:913
+#: includes/class-gobotd-render.php:1004
+msgid "Google Calendar"
+msgstr ""
+
+#. translators: 1: artist, 2: day or days
+#: includes/class-gobotd-render.php:940
+#, php-format
+msgid "%1$s play %2$s"
+msgstr ""
+
+#: includes/class-gobotd-render.php:945
+msgid "Set time TBA"
+msgstr ""
+
+#. translators: %s: time
+#: includes/class-gobotd-render.php:950
+#, php-format
+msgid "Doors %s"
+msgstr ""
+
+#: includes/class-gobotd-render.php:990
+msgid "Tickets on sale in"
+msgstr ""
+
+#: includes/class-gobotd-render.php:1005
+msgid "Share card"
+msgstr ""
+
+#: includes/class-gobotd-render.php:1034
+msgid "Play as playlist"
+msgstr ""
+
+#: includes/class-gobotd-rest.php:84
+msgid "Too many tries. Please wait a few minutes."
+msgstr ""
+
+#: includes/class-gobotd-rest.php:116
+msgid "Show not found."
+msgstr ""
+
+#: includes/class-gobotd-rest.php:119
+msgid "Please wait a few minutes."
+msgstr ""
+
+#: includes/class-gobotd-sample.php:45
+msgid "Remove sample tour"
+msgstr ""
+
+#: includes/class-gobotd-sample.php:48
+msgid "Load sample tour"
+msgstr ""
+
+#: includes/class-gobotd-sample.php:63
+msgid "See the tour page"
+msgstr ""
+
+#: includes/class-gobotd-sample.php:64
+msgid "Sample tour added: shows, a festival and merch for the band Paper Satellites."
+msgstr ""
+
+#: includes/class-gobotd-sample.php:68
+msgid "Sample tour removed. Your own shows were not touched."
+msgstr ""
+
+#: includes/class-gobotd-sample.php:78
+msgid "New to Gobo?"
+msgstr ""
+
+#: includes/class-gobotd-sample.php:78
+msgid "Load a sample tour to see how everything looks, then remove it in one click when you add your own dates."
+msgstr ""
+
+#: includes/class-gobotd-sample.php:123
+msgid "Skyline World Tour"
+msgstr ""
+
+#: includes/class-gobotd-sample.php:123
+msgid "Stadiums"
+msgstr ""
+
+#: includes/class-gobotd-sample.php:124
+msgid "Up Close"
+msgstr ""
+
+#: includes/class-gobotd-sample.php:124
+msgid "Intimate theatres"
+msgstr ""
+
+#: includes/class-gobotd-sample.php:204
+msgid "This is a sample show from Gobo. Edit it, or remove the whole sample tour from Gobo > Settings."
+msgstr ""
+
+#: includes/class-gobotd-sample.php:249
+msgid "Skyline tour tee"
+msgstr ""
+
+#: includes/class-gobotd-sample.php:250
+msgid "Logo hoodie"
+msgstr ""
+
+#: includes/class-gobotd-sample.php:251
+msgid "Signed vinyl LP"
+msgstr ""
+
+#: includes/class-gobotd-sample.php:251
+msgid "Limited"
+msgstr ""
+
+#: includes/class-gobotd-sample.php:252
+msgid "Tour poster"
+msgstr ""
+
+#: includes/class-gobotd-sample.php:283
+msgid "Tour (sample)"
+msgstr ""
+
+#: includes/class-gobotd-settings.php:42
+msgid "Stadium Pop"
+msgstr ""
+
+#: includes/class-gobotd-settings.php:56
+msgid "Neon Arena"
+msgstr ""
+
+#: includes/class-gobotd-settings.php:70
+msgid "Velvet Playbill"
+msgstr ""
+
+#: includes/class-gobotd-settings.php:84
+msgid "Gig Poster"
+msgstr ""
+
+#: includes/class-gobotd-settings.php:98
+msgid "Daybreak"
+msgstr ""
+
+#: includes/class-gobotd-settings.php:112
+msgid "Acid Rave"
+msgstr ""
+
+#: includes/class-gobotd-settings.php:132
+msgid "Sunset Strip"
+msgstr ""
+
+#: includes/class-gobotd-settings.php:151
+msgid "Riso Pink"
+msgstr ""
+
+#: includes/class-gobotd-settings.php:176
+msgid "Electric Blue"
+msgstr ""
+
+#: includes/class-gobotd-settings.php:200
+msgid "Blackout Red"
+msgstr ""
+
+#: includes/class-gobotd-settings.php:252
+msgid "Tickets and on-sale countdown"
+msgstr ""
+
+#: includes/class-gobotd-settings.php:253
+msgid "I'm going, calendar and share buttons"
+msgstr ""
+
+#: includes/class-gobotd-settings.php:254
+msgid "Accessibility and age"
+msgstr ""
+
+#: includes/class-gobotd-settings.php:255
+msgid "Set list (past shows)"
+msgstr ""
+
+#: includes/class-gobotd-settings.php:256
+msgid "Playlist link (past shows)"
+msgstr ""
+
+#: includes/class-gobotd-settings.php:257
+msgid "Photos (past shows)"
+msgstr ""
+
+#: includes/class-gobotd-settings.php:367
+msgid "Page"
+msgstr ""
+
+#: includes/class-gobotd-settings.php:368
+msgid "Background"
+msgstr ""
+
+#: includes/class-gobotd-settings.php:369
+msgid "Panels and menus"
+msgstr ""
+
+#: includes/class-gobotd-settings.php:371
+msgid "Quiet text"
+msgstr ""
+
+#: includes/class-gobotd-settings.php:372
+msgid "Lines and borders"
+msgstr ""
+
+#: includes/class-gobotd-settings.php:373
+msgid "Highlights (months, links)"
+msgstr ""
+
+#: includes/class-gobotd-settings.php:374
+msgid "Focus ring"
+msgstr ""
+
+#: includes/class-gobotd-settings.php:377
+msgid "Main button"
+msgstr ""
+
+#: includes/class-gobotd-settings.php:378
+msgid "Main button text"
+msgstr ""
+
+#: includes/class-gobotd-settings.php:379
+msgid "Second button fill"
+msgstr ""
+
+#: includes/class-gobotd-settings.php:380
+msgid "Second button text"
+msgstr ""
+
+#: includes/class-gobotd-settings.php:381
+msgid "Gradient colour 1"
+msgstr ""
+
+#: includes/class-gobotd-settings.php:382
+msgid "Gradient colour 2"
+msgstr ""
+
+#: includes/class-gobotd-settings.php:383
+msgid "Gradient colour 3"
+msgstr ""
+
+#: includes/class-gobotd-settings.php:384
+msgid "Gradient colour 4"
+msgstr ""
+
+#: includes/class-gobotd-settings.php:385
+msgid "Selected tour button"
+msgstr ""
+
+#: includes/class-gobotd-settings.php:386
+msgid "Selected tour button text"
+msgstr ""
+
+#: includes/class-gobotd-settings.php:388
+msgid "Ticket badges"
+msgstr ""
+
+#: includes/class-gobotd-settings.php:391
+#: includes/class-gobotd-show.php:23
+msgid "Coming soon"
+msgstr ""
+
+#: includes/class-gobotd-settings.php:392
+#: includes/class-gobotd-show.php:25
+msgid "Nearly sold out"
+msgstr ""
+
+#: includes/class-gobotd-settings.php:393
+msgid "% left bar fill"
+msgstr ""
+
+#: includes/class-gobotd-settings.php:394
+msgid "Sold out (quiet badge)"
+msgstr ""
+
+#: includes/class-gobotd-settings.php:395
+msgid "Sold out stamp"
+msgstr ""
+
+#: includes/class-gobotd-settings.php:396
+#: includes/class-gobotd-show.php:27
+msgid "Cancelled"
+msgstr ""
+
+#: includes/class-gobotd-settings.php:398
+msgid "Festivals, merch and extras"
+msgstr ""
+
+#: includes/class-gobotd-settings.php:399
+msgid "Festival colour"
+msgstr ""
+
+#: includes/class-gobotd-settings.php:400
+msgid "Text on \"We play\" day"
+msgstr ""
+
+#: includes/class-gobotd-settings.php:401
+msgid "Secret shows"
+msgstr ""
+
+#: includes/class-gobotd-settings.php:402
+msgid "Merch photo background"
+msgstr ""
+
+#: includes/class-gobotd-settings.php:403
+msgid "Merch discount tag"
+msgstr ""
+
+#: includes/class-gobotd-settings.php:404
+msgid "Merch discount tag text"
+msgstr ""
+
+#: includes/class-gobotd-settings.php:417
+msgid "Button shape"
+msgstr ""
+
+#: includes/class-gobotd-settings.php:419
+msgid "Pill"
+msgstr ""
+
+#: includes/class-gobotd-settings.php:420
+msgid "Rounded"
+msgstr ""
+
+#: includes/class-gobotd-settings.php:421
+msgid "Square"
+msgstr ""
+
+#: includes/class-gobotd-settings.php:425
+msgid "Main button fill"
+msgstr ""
+
+#: includes/class-gobotd-settings.php:427
+msgid "Solid colour"
+msgstr ""
+
+#: includes/class-gobotd-settings.php:428
+msgid "Gradient"
+msgstr ""
+
+#: includes/class-gobotd-settings.php:432
+msgid "Gradient colours"
+msgstr ""
+
+#: includes/class-gobotd-settings.php:434
+msgid "2 colours"
+msgstr ""
+
+#: includes/class-gobotd-settings.php:435
+msgid "3 colours"
+msgstr ""
+
+#: includes/class-gobotd-settings.php:436
+msgid "4 colours"
+msgstr ""
+
+#: includes/class-gobotd-settings.php:440
+msgid "Fade dates while scrolling"
+msgstr ""
+
+#: includes/class-gobotd-settings.php:442
+msgid "On phones and tablets"
+msgstr ""
+
+#: includes/class-gobotd-settings.php:443
+msgid "On all screens"
+msgstr ""
+
+#: includes/class-gobotd-settings.php:444
+#: includes/class-gobotd-settings.php:452
+#: includes/class-gobotd-settings.php:459
+#: includes/class-gobotd-settings.php:475
+msgid "Off"
+msgstr ""
+
+#: includes/class-gobotd-settings.php:448
+msgid "% left marker line"
+msgstr ""
+
+#: includes/class-gobotd-settings.php:450
+msgid "Animated gradient"
+msgstr ""
+
+#: includes/class-gobotd-settings.php:451
+msgid "Plain flicker"
+msgstr ""
+
+#: includes/class-gobotd-settings.php:456
+msgid "% left fill animation"
+msgstr ""
+
+#: includes/class-gobotd-settings.php:458
+msgid "Fill up when it comes into view"
+msgstr ""
+
+#: includes/class-gobotd-settings.php:463
+msgid "Past show photos"
+msgstr ""
+
+#: includes/class-gobotd-settings.php:465
+msgid "Natural rows, every photo keeps its shape"
+msgstr ""
+
+#: includes/class-gobotd-settings.php:466
+msgid "Mosaic, first photo large"
+msgstr ""
+
+#: includes/class-gobotd-settings.php:467
+msgid "Even grid"
+msgstr ""
+
+#: includes/class-gobotd-settings.php:468
+msgid "Swipeable strip"
+msgstr ""
+
+#: includes/class-gobotd-settings.php:472
+msgid "Pages play in"
+msgstr ""
+
+#: includes/class-gobotd-settings.php:474
+msgid "On: dates, songs and photos fade up as they appear"
+msgstr ""
+
+#: includes/class-gobotd-settings.php:479
+msgid "Photographer Instagram tags"
+msgstr ""
+
+#: includes/class-gobotd-settings.php:481
+msgid "Instagram colours"
+msgstr ""
+
+#: includes/class-gobotd-settings.php:482
+msgid "My accent colour"
+msgstr ""
+
+#: includes/class-gobotd-settings.php:483
+msgid "Frosted glass"
+msgstr ""
+
+#: includes/class-gobotd-settings.php:487
+msgid "Merch photo backgrounds"
+msgstr ""
+
+#: includes/class-gobotd-settings.php:489
+msgid "Match them all to my merch colour"
+msgstr ""
+
+#: includes/class-gobotd-settings.php:490
+msgid "Show photos as they are"
+msgstr ""
+
+#: includes/class-gobotd-settings.php:494
+msgid "Second button style"
+msgstr ""
+
+#: includes/class-gobotd-settings.php:496
+msgid "Gradient outline"
+msgstr ""
+
+#: includes/class-gobotd-settings.php:497
+msgid "Plain outline"
+msgstr ""
+
+#: includes/class-gobotd-settings.php:498
+#: includes/class-gobotd-settings.php:544
+msgid "Filled"
+msgstr ""
+
+#: includes/class-gobotd-settings.php:502
+msgid "Button size"
+msgstr ""
+
+#: includes/class-gobotd-settings.php:504
+msgid "Small"
+msgstr ""
+
+#: includes/class-gobotd-settings.php:505
+msgid "Medium"
+msgstr ""
+
+#: includes/class-gobotd-settings.php:506
+msgid "Large"
+msgstr ""
+
+#: includes/class-gobotd-settings.php:510
+msgid "Button width"
+msgstr ""
+
+#: includes/class-gobotd-settings.php:512
+msgid "All the same width"
+msgstr ""
+
+#: includes/class-gobotd-settings.php:513
+msgid "Fit the text"
+msgstr ""
+
+#: includes/class-gobotd-settings.php:517
+msgid "Button text"
+msgstr ""
+
+#: includes/class-gobotd-settings.php:519
+#: includes/class-gobotd-settings.php:558
+msgid "As written"
+msgstr ""
+
+#: includes/class-gobotd-settings.php:520
+#: includes/class-gobotd-settings.php:559
+msgid "CAPITALS"
+msgstr ""
+
+#: includes/class-gobotd-settings.php:524
+msgid "Button text weight"
+msgstr ""
+
+#: includes/class-gobotd-settings.php:526
+#: includes/class-gobotd-settings.php:565
+msgid "Regular"
+msgstr ""
+
+#: includes/class-gobotd-settings.php:527
+#: includes/class-gobotd-settings.php:566
+msgid "Semibold"
+msgstr ""
+
+#: includes/class-gobotd-settings.php:528
+#: includes/class-gobotd-settings.php:567
+msgid "Bold"
+msgstr ""
+
+#: includes/class-gobotd-settings.php:529
+#: includes/class-gobotd-settings.php:568
+msgid "Extra bold"
+msgstr ""
+
+#: includes/class-gobotd-settings.php:533
+msgid "Hover effect"
+msgstr ""
+
+#: includes/class-gobotd-settings.php:535
+msgid "Lift and shine"
+msgstr ""
+
+#: includes/class-gobotd-settings.php:536
+msgid "Glow"
+msgstr ""
+
+#: includes/class-gobotd-settings.php:537
+msgid "None"
+msgstr ""
+
+#: includes/class-gobotd-settings.php:541
+msgid "Badge style"
+msgstr ""
+
+#: includes/class-gobotd-settings.php:543
+msgid "Outline"
+msgstr ""
+
+#: includes/class-gobotd-settings.php:548
+msgid "Corners"
+msgstr ""
+
+#: includes/class-gobotd-settings.php:550
+msgid "Round"
+msgstr ""
+
+#: includes/class-gobotd-settings.php:551
+msgid "Soft"
+msgstr ""
+
+#: includes/class-gobotd-settings.php:552
+msgid "Sharp"
+msgstr ""
+
+#: includes/class-gobotd-settings.php:563
+msgid "Headline weight"
+msgstr ""
+
+#: includes/class-gobotd-settings.php:569
+msgid "Black"
+msgstr ""
+
+#: includes/class-gobotd-settings.php:573
+msgid "Headline spacing"
+msgstr ""
+
+#: includes/class-gobotd-settings.php:575
+msgid "Tight"
+msgstr ""
+
+#: includes/class-gobotd-settings.php:576
+msgid "Normal"
+msgstr ""
+
+#: includes/class-gobotd-settings.php:577
+msgid "Wide"
+msgstr ""
+
+#: includes/class-gobotd-settings.php:881
+msgid "Settings saved, but you already have 20 saved styles. Delete one to save another."
+msgstr ""
+
+#. translators: %s: style name
+#: includes/class-gobotd-settings.php:885
+#, php-format
+msgid "Settings saved, and saved as \"%s\"."
+msgstr ""
+
+#: includes/class-gobotd-show.php:38
+msgid "Europe"
+msgstr ""
+
+#: includes/class-gobotd-show.php:39
+msgid "North America"
+msgstr ""
+
+#: includes/class-gobotd-show.php:40
+msgid "Latin America"
+msgstr ""
+
+#: includes/class-gobotd-show.php:41
+msgid "Asia"
+msgstr ""
+
+#: includes/class-gobotd-show.php:42
+msgid "Oceania"
+msgstr ""
+
+#: includes/class-gobotd-show.php:43
+msgid "Africa"
+msgstr ""
+
+#: includes/class-gobotd-show.php:54
+msgid "Club"
+msgstr ""
+
+#: includes/class-gobotd-show.php:55
+msgid "Theatre"
+msgstr ""
+
+#: includes/class-gobotd-show.php:56
+msgid "Arena"
+msgstr ""
+
+#: includes/class-gobotd-show.php:57
+msgid "Stadium"
+msgstr ""
+
+#: includes/class-gobotd-show.php:58
+msgid "Outdoor"
+msgstr ""
+
+#: includes/class-gobotd-show.php:69
+msgid "Step-free access"
+msgstr ""
+
+#: includes/class-gobotd-show.php:70
+msgid "Sign language"
+msgstr ""
+
+#: includes/class-gobotd-show.php:71
+msgid "Captioned"
+msgstr ""
+
+#: includes/class-gobotd-show.php:72
+msgid "Relaxed performance"
+msgstr ""
+
+#: includes/class-gobotd-show.php:83
+msgid "All ages"
+msgstr ""
+
+#: includes/class-gobotd-show.php:84
+msgid "14+"
+msgstr ""
+
+#: includes/class-gobotd-show.php:85
+msgid "16+"
+msgstr ""
+
+#: includes/class-gobotd-show.php:86
+msgid "18+"
+msgstr ""
+
+#. translators: %s: a letter, A to Z
+#: includes/class-gobotd-styles.php:88
+#, php-format
+msgid "Style %s"
+msgstr ""
+
+#. translators: %d: number of saved styles
+#: includes/class-gobotd-styles.php:94
+#, php-format
+msgid "Style %d"
+msgstr ""
+
+#: includes/class-gobotd-styles.php:158
+msgid "Sorry, you are not allowed to change Gobo settings."
+msgstr ""
+
+#: includes/class-gobotd-styles.php:206
+msgid "Style applied. It is now the look of your whole site."
+msgstr ""
+
+#: includes/class-gobotd-styles.php:207
+msgid "Style renamed. Pages that used the old name need the new one."
+msgstr ""
+
+#: includes/class-gobotd-styles.php:208
+msgid "Style deleted. Pages that used it now show your main style."
+msgstr ""
+
+#: includes/class-gobotd-styles.php:209
+msgid "That name is empty or already used by another style."
+msgstr ""
+
+#: includes/class-gobotd-styles.php:237
+msgid "Saved styles"
+msgstr ""
+
+#: includes/class-gobotd-styles.php:238
+msgid "Save your look (preset, colours, fonts, buttons and badges) under a name. Switch your whole site to a saved style any time, or give one page its own style, for example to compare Style A and Style B."
+msgstr ""
+
+#: includes/class-gobotd-styles.php:241
+#: includes/class-gobotd-styles.php:251
+msgid "Style name"
+msgstr ""
+
+#: includes/class-gobotd-styles.php:242
+msgid "Name, e.g. Style A"
+msgstr ""
+
+#: includes/class-gobotd-styles.php:243
+msgid "Save current style"
+msgstr ""
+
+#: includes/class-gobotd-styles.php:255
+msgid "Use this style for your whole site? Unsaved changes on this page will be lost."
+msgstr ""
+
+#: includes/class-gobotd-styles.php:255
+msgid "Use on whole site"
+msgstr ""
+
+#: includes/class-gobotd-styles.php:256
+msgid "Rename"
+msgstr ""
+
+#: includes/class-gobotd-styles.php:257
+msgid "Delete this style?"
+msgstr ""
+
+#: includes/class-gobotd-styles.php:257
+msgid "Delete"
+msgstr ""
+
+#: includes/class-gobotd-styles.php:262
+msgid "To give a page its own style, pick it in the block's or Elementor widget's \"Style\" setting, or add style=\"name\" to the shortcode. Saving a style with an existing name updates it."
+msgstr ""
+
+#: includes/class-gobotd-styles.php:286
+msgid "Main style (from Settings)"
+msgstr ""
+
+#: includes/elementor/class-gobotd-widget-merch.php:30
+msgid "Gobo merch"
+msgstr ""
+
+#: includes/elementor/class-gobotd-widget-merch.php:68
+#: blocks/merch/editor.js:25
+msgid "Heading"
+msgstr ""
+
+#: includes/elementor/class-gobotd-widget-merch.php:76
+#: includes/elementor/class-gobotd-widget-tour-dates.php:103
+#: blocks/merch/editor.js:34
+#: blocks/tour-dates/editor.js:53
+msgid "How many (0 = all)"
+msgstr ""
+
+#: includes/elementor/class-gobotd-widget-tour-dates.php:30
+msgid "Gobo tour dates"
+msgstr ""
+
+#: includes/elementor/class-gobotd-widget-tour-dates.php:76
+msgid "Festivals only"
+msgstr ""
+
+#: includes/elementor/class-gobotd-widget-tour-dates.php:78
+#: blocks/tour-dates/editor.js:28
+msgid "Tour dates"
+msgstr ""
+
+#: includes/elementor/class-gobotd-widget-tour-dates.php:86
+#: blocks/tour-dates/editor.js:35
+msgid "Upcoming shows"
+msgstr ""
+
+#: includes/elementor/class-gobotd-widget-tour-dates.php:87
+#: blocks/tour-dates/editor.js:36
+msgid "Past shows"
+msgstr ""
+
+#: includes/elementor/class-gobotd-widget-tour-dates.php:113
+#: blocks/tour-dates/editor.js:63
+msgid "Tour buttons"
+msgstr ""
+
+#: includes/elementor/class-gobotd-widget-tour-dates.php:131
+#: blocks/tour-dates/editor.js:79
+msgid "Style"
+msgstr ""
+
+#: includes/elementor/class-gobotd-widget-tour-dates.php:141
+msgid "Colours, fonts and buttons come from Gobo > Settings. Pick a saved style above to give this list a different look."
+msgstr ""
+
+#: blocks/tour-dates/editor.js:44
+msgid "Only this tour (slug)"
+msgstr ""
+
+#: blocks/tour-dates/editor.js:45
+msgid "Leave empty for everything. Use \"festivals\" for festival appearances."
+msgstr ""
+
+#: blocks/tour-dates/editor.js:80
+msgid "Give this list one of your saved styles, for example to compare two looks."
+msgstr ""
+
+#: blocks/merch/block.json
+msgctxt "block title"
+msgid "Gobo merch"
+msgstr ""
+
+#: blocks/merch/block.json
+msgctxt "block description"
+msgid "Your merch as product cards that link to your shop, with sale prices."
+msgstr ""
+
+#: blocks/merch/block.json
+msgctxt "block keyword"
+msgid "merch"
+msgstr ""
+
+#: blocks/merch/block.json
+msgctxt "block keyword"
+msgid "shop"
+msgstr ""
+
+#: blocks/merch/block.json
+msgctxt "block keyword"
+msgid "store"
+msgstr ""
+
+#: blocks/merch/block.json
+msgctxt "block keyword"
+msgid "products"
+msgstr ""
+
+#: blocks/merch/block.json
+#: blocks/tour-dates/block.json
+msgctxt "block keyword"
+msgid "tour"
+msgstr ""
+
+#: blocks/tour-dates/block.json
+msgctxt "block title"
+msgid "Gobo tour dates"
+msgstr ""
+
+#: blocks/tour-dates/block.json
+msgctxt "block description"
+msgid "Your upcoming or past shows, with tours, festivals, ticket badges and filters."
+msgstr ""
+
+#: blocks/tour-dates/block.json
+msgctxt "block keyword"
+msgid "gigs"
+msgstr ""
+
+#: blocks/tour-dates/block.json
+msgctxt "block keyword"
+msgid "shows"
+msgstr ""
+
+#: blocks/tour-dates/block.json
+msgctxt "block keyword"
+msgid "concerts"
+msgstr ""
+
+#: blocks/tour-dates/block.json
+msgctxt "block keyword"
+msgid "events"
+msgstr ""

@@ -37,6 +37,7 @@ require_once GOBOTD_DIR . 'includes/class-gobotd-sample.php';
 require_once GOBOTD_DIR . 'includes/class-gobotd-fonts.php';
 require_once GOBOTD_DIR . 'includes/class-gobotd-styles.php';
 require_once GOBOTD_DIR . 'includes/class-gobotd-cutout.php';
+require_once GOBOTD_DIR . 'includes/class-gobotd-elements.php';
 
 GOBOTD_Settings::init();
 GOBOTD_Post_Types::init();

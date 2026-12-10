@@ -149,7 +149,7 @@ class GOBOTD_Widget_Tour_Dates extends \Elementor\Widget_Base {
 	 * Output.
 	 */
 	protected function render() {
-		$s = $this->get_settings_for_display();
+		$s    = $this->get_settings_for_display();
 		$html = GOBOTD_Styles::wrap(
 			isset( $s['look'] ) ? (string) $s['look'] : '',
 			function () use ( $s ) {

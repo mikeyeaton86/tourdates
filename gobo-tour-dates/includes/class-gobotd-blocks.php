@@ -58,7 +58,7 @@ class GOBOTD_Blocks {
 				'look'    => '',
 			)
 		);
-		$html = GOBOTD_Styles::wrap(
+		$html  = GOBOTD_Styles::wrap(
 			(string) $attrs['look'],
 			function () use ( $attrs ) {
 				return GOBOTD_Render::tour_list(

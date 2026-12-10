@@ -331,6 +331,7 @@ class GOBOTD_Settings {
 			'play_pos'       => 'before',
 			'sections'       => array(),
 			'sections_off'   => array(),
+			'list_page'      => 0,
 		);
 	}
 
@@ -478,9 +479,16 @@ class GOBOTD_Settings {
 			'ig_look'      => array(
 				__( 'Photographer Instagram tags', 'gobo-tour-dates' ),
 				array(
-					'brand' => __( 'Instagram colours', 'gobo-tour-dates' ),
-					'theme' => __( 'My accent colour', 'gobo-tour-dates' ),
+					'theme' => __( 'Match my style (colours, font and button shape)', 'gobo-tour-dates' ),
 					'glass' => __( 'Frosted glass', 'gobo-tour-dates' ),
+					'brand' => __( 'Instagram colours', 'gobo-tour-dates' ),
+				),
+			),
+			'merch_buy'    => array(
+				__( 'Merch Buy button', 'gobo-tour-dates' ),
+				array(
+					'photo' => __( 'On the photo', 'gobo-tour-dates' ),
+					'below' => __( 'Under the price', 'gobo-tour-dates' ),
 				),
 			),
 			'merch_cutout' => array(
@@ -595,8 +603,9 @@ class GOBOTD_Settings {
 			'left_line'    => 'rainbow',
 			'left_anim'    => 'view',
 			'gallery'      => 'flow',
-			'ig_look'      => 'brand',
+			'ig_look'      => 'theme',
 			'play_in'      => 'on',
+			'merch_buy'    => 'photo',
 			'merch_cutout' => 'auto',
 			'btn_line'     => 'gradient',
 			'btn_size'     => 'm',
@@ -830,6 +839,12 @@ class GOBOTD_Settings {
 		$known               = array_keys( self::section_list() );
 		$out['sections']     = isset( $in['sections'] ) ? array_values( array_intersect( array_map( 'sanitize_key', (array) $in['sections'] ), $known ) ) : array();
 		$out['sections_off'] = isset( $in['sections'] ) ? array_values( array_diff( $known, isset( $in['sections_on'] ) ? array_map( 'sanitize_key', (array) $in['sections_on'] ) : array() ) ) : array();
+
+		$out['list_page'] = isset( $in['list_page'] ) ? absint( $in['list_page'] ) : 0;
+		delete_transient( 'gobotd_list_page' );
+		if ( ! empty( $in['elements_form'] ) ) {
+			GOBOTD_Elements::save( isset( $in['elements_on'] ) ? (array) $in['elements_on'] : array() );
+		}
 
 		$out['font_btn'] = isset( $in['font_btn'] ) ? preg_replace( '/[^A-Za-z0-9 \-]/', '', $in['font_btn'] ) : '';
 

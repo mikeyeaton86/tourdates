@@ -93,3 +93,15 @@
 .gobotd-paste__enc { font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: #2271b1; border: 0 !important; padding-top: 8px !important; }
 .gobotd-paste__acts { display: flex; gap: 8px; align-items: center; margin: 0; }
 .gobotd-paste__flash { transition: box-shadow .3s, background-color .3s; box-shadow: 0 0 0 2px #2271b1; background-color: #f0f6fc; }
+
+/* Show or hide anything */
+.gobotd-els { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px; margin: 10px 0 24px; }
+.gobotd-els__group { border: 1px solid #dcdcde; border-radius: 12px; padding: 10px 14px 12px; background: #fff; margin: 0; }
+.gobotd-els__group legend { font-weight: 600; padding: 0 6px; }
+.gobotd-switch { display: flex; align-items: center; gap: 10px; padding: 5px 0; cursor: pointer; font-size: 13px; }
+.gobotd-switch input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.gobotd-switch__ui { flex: none; position: relative; width: 34px; height: 20px; border-radius: 999px; background: #c3c4c7; transition: background .2s ease; }
+.gobotd-switch__ui::after { content: ""; position: absolute; top: 2px; left: 2px; width: 16px; height: 16px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.3); transition: transform .25s cubic-bezier(.2,1.3,.4,1); }
+.gobotd-switch input:checked + .gobotd-switch__ui { background: #2271b1; }
+.gobotd-switch input:checked + .gobotd-switch__ui::after { transform: translateX(14px); }
+.gobotd-switch input:focus-visible + .gobotd-switch__ui { outline: 2px solid #2271b1; outline-offset: 2px; }

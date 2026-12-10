@@ -268,7 +268,11 @@
 .gobotd-igpill__mark { flex: none; display: grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; background: var(--gobotd-ig-brand); color: #fff; }
 .gobotd-igpill__mark svg { width: 12px; height: 12px; }
 .gobotd-igpill__h { overflow: hidden; text-overflow: ellipsis; }
-.gobotd--ig-theme .gobotd-igpill__mark { background: var(--gobotd-accent); color: var(--gobotd-bg); }
+.gobotd--ig-theme .gobotd-igpill { background: color-mix(in srgb, var(--gobotd-surface) 88%, transparent); color: var(--gobotd-text); border: 1px solid color-mix(in srgb, var(--gobotd-line) 70%, transparent); border-radius: var(--gobotd-btn-radius, 999px); font-weight: var(--gobotd-btn-weight, 700); text-transform: none; padding: 0 10px 0 6px; gap: 5px; box-shadow: 0 4px 14px rgba(0,0,0,.18); }
+.gobotd--ig-theme a.gobotd-igpill, .gobotd--ig-theme a.gobotd-igpill:hover, .gobotd--ig-theme a.gobotd-igpill:visited { color: var(--gobotd-text); }
+.gobotd--ig-theme .gobotd-igpill:hover { border-color: var(--gobotd-accent); box-shadow: 0 8px 22px rgba(0,0,0,.22), 0 0 0 3px color-mix(in srgb, var(--gobotd-accent) 22%, transparent); }
+.gobotd--ig-theme .gobotd-igpill__mark { background: none; color: var(--gobotd-accent); width: 16px; height: 16px; border-radius: 0; }
+.gobotd--ig-theme .gobotd-igpill__mark svg { width: 15px; height: 15px; }
 .gobotd--ig-glass .gobotd-igpill__mark { background: rgba(255,255,255,.22); }
 .gobotd--ig-brand .gobotd-igpill { background: var(--gobotd-ig-brand); padding-left: 4px; }
 .gobotd--ig-brand .gobotd-igpill__mark { background: rgba(255,255,255,.22); }
@@ -375,6 +379,12 @@ a.gobotd-merch__card:hover .gobotd-merch__img { transform: scale(1.05); }
 .gobotd-merch__price { color: var(--gobotd-text); }
 .gobotd-merch__price s { color: var(--gobotd-muted); margin-right: 4px; }
 .gobotd-merch__btn { margin-top: auto; align-self: flex-start; min-width: 0; flex: none !important; }
+.gobotd .gobotd-merch .gobotd-merch__buy, .gobotd.gobotd-merch .gobotd-merch__buy { position: absolute; right: 10px; bottom: 10px; z-index: 2; display: inline-flex; align-items: center; gap: 6px; min-width: 0; height: 36px; padding: 0 14px 0 12px; flex: none !important; font-size: 13px; background: color-mix(in srgb, var(--gobotd-surface) 82%, transparent); color: var(--gobotd-text) !important; border: 1px solid color-mix(in srgb, var(--gobotd-line) 60%, transparent); box-shadow: 0 6px 18px rgba(0,0,0,.18); -webkit-backdrop-filter: blur(12px) saturate(1.4); backdrop-filter: blur(12px) saturate(1.4); transition: background .3s ease, color .3s ease, border-color .3s ease, transform .35s cubic-bezier(.2,1.3,.4,1), box-shadow .3s ease; }
+.gobotd-merch .gobotd-merch__buy svg { flex: none; }
+.gobotd-merch a.gobotd-merch__card:hover .gobotd-merch__buy.gobotd-btn, .gobotd-merch a.gobotd-merch__card:focus-visible .gobotd-merch__buy.gobotd-btn { background: var(--gobotd-btn-bg); color: var(--gobotd-btn-text) !important; border-color: transparent; transform: translateY(-2px); box-shadow: 0 10px 26px rgba(0,0,0,.28); }
+.gobotd--fill-gradient .gobotd-merch a.gobotd-merch__card:hover .gobotd-merch__buy { background: var(--gobotd-grad, var(--gobotd-btn-bg)); }
+.gobotd--hover-none .gobotd-merch a.gobotd-merch__card:hover .gobotd-merch__buy { transform: none; }
+@container gobotd (max-width: 520px) { .gobotd-merch .gobotd-merch__buy { right: 8px; bottom: 8px; height: 32px; padding: 0 12px 0 10px; font-size: 12px; } }
 
 /* Swipe a date left for tickets (phones) */
 .gobotd-row[data-gobotd-swipe] { position: relative; overflow: hidden; touch-action: pan-y; }
@@ -513,3 +523,12 @@ a.gobotd-merch__card:hover .gobotd-merch__img { transform: scale(1.05); }
 .gobotd-photos > li.gobotd-rv.is-rv-in, .gobotd-merch__item.gobotd-rv.is-rv-in { transform: none; }
 .gobotd--playin-off .gobotd-rv { opacity: 1; transform: none; filter: none; transition: none; }
 @media (prefers-reduced-motion: reduce) { .gobotd-rv { opacity: 1; transform: none; filter: none; transition: none; } }
+
+/* Breadcrumbs on show pages */
+.gobotd-crumbs { margin: 0 0 14px; font: 600 13px/1.3 var(--gobotd-font-body); }
+.gobotd-crumbs ol { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; }
+.gobotd-crumbs li { margin: 0; display: inline-flex; align-items: center; gap: 8px; color: var(--gobotd-muted); }
+.gobotd-crumbs li + li::before { content: ""; width: 6px; height: 6px; border-right: 1.5px solid currentColor; border-top: 1.5px solid currentColor; transform: rotate(45deg); opacity: .6; margin-right: 2px; }
+.gobotd .gobotd-crumbs a { color: var(--gobotd-text); text-decoration: none; border-bottom: 1px solid transparent; transition: border-color .2s ease, color .2s ease; }
+.gobotd .gobotd-crumbs a:hover { color: var(--gobotd-accent); border-bottom-color: currentColor; }
+.gobotd-crumbs [aria-current] { color: var(--gobotd-muted); }

@@ -325,7 +325,7 @@ class GOBOTD_Styles {
 		}
 		$mode = (int) $s['google_fonts'];
 		if ( GOBOTD_Fonts::GOOGLE === $mode ) {
-			wp_enqueue_style( 'gobotd-fonts-' . $st['id'], GOBOTD_Fonts::google_url( $fams ), array(), null ); // phpcs:ignore WordPress.WP.EnqueuedResourceVersion.MissingVersion -- Google's URL is versioned by its query.
+			wp_enqueue_style( 'gobotd-fonts-' . $st['id'], GOBOTD_Fonts::google_url( $fams ), array(), null ); // phpcs:ignore WordPress.WP.EnqueuedResourceParameters.MissingVersion -- Google's URL is versioned by its query.
 		} elseif ( GOBOTD_Fonts::LOCAL === $mode && ! empty( $st['fonts'] ) ) {
 			wp_enqueue_style( 'gobotd-fonts-' . $st['id'], $st['fonts'], array(), (string) $st['saved'] );
 		}

@@ -73,7 +73,7 @@ class GOBOTD_Render {
 			return;
 		}
 		$done = true;
-		$css  = GOBOTD_Settings::font_face_css() . '.gobotd{' . GOBOTD_Settings::css_vars() . '}';
+		$css  = GOBOTD_Settings::font_face_css() . '.gobotd{' . GOBOTD_Settings::css_vars() . '}' . GOBOTD_Elements::css();
 		wp_add_inline_style( 'gobotd', $css );
 		GOBOTD_Fonts::enqueue();
 	}
@@ -628,6 +628,46 @@ class GOBOTD_Render {
 	}
 
 	/**
+	 * The page that lists the dates: the one chosen in Settings, else the first page with the list on it.
+	 *
+	 * @return string URL or ''.
+	 */
+	public static function list_url() {
+		$id = (int) GOBOTD_Settings::value( 'list_page' );
+		if ( ! $id ) {
+			$id = (int) get_transient( 'gobotd_list_page' );
+			if ( ! $id ) {
+				global $wpdb;
+				$id = (int) $wpdb->get_var( "SELECT ID FROM {$wpdb->posts} WHERE post_type = 'page' AND post_status = 'publish' AND ( post_content LIKE '%[gobo_tour_dates%' OR post_content LIKE '%wp:gobo/tour-dates%' ) AND post_content NOT LIKE '%when=\"past\"%' AND post_content NOT LIKE '%\"when\":\"past\"%' ORDER BY menu_order, ID LIMIT 1" ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+				set_transient( 'gobotd_list_page', $id ? $id : -1, DAY_IN_SECONDS );
+			}
+		}
+		return $id > 0 && 'publish' === get_post_status( $id ) ? (string) get_permalink( $id ) : '';
+	}
+
+	/**
+	 * Breadcrumbs: Tour dates › tour or festival › this show.
+	 *
+	 * @param array $s Show.
+	 * @return string
+	 */
+	public static function crumbs( $s ) {
+		if ( ! GOBOTD_Elements::on( 'crumbs' ) ) {
+			return '';
+		}
+		$url   = self::list_url();
+		$items = array();
+		$items[] = $url ? '<a href="' . esc_url( $url ) . '">' . esc_html__( 'Tour dates', 'gobo-tour-dates' ) . '</a>' : '<span>' . esc_html__( 'Tour dates', 'gobo-tour-dates' ) . '</span>';
+		if ( $s['past'] ) {
+			$items[] = '<span>' . esc_html__( 'Past shows', 'gobo-tour-dates' ) . '</span>';
+		} elseif ( ! empty( $s['tour']['name'] ) ) {
+			$items[] = $url && ! empty( $s['tour']['slug'] ) ? '<a href="' . esc_url( add_query_arg( 'tour', $s['tour']['slug'], $url ) ) . '">' . esc_html( $s['tour']['name'] ) . '</a>' : '<span>' . esc_html( $s['tour']['name'] ) . '</span>';
+		}
+		$items[] = '<span aria-current="page">' . esc_html( $s['city'] ? $s['city'] : $s['title'] ) . '</span>';
+		return '<nav class="gobotd-crumbs" aria-label="' . esc_attr__( 'Breadcrumbs', 'gobo-tour-dates' ) . '"><ol><li>' . implode( '</li><li>', $items ) . '</li></ol></nav>';
+	}
+
+	/**
 	 * Photos from a past show: the band's own photos and, through the
 	 * gobotd_gallery_items filter, photos from fans (Pro), in one gallery with a tag on each.
 	 *
@@ -663,12 +703,12 @@ class GOBOTD_Render {
 		$total  = count( $items );
 		$out    = '';
 		foreach ( array_values( $items ) as $n => $it ) {
-			$ratio  = $it['w'] && $it['h'] ? round( $it['w'] / $it['h'], 3 ) : 1.5;
-			$ig     = $it['ig'] ? '@' . $it['ig'] : '';
-			$cap    = trim( $it['credit'] . ( $ig ? ' · ' . $ig : '' ), ' ·' );
-			$cls    = $limit && $n >= $limit ? ' class="is-more"' : '';
-			$out   .= '<li' . $cls . ' data-tag="' . esc_attr( $it['tag'] ) . '" style="--r:' . esc_attr( $ratio ) . '">';
-			$out   .= '<a href="' . esc_url( $it['full'] ) . '" data-credit="' . esc_attr( $cap ) . '"' . ( $it['ig'] ? ' data-ig="' . esc_attr( $it['ig'] ) . '"' : '' ) . '>' . wp_get_attachment_image( $it['id'], 0 === $n ? 'large' : 'medium_large', false, array( 'loading' => $n < 4 ? 'eager' : 'lazy' ) ) . '</a>';
+			$ratio = $it['w'] && $it['h'] ? round( $it['w'] / $it['h'], 3 ) : 1.5;
+			$ig    = $it['ig'] ? '@' . $it['ig'] : '';
+			$cap   = trim( $it['credit'] . ( $ig ? ' · ' . $ig : '' ), ' ·' );
+			$cls   = $limit && $n >= $limit ? ' class="is-more"' : '';
+			$out  .= '<li' . $cls . ' data-tag="' . esc_attr( $it['tag'] ) . '" style="--r:' . esc_attr( $ratio ) . '">';
+			$out  .= '<a href="' . esc_url( $it['full'] ) . '" data-credit="' . esc_attr( $cap ) . '"' . ( $it['ig'] ? ' data-ig="' . esc_attr( $it['ig'] ) . '"' : '' ) . '>' . wp_get_attachment_image( $it['id'], 0 === $n ? 'large' : 'medium_large', false, array( 'loading' => $n < 4 ? 'eager' : 'lazy' ) ) . '</a>';
 			if ( count( $tags ) > 1 && isset( $labels[ $it['tag'] ] ) ) {
 				$out .= '<span class="gobotd-ph-tag is-' . esc_attr( $it['tag'] ) . '">' . esc_html( $labels[ $it['tag'] ] ) . '</span>';
 			}
@@ -722,7 +762,7 @@ class GOBOTD_Render {
 			return '<li><span class="gobotd-sl__n">' . esc_html( str_pad( (string) $n, 2, '0', STR_PAD_LEFT ) ) . '</span><span class="gobotd-sl__t">' . esc_html( $it['name'] ) . '</span>' . ( '' !== $it['note'] ? '<em class="gobotd-sl__note">' . esc_html( $it['note'] ) . '</em>' : '' ) . '</li>';
 		};
 		/* translators: %d: number of songs */
-		$o = '<section class="gobotd-setlist"><div class="gobotd-gallery__head"><h2>' . esc_html__( 'Set list', 'gobo-tour-dates' ) . '</h2><span class="gobotd-gallery__n" data-gobotd-count>' . esc_html( sprintf( _n( '%d song', '%d songs', $total, 'gobo-tour-dates' ), $total ) ) . '</span></div>';
+		$o  = '<section class="gobotd-setlist"><div class="gobotd-gallery__head"><h2>' . esc_html__( 'Set list', 'gobo-tour-dates' ) . '</h2><span class="gobotd-gallery__n" data-gobotd-count>' . esc_html( sprintf( _n( '%d song', '%d songs', $total, 'gobo-tour-dates' ), $total ) ) . '</span></div>';
 		$o .= '<ol class="gobotd-sl">';
 		foreach ( $sl['main'] as $i => $it ) {
 			$o .= $row( $it, $i + 1 );
@@ -962,6 +1002,7 @@ class GOBOTD_Render {
 		ob_start();
 		?>
 		<div class="gobotd gobotd-single<?php echo $s['past'] ? ' gobotd-single--past' : ''; ?> <?php echo esc_attr( GOBOTD_Settings::style_classes() ); ?>">
+			<?php echo self::crumbs( $s ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in crumbs(). ?>
 			<p class="gobotd-kicker"><?php echo self::tag( $s ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?><span><?php echo esc_html( $when ); ?></span></p>
 			<p class="gobotd-place"><?php echo esc_html( trim( $s['city'] . ( $s['country'] ? ', ' . $s['country'] : '' ), ', ' ) ); ?></p>
 			<?php
@@ -1000,8 +1041,8 @@ class GOBOTD_Render {
 					<?php if ( $set['going'] ) : ?>
 						<button type="button" class="gobotd-btn gobotd-btn--line" data-gobotd-going="<?php echo (int) $s['id']; ?>" data-title="<?php echo esc_attr( $s['title'] ); ?>" data-url="<?php echo esc_url( $s['url'] ); ?>" data-card="<?php echo esc_attr( wp_json_encode( self::card_data( $s ) ) ); ?>" aria-pressed="false"><span data-gobotd-going-label><?php esc_html_e( 'I\'m going', 'gobo-tour-dates' ); ?></span> <b data-gobotd-going-n><?php echo esc_html( number_format_i18n( $s['going'] ) ); ?></b></button>
 					<?php endif; ?>
-					<a class="gobotd-btn gobotd-btn--line" href="<?php echo esc_url( GOBOTD_Calendar::ics_url( $s['id'] ) ); ?>"><?php esc_html_e( 'Add to calendar', 'gobo-tour-dates' ); ?></a>
-					<a class="gobotd-btn gobotd-btn--line" href="<?php echo esc_url( GOBOTD_Calendar::google_url( $s ) ); ?>" target="_blank" rel="noopener"><?php esc_html_e( 'Google Calendar', 'gobo-tour-dates' ); ?></a>
+					<a class="gobotd-btn gobotd-btn--line gobotd-sb-ics" href="<?php echo esc_url( GOBOTD_Calendar::ics_url( $s['id'] ) ); ?>"><?php esc_html_e( 'Add to calendar', 'gobo-tour-dates' ); ?></a>
+					<a class="gobotd-btn gobotd-btn--line gobotd-sb-gcal" href="<?php echo esc_url( GOBOTD_Calendar::google_url( $s ) ); ?>" target="_blank" rel="noopener"><?php esc_html_e( 'Google Calendar', 'gobo-tour-dates' ); ?></a>
 					<button type="button" class="gobotd-btn gobotd-btn--line" data-gobotd-share data-title="<?php echo esc_attr( $s['title'] ); ?>" data-url="<?php echo esc_url( $s['url'] ); ?>" data-card="<?php echo esc_attr( wp_json_encode( self::card_data( $s ) ) ); ?>"><?php esc_html_e( 'Share card', 'gobo-tour-dates' ); ?></button>
 				</div>
 				<?php $parts['buttons'] = ob_get_clean(); ?>

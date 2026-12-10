@@ -153,6 +153,25 @@
 		function syncIds() {
 			$g.val( $thumbs.children().map( function () { return $( this ).data( 'id' ); } ).get().join( ',' ) );
 		}
+		// Show or hide anything: the preview hides what is switched off.
+		var $els = $( '[data-gobotd-el]' );
+		function elsCss() {
+			var sel = [];
+			$els.each( function () {
+				if ( ! this.checked ) {
+					String( $( this ).data( 'sel' ) ).split( ',' ).forEach( function ( one ) {
+						sel.push( '.gobotd ' + one.trim() );
+					} );
+				}
+			} );
+			var $st = $( '#gobotd-els-live' );
+			if ( ! $st.length ) {
+				$st = $( '<style id="gobotd-els-live"></style>' ).appendTo( 'head' );
+			}
+			$st.text( sel.length ? sel.join( ',' ) + '{display:none!important}' : '' );
+		}
+		$els.on( 'change', elsCss );
+		elsCss();
 		// Show page sections: drag, or use the arrow buttons.
 		var $secs = $( '[data-gobotd-sections]' );
 		if ( $secs.sortable ) {

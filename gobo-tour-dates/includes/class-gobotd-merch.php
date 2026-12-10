@@ -203,6 +203,9 @@ class GOBOTD_Merch {
 					: sprintf( __( '%d%% off', 'gobo-tour-dates' ), round( ( 1 - (float) $price / (float) $was ) * 100 ) );
 				$html .= '<span class="gobotd-merch__off">' . esc_html( $off ) . '</span>';
 			}
+			if ( $url && 'below' !== $style['merch_buy'] ) {
+				$html .= '<span class="gobotd-btn gobotd-merch__buy"><svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path d="M6 8h12l-1 12H7L6 8z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M9 8V6.5a3 3 0 0 1 6 0V8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>' . esc_html__( 'Buy', 'gobo-tour-dates' ) . '</span></span>';
+			}
 			$html .= '</span>';
 			if ( $label ) {
 				$html .= '<span class="gobotd-merch__label">' . esc_html( $label ) . '</span>';
@@ -211,7 +214,7 @@ class GOBOTD_Merch {
 			if ( '' !== $price ) {
 				$html .= '<span class="gobotd-merch__price">' . ( $sale ? '<s>' . esc_html( self::fmt( $was ) ) . '</s> ' : '' ) . '<b>' . esc_html( self::fmt( $price ) ) . '</b></span>';
 			}
-			if ( $url ) {
+			if ( $url && 'below' === $style['merch_buy'] ) {
 				$html .= '<span class="gobotd-btn gobotd-btn--line gobotd-merch__btn">' . esc_html__( 'Buy', 'gobo-tour-dates' ) . '</span>';
 			}
 			$html .= '</' . ( $url ? 'a' : 'div' ) . '></li>';

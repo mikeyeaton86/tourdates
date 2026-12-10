@@ -135,6 +135,14 @@
 				apply();
 			} );
 		} );
+		// Arriving from a show page's breadcrumb (?tour=slug) opens that tour.
+		try {
+			var wantTour = new URLSearchParams( window.location.search ).get( 'tour' );
+			var wantBtn = wantTour && list.querySelector( '[data-gobotd-chip="' + wantTour.replace( /[^a-z0-9_-]/gi, '' ) + '"]' );
+			if ( wantBtn ) {
+				wantBtn.click();
+			}
+		} catch ( err ) {}
 
 		var dd = list.querySelector( '[data-gobotd-dd]' );
 		if ( dd ) {

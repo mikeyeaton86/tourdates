@@ -689,6 +689,27 @@ class GOBOTD_Admin {
 					</td></tr>
 				</table>
 
+				<table class="form-table" role="presentation">
+					<tr><th><label for="gobotd-list-page"><?php esc_html_e( 'Your tour dates page', 'gobo-tour-dates' ); ?></label></th><td>
+						<?php
+						wp_dropdown_pages(
+							array(
+								'name'              => esc_attr( $name ) . '[list_page]',
+								'id'                => 'gobotd-list-page',
+								'selected'          => (int) $s['list_page'],
+								'show_option_none'  => esc_html__( 'Find it for me', 'gobo-tour-dates' ),
+								'option_none_value' => 0,
+							)
+						);
+						?>
+						<p class="description"><?php esc_html_e( 'Breadcrumbs on show pages link back here.', 'gobo-tour-dates' ); ?></p>
+					</td></tr>
+				</table>
+
+				<h2 id="gobotd-elements"><?php esc_html_e( 'Show or hide anything', 'gobo-tour-dates' ); ?></h2>
+				<p class="description"><?php esc_html_e( 'Switch any part of your tour pages on or off. The preview updates as you go.', 'gobo-tour-dates' ); ?></p>
+				<?php GOBOTD_Elements::fields( $name ); ?>
+
 				<h2><?php esc_html_e( 'Sample tour', 'gobo-tour-dates' ); ?></h2>
 				<table class="form-table" role="presentation">
 					<tr><th><?php esc_html_e( 'Try it with sample dates', 'gobo-tour-dates' ); ?></th><td>
