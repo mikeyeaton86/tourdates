@@ -340,19 +340,23 @@
 				arcs.push( pts );
 			}
 		}
-		// While the tour plays, a city name brightens as the dot closes in on it and stays lit
-		// once visited; cities still to come wait, slightly dim.
-		function playLit( p ) {
-			var best = 0;
+		// While the tour plays, only the city it is at and the two stops either side are named.
+		// Returns how many stops away a city is (fractional, so names fade as the dot moves).
+		function playNear( p ) {
+			var best = 99;
 			( p.members || [ p ] ).forEach( function ( m ) {
 				var i = stops.indexOf( m );
-				if ( i < 0 ) {
-					return;
+				if ( i > -1 ) {
+					best = Math.min( best, Math.abs( i - prog ) );
 				}
-				var f = i === 0 ? 1 : clamp( ( prog - ( i - 1 ) - 0.45 ) / 0.55, 0, 1 );
-				best = Math.max( best, f * f * ( 3 - 2 * f ) );
 			} );
 			return best;
+		}
+		// Brightness for a name that far from the dot: full at the dot, darker with each stop
+		// into the past or the future, gone beyond two.
+		function playLit( p ) {
+			var d = playNear( p );
+			return clamp( ( 2.7 - d ) / 0.7, 0, 1 ) * ( 1 - 0.28 * Math.min( d, 2 ) );
 		}
 		function along( q ) {
 			var i = clamp( Math.floor( q ), 0, arcs.length - 1 ), pts = arcs[ i ], f = clamp( q - i, 0, 1 ) * ( pts.length - 1 );
@@ -1291,7 +1295,7 @@
 			function paint( p, x, y, s1, s2, gap, fo, dim, lv ) {
 				// Cities out of focus step back a little but stay easy to read: a solid halo
 				// keeps the land dots from showing through the letters.
-				var rest = playing ? 0.4 + 0.6 * playLit( p ) : ( dim ? 0.78 : 1 ), x2 = x + p.w1 * s1 + gap;
+				var rest = playing ? playLit( p ) : ( dim ? 0.78 : 1 ), x2 = x + p.w1 * s1 + gap;
 				ctx.save();
 				ctx.strokeStyle = rgba( C.bg, 0.92 );
 				ctx.globalAlpha = alpha * lv;
@@ -1347,7 +1351,7 @@
 				var flip = p.side === 1, b = flip ? left : right;
 				// A name waits a moment before it hides or shows, so a passing crowd during a
 				// zoom doesn't make it blink.
-				var free = must || ( ( flip ? fitsL : fitsR ) && ! clash( b, p ) );
+				var free = must || ( ( flip ? fitsL : fitsR ) && ! clash( b, p ) && ! ( playing && playNear( p ) > 2.7 ) );
 				if ( p.want !== free ) {
 					p.want = free;
 					p.wantAt = now;
