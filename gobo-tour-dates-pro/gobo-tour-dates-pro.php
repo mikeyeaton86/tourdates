@@ -36,6 +36,7 @@ require_once GOBOTDP_DIR . 'includes/class-gobotdp-setlist.php';
 require_once GOBOTDP_DIR . 'includes/class-gobotdp-club.php';
 require_once GOBOTDP_DIR . 'includes/class-gobotdp-near.php';
 require_once GOBOTDP_DIR . 'includes/class-gobotdp-insights.php';
+require_once GOBOTDP_DIR . 'includes/class-gobotdp-import.php';
 
 register_activation_hook( __FILE__, array( 'GOBOTDP_AB', 'install' ) );
 register_activation_hook( __FILE__, array( 'GOBOTDP_Alerts', 'install' ) );
@@ -65,6 +66,7 @@ function gobotdp_boot() {
 	GOBOTDP_Club::init();
 	GOBOTDP_Near::init();
 	GOBOTDP_Insights::init();
+	GOBOTDP_Import::init();
 }
 add_action( 'plugins_loaded', 'gobotdp_boot', 20 );
 
