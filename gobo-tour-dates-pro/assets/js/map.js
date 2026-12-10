@@ -1951,6 +1951,138 @@
 			};
 			flight.raf = requestAnimationFrame( step );
 		}
+
+		// Back to top: a glass button with a ring that fills as you go down the list. It
+		// glides the page back up to the map, and every date lights up as it passes.
+		if ( list && box.hasAttribute( 'data-backtop' ) ) {
+			// One button per page: a list that is drawn again replaces the old one.
+			if ( window.gobotdpTopOff ) {
+				window.gobotdpTopOff();
+			}
+			Array.prototype.forEach.call( document.querySelectorAll( '.gobotdp-top' ), function ( el ) {
+				el.remove();
+			} );
+			var topBtn = document.createElement( 'button' );
+			topBtn.type = 'button';
+			topBtn.className = 'gobotdp-top';
+			topBtn.setAttribute( 'aria-label', L.top || 'Back to top' );
+			topBtn.innerHTML = '<svg class="gobotdp-top__ring" viewBox="0 0 52 52" aria-hidden="true"><defs><linearGradient id="gobotdp-top-g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="var(--gobotd-grad1)"/><stop offset=".5" stop-color="var(--gobotd-grad2)"/><stop offset="1" stop-color="var(--gobotd-grad3)"/></linearGradient></defs><circle class="gobotdp-top__track" cx="26" cy="26" r="24"/><circle class="gobotdp-top__fill" cx="26" cy="26" r="24" pathLength="100"/></svg><span class="gobotdp-top__arrow" aria-hidden="true"><svg viewBox="0 0 16 16" width="18" height="18"><path d="M8 13V3m0 0L3.5 7.5M8 3l4.5 4.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="gobotdp-top__label">' + ( L.top || 'Back to top' ).replace( /[<>&"]/g, '' ) + '</span>';
+			( list.closest( '.gobotd' ) || document.body ).appendChild( topBtn );
+			var fillEl = topBtn.querySelector( '.gobotdp-top__fill' ), riding = null, topT = 0;
+			var place = function () {
+				topT = 0;
+				var lb = list.getBoundingClientRect(), mb = box.getBoundingClientRect(), vh = window.innerHeight;
+				var on = ! riding && mb.bottom < 0 && lb.bottom > vh * 0.35;
+				topBtn.classList.toggle( 'is-on', on );
+				topBtn.tabIndex = on ? 0 : -1;
+				var done = clamp( ( vh - lb.top ) / Math.max( 1, lb.height ), 0, 1 );
+				fillEl.style.strokeDashoffset = ( 100 - done * 100 ).toFixed( 1 );
+			};
+			var onScroll = function () {
+				if ( ! list.isConnected ) {
+					topOff();
+					return;
+				}
+				if ( ! topT ) {
+					topT = requestAnimationFrame( place );
+				}
+			};
+			window.addEventListener( 'scroll', onScroll, { passive: true } );
+			window.addEventListener( 'resize', onScroll );
+			var topOff = function () {
+				window.removeEventListener( 'scroll', onScroll );
+				window.removeEventListener( 'resize', onScroll );
+				topBtn.remove();
+				if ( window.gobotdpTopOff === topOff ) {
+					window.gobotdpTopOff = null;
+				}
+			};
+			window.gobotdpTopOff = topOff;
+			place();
+			var zap = function ( r, delay ) {
+				r.gobotdpZip = true;
+				setTimeout( function () {
+					var fx = document.createElement( 'span' ), d = r.querySelector( '.gobotd-date' );
+					fx.className = 'gobotdp-rowfx gobotdp-rowfx--zip';
+					fx.setAttribute( 'aria-hidden', 'true' );
+					fx.innerHTML = '<i class="gobotdp-rowfx__sheen"></i><i class="gobotdp-rowfx__trace"></i>';
+					r.classList.add( 'is-land' );
+					r.appendChild( fx );
+					if ( d && d.animate ) {
+						d.animate( [ { transform: 'translateY(0) scale(1)', filter: 'brightness(1)' }, { transform: 'translateY(-3px) scale(1.12)', filter: 'brightness(1.5)', offset: 0.3 }, { transform: 'translateY(0) scale(1)', filter: 'brightness(1)' } ], { duration: 620, easing: 'cubic-bezier(.3,1.5,.5,1)' } );
+					}
+					setTimeout( function () {
+						fx.remove();
+						if ( ! r.querySelector( '.gobotdp-rowfx' ) ) {
+							r.classList.remove( 'is-land' );
+						}
+					}, 1100 );
+				}, delay );
+			};
+			topBtn.addEventListener( 'click', function () {
+				var y0 = window.pageYOffset, y1 = Math.max( 0, y0 + box.getBoundingClientRect().top - 24 ), dist = y0 - y1;
+				if ( reduce || dist < 4 ) {
+					window.scrollTo( 0, y1 );
+					return;
+				}
+				var rows = Array.prototype.filter.call( list.querySelectorAll( '.gobotd-row' ), function ( r ) {
+					r.gobotdpZip = false;
+					return ! r.hidden && r.offsetParent !== null;
+				} );
+				var T = Math.min( 1900, 900 + dist * 0.1 ), t0 = performance.now(), stopped = false, vh = window.innerHeight;
+				holdHover = Date.now() + T + 600;
+				topBtn.classList.add( 'is-launch' );
+				// The dates already on screen go first, from the bottom up.
+				var first = rows.filter( function ( r ) {
+					var b = r.getBoundingClientRect();
+					return b.bottom > 0 && b.top < vh;
+				} );
+				first.reverse().forEach( function ( r, i ) {
+					zap( r, i * 55 );
+				} );
+				var quit = function () {
+					stopped = true;
+				};
+				window.addEventListener( 'wheel', quit, { passive: true } );
+				window.addEventListener( 'touchstart', quit, { passive: true } );
+				var ease = function ( t ) {
+					return t < 0.5 ? 4 * t * t * t : 1 - Math.pow( -2 * t + 2, 3 ) / 2;
+				};
+				riding = function ( now ) {
+					var t = Math.min( 1, ( now - t0 ) / T );
+					if ( ! stopped ) {
+						window.scrollTo( 0, y0 - dist * ease( t ) );
+					}
+					for ( var i = rows.length - 1; i >= 0; i-- ) {
+						var r = rows[ i ];
+						if ( ! r.gobotdpZip ) {
+							var b = r.getBoundingClientRect();
+							if ( b.bottom > 0 && b.top < vh ) {
+								zap( r, 0 );
+							}
+						}
+					}
+					if ( t < 1 && ! stopped ) {
+						requestAnimationFrame( riding );
+						return;
+					}
+					riding = null;
+					window.removeEventListener( 'wheel', quit );
+					window.removeEventListener( 'touchstart', quit );
+					topBtn.classList.remove( 'is-launch' );
+					if ( ! stopped ) {
+						box.classList.remove( 'is-arrived' );
+						void box.offsetWidth;
+						box.classList.add( 'is-arrived' );
+						setTimeout( function () {
+							box.classList.remove( 'is-arrived' );
+						}, 1400 );
+					}
+					place();
+				};
+				requestAnimationFrame( riding );
+			} );
+		}
 		if ( list && window.matchMedia && window.matchMedia( '(hover: hover) and (pointer: fine)' ).matches ) {
 			list.addEventListener( 'mouseover', function ( e ) {
 				var row = e.target.closest && e.target.closest( '.gobotd-row' );

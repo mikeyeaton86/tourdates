@@ -50,6 +50,7 @@ class GOBOTDP_Map {
 				'map'      => 1,
 				'map_area' => 'world',
 				'map_rows' => 1,
+				'map_top'  => 1,
 				'map_unit' => 'km',
 				'map_look' => array(),
 				'tiles'    => array(),
@@ -687,6 +688,7 @@ class GOBOTDP_Map {
 			'hint'      => __( 'Click the globe, then scroll or pinch to zoom', 'gobo-tour-dates-pro' ),
 			'see'       => __( 'See show', 'gobo-tour-dates-pro' ),
 			'jump'      => __( 'See this date', 'gobo-tour-dates-pro' ),
+			'top'       => __( 'Back to top', 'gobo-tour-dates-pro' ),
 			/* translators: %d: number of dates */
 			'nDates'    => __( '%d dates', 'gobo-tour-dates-pro' ),
 			'map'       => __( 'Tour map', 'gobo-tour-dates-pro' ),
@@ -710,7 +712,7 @@ class GOBOTDP_Map {
 			'street'    => __( 'Street map', 'gobo-tour-dates-pro' ),
 			'globe'     => __( 'Zoom out', 'gobo-tour-dates-pro' ),
 		);
-		return '<div class="gobotd gobotdp-map ' . esc_attr( $classes ) . '" data-gobotdp-map' . ( self::settings()['map_rows'] ? ' data-rowmap' : '' ) . ' data-regions="' . esc_url( GOBOTDP_URL . 'assets/data/regions/' ) . '%s.json?v=' . esc_attr( GOBOTDP_VERSION ) . '" data-area="' . esc_attr( self::clean_area( $area ) ) . '" data-area-name="' . esc_attr( self::area_name( $area ) ) . '" data-unit="' . esc_attr( self::settings()['map_unit'] ) . '" data-continents="' . esc_attr( wp_json_encode( self::continent_codes() ) ) . '" data-world="' . esc_url( self::area_url( $area ) ) . '" data-pins="' . esc_attr( wp_json_encode( $pins ) ) . '"' . self::look_attrs( self::look() ) . self::tiles_attr() . ' data-land="' . esc_url( GOBOTDP_URL . 'assets/data/land.json?v=' . GOBOTDP_VERSION ) . '" data-labels="' . esc_attr( wp_json_encode( $labels ) ) . '" role="region" aria-label="' . esc_attr( $labels['map'] ) . '"><div class="gobotdp-map__stage" data-stage></div></div>';
+		return '<div class="gobotd gobotdp-map ' . esc_attr( $classes ) . '" data-gobotdp-map' . ( self::settings()['map_rows'] ? ' data-rowmap' : '' ) . ( self::settings()['map_top'] ? ' data-backtop' : '' ) . ' data-regions="' . esc_url( GOBOTDP_URL . 'assets/data/regions/' ) . '%s.json?v=' . esc_attr( GOBOTDP_VERSION ) . '" data-area="' . esc_attr( self::clean_area( $area ) ) . '" data-area-name="' . esc_attr( self::area_name( $area ) ) . '" data-unit="' . esc_attr( self::settings()['map_unit'] ) . '" data-continents="' . esc_attr( wp_json_encode( self::continent_codes() ) ) . '" data-world="' . esc_url( self::area_url( $area ) ) . '" data-pins="' . esc_attr( wp_json_encode( $pins ) ) . '"' . self::look_attrs( self::look() ) . self::tiles_attr() . ' data-land="' . esc_url( GOBOTDP_URL . 'assets/data/land.json?v=' . GOBOTDP_VERSION ) . '" data-labels="' . esc_attr( wp_json_encode( $labels ) ) . '" role="region" aria-label="' . esc_attr( $labels['map'] ) . '"><div class="gobotdp-map__stage" data-stage></div></div>';
 	}
 
 	/**
@@ -777,6 +779,7 @@ class GOBOTDP_Map {
 		$all             = is_array( $all ) ? $all : array();
 		$all['map']      = empty( $_POST['map'] ) ? 0 : 1;
 		$all['map_rows'] = empty( $_POST['map_rows'] ) ? 0 : 1;
+		$all['map_top']  = empty( $_POST['map_top'] ) ? 0 : 1;
 		$all['map_unit'] = isset( $_POST['map_unit'] ) && 'mi' === $_POST['map_unit'] ? 'mi' : 'km';
 		$all['map_area'] = self::clean_area( isset( $_POST['map_area'] ) ? sanitize_text_field( wp_unslash( $_POST['map_area'] ) ) : 'world' );
 		$raw             = isset( $_POST['look'] ) && is_array( $_POST['look'] ) ? map_deep( wp_unslash( $_POST['look'] ), 'sanitize_text_field' ) : array(); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- sanitized by map_deep and look().
@@ -891,7 +894,8 @@ class GOBOTDP_Map {
 				<?php wp_nonce_field( 'gobotdp_map_save' ); ?>
 				<table class="form-table" role="presentation">
 					<tr><th><?php esc_html_e( 'Show the map', 'gobo-tour-dates-pro' ); ?></th><td><label><input type="checkbox" name="map" value="1" <?php checked( $set['map'] ); ?>> <?php esc_html_e( 'Above upcoming tour lists', 'gobo-tour-dates-pro' ); ?></label><br>
-						<label><input type="checkbox" name="map_rows" value="1" <?php checked( $set['map_rows'] ); ?>> <?php esc_html_e( 'Fans can open a date in the list to see its own map underneath', 'gobo-tour-dates-pro' ); ?></label>
+						<label><input type="checkbox" name="map_rows" value="1" <?php checked( $set['map_rows'] ); ?>> <?php esc_html_e( 'Fans can open a date in the list to see its own map underneath', 'gobo-tour-dates-pro' ); ?></label><br>
+						<label><input type="checkbox" name="map_top" value="1" <?php checked( $set['map_top'] ); ?>> <?php esc_html_e( 'Back to top button: glides up to the map, lighting up each date on the way', 'gobo-tour-dates-pro' ); ?></label>
 						<p class="description"><?php esc_html_e( 'On computers, pointing at a date in the list also turns the map to it.', 'gobo-tour-dates-pro' ); ?></p></td></tr>
 					<tr><th><label for="gobotdp-area"><?php esc_html_e( 'Map area', 'gobo-tour-dates-pro' ); ?></label></th><td>
 						<select id="gobotdp-area" name="map_area" data-gobotdp-areas data-labels="<?php echo esc_attr( wp_json_encode( $picker ) ); ?>" data-urls="<?php echo esc_attr( wp_json_encode( $urls ) ); ?>">
