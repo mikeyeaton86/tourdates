@@ -1395,73 +1395,73 @@
 		}
 	} );
 
-	/* A past show page plays in: heading, then the set list song by song, then the photos. */
-	function initReveal( page ) {
-		if ( page.gobotdRevealed ) {
-			return;
+	/* ---------- Play in: pages fill in piece by piece, as the set list does ---------- */
+	var rvIO = null;
+	function rvOff( el ) {
+		var host = el.closest && el.closest( '.gobotd' );
+		return host && host.classList.contains( 'gobotd--playin-off' );
+	}
+	function rvDone( e ) {
+		var t = e.target;
+		if ( t.classList && t.classList.contains( 'is-rv-in' ) && ( 'transform' === e.propertyName || 'opacity' === e.propertyName ) ) {
+			t.classList.remove( 'gobotd-rv', 'is-rv-in' );
+			t.style.removeProperty( '--rv' );
 		}
-		page.gobotdRevealed = true;
-		$$( page, '.gobotd-rv' ).forEach( function ( el ) {
-			el.classList.remove( 'gobotd-rv', 'is-rv-in' );
-		} );
+	}
+	/**
+	 * Fade units up as they come into view, a short beat apart.
+	 * units: elements to watch. opts.inner: animate each unit's children instead of the unit
+	 * (for rows that already move, such as list rows with the scroll fade). opts.step: ms between units.
+	 */
+	function playIn( units, opts ) {
+		opts = opts || {};
 		var reduce = window.matchMedia && window.matchMedia( '(prefers-reduced-motion: reduce)' ).matches;
-		if ( reduce || ! ( 'IntersectionObserver' in window ) || ! page.classList.contains( 'gobotd-single--past' ) ) {
+		if ( reduce || ! ( 'IntersectionObserver' in window ) ) {
 			return;
 		}
-		function mark( els, step, base ) {
-			els.forEach( function ( el, i ) {
-				el.classList.add( 'gobotd-rv' );
-				el.style.setProperty( '--rv', ( base + Math.min( i, 24 ) * step ) + 'ms' );
-			} );
-			return els;
-		}
-		var head = mark( $$( page, ':scope > .gobotd-kicker, :scope > .gobotd-place, :scope > .gobotd-times' ), 90, 0 );
-		var groups = [];
-		$$( page, '.gobotd-setlist' ).forEach( function ( sec ) {
-			var items = $$( sec, '.gobotd-gallery__head, .gobotd-sl li, .gobotd-sl__enc > .gobotd-lbl' );
-			groups.push( [ sec, mark( items, 38, 120 ) ] );
-		} );
-		$$( page, '[data-gobotd-photos]' ).forEach( function ( ul ) {
-			var sec = ul.closest( 'section' ) || ul;
-			var items = $$( sec, '.gobotd-gallery__head, .gobotd-gallery__tabs' ).concat( $$( ul, ':scope > li' ) );
-			groups.push( [ sec, mark( items, 60, 60 ) ] );
-		} );
-		requestAnimationFrame( function () {
-			requestAnimationFrame( function () {
-				head.forEach( function ( el ) {
-					el.classList.add( 'is-rv-in' );
+		if ( ! rvIO ) {
+			rvIO = new IntersectionObserver( function ( entries ) {
+				var hit = entries.filter( function ( en ) {
+					return en.isIntersecting;
+				} ).sort( function ( a, b ) {
+					return ( a.boundingClientRect.top - b.boundingClientRect.top ) || ( a.boundingClientRect.left - b.boundingClientRect.left );
 				} );
-			} );
-		} );
-		var io = new IntersectionObserver( function ( entries ) {
-			entries.forEach( function ( en ) {
-				if ( ! en.isIntersecting ) {
-					return;
-				}
-				io.unobserve( en.target );
-				groups.forEach( function ( g ) {
-					if ( g[ 0 ] === en.target ) {
-						g[ 1 ].forEach( function ( el ) {
-							el.classList.add( 'is-rv-in' );
-						} );
+				hit.forEach( function ( en, i ) {
+					var u = en.target, o = u.gobotdRv || {}, base = ( o.base || 0 ) + Math.min( i, 14 ) * ( o.step || 55 );
+					rvIO.unobserve( u );
+					( o.inner ? $$( u, ':scope > *' ) : [ u ] ).forEach( function ( t, j ) {
+						t.style.setProperty( '--rv', ( base + j * 45 ) + 'ms' );
+						t.classList.add( 'is-rv-in' );
+					} );
+					$$( u, '[data-gobotd-count]' ).forEach( countUp );
+					if ( u.matches( '[data-gobotd-count]' ) ) {
+						countUp( u );
 					}
 				} );
-				$$( en.target, '.gobotd-gallery__n' ).forEach( countUp );
-			} );
-		}, { rootMargin: '0px 0px -8% 0px' } );
-		groups.forEach( function ( g ) {
-			io.observe( g[ 0 ] );
-		} );
-		/* Once each item has played, drop the classes so hovers and filters are not delayed. */
-		page.addEventListener( 'transitionend', function ( e ) {
-			var t = e.target;
-			if ( t.classList && t.classList.contains( 'is-rv-in' ) && 'transform' === e.propertyName ) {
-				t.classList.remove( 'gobotd-rv', 'is-rv-in' );
-				t.style.removeProperty( '--rv' );
+			}, { rootMargin: '0px 0px -6% 0px' } );
+		}
+		Array.prototype.forEach.call( units, function ( u ) {
+			if ( ! u || u.gobotdRv || rvOff( u ) ) {
+				return;
 			}
+			u.gobotdRv = opts;
+			( opts.inner ? $$( u, ':scope > *' ) : [ u ] ).forEach( function ( t ) {
+				t.classList.add( 'gobotd-rv' );
+			} );
+			var host = u.closest( '.gobotd' ) || document.body;
+			if ( ! host.gobotdRvDone ) {
+				host.gobotdRvDone = true;
+				host.addEventListener( 'transitionend', rvDone );
+			}
+			rvIO.observe( u );
 		} );
 	}
+	window.gobotdPlayIn = playIn;
 	function countUp( el ) {
+		if ( el.gobotdCounted ) {
+			return;
+		}
+		el.gobotdCounted = true;
 		var m = ( el.textContent || '' ).match( /^(\D*)(\d+)(.*)$/ );
 		if ( ! m ) {
 			return;
@@ -1475,9 +1475,34 @@
 			}
 		} )( t0 );
 	}
+	function initPlayIn() {
+		// A page saved mid-animation (a cache or a snapshot) must never stay hidden.
+		$$( document, '.gobotd-rv, .is-rv-in' ).forEach( function ( el ) {
+			el.classList.remove( 'gobotd-rv', 'is-rv-in' );
+			el.style.removeProperty( '--rv' );
+		} );
+		$$( document, '.gobotd-single' ).forEach( function ( page ) {
+			playIn( $$( page, ':scope > .gobotd-kicker, :scope > .gobotd-place, :scope > .gobotd-times, :scope > .gobotd-days' ), { step: 90 } );
+			playIn( $$( page, '.gobotd-setlist .gobotd-gallery__head, .gobotd-sl li, .gobotd-sl__enc > .gobotd-lbl' ), { step: 38 } );
+			playIn( $$( page, '.gobotd-gallery__head, .gobotd-gallery__tabs, .gobotd-photos > li' ), { step: 60 } );
+			playIn( $$( page, ':scope > *' ).filter( function ( el ) {
+				return ! el.matches( '.gobotd-kicker, .gobotd-place, .gobotd-times, .gobotd-days, .gobotd-setlist, script, style' ) && ! el.querySelector( '.gobotd-photos, .gobotd-sl' ) && el.offsetHeight > 0;
+			} ), { step: 80 } );
+		} );
+		$$( document, '.gobotd-list' ).forEach( function ( list ) {
+			playIn( $$( list, '.gobotd-chips, .gobotd-tools, .gobotd-banner, .gobotd-tour-h' ), { step: 70 } );
+			playIn( $$( list, '.gobotd-row' ), { inner: true, step: 50 } );
+		} );
+		$$( document, '.gobotd-merch' ).forEach( function ( m ) {
+			playIn( $$( m, '.gobotd-merch__title, .gobotd-merch__item' ), { step: 60 } );
+		} );
+		// Add-ons list their own pieces: window.gobotdPlayInMore.push( [ selector, { step: 60 } ] ).
+		( window.gobotdPlayInMore || [] ).forEach( function ( r ) {
+			playIn( $$( document, r[ 0 ] ), r[ 1 ] );
+		} );
+	}
 
 	function boot() {
-		$$( document, '.gobotd-single' ).forEach( initReveal );
 		$$( document, '[data-gobotd-photos]' ).forEach( initPhotos );
 		$$( document, '[data-gobotd-list]' ).forEach( initList );
 		$$( document, '.gobotd-chips' ).forEach( initChips );
@@ -1489,6 +1514,7 @@
 		$$( document, '[data-gobotd-nudge]' ).forEach( initNudge );
 		$$( document, '[data-gobotd-share]' ).forEach( initShare );
 		$$( document, '[data-gobotd-fill]' ).forEach( initFill );
+		initPlayIn();
 	}
 	if ( document.readyState === 'loading' ) {
 		document.addEventListener( 'DOMContentLoaded', boot );

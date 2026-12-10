@@ -468,6 +468,13 @@ class GOBOTD_Settings {
 					'slider' => __( 'Swipeable strip', 'gobo-tour-dates' ),
 				),
 			),
+			'play_in'      => array(
+				__( 'Pages play in', 'gobo-tour-dates' ),
+				array(
+					'on'  => __( 'On: dates, songs and photos fade up as they appear', 'gobo-tour-dates' ),
+					'off' => __( 'Off', 'gobo-tour-dates' ),
+				),
+			),
 			'ig_look'      => array(
 				__( 'Photographer Instagram tags', 'gobo-tour-dates' ),
 				array(
@@ -589,6 +596,7 @@ class GOBOTD_Settings {
 			'left_anim'    => 'view',
 			'gallery'      => 'flow',
 			'ig_look'      => 'brand',
+			'play_in'      => 'on',
 			'merch_cutout' => 'auto',
 			'btn_line'     => 'gradient',
 			'btn_size'     => 'm',
@@ -729,7 +737,7 @@ class GOBOTD_Settings {
 	 */
 	public static function style_classes() {
 		$st = wp_parse_args( (array) self::value( 'style' ), self::style_defaults() );
-		return 'gobotd--line-' . $st['btn_line'] . ' gobotd--hover-' . $st['btn_hover'] . ' gobotd--badge-' . $st['badge_fill'] . ' gobotd--fill-' . $st['btn_fill'] . ' gobotd--fade-' . $st['scroll_fade'] . ' gobotd--leftline-' . $st['left_line'] . ' gobotd--leftanim-' . $st['left_anim'] . ' gobotd--gallery-' . $st['gallery'] . ' gobotd--ig-' . $st['ig_look'] . ( self::$use ? ' gobotd-s-' . self::$use[0] : '' );
+		return 'gobotd--line-' . $st['btn_line'] . ' gobotd--hover-' . $st['btn_hover'] . ' gobotd--badge-' . $st['badge_fill'] . ' gobotd--fill-' . $st['btn_fill'] . ' gobotd--fade-' . $st['scroll_fade'] . ' gobotd--leftline-' . $st['left_line'] . ' gobotd--leftanim-' . $st['left_anim'] . ' gobotd--gallery-' . $st['gallery'] . ' gobotd--ig-' . $st['ig_look'] . ' gobotd--playin-' . $st['play_in'] . ( self::$use ? ' gobotd-s-' . self::$use[0] : '' );
 	}
 
 	/**

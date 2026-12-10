@@ -722,7 +722,7 @@ class GOBOTD_Render {
 			return '<li><span class="gobotd-sl__n">' . esc_html( str_pad( (string) $n, 2, '0', STR_PAD_LEFT ) ) . '</span><span class="gobotd-sl__t">' . esc_html( $it['name'] ) . '</span>' . ( '' !== $it['note'] ? '<em class="gobotd-sl__note">' . esc_html( $it['note'] ) . '</em>' : '' ) . '</li>';
 		};
 		/* translators: %d: number of songs */
-		$o = '<section class="gobotd-setlist"><div class="gobotd-gallery__head"><h2>' . esc_html__( 'Set list', 'gobo-tour-dates' ) . '</h2><span class="gobotd-gallery__n">' . esc_html( sprintf( _n( '%d song', '%d songs', $total, 'gobo-tour-dates' ), $total ) ) . '</span></div>';
+		$o = '<section class="gobotd-setlist"><div class="gobotd-gallery__head"><h2>' . esc_html__( 'Set list', 'gobo-tour-dates' ) . '</h2><span class="gobotd-gallery__n" data-gobotd-count>' . esc_html( sprintf( _n( '%d song', '%d songs', $total, 'gobo-tour-dates' ), $total ) ) . '</span></div>';
 		$o .= '<ol class="gobotd-sl">';
 		foreach ( $sl['main'] as $i => $it ) {
 			$o .= $row( $it, $i + 1 );
