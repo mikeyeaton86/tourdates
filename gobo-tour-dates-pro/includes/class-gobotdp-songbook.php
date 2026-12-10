@@ -69,6 +69,29 @@ class GOBOTDP_Songbook {
 	}
 
 	/**
+	 * "From City of Echoes (2024)" for a song row, or "Single (2026)".
+	 *
+	 * @param array $x Song.
+	 * @return string
+	 */
+	public static function from( $x ) {
+		if ( '' === $x['album'] ) {
+			return $x['year'] ? $x['year'] : '';
+		}
+		$y = $x['year'] ? ' (' . $x['year'] . ')' : '';
+		if ( 'single' === $x['type'] ) {
+			/* translators: %s: year in brackets, or nothing */
+			return sprintf( __( 'Single%s', 'gobo-tour-dates-pro' ), $y );
+		}
+		if ( 'ep' === $x['type'] ) {
+			/* translators: 1: EP title, 2: year in brackets, or nothing */
+			return sprintf( __( 'From the EP %1$s%2$s', 'gobo-tour-dates-pro' ), $x['album'], $y );
+		}
+		/* translators: 1: album title, 2: year in brackets, or nothing */
+		return sprintf( __( 'From %1$s%2$s', 'gobo-tour-dates-pro' ), $x['album'], $y );
+	}
+
+	/**
 	 * Release types.
 	 *
 	 * @return array
@@ -496,14 +519,15 @@ class GOBOTDP_Songbook {
 			$o .= '<span class="gobotdp-sb__rank">' . ( $c ? (int) ( $rank + 1 ) : '·' ) . '</span>';
 			$o .= $x['cover'] && 'art' === $set['thumb'] ? '<img class="gobotdp-sb__cover" src="' . esc_url( $x['cover'] ) . '" alt="" loading="lazy">' : '<span class="gobotdp-sb__cover is-blank" aria-hidden="true">' . esc_html( function_exists( 'mb_substr' ) ? mb_substr( $x['name'], 0, 1 ) : substr( $x['name'], 0, 1 ) ) . '</span>';
 			$o .= '<span class="gobotdp-sb__name"><b>' . esc_html( $x['name'] ) . '</b>';
-			$types = self::release_types();
-			$alb   = $x['album'] . ( $x['album'] && 'single' === $x['type'] ? ' (' . $types['single'] . ')' : '' );
-			$sub   = trim( $alb . ( $alb && $x['year'] ? ' · ' : '' ) . $x['year'] );
+			$from = self::from( $x );
+			if ( $from ) {
+				$o .= '<span class="gobotdp-sb__from">' . esc_html( $from ) . '</span>';
+			}
 			if ( $last ) {
 				/* translators: 1: city, 2: date */
-				$sub .= ( $sub ? ' · ' : '' ) . sprintf( __( 'Last played %1$s, %2$s', 'gobo-tour-dates-pro' ), $last['city'], self::when( $last['date'] ) );
+				$o .= '<small>' . esc_html( sprintf( __( 'Last played %1$s, %2$s', 'gobo-tour-dates-pro' ), $last['city'], self::when( $last['date'] ) ) ) . '</small>';
 			}
-			$o .= '<small>' . esc_html( $sub ) . '</small></span>';
+			$o .= '</span>';
 			$o .= '<span class="gobotdp-sb__strip" aria-hidden="true">';
 			for ( $i = max( 0, $n - 16 ); $i < $n; $i++ ) {
 				$o .= '<i class="' . ( isset( $hit[ $i ] ) ? ( $hit[ $i ][2] ? 'is-on is-enc' : 'is-on' ) : '' ) . '"></i>';
@@ -535,6 +559,14 @@ class GOBOTDP_Songbook {
 		$c = count( $x['plays'] );
 		$o = '<div class="gobotdp-sb__detail">';
 		$o .= '<div class="gobotdp-sb__about">';
+		if ( $x['album'] ) {
+			$types = self::release_types();
+			$o    .= '<div class="gobotdp-sb__rel">';
+			if ( $x['cover'] ) {
+				$o .= '<img src="' . esc_url( $x['cover'] ) . '" alt="" loading="lazy">';
+			}
+			$o .= '<span><small>' . esc_html( $x['type'] && isset( $types[ $x['type'] ] ) ? $types[ $x['type'] ] : __( 'From', 'gobo-tour-dates-pro' ) ) . '</small><b>' . esc_html( $x['album'] ) . '</b>' . ( $x['year'] ? '<em>' . esc_html( $x['year'] ) . '</em>' : '' ) . '</span></div>';
+		}
 		if ( $x['story'] ) {
 			$o .= '<p class="gobotdp-sb__story">' . esc_html( $x['story'] ) . '</p>';
 		}

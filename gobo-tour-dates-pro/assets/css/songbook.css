@@ -154,3 +154,17 @@
 .gobotdp-sb--shape-round .gobotdp-sb__song.is-open img.gobotdp-sb__cover { animation: gobotdp-spin 6s linear infinite; }
 @keyframes gobotdp-spin { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) { .gobotdp-sb--shape-round .gobotdp-sb__song.is-open img.gobotdp-sb__cover { animation: none; } }
+
+/* Which album, EP or single a song is from */
+.gobotdp-sb__from { font-size: 13px; font-weight: 600; color: var(--gobotd-text); opacity: .86; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.gobotdp-sb__rel { display: flex; align-items: center; gap: 14px; padding: 10px; border-radius: 16px; background: color-mix(in srgb, var(--gobotd-text) 5%, transparent); }
+.gobotdp-sb__rel img { width: 72px; height: 72px; border-radius: 10px; object-fit: cover; box-shadow: 0 10px 24px rgba(0,0,0,.3); }
+.gobotdp-sb--shape-round .gobotdp-sb__rel img { border-radius: 50%; }
+.gobotdp-sb__rel span { display: grid; gap: 2px; min-width: 0; }
+.gobotdp-sb__rel small { font-size: 11px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--gobotd-accent); }
+.gobotdp-sb__rel b { font-family: var(--gobotd-font-head); font-size: 18px; line-height: 1.15; }
+.gobotdp-sb__rel em { font-style: normal; font-size: 13px; color: var(--gobotd-muted); }
+@container gobotdp-sb (max-width: 760px) {
+	.gobotdp-sb__name small { display: none; }
+	.gobotdp-sb__from { white-space: normal; font-size: 12.5px; line-height: 1.3; }
+}
