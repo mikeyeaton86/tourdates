@@ -38,6 +38,7 @@ require_once GOBOTDP_DIR . 'includes/class-gobotdp-near.php';
 require_once GOBOTDP_DIR . 'includes/class-gobotdp-insights.php';
 require_once GOBOTDP_DIR . 'includes/class-gobotdp-import.php';
 require_once GOBOTDP_DIR . 'includes/class-gobotdp-merch-sync.php';
+require_once GOBOTDP_DIR . 'includes/class-gobotdp-social.php';
 
 register_activation_hook( __FILE__, array( 'GOBOTDP_AB', 'install' ) );
 register_activation_hook( __FILE__, array( 'GOBOTDP_Alerts', 'install' ) );
@@ -69,6 +70,7 @@ function gobotdp_boot() {
 	GOBOTDP_Insights::init();
 	GOBOTDP_Import::init();
 	GOBOTDP_Merch_Sync::init();
+	GOBOTDP_Social::init();
 }
 add_action( 'plugins_loaded', 'gobotdp_boot', 20 );
 
