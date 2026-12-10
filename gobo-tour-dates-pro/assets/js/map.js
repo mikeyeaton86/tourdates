@@ -340,6 +340,20 @@
 				arcs.push( pts );
 			}
 		}
+		// While the tour plays, a city name brightens as the dot closes in on it and stays lit
+		// once visited; cities still to come wait, slightly dim.
+		function playLit( p ) {
+			var best = 0;
+			( p.members || [ p ] ).forEach( function ( m ) {
+				var i = stops.indexOf( m );
+				if ( i < 0 ) {
+					return;
+				}
+				var f = i === 0 ? 1 : clamp( ( prog - ( i - 1 ) - 0.45 ) / 0.55, 0, 1 );
+				best = Math.max( best, f * f * ( 3 - 2 * f ) );
+			} );
+			return best;
+		}
 		function along( q ) {
 			var i = clamp( Math.floor( q ), 0, arcs.length - 1 ), pts = arcs[ i ], f = clamp( q - i, 0, 1 ) * ( pts.length - 1 );
 			var j = Math.min( pts.length - 2, Math.floor( f ) ), t = f - j;
@@ -1290,7 +1304,7 @@
 				ctx.strokeText( p.city, b[ 0 ], y );
 				ctx.font = fd + font;
 				ctx.strokeText( p.date, b[ 0 ] + wc + gap, y );
-				ctx.globalAlpha = alpha * ( dim ? 0.78 : 1 );
+				ctx.globalAlpha = alpha * ( playing ? 0.4 + 0.6 * playLit( p ) : ( dim ? 0.78 : 1 ) );
 				ctx.font = fc + font;
 				ctx.fillStyle = rgba( C.label );
 				ctx.fillText( p.city, b[ 0 ], y );
@@ -2035,7 +2049,7 @@
 			playing = true;
 			box.classList.add( 'is-playing' );
 			playBtn.querySelector( '[data-playtext]' ).textContent = L.stop;
-			var LEG = reduce ? 900 : 1500, MOVE = reduce ? 1 : 1100, ts = performance.now() + 400, last = -1, legs = arcs.length;
+			var LEG = reduce ? 900 : 2300, MOVE = reduce ? 1 : 1700, ts = performance.now() + 400, last = -1, legs = arcs.length;
 			// The camera closes in on the dot, and pulls back for the long legs.
 			var kClose = Math.min( kMax, region ? view.k * 2.2 : 3.2 ), tOff = region ? tiltOff() : tiltOff() * 0.3;
 			flyTo( stops[ 0 ].lat * D2R - tOff, stops[ 0 ].lng * D2R, kClose, 900 );
