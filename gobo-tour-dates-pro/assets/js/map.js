@@ -1230,24 +1230,21 @@
 						return r !== to && r.offsetParent !== null;
 					} ), before = others.map( function ( r ) {
 						return r.getBoundingClientRect().top;
-					} ), toTop = to.getBoundingClientRect().top;
-					// The row we leave drops its highlight at once, so it never sits over the next one.
-					from.style.transition = 'none';
-					setTimeout( function () {
-						from.style.transition = '';
-					}, 60 );
+					} ), toTop = to.getBoundingClientRect().top, fromBox = from.getBoundingClientRect(), fromH = wrap.getBoundingClientRect().top - fromBox.top;
+					var mapEl = m, mapTop0 = mapEl.getBoundingClientRect().top, cont = to.parentNode, contTop0 = cont.getBoundingClientRect().top;
 					others.concat( [ to, wrap ] ).forEach( function ( r ) {
 						( r.getAnimations ? r.getAnimations() : [] ).forEach( function ( a ) {
 							a.cancel();
 						} );
 					} );
-					from.classList.remove( 'is-open' );
+					from.classList.remove( 'is-open', 'gobotd-nofade' );
 					var b1 = from.querySelector( '.gobotdp-rowmap-btn' ), b2 = to.querySelector( '.gobotdp-rowmap-btn' );
 					if ( b1 ) {
 						b1.setAttribute( 'aria-expanded', 'false' );
 					}
 					to.appendChild( wrap );
-					to.classList.add( 'is-open' );
+					to.classList.add( 'is-open', 'gobotd-nofade' );
+					to.classList.remove( 'is-fading' );
 					if ( b2 ) {
 						b2.setAttribute( 'aria-expanded', 'true' );
 					}
@@ -1255,39 +1252,63 @@
 					var oa = html.style.overflowAnchor;
 					html.style.overflowAnchor = 'none';
 					html.style.scrollBehavior = 'auto';
-					window.scrollBy( 0, wrap.getBoundingClientRect().top - y0 );
+					// Keep the map where it was, unless the new date's heading would end up off the top: then
+					// fold that extra distance into the same single move rather than scrolling again after.
+					var extra = Math.max( 0, 90 - ( to.getBoundingClientRect().top - ( wrap.getBoundingClientRect().top - y0 ) ) );
+					window.scrollBy( 0, wrap.getBoundingClientRect().top - y0 - extra );
 					html.style.scrollBehavior = sb;
 					requestAnimationFrame( function () {
 						html.style.overflowAnchor = oa;
 					} );
 					if ( ! reduce && to.animate ) {
-						// The map is the fixed window: the list slides past it, and the dates go in and out under its edges.
-						var ease = { duration: 820, easing: 'cubic-bezier(.22,1,.36,1)' }, mapTop = wrap.getBoundingClientRect().top;
+						// A conveyor: the map stays put as a window, and every date moves the same way at the same pace.
+						// Going on, the list rises and the next date climbs out from behind the map's top edge.
+						// Going back, the list drops, the date we leave sinks behind the map and comes out under it.
+						var ease = { duration: 760, easing: 'cubic-bezier(.65,0,.35,1)' }, add = { duration: 760, easing: 'cubic-bezier(.65,0,.35,1)', composite: 'add' };
+						var mapNow = mapEl.getBoundingClientRect().top, toNow = to.getBoundingClientRect().top;
 						others.forEach( function ( r, i ) {
 							var now = r.getBoundingClientRect().top, dy = before[ i ] - now;
 							if ( 'prev' === dir && r === from ) {
-								// Going back: the date we left comes out from under the map's bottom edge.
 								var h = r.offsetHeight;
-								r.animate( [ { transform: 'translateY(' + -h + 'px)', clipPath: 'inset(' + h + 'px 0 0 0)' }, { transform: 'none', clipPath: 'inset(0px 0 0 0)' } ], ease );
+								r.animate( [ { transform: 'translateY(' + -h + 'px)', clipPath: 'inset(' + h + 'px -40px 0 -40px)' }, { transform: 'translateY(0px)', clipPath: 'inset(0px -40px 0 -40px)' } ], add );
 							} else if ( Math.abs( dy ) > 0.5 && Math.min( now, before[ i ] ) < vh + 40 && Math.max( now, before[ i ] ) > -400 ) {
-								r.animate( [ { transform: 'translateY(' + dy + 'px)' }, { transform: 'none' } ], ease );
+								r.animate( [ { transform: 'translateY(' + dy + 'px)' }, { transform: 'translateY(0px)' } ], add );
 							}
 						} );
-						var head = mapTop - to.getBoundingClientRect().top;
-						if ( 'next' === dir ) {
-							// Going on: the next date rises out of the map's top edge as the one we left slides away.
-							to.animate( [ { clipPath: 'inset(' + head + 'px -40px -40px -40px)' }, { clipPath: 'inset(0px -40px -40px -40px)' } ], ease );
-						} else {
-							var d2 = toTop - to.getBoundingClientRect().top;
-							to.animate( [ { transform: 'translateY(' + d2 + 'px)' }, { transform: 'none' } ], ease );
-							wrap.animate( [ { transform: 'translateY(' + -d2 + 'px)' }, { transform: 'none' } ], ease );
+						var d = 'next' === dir ? mapTop0 - toNow : toTop - toNow, w0 = mapTop0 - mapNow - d;
+						if ( 'next' !== dir ) {
+							// The leaving date's header, copied, sinks behind the map's top edge.
+							var ghost = from.cloneNode( true ), gLs = fromBox.top - toTop;
+							Array.prototype.forEach.call( ghost.querySelectorAll( '.gobotdp-rowmap, [id]' ), function ( n ) {
+								if ( n.classList.contains( 'gobotdp-rowmap' ) ) {
+									n.parentNode.removeChild( n );
+								} else {
+									n.removeAttribute( 'id' );
+								}
+							} );
+							ghost.classList.remove( 'is-open', 'is-arrive', 'is-arrive--next', 'is-arrive--prev', 'is-fading', 'gobotd-nofade' );
+							ghost.setAttribute( 'aria-hidden', 'true' );
+							// It rides inside the new open row, under the map, so the map covers it as it sinks.
+							ghost.style.cssText = 'position:absolute;margin:0;pointer-events:none;z-index:0;left:' + ( fromBox.left - to.getBoundingClientRect().left ) + 'px;top:' + gLs + 'px;width:' + fromBox.width + 'px;height:' + fromH + 'px;overflow:hidden;background:none;border-color:transparent';
+							to.style.position = 'relative';
+							to.insertBefore( ghost, to.firstChild );
+							ghost.animate( [ { transform: 'none' }, { transform: 'translateY(' + ( mapNow - toNow - gLs ) + 'px)' } ], ease ).onfinish = function () {
+								ghost.remove();
+								to.style.position = '';
+							};
 						}
+						to.animate( [ { transform: 'translateY(' + d + 'px)', clipPath: 'inset(0 -40px ' + Math.max( 0, d ) + 'px -40px)' }, { transform: 'none', clipPath: 'inset(0 -40px 0px -40px)' } ], ease );
+						wrap.style.position = 'relative';
+						wrap.style.zIndex = '1';
+						wrap.animate( [ { transform: 'translateY(' + w0 + 'px)' }, { transform: 'none' } ], ease ).onfinish = function () {
+							wrap.style.zIndex = '';
+						};
 					}
 					m.setAttribute( 'aria-label', tp.venue + ', ' + tp.city );
 					m.gobotdpGoTo( tp, fp, rowWorld, 'world' );
 					buildNav( to, wrap.querySelector( '.gobotdp-rownav' ), dir );
 					// If the new date's heading is off screen, ease it into view.
-					var rt = to.getBoundingClientRect().top;
+					var rt = reduce || ! to.animate ? to.getBoundingClientRect().top : 999;
 					if ( rt < 70 ) {
 						window.scrollTo( { top: window.pageYOffset + rt - 90, behavior: reduce ? 'auto' : 'smooth' } );
 					}
@@ -1298,6 +1319,20 @@
 				setTimeout( function () {
 					to.classList.remove( 'is-arrive', 'is-arrive--next', 'is-arrive--prev' );
 				}, 1400 );
+			};
+			// City on one line, the whole date on the next, so a date never breaks in two.
+			var navLabel = function ( w, tp ) {
+				w.textContent = '';
+				if ( ! tp ) {
+					w.textContent = '–';
+					return;
+				}
+				var c = document.createElement( 'span' ), dt = document.createElement( 'span' );
+				c.className = 'gobotdp-rownav__city';
+				dt.className = 'gobotdp-rownav__date';
+				c.textContent = tp.city;
+				dt.textContent = tp.date;
+				w.append( c, dt );
 			};
 			var buildNav = function ( row, nav, dir ) {
 				var nb = neighbours( row ), had = nav.querySelector( ':focus' ), btns = nav.querySelectorAll( '[data-rownav]' );
@@ -1313,7 +1348,7 @@
 								other.focus( { preventScroll: true } );
 							}
 						}
-						w.textContent = tp ? tp.city + ' · ' + tp.date : '–';
+						navLabel( w, tp );
 						if ( ! reduce && w.animate ) {
 							var off = 'next' === dir ? 10 : -10;
 							w.animate( [ { opacity: 0, transform: 'translateY(' + off + 'px)' }, { opacity: 1, transform: 'none' } ], { duration: 520, delay: 90 + d[ 0 ] * 50, easing: 'cubic-bezier(.22,1,.36,1)', fill: 'backwards' } );
@@ -1332,7 +1367,7 @@
 					b.disabled = ! tp;
 					var k = document.createElement( 'span' ), w = document.createElement( 'b' );
 					k.textContent = d[ 2 ];
-					w.textContent = tp ? tp.city + ' · ' + tp.date : '–';
+					navLabel( w, tp );
 					b.append( k, w );
 					b.gobotdpTo = d[ 1 ];
 					nav.gobotdpRow = row;
@@ -1355,7 +1390,7 @@
 				var was = openRow === row;
 				if ( openRow ) {
 					var old = openRow, box2 = old.querySelector( '.gobotdp-rowmap' ), btn2 = old.querySelector( '.gobotdp-rowmap-btn' );
-					old.classList.remove( 'is-open' );
+					old.classList.remove( 'is-open', 'gobotd-nofade' );
 					if ( btn2 ) {
 						btn2.setAttribute( 'aria-expanded', 'false' );
 					}
@@ -1408,7 +1443,8 @@
 				inner.appendChild( nav );
 				wrap.appendChild( inner );
 				row.appendChild( wrap );
-				row.classList.add( 'is-open' );
+				row.classList.add( 'is-open', 'gobotd-nofade' );
+				row.classList.remove( 'is-fading' );
 				var btn = row.querySelector( '.gobotdp-rowmap-btn' );
 				if ( btn ) {
 					btn.setAttribute( 'aria-expanded', 'true' );
