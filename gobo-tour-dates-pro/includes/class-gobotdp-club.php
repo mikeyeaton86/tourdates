@@ -512,12 +512,12 @@ class GOBOTDP_Club {
 		foreach ( $tiers as $t ) {
 			$names[] = array( $t['name'], (int) $t['at'] );
 		}
-		$out  = '<div class="gobotd gobotdp-club-wrap' . esc_attr( $cls ) . '"><section class="gobotdp-club" id="gobotdp-pass" data-gobotdp-club data-tiers="' . esc_attr( wp_json_encode( $names ) ) . '" aria-labelledby="gobotdp-club-h">';
-		$out .= '<div class="gobotdp-club__out" data-out>';
-		$out .= '<div class="gobotdp-club__intro"><p class="gobotdp-club__kick">' . esc_html__( 'Fan club', 'gobo-tour-dates-pro' ) . '</p><h2 class="gobotdp-club__h" id="gobotdp-club-h">' . esc_html__( 'Become a super-fan', 'gobo-tour-dates-pro' ) . '</h2>';
+		$out      = '<div class="gobotd gobotdp-club-wrap' . esc_attr( $cls ) . '"><section class="gobotdp-club" id="gobotdp-pass" data-gobotdp-club data-tiers="' . esc_attr( wp_json_encode( $names ) ) . '" aria-labelledby="gobotdp-club-h">';
+		$out     .= '<div class="gobotdp-club__out" data-out>';
+		$out     .= '<div class="gobotdp-club__intro"><p class="gobotdp-club__kick">' . esc_html__( 'Fan club', 'gobo-tour-dates-pro' ) . '</p><h2 class="gobotdp-club__h" id="gobotdp-club-h">' . esc_html__( 'Become a super-fan', 'gobo-tour-dates-pro' ) . '</h2>';
 		$profiles = class_exists( 'GOBOTDP_Profile' ) && GOBOTDP_Profile::settings()['on'];
 		$out     .= '<p class="gobotdp-club__s">' . ( $profiles ? esc_html__( 'Join with your email, then earn points every time you say you\'re going, vote or share a memory. Higher tiers unlock presale codes, merch discounts and more. No password needed.', 'gobo-tour-dates-pro' ) : esc_html__( 'Join our tour alerts, then earn points every time you say you\'re going, vote or share a memory. Higher tiers unlock presale codes, merch discounts and more.', 'gobo-tour-dates-pro' ) ) . '</p></div>';
-		$out .= '<ol class="gobotdp-club__ladder">';
+		$out     .= '<ol class="gobotdp-club__ladder">';
 		foreach ( $tiers as $i => $t ) {
 			/* translators: %d: points */
 			$out .= '<li style="--i:' . (int) $i . '"><b>' . esc_html( $t['name'] ) . '</b><span>' . esc_html( $t['at'] ? sprintf( __( '%d pts', 'gobo-tour-dates-pro' ), $t['at'] ) : __( 'Join', 'gobo-tour-dates-pro' ) ) . '</span></li>';

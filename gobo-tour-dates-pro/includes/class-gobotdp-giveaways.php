@@ -192,7 +192,7 @@ class GOBOTDP_Giveaways {
 				if ( $a['open'] !== $b['open'] ) {
 					return $a['open'] ? -1 : 1;
 				}
-				return $a['open'] ? ( $a['ts'] ?: PHP_INT_MAX ) - ( $b['ts'] ?: PHP_INT_MAX ) : $b['ts'] - $a['ts'];
+				return $a['open'] ? ( $a['ts'] ? $a['ts'] : PHP_INT_MAX ) - ( $b['ts'] ? $b['ts'] : PHP_INT_MAX ) : $b['ts'] - $a['ts'];
 			}
 		);
 		return $list;
@@ -217,9 +217,13 @@ class GOBOTDP_Giveaways {
 					'copied'  => __( 'Link copied', 'gobo-tour-dates-pro' ),
 					'failed'  => __( 'That didn\'t work. Please try again.', 'gobo-tour-dates-pro' ),
 					'closed'  => __( 'Closed', 'gobo-tour-dates-pro' ),
+					/* translators: %d: number of days (short) */
 					'd'       => __( '%dd', 'gobo-tour-dates-pro' ),
+					/* translators: %d: number of hours (short) */
 					'h'       => __( '%dh', 'gobo-tour-dates-pro' ),
+					/* translators: %d: number of minutes (short) */
 					'm'       => __( '%dm', 'gobo-tour-dates-pro' ),
+					/* translators: %d: number of seconds (short) */
 					's'       => __( '%ds', 'gobo-tour-dates-pro' ),
 				),
 			)
@@ -391,7 +395,7 @@ class GOBOTDP_Giveaways {
 			if ( $g['question'] ) {
 				$o .= '<label><span>' . esc_html( $g['question'] ) . '</span><textarea name="answer" rows="2" maxlength="500" required></textarea></label>';
 			}
-			$o .= '<label class="gobotdp-gv__ok"><input type="checkbox" name="consent" value="1" required> <span>';
+			$o     .= '<label class="gobotdp-gv__ok"><input type="checkbox" name="consent" value="1" required> <span>';
 			$artist = GOBOTD_Settings::value( 'artist' );
 			$artist = $artist ? $artist : get_bloginfo( 'name' );
 			if ( $set['list'] ) {
@@ -715,7 +719,7 @@ class GOBOTDP_Giveaways {
 				),
 			)
 		);
-		$img = $id ? (int) get_post_thumbnail_id( $id ) : 0;
+		$img   = $id ? (int) get_post_thumbnail_id( $id ) : 0;
 		echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '" class="gobotdp-gva__card gobotdp-gva__form"><input type="hidden" name="action" value="gobotdp_give"><input type="hidden" name="do" value="save"><input type="hidden" name="id" value="' . (int) $id . '">';
 		wp_nonce_field( 'gobotdp_give' );
 		echo '<h2>' . esc_html( $id ? __( 'Edit giveaway', 'gobo-tour-dates-pro' ) : __( 'New giveaway', 'gobo-tour-dates-pro' ) ) . '</h2>';
@@ -861,7 +865,14 @@ class GOBOTDP_Giveaways {
 		if ( 'draw' === $do && $id ) {
 			$n   = isset( $_POST['n'] ) ? max( 1, min( 100, absint( $_POST['n'] ) ) ) : 1;
 			$got = self::draw( $id, $n );
-			wp_safe_redirect( self::url( array( 'entries' => $id, 'msg' => $got ? 'drawn' : 'none' ) ) );
+			wp_safe_redirect(
+				self::url(
+					array(
+						'entries' => $id,
+						'msg'     => $got ? 'drawn' : 'none',
+					)
+				)
+			);
 			exit;
 		}
 		if ( 'csv' === $do && $id ) {

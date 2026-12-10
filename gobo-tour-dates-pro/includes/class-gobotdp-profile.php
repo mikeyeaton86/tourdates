@@ -215,7 +215,10 @@ class GOBOTDP_Profile {
 			return new WP_Error( 'gobotdp_email', __( 'Please check your email address.', 'gobo-tour-dates-pro' ), array( 'status' => 400 ) );
 		}
 		$ip = isset( $_SERVER['REMOTE_ADDR'] ) ? sanitize_text_field( wp_unslash( $_SERVER['REMOTE_ADDR'] ) ) : '';
-		foreach ( array( 'ip' => array( $ip, 6 ), 'em' => array( strtolower( $email ), 3 ) ) as $k => $lim ) {
+		foreach ( array(
+			'ip' => array( $ip, 6 ),
+			'em' => array( strtolower( $email ), 3 ),
+		) as $k => $lim ) {
 			$rl = 'gobotdp_rl_pl_' . $k . substr( wp_hash( $lim[0] ), 0, 14 );
 			$n  = (int) get_transient( $rl );
 			if ( $n >= $lim[1] ) {
@@ -393,9 +396,9 @@ class GOBOTDP_Profile {
 	 * @return array
 	 */
 	public static function data( $fan ) {
-		$row    = self::row( (int) $fan->id );
-		$going  = self::shows( json_decode( (string) $row->going, true ) );
-		$shows  = array();
+		$row   = self::row( (int) $fan->id );
+		$going = self::shows( json_decode( (string) $row->going, true ) );
+		$shows = array();
 		foreach ( $going as $id ) {
 			$s = GOBOTD_Show::get( $id );
 			if ( ! $s ) {
@@ -772,6 +775,7 @@ class GOBOTDP_Profile {
 	 * @return array
 	 */
 	public static function erase( $email ) {
+		// Shared by the privacy eraser and the Fan insights "Delete profile" button.
 		global $wpdb;
 		$fan = GOBOTDP_Alerts::fan( $email );
 		if ( $fan ) {
@@ -784,6 +788,349 @@ class GOBOTDP_Profile {
 			'messages'       => array(),
 			'done'           => true,
 		);
+	}
+
+	/* ---------------------------------------------------------------- Fan insights */
+
+	/**
+	 * Profiles for the Fan insights screen.
+	 *
+	 * @param string $q    Search.
+	 * @param int    $page Page (from 1).
+	 * @param int    $per  Per page.
+	 * @return array { rows, total, active, going, named }
+	 */
+	public static function admin_rows( $q = '', $page = 1, $per = 20 ) {
+		global $wpdb;
+		$t     = self::table();
+		$fans  = GOBOTDP_Alerts::tables()['fans'];
+		$pts   = $wpdb->prefix . 'gobotdp_points';
+		$where = '1=1';
+		$args  = array();
+		if ( '' !== $q ) {
+			$like  = '%' . $wpdb->esc_like( $q ) . '%';
+			$where = '(p.name LIKE %s OR p.ig LIKE %s OR f.email LIKE %s OR f.city LIKE %s)';
+			$args  = array( $like, $like, $like, $like );
+		}
+		$base  = "FROM {$t} p INNER JOIN {$fans} f ON f.id = p.fan_id WHERE {$where}";
+		$count = "SELECT COUNT(*) {$base}";
+		// phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress.DB.PreparedSQL.NotPrepared,WordPress.DB.DirectDatabaseQuery
+		$total = (int) ( $args ? $wpdb->get_var( $wpdb->prepare( $count, $args ) ) : $wpdb->get_var( $count ) );
+		$sql   = "SELECT p.*, f.email, f.city, f.status, f.created, (SELECT COALESCE(SUM(x.pts),0) FROM {$pts} x WHERE x.fan_id = p.fan_id) AS points {$base} ORDER BY p.updated DESC LIMIT %d OFFSET %d";
+		$rows  = $wpdb->get_results( $wpdb->prepare( $sql, array_merge( $args, array( (int) $per, max( 0, ( (int) $page - 1 ) * (int) $per ) ) ) ) );
+		$all   = (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$t} p INNER JOIN {$fans} f ON f.id = p.fan_id" );
+		$since = gmdate( 'Y-m-d H:i:s', time() - 30 * DAY_IN_SECONDS );
+		$act   = (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM {$t} p INNER JOIN {$fans} f ON f.id = p.fan_id WHERE p.updated >= %s", $since ) );
+		$named = (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$t} p INNER JOIN {$fans} f ON f.id = p.fan_id WHERE p.name <> ''" );
+		// phpcs:enable
+		return array(
+			'rows'   => $rows ? $rows : array(),
+			'total'  => $total,
+			'all'    => $all,
+			'active' => $act,
+			'named'  => $named,
+		);
+	}
+
+	/**
+	 * Display name for a row, made from the email when the fan has not set one.
+	 *
+	 * @param object $r Row with name and email.
+	 * @return string
+	 */
+	private static function admin_name( $r ) {
+		if ( '' !== (string) $r->name ) {
+			return (string) $r->name;
+		}
+		return (string) strtok( (string) $r->email, '@' );
+	}
+
+	/**
+	 * Avatar circle (initial on the fan's colour).
+	 *
+	 * @param string $name Name.
+	 * @param int    $hue  Hue.
+	 * @param string $cls  Extra class.
+	 * @return string
+	 */
+	private static function admin_avatar( $name, $hue, $cls = '' ) {
+		$i = function_exists( 'mb_substr' ) ? mb_strtoupper( mb_substr( $name, 0, 1 ) ) : strtoupper( substr( $name, 0, 1 ) );
+		return '<span class="gobotdp-pf__av ' . esc_attr( $cls ) . '" style="--h:' . esc_attr( (int) $hue ) . '" aria-hidden="true">' . esc_html( $i ) . '</span>';
+	}
+
+	/**
+	 * Card on the Fan insights screen: every fan profile, searchable.
+	 *
+	 * @param string $base URL of the insights screen.
+	 */
+	public static function admin_card( $base ) {
+		$q    = isset( $_GET['pq'] ) ? sanitize_text_field( wp_unslash( $_GET['pq'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+		$page = isset( $_GET['pp'] ) ? max( 1, absint( $_GET['pp'] ) ) : 1; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+		$per  = 20;
+		$d    = self::admin_rows( $q, $page, $per );
+		$on   = self::settings()['on'];
+		$club = GOBOTDP_Club::settings()['on'];
+		?>
+		<div class="gobotdp-card gobotdp-pf" id="profiles">
+			<div class="gobotdp-card__head">
+				<h2><?php esc_html_e( 'Fan profiles', 'gobo-tour-dates-pro' ); ?></h2>
+				<span class="gobotdp-since">
+				<?php
+				/* translators: 1: number of profiles, 2: number active in the last 30 days */
+				echo esc_html( sprintf( __( '%1$s profiles · %2$s active in the last 30 days', 'gobo-tour-dates-pro' ), number_format_i18n( $d['all'] ), number_format_i18n( $d['active'] ) ) );
+				?>
+				</span>
+			</div>
+			<?php if ( ! $on ) : ?>
+				<p class="gobotdp-in__none">
+				<?php
+				printf(
+					/* translators: %s: link to the settings */
+					esc_html__( 'Fan profiles are off. Turn them on in %s so fans can sign in with an emailed link.', 'gobo-tour-dates-pro' ),
+					'<a href="' . esc_url( admin_url( 'edit.php?post_type=' . GOBOTD_Post_Types::SHOW . '&page=gobotdp-fans#profile' ) ) . '">' . esc_html__( 'Fans & alerts', 'gobo-tour-dates-pro' ) . '</a>'
+				);
+				?>
+				</p>
+			<?php endif; ?>
+			<?php if ( $d['all'] || '' !== $q ) : ?>
+			<form class="gobotdp-pf__search" method="get" action="<?php echo esc_url( admin_url( 'edit.php' ) ); ?>">
+				<input type="hidden" name="post_type" value="<?php echo esc_attr( GOBOTD_Post_Types::SHOW ); ?>">
+				<input type="hidden" name="page" value="<?php echo esc_attr( GOBOTDP_Insights::PAGE ); ?>">
+				<label class="screen-reader-text" for="gobotdp-pq"><?php esc_html_e( 'Search profiles', 'gobo-tour-dates-pro' ); ?></label>
+				<input type="search" id="gobotdp-pq" name="pq" value="<?php echo esc_attr( $q ); ?>" placeholder="<?php esc_attr_e( 'Name, Instagram, email or city', 'gobo-tour-dates-pro' ); ?>">
+				<button class="button"><?php esc_html_e( 'Search', 'gobo-tour-dates-pro' ); ?></button>
+				<?php if ( '' !== $q ) : ?>
+					<a class="button-link" href="<?php echo esc_url( $base . '#profiles' ); ?>"><?php esc_html_e( 'Clear', 'gobo-tour-dates-pro' ); ?></a>
+				<?php endif; ?>
+			</form>
+			<?php endif; ?>
+			<?php if ( ! $d['rows'] ) : ?>
+				<p class="gobotdp-in__none"><?php echo esc_html( '' !== $q ? __( 'No profiles match that search.', 'gobo-tour-dates-pro' ) : __( 'No fan profiles yet. They appear here when fans sign in on your profile page.', 'gobo-tour-dates-pro' ) ); ?></p>
+			<?php else : ?>
+			<div class="gobotdp-in__scroll">
+			<table class="gobotdp-table gobotdp-pf__table">
+				<thead><tr>
+					<th><?php esc_html_e( 'Fan', 'gobo-tour-dates-pro' ); ?></th>
+					<th><?php esc_html_e( 'City', 'gobo-tour-dates-pro' ); ?></th>
+					<?php if ( $club ) : ?>
+					<th><?php esc_html_e( 'Level', 'gobo-tour-dates-pro' ); ?></th>
+					<?php endif; ?>
+					<th><?php esc_html_e( 'Going', 'gobo-tour-dates-pro' ); ?></th>
+					<th><?php esc_html_e( 'Squads', 'gobo-tour-dates-pro' ); ?></th>
+					<th><?php esc_html_e( 'Alerts', 'gobo-tour-dates-pro' ); ?></th>
+					<th><?php esc_html_e( 'Last active', 'gobo-tour-dates-pro' ); ?></th>
+				</tr></thead>
+				<tbody>
+				<?php
+				foreach ( $d['rows'] as $r ) :
+					$name   = self::admin_name( $r );
+					$going  = json_decode( (string) $r->going, true );
+					$squads = json_decode( (string) $r->squads, true );
+					$link   = add_query_arg( 'fan', (int) $r->fan_id, $base );
+					$tier   = $club ? GOBOTDP_Club::tier( (int) $r->points ) : null;
+					?>
+					<tr>
+						<td>
+							<a class="gobotdp-pf__who" href="<?php echo esc_url( $link ); ?>">
+								<?php echo self::admin_avatar( $name, (int) $r->hue ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in admin_avatar(). ?>
+								<span><b><?php echo esc_html( $name ); ?></b>
+								<small><?php echo esc_html( $r->ig ? '@' . $r->ig : $r->email ); ?></small></span>
+							</a>
+						</td>
+						<td><?php echo esc_html( $r->city ? $r->city : '–' ); ?></td>
+						<?php if ( $club ) : ?>
+						<td><span class="gobotdp-pf__tier" data-level="<?php echo esc_attr( $tier[0] ); ?>"><?php echo esc_html( $tier[1]['name'] ); ?></span> <small class="gobotdp-in__sub">
+							<?php
+							/* translators: %s: points */
+							echo esc_html( sprintf( _n( '%s point', '%s points', (int) $r->points, 'gobo-tour-dates-pro' ), number_format_i18n( (int) $r->points ) ) );
+							?>
+						</small></td>
+						<?php endif; ?>
+						<td><?php echo esc_html( number_format_i18n( is_array( $going ) ? count( $going ) : 0 ) ); ?></td>
+						<td><?php echo esc_html( number_format_i18n( is_array( $squads ) ? count( $squads ) : 0 ) ); ?></td>
+						<td><?php echo 'confirmed' === $r->status ? '<span class="gobotdp-pf__yes">' . esc_html__( 'On', 'gobo-tour-dates-pro' ) . '</span>' : '<span class="gobotdp-pf__no">' . esc_html__( 'Off', 'gobo-tour-dates-pro' ) . '</span>'; ?></td>
+						<td>
+						<?php
+						/* translators: %s: time ago */
+						echo esc_html( sprintf( __( '%s ago', 'gobo-tour-dates-pro' ), human_time_diff( strtotime( $r->updated . ' UTC' ) ) ) );
+						?>
+						</td>
+					</tr>
+				<?php endforeach; ?>
+				</tbody>
+			</table>
+			</div>
+				<?php
+				$pages = (int) ceil( $d['total'] / $per );
+				if ( $pages > 1 ) :
+					?>
+				<div class="gobotdp-pf__pages">
+					<?php
+					echo wp_kses_post(
+						paginate_links(
+							array(
+								'base'    => add_query_arg( 'pp', '%#%', $q ? add_query_arg( 'pq', rawurlencode( $q ), $base ) : $base ) . '#profiles',
+								'format'  => '',
+								'current' => $page,
+								'total'   => $pages,
+							)
+						)
+					);
+					?>
+				</div>
+				<?php endif; ?>
+			<p class="description"><?php esc_html_e( 'Fans make a profile by signing in with an emailed link. Open one to see their shows, squads, photos and giveaways. Only admins see emails.', 'gobo-tour-dates-pro' ); ?></p>
+			<?php endif; ?>
+		</div>
+		<?php
+	}
+
+	/**
+	 * One fan's profile, for admins.
+	 *
+	 * @param int    $id   Fan ID.
+	 * @param string $base URL of the insights screen.
+	 */
+	public static function admin_detail( $id, $base ) {
+		global $wpdb;
+		$fans = GOBOTDP_Alerts::tables()['fans'];
+		$fan  = $wpdb->get_row( $wpdb->prepare( "SELECT * FROM {$fans} WHERE id = %d", $id ) ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress.DB.DirectDatabaseQuery
+		$t    = self::table();
+		$has  = $fan ? $wpdb->get_var( $wpdb->prepare( "SELECT fan_id FROM {$t} WHERE fan_id = %d", $id ) ) : null; // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress.DB.DirectDatabaseQuery
+		echo '<div class="wrap gobotdp-wrap gobotdp-in gobotdp-pfd">';
+		echo '<p><a class="gobotdp-pfd__back" href="' . esc_url( $base . '#profiles' ) . '">&larr; ' . esc_html__( 'Fan insights', 'gobo-tour-dates-pro' ) . '</a></p>';
+		if ( ! $fan || ! $has ) {
+			echo '<h1>' . esc_html__( 'Profile not found', 'gobo-tour-dates-pro' ) . '</h1><p>' . esc_html__( 'This fan may have deleted their profile.', 'gobo-tour-dates-pro' ) . '</p></div>';
+			return;
+		}
+		$p    = self::data( $fan );
+		$row  = self::row( (int) $fan->id );
+		$name = '' !== $row->name ? $row->name : (string) strtok( (string) $fan->email, '@' );
+		$del  = wp_nonce_url( admin_url( 'admin-post.php?action=gobotdp_profile_delete&fan=' . (int) $fan->id ), 'gobotdp_profile_delete_' . (int) $fan->id );
+		$exp  = admin_url( 'export-personal-data.php' );
+		?>
+		<div class="gobotdp-pfd__head">
+			<?php echo self::admin_avatar( $name, (int) $row->hue, 'is-big' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in admin_avatar(). ?>
+			<div>
+				<h1><?php echo esc_html( $name ); ?></h1>
+				<p>
+					<a href="<?php echo esc_url( 'mailto:' . $fan->email ); ?>"><?php echo esc_html( $fan->email ); ?></a>
+					<?php if ( $row->ig ) : ?>
+						· <a href="<?php echo esc_url( 'https://www.instagram.com/' . rawurlencode( $row->ig ) . '/' ); ?>" target="_blank" rel="noopener">@<?php echo esc_html( $row->ig ); ?></a>
+					<?php endif; ?>
+					<?php if ( $fan->city ) : ?>
+						· <?php echo esc_html( $fan->city ); ?>
+					<?php endif; ?>
+				</p>
+				<p class="gobotdp-in__sub">
+				<?php
+				echo esc_html(
+					sprintf(
+						/* translators: 1: month and year, 2: on or off */
+						__( 'On your list since %1$s · Tour alerts %2$s', 'gobo-tour-dates-pro' ),
+						$p['since'],
+						$p['alerts'] ? __( 'on', 'gobo-tour-dates-pro' ) : __( 'off', 'gobo-tour-dates-pro' )
+					)
+				);
+				?>
+				</p>
+			</div>
+			<div class="gobotdp-pfd__acts">
+				<a class="button" href="<?php echo esc_url( $exp ); ?>"><?php esc_html_e( 'Export their data', 'gobo-tour-dates-pro' ); ?></a>
+				<a class="button gobotdp-pfd__del" href="<?php echo esc_url( $del ); ?>" onclick="return confirm(this.getAttribute('data-ask'));" data-ask="<?php esc_attr_e( 'Delete this profile? Their name, Instagram, shows, squads list and points are removed. They stay on your email list until they unsubscribe.', 'gobo-tour-dates-pro' ); ?>"><?php esc_html_e( 'Delete profile', 'gobo-tour-dates-pro' ); ?></a>
+			</div>
+		</div>
+
+		<?php if ( $p['club'] ) : ?>
+		<div class="gobotdp-stats">
+			<div class="gobotdp-stat"><b><?php echo esc_html( $p['club']['tier'] ); ?></b><span><?php esc_html_e( 'Super-fan level', 'gobo-tour-dates-pro' ); ?></span></div>
+			<div class="gobotdp-stat"><b><?php echo esc_html( number_format_i18n( $p['club']['points'] ) ); ?></b><span><?php esc_html_e( 'Points', 'gobo-tour-dates-pro' ); ?></span></div>
+			<div class="gobotdp-stat"><b><?php echo esc_html( number_format_i18n( count( $p['shows'] ) ) ); ?></b><span><?php esc_html_e( 'Shows going to', 'gobo-tour-dates-pro' ); ?></span></div>
+			<div class="gobotdp-stat"><b><?php echo esc_html( number_format_i18n( count( $p['posts'] ) ) ); ?></b><span><?php esc_html_e( 'Photos and memories', 'gobo-tour-dates-pro' ); ?></span></div>
+		</div>
+		<?php endif; ?>
+
+		<div class="gobotdp-cols">
+			<div class="gobotdp-card">
+				<div class="gobotdp-card__head"><h2><?php esc_html_e( 'Shows', 'gobo-tour-dates-pro' ); ?></h2></div>
+				<?php if ( ! $p['shows'] ) : ?>
+					<p class="gobotdp-in__none"><?php esc_html_e( 'No shows yet.', 'gobo-tour-dates-pro' ); ?></p>
+				<?php else : ?>
+				<ul class="gobotdp-pfd__list">
+					<?php foreach ( $p['shows'] as $s ) : ?>
+					<li class="<?php echo $s['past'] ? 'is-past' : ''; ?>"><span class="gobotdp-pfd__date"><b><?php echo esc_html( $s['day'] ); ?></b><?php echo esc_html( $s['mon'] ); ?></span>
+						<span><a href="<?php echo esc_url( get_edit_post_link( $s['id'] ) ); ?>"><?php echo esc_html( $s['city'] ? $s['city'] : $s['title'] ); ?></a><small class="gobotdp-in__sub"><?php echo esc_html( $s['when'] . ( $s['past'] ? ' · ' . __( 'was there', 'gobo-tour-dates-pro' ) : '' ) ); ?></small></span></li>
+					<?php endforeach; ?>
+				</ul>
+				<?php endif; ?>
+			</div>
+			<div class="gobotdp-card">
+				<div class="gobotdp-card__head"><h2><?php esc_html_e( 'Squads', 'gobo-tour-dates-pro' ); ?></h2></div>
+				<?php if ( ! $p['squads'] ) : ?>
+					<p class="gobotdp-in__none"><?php esc_html_e( 'Not in a squad.', 'gobo-tour-dates-pro' ); ?></p>
+				<?php else : ?>
+				<ul class="gobotdp-pfd__list">
+					<?php foreach ( $p['squads'] as $sq ) : ?>
+					<li><span><b><?php echo esc_html( $sq['name'] ); ?></b><small class="gobotdp-in__sub">
+						<?php
+						/* translators: 1: city or show, 2: date, 3: number of people */
+						echo esc_html( sprintf( _n( '%1$s, %2$s · %3$s person', '%1$s, %2$s · %3$s people', (int) $sq['count'], 'gobo-tour-dates-pro' ), $sq['city'] ? $sq['city'] : $sq['show'], $sq['when'], number_format_i18n( (int) $sq['count'] ) ) );
+						?>
+					</small></span></li>
+					<?php endforeach; ?>
+				</ul>
+				<?php endif; ?>
+				<?php if ( $p['gives'] ) : ?>
+				<h2 class="gobotdp-mt"><?php esc_html_e( 'Giveaways', 'gobo-tour-dates-pro' ); ?></h2>
+				<ul class="gobotdp-pfd__list">
+					<?php foreach ( $p['gives'] as $g ) : ?>
+					<li><span><b><?php echo esc_html( $g['title'] ); ?></b><small class="gobotdp-in__sub">
+						<?php
+						/* translators: %s: number of entries */
+						echo esc_html( ! empty( $g['won'] ) ? __( 'Winner', 'gobo-tour-dates-pro' ) : sprintf( _n( 'Entered (%s entry)', 'Entered (%s entries)', (int) $g['entries'], 'gobo-tour-dates-pro' ), number_format_i18n( (int) $g['entries'] ) ) );
+						?>
+					</small></span></li>
+					<?php endforeach; ?>
+				</ul>
+				<?php endif; ?>
+			</div>
+		</div>
+
+		<?php if ( $p['posts'] ) : ?>
+		<div class="gobotdp-card">
+			<div class="gobotdp-card__head"><h2><?php esc_html_e( 'Photos and memories', 'gobo-tour-dates-pro' ); ?></h2></div>
+			<div class="gobotdp-pfd__posts">
+				<?php foreach ( $p['posts'] as $m ) : ?>
+				<figure>
+					<?php foreach ( array_slice( $m['photos'], 0, 1 ) as $src ) : ?>
+						<img src="<?php echo esc_url( $src ); ?>" alt="" loading="lazy">
+					<?php endforeach; ?>
+					<figcaption><b><?php echo esc_html( $m['city'] ? $m['city'] : $m['show'] ); ?></b><?php echo $m['live'] ? '' : ' <em>' . esc_html__( 'Waiting for approval', 'gobo-tour-dates-pro' ) . '</em>'; ?><?php echo $m['text'] ? '<span>' . esc_html( $m['text'] ) . '</span>' : ''; ?></figcaption>
+				</figure>
+				<?php endforeach; ?>
+			</div>
+		</div>
+		<?php endif; ?>
+		</div>
+		<?php
+	}
+
+	/**
+	 * Delete a profile from Fan insights.
+	 */
+	public static function admin_delete() {
+		$id = isset( $_GET['fan'] ) ? absint( $_GET['fan'] ) : 0;
+		if ( ! current_user_can( 'manage_options' ) || ! check_admin_referer( 'gobotdp_profile_delete_' . $id ) ) {
+			wp_die( esc_html__( 'Sorry, you are not allowed to do that.', 'gobo-tour-dates-pro' ) );
+		}
+		global $wpdb;
+		$fans = GOBOTDP_Alerts::tables()['fans'];
+		$mail = $wpdb->get_var( $wpdb->prepare( "SELECT email FROM {$fans} WHERE id = %d", $id ) ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress.DB.DirectDatabaseQuery
+		if ( $mail ) {
+			self::erase( $mail );
+		}
+		wp_safe_redirect( admin_url( 'edit.php?post_type=' . GOBOTD_Post_Types::SHOW . '&page=' . GOBOTDP_Insights::PAGE . '&deleted=1#profiles' ) );
+		exit;
 	}
 
 	/* ---------------------------------------------------------------- Front end */
@@ -801,7 +1148,9 @@ class GOBOTDP_Profile {
 				'rest' => esc_url_raw( rest_url( 'gobo-pro/v1/' ) ),
 				'page' => esc_url_raw( self::page_url() ),
 				'i18n' => array(
+					/* translators: %s: fan name */
 					'hi'       => __( 'Hi, %s', 'gobo-tour-dates-pro' ),
+					/* translators: %s: month and year */
 					'since'    => __( 'Fan since %s', 'gobo-tour-dates-pro' ),
 					'edit'     => __( 'Edit profile', 'gobo-tour-dates-pro' ),
 					'save'     => __( 'Save', 'gobo-tour-dates-pro' ),
@@ -819,10 +1168,12 @@ class GOBOTDP_Profile {
 					'squads'   => __( 'Your squads', 'gobo-tour-dates-pro' ),
 					'noSquads' => __( 'Start a squad for a show and invite your friends.', 'gobo-tour-dates-pro' ),
 					'open'     => __( 'Open', 'gobo-tour-dates-pro' ),
+					/* translators: %d: number of people */
 					'in'       => __( '%d in', 'gobo-tour-dates-pro' ),
 					'unread'   => __( 'new', 'gobo-tour-dates-pro' ),
 					'level'    => __( 'Super-fan level', 'gobo-tour-dates-pro' ),
 					'pts'      => __( 'points', 'gobo-tour-dates-pro' ),
+					/* translators: 1: points, 2: tier name */
 					'need'     => __( '%1$d points to %2$s', 'gobo-tour-dates-pro' ),
 					'top'      => __( 'Top tier. Thank you!', 'gobo-tour-dates-pro' ),
 					'perks'    => __( 'Your perks', 'gobo-tour-dates-pro' ),
@@ -833,6 +1184,7 @@ class GOBOTDP_Profile {
 					'waiting'  => __( 'Waiting for approval', 'gobo-tour-dates-pro' ),
 					'gives'    => __( 'Giveaways you entered', 'gobo-tour-dates-pro' ),
 					'won'      => __( 'You won!', 'gobo-tour-dates-pro' ),
+					/* translators: %d: number of entries */
 					'entries'  => __( '%d entries', 'gobo-tour-dates-pro' ),
 					'out'      => __( 'Sign out', 'gobo-tour-dates-pro' ),
 					'del'      => __( 'Delete my profile', 'gobo-tour-dates-pro' ),

@@ -161,8 +161,11 @@ class GOBOTDP_Squads {
 					'failed'   => __( 'That didn\'t work. Please try again.', 'gobo-tour-dates-pro' ),
 					'close'    => __( 'Close', 'gobo-tour-dates-pro' ),
 					'now'      => __( 'now', 'gobo-tour-dates-pro' ),
+					/* translators: %d: number of minutes (short) */
 					'min'      => __( '%dm', 'gobo-tour-dates-pro' ),
+					/* translators: %d: number of hours (short) */
 					'hr'       => __( '%dh', 'gobo-tour-dates-pro' ),
+					/* translators: %d: number of days (short) */
 					'day'      => __( '%dd', 'gobo-tour-dates-pro' ),
 					'open'     => __( 'Open', 'gobo-tour-dates-pro' ),
 					'toGo'     => __( 'to go', 'gobo-tour-dates-pro' ),
@@ -281,8 +284,8 @@ class GOBOTDP_Squads {
 		}
 		wp_enqueue_style( 'gobotdp-squad' );
 		wp_enqueue_script( 'gobotdp-squad' );
-		$n = self::count_for( $s['id'] );
-		$o = '<section class="gobotdp-sq" data-gobotdp-squad data-show="' . (int) $s['id'] . '" aria-labelledby="gobotdp-sq-' . (int) $s['id'] . '">';
+		$n  = self::count_for( $s['id'] );
+		$o  = '<section class="gobotdp-sq" data-gobotdp-squad data-show="' . (int) $s['id'] . '" aria-labelledby="gobotdp-sq-' . (int) $s['id'] . '">';
 		$o .= '<div class="gobotdp-sq__card"><div class="gobotdp-sq__faces" aria-hidden="true"><i style="--h:12"></i><i style="--h:200"></i><i style="--h:280"></i><i class="is-plus">+</i></div>';
 		$o .= '<div class="gobotdp-sq__copy"><h2 class="gobotdp-sq__h" id="gobotdp-sq-' . (int) $s['id'] . '">' . esc_html__( 'Squad up', 'gobo-tour-dates-pro' ) . '</h2>';
 		$o .= '<p class="gobotdp-sq__lede">' . esc_html__( 'Going with friends? Start a squad for this show: one link for everyone, a group chat, and a list of who\'s in and who has tickets.', 'gobo-tour-dates-pro' ) . '</p>';
@@ -464,7 +467,7 @@ class GOBOTDP_Squads {
 			),
 			array( '%d', '%s', '%s', '%s', '%s' )
 		);
-		$sid       = (int) $wpdb->insert_id;
+		$sid             = (int) $wpdb->insert_id;
 		list( , $token ) = self::add_person( $sid, $you, true );
 		return rest_ensure_response(
 			array(
@@ -760,8 +763,8 @@ class GOBOTDP_Squads {
 		$view = isset( $_GET['squad'] ) ? absint( $_GET['squad'] ) : 0; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- display only.
 		echo '<div class="wrap gobotdp-sqa"><h1>' . esc_html__( 'Squads', 'gobo-tour-dates-pro' ) . '</h1>';
 		echo '<p class="gobotdp-sqa__lede">' . esc_html__( 'Fans start squads for a show and chat with the friends they invite. Squads are private to people with the link. Messages with links, blocked words or two reports wait here for you.', 'gobo-tour-dates-pro' ) . '</p>';
-		$form = function ( $do, $label, $extra = '', $cls = 'button button-small' ) {
-			$o  = '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '" class="gobotdp-sqa__inline"><input type="hidden" name="action" value="gobotdp_squads"><input type="hidden" name="do" value="' . esc_attr( $do ) . '">' . $extra;
+		$form = function ( $act, $label, $extra = '', $cls = 'button button-small' ) {
+			$o  = '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '" class="gobotdp-sqa__inline"><input type="hidden" name="action" value="gobotdp_squads"><input type="hidden" name="do" value="' . esc_attr( $act ) . '">' . $extra;
 			$o .= wp_nonce_field( 'gobotdp_squads', '_wpnonce', true, false );
 			return $o . '<button class="' . esc_attr( $cls ) . '">' . esc_html( $label ) . '</button></form>';
 		};
@@ -820,7 +823,14 @@ class GOBOTDP_Squads {
 		$do  = isset( $_POST['do'] ) ? sanitize_key( wp_unslash( $_POST['do'] ) ) : '';
 		$msg = isset( $_POST['msg'] ) ? absint( $_POST['msg'] ) : 0;
 		if ( 'allow' === $do && $msg ) {
-			$wpdb->update( $t['msg'], array( 'status' => 'ok', 'flags' => 0 ), array( 'id' => $msg ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+			$wpdb->update( // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+				$t['msg'],
+				array(
+					'status' => 'ok',
+					'flags'  => 0,
+				),
+				array( 'id' => $msg )
+			); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
 		} elseif ( 'remove' === $do && $msg ) {
 			$wpdb->update( $t['msg'], array( 'status' => 'removed' ), array( 'id' => $msg ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
 		} elseif ( 'close' === $do && ! empty( $_POST['squad'] ) ) {

@@ -27,6 +27,7 @@ class GOBOTDP_Insights {
 		add_action( 'admin_menu', array( __CLASS__, 'menu' ), 19 );
 		add_action( 'admin_enqueue_scripts', array( __CLASS__, 'assets' ) );
 		add_action( 'admin_post_gobotdp_report', array( __CLASS__, 'report' ) );
+		add_action( 'admin_post_gobotdp_profile_delete', array( 'GOBOTDP_Profile', 'admin_delete' ) );
 	}
 
 	/**
@@ -359,6 +360,12 @@ class GOBOTDP_Insights {
 		if ( ! current_user_can( 'manage_options' ) ) {
 			return;
 		}
+		$base = admin_url( 'edit.php?post_type=' . GOBOTD_Post_Types::SHOW . '&page=' . self::PAGE );
+		$fan  = isset( $_GET['fan'] ) ? absint( $_GET['fan'] ) : 0; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+		if ( $fan && class_exists( 'GOBOTDP_Profile' ) ) {
+			GOBOTDP_Profile::admin_detail( $fan, $base );
+			return;
+		}
 		$d     = self::data();
 		$trend = $d['old30'] > 0 ? round( ( $d['new30'] - $d['old30'] ) / $d['old30'] * 100 ) : null;
 		$pins  = array();
@@ -371,7 +378,7 @@ class GOBOTDP_Insights {
 		foreach ( $d['cluster'] as $c ) {
 			$clusters[] = array( $c['lat'], $c['lng'], $c['name'], $c['fans'], $c['votes'], null === $c['near'] || $c['near'] > $d['gap_km'] ? 1 : 0 );
 		}
-		$labels = array(
+		$labels   = array(
 			/* translators: %s: number of fans */
 			'fans'  => __( '%s fans', 'gobo-tour-dates-pro' ),
 			/* translators: %s: number of votes */
@@ -386,6 +393,9 @@ class GOBOTDP_Insights {
 		?>
 		<div class="wrap gobotdp-wrap gobotdp-in">
 			<h1><?php esc_html_e( 'Fan insights', 'gobo-tour-dates-pro' ); ?></h1>
+			<?php if ( isset( $_GET['deleted'] ) ) : // phpcs:ignore WordPress.Security.NonceVerification.Recommended ?>
+				<div class="notice notice-success is-dismissible"><p><?php esc_html_e( 'Profile deleted.', 'gobo-tour-dates-pro' ); ?></p></div>
+			<?php endif; ?>
 			<p class="gobotdp-lede"><?php esc_html_e( 'Where your fans are, how each show is building, and where a new date would sell. Worked out from your own sign-ups, city votes and I\'m going taps. Counts are by city only.', 'gobo-tour-dates-pro' ); ?></p>
 
 			<div class="gobotdp-stats">
@@ -545,17 +555,22 @@ class GOBOTDP_Insights {
 					</tbody>
 				</table>
 				</div>
-				<?php if ( count( $d['pulse'] ) > 10 ) : ?>
+					<?php if ( count( $d['pulse'] ) > 10 ) : ?>
 					<p><button type="button" class="button gobotdp-in__all" onclick="this.parentNode.remove();document.querySelectorAll('.gobotdp-in__pulse tr.is-more').forEach(function(r){r.hidden=false;});">
-					<?php
-					/* translators: %s: number of shows */
-					echo esc_html( sprintf( __( 'Show all %s shows', 'gobo-tour-dates-pro' ), number_format_i18n( count( $d['pulse'] ) ) ) );
-					?>
+						<?php
+						/* translators: %s: number of shows */
+						echo esc_html( sprintf( __( 'Show all %s shows', 'gobo-tour-dates-pro' ), number_format_i18n( count( $d['pulse'] ) ) ) );
+						?>
 					</button></p>
 				<?php endif; ?>
 				<p class="description"><?php esc_html_e( 'Fans nearby counts confirmed fans within 150 km of the venue. This week compares new I\'m going taps with the week before. The promoter report opens a printable page (save it as PDF from the print dialog). It has counts only, never names or emails.', 'gobo-tour-dates-pro' ); ?></p>
 				<?php endif; ?>
 			</div>
+			<?php
+			if ( class_exists( 'GOBOTDP_Profile' ) ) {
+				GOBOTDP_Profile::admin_card( $base );
+			}
+			?>
 		</div>
 		<?php
 	}
@@ -694,13 +709,13 @@ class GOBOTDP_Insights {
 		</div>
 		<?php if ( $cities ) : ?>
 		<h2>
-		<?php
-		/* translators: %s: distance */
-		echo esc_html( sprintf( __( 'Where local fans live (within %s)', 'gobo-tour-dates-pro' ), self::dist( 300 ) ) );
-		?>
+			<?php
+			/* translators: %s: distance */
+			echo esc_html( sprintf( __( 'Where local fans live (within %s)', 'gobo-tour-dates-pro' ), self::dist( 300 ) ) );
+			?>
 		</h2>
 		<ul>
-		<?php foreach ( $cities as $c => $n ) : ?>
+			<?php foreach ( $cities as $c => $n ) : ?>
 			<li><span><?php echo esc_html( $c ); ?></span><i style="--w:<?php echo esc_attr( round( $n / $top * 100 ) ); ?>%"></i><b><?php echo esc_html( number_format_i18n( $n ) ); ?></b></li>
 		<?php endforeach; ?>
 		</ul>

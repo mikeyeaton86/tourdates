@@ -165,7 +165,7 @@ class GOBOTDP_Social {
 				)
 			);
 			foreach ( $ids as $id ) {
-				$b = self::base_tag( GOBOTD_Show::get( $id ) );
+				$b                           = self::base_tag( GOBOTD_Show::get( $id ) );
 				$bases[ strtolower( $b ) ][] = (int) $id;
 			}
 		}
@@ -822,7 +822,7 @@ class GOBOTDP_Social {
 	 */
 	public static function menu() {
 		global $wpdb;
-		// phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQL.NotPrepared -- table name only, no input.
 		$n     = (int) $wpdb->get_var( 'SELECT COUNT(*) FROM ' . self::table() . " WHERE status = 'pending'" );
 		$label = __( 'Social wall', 'gobo-tour-dates-pro' ) . ( $n ? ' <span class="awaiting-mod">' . number_format_i18n( $n ) . '</span>' : '' );
 		add_submenu_page( 'edit.php?post_type=' . GOBOTD_Post_Types::SHOW, __( 'Social wall', 'gobo-tour-dates-pro' ), $label, 'manage_options', self::PAGE, array( __CLASS__, 'page' ) );
@@ -881,7 +881,17 @@ class GOBOTDP_Social {
 			update_option( self::OPTION, $s, false );
 		}
 		$tab = isset( $_POST['tab'] ) ? sanitize_key( wp_unslash( $_POST['tab'] ) ) : '';
-		wp_safe_redirect( add_query_arg( array_filter( array( 'msg' => $msg, 'tab' => $tab ) ), admin_url( 'edit.php?post_type=' . GOBOTD_Post_Types::SHOW . '&page=' . self::PAGE ) ) );
+		wp_safe_redirect(
+			add_query_arg(
+				array_filter(
+					array(
+						'msg' => $msg,
+						'tab' => $tab,
+					)
+				),
+				admin_url( 'edit.php?post_type=' . GOBOTD_Post_Types::SHOW . '&page=' . self::PAGE )
+			)
+		);
 		exit;
 	}
 
@@ -892,12 +902,12 @@ class GOBOTDP_Social {
 		if ( ! current_user_can( 'manage_options' ) ) {
 			return;
 		}
-		$set  = self::settings();
-		$tab  = isset( $_GET['tab'] ) ? sanitize_key( wp_unslash( $_GET['tab'] ) ) : 'pending'; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
-		$tab  = in_array( $tab, array( 'pending', 'approved', 'hidden', 'tags', 'settings' ), true ) ? $tab : 'pending';
-		$msg  = isset( $_GET['msg'] ) ? sanitize_key( wp_unslash( $_GET['msg'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
-		$base = admin_url( 'edit.php?post_type=' . GOBOTD_Post_Types::SHOW . '&page=' . self::PAGE );
-		$tabs = array(
+		$set   = self::settings();
+		$tab   = isset( $_GET['tab'] ) ? sanitize_key( wp_unslash( $_GET['tab'] ) ) : 'pending'; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+		$tab   = in_array( $tab, array( 'pending', 'approved', 'hidden', 'tags', 'settings' ), true ) ? $tab : 'pending';
+		$msg   = isset( $_GET['msg'] ) ? sanitize_key( wp_unslash( $_GET['msg'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+		$base  = admin_url( 'edit.php?post_type=' . GOBOTD_Post_Types::SHOW . '&page=' . self::PAGE );
+		$tabs  = array(
 			'pending'  => __( 'To approve', 'gobo-tour-dates-pro' ),
 			'approved' => __( 'On the wall', 'gobo-tour-dates-pro' ),
 			'hidden'   => __( 'Hidden', 'gobo-tour-dates-pro' ),

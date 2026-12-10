@@ -168,3 +168,17 @@
 	.gobotdp-sb__name small { display: none; }
 	.gobotdp-sb__from { white-space: normal; font-size: 12.5px; line-height: 1.3; }
 }
+
+/* Vote from the Songbook */
+.gobotdp-sb__next li { display: grid; gap: 6px; align-content: start; }
+.gobotdp-sb__vote { display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-height: 36px; padding: 0 14px; border-radius: var(--gobotd-btn-radius, 999px); border: 1px solid var(--gobotd-line); background: transparent; color: var(--gobotd-text); font: var(--gobotd-btn-weight, 700) 13px/1 var(--gobotd-font-btn); cursor: pointer; transition: background .25s ease, color .25s ease, border-color .25s ease, transform .3s cubic-bezier(.2,1.3,.4,1); }
+.gobotdp-sb__vote i { display: grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; background: var(--gobotd-grad, var(--gobotd-accent)); color: var(--gobotd-btn-text, #fff); transition: transform .4s cubic-bezier(.2,1.4,.4,1); }
+.gobotdp-sb__vote:hover { border-color: var(--gobotd-accent); transform: translateY(-1px); }
+.gobotdp-sb__vote:hover i { transform: rotate(90deg); }
+.gobotdp-sb__vote:focus-visible { outline: 3px solid var(--gobotd-accent2); outline-offset: 2px; }
+.gobotdp-sb__vote.is-busy { opacity: .6; pointer-events: none; }
+.gobotdp-sb__vote.is-voted { background: var(--gobotd-btn-bg); color: var(--gobotd-btn-text); border-color: transparent; cursor: default; transform: none; }
+.gobotdp-sb__vote.is-voted i { background: rgba(255,255,255,.22); transform: none; }
+.gobotdp-sb__vote.is-pop i { animation: gobotdp-sb-pop .55s cubic-bezier(.2,1.5,.4,1); }
+@keyframes gobotdp-sb-pop { 0% { transform: scale(.4); } 60% { transform: scale(1.25); } 100% { transform: scale(1); } }
+@media (prefers-reduced-motion: reduce) { .gobotdp-sb__vote, .gobotdp-sb__vote i { transition: none; animation: none !important; } }

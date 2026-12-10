@@ -251,6 +251,91 @@ class GOBOTDP_Setlist {
 				'permission_callback' => '__return_true',
 			)
 		);
+		register_rest_route(
+			'gobo-pro/v1',
+			'/setlist/one',
+			array(
+				'methods'             => 'POST',
+				'callback'            => array( __CLASS__, 'vote_one' ),
+				'permission_callback' => '__return_true',
+			)
+		);
+	}
+
+	/**
+	 * Can fans vote for this song at this show? Returns the song's vote key, or ''.
+	 *
+	 * @param array  $s    Show.
+	 * @param string $name Song name.
+	 * @return string
+	 */
+	public static function votable( $s, $name ) {
+		if ( ! $s || ! self::open( $s ) ) {
+			return '';
+		}
+		$k = self::key( $name );
+		return isset( self::songs( (int) $s['id'] )[ $k ] ) ? $k : '';
+	}
+
+	/**
+	 * One vote for one song, from the Songbook. Each visitor can vote once per song per show,
+	 * on top of (and counted with) their picks on the show page.
+	 *
+	 * @param WP_REST_Request $req Request.
+	 * @return WP_REST_Response|WP_Error
+	 */
+	public static function vote_one( $req ) {
+		$id   = absint( $req->get_param( 'show' ) );
+		$post = $id ? get_post( $id ) : null;
+		if ( ! $post || GOBOTD_Post_Types::SHOW !== $post->post_type || 'publish' !== $post->post_status ) {
+			return new WP_Error( 'gobotdp_show', __( 'That show could not be found.', 'gobo-tour-dates-pro' ), array( 'status' => 404 ) );
+		}
+		$s = GOBOTD_Show::get( $post );
+		if ( ! self::open( $s ) ) {
+			return new WP_Error( 'gobotdp_closed', __( 'Voting for this show has closed.', 'gobo-tour-dates-pro' ), array( 'status' => 403 ) );
+		}
+		$k = sanitize_key( (string) $req->get_param( 'song' ) );
+		if ( ! isset( self::songs( $id )[ $k ] ) ) {
+			return new WP_Error( 'gobotdp_pick', __( 'Fans can\'t vote for that song at this show.', 'gobo-tour-dates-pro' ), array( 'status' => 400 ) );
+		}
+		$ip  = isset( $_SERVER['REMOTE_ADDR'] ) ? sanitize_text_field( wp_unslash( $_SERVER['REMOTE_ADDR'] ) ) : '';
+		$ua  = isset( $_SERVER['HTTP_USER_AGENT'] ) ? sanitize_text_field( wp_unslash( $_SERVER['HTTP_USER_AGENT'] ) ) : '';
+		$who = substr( md5( wp_hash( $ip . '|' . $ua ) . '|' . $id ), 0, 20 );
+		// No more than 30 single votes an hour from one address.
+		$rl = 'gobotdp_svr_' . substr( md5( wp_hash( $ip ) ), 0, 16 );
+		$n  = (int) get_transient( $rl );
+		if ( $n >= 30 ) {
+			return new WP_Error( 'gobotdp_slow_down', __( 'Please wait a little before voting again.', 'gobo-tour-dates-pro' ), array( 'status' => 429 ) );
+		}
+		set_transient( $rl, $n + 1, HOUR_IN_SECONDS );
+		$once = 'gobotdp_sv1_' . substr( md5( $who . '|' . $k ), 0, 20 );
+		$dup  = (bool) get_transient( $once );
+		if ( ! $dup ) {
+			$counts       = get_post_meta( $id, '_gobotdp_sv', true );
+			$counts       = is_array( $counts ) ? $counts : array();
+			$counts[ $k ] = ( isset( $counts[ $k ] ) ? (int) $counts[ $k ] : 0 ) + 1;
+			update_post_meta( $id, '_gobotdp_sv', $counts );
+			// Count this visitor as one voter for the show, once.
+			if ( ! get_transient( 'gobotdp_sv_' . $who ) && ! get_transient( 'gobotdp_svw_' . $who ) ) {
+				update_post_meta( $id, '_gobotdp_sv_fans', (int) get_post_meta( $id, '_gobotdp_sv_fans', true ) + 1 );
+				set_transient( 'gobotdp_svw_' . $who, 1, 30 * DAY_IN_SECONDS );
+			}
+			set_transient( $once, 1, 30 * DAY_IN_SECONDS );
+			delete_transient( 'gobotdp_songbook' );
+		}
+		$res = self::results( $id );
+		$pct = 0;
+		foreach ( $res['list'] as $row ) {
+			if ( $row['key'] === $k ) {
+				$pct = $row['pct'];
+			}
+		}
+		return rest_ensure_response(
+			array(
+				'again' => $dup,
+				'pct'   => $pct,
+			)
+		);
 	}
 
 	/**
@@ -288,8 +373,12 @@ class GOBOTDP_Setlist {
 				$counts[ $k ] = ( isset( $counts[ $k ] ) ? (int) $counts[ $k ] : 0 ) + 1;
 			}
 			update_post_meta( $id, '_gobotdp_sv', $counts );
-			update_post_meta( $id, '_gobotdp_sv_fans', (int) get_post_meta( $id, '_gobotdp_sv_fans', true ) + 1 );
+			$who = substr( md5( wp_hash( $ip . '|' . $ua ) . '|' . $id ), 0, 20 );
+			if ( ! get_transient( 'gobotdp_svw_' . $who ) ) {
+				update_post_meta( $id, '_gobotdp_sv_fans', (int) get_post_meta( $id, '_gobotdp_sv_fans', true ) + 1 );
+			}
 			set_transient( $once, 1, 30 * DAY_IN_SECONDS );
+			delete_transient( 'gobotdp_songbook' );
 		}
 		return rest_ensure_response(
 			array(

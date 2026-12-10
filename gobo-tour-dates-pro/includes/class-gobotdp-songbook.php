@@ -131,7 +131,7 @@ class GOBOTDP_Songbook {
 		if ( is_array( $cached ) && isset( $cached['v'] ) && 2 === $cached['v'] ) {
 			return self::odds( $cached );
 		}
-		$ids = get_posts(
+		$ids    = get_posts(
 			array(
 				'post_type'      => GOBOTD_Post_Types::SHOW,
 				'post_status'    => 'publish',
@@ -205,12 +205,12 @@ class GOBOTDP_Songbook {
 				'n'    => count( $all ),
 			);
 			foreach ( $all as $pos => $name ) {
-				$k                       = $add( $name );
-				$enc                     = $pos >= count( $set['main'] );
-				$songs[ $k ]['plays'][]  = array( $i, $pos + 1, $enc ? 1 : 0 );
-				$songs[ $k ]['opener']  += 0 === $pos ? 1 : 0;
-				$songs[ $k ]['closer']  += count( $all ) - 1 === $pos ? 1 : 0;
-				$songs[ $k ]['encore']  += $enc ? 1 : 0;
+				$k                      = $add( $name );
+				$enc                    = $pos >= count( $set['main'] );
+				$songs[ $k ]['plays'][] = array( $i, $pos + 1, $enc ? 1 : 0 );
+				$songs[ $k ]['opener'] += 0 === $pos ? 1 : 0;
+				$songs[ $k ]['closer'] += count( $all ) - 1 === $pos ? 1 : 0;
+				$songs[ $k ]['encore'] += $enc ? 1 : 0;
 			}
 		}
 		// Songs that are in the voting list or added by hand but not played yet.
@@ -225,7 +225,7 @@ class GOBOTDP_Songbook {
 				}
 			)
 		);
-		$out = array(
+		$out   = array(
 			'v'     => 2,
 			'shows' => $shows,
 			'songs' => $songs,
@@ -344,6 +344,19 @@ class GOBOTDP_Songbook {
 	public static function register_assets() {
 		wp_register_style( 'gobotdp-songbook', GOBOTDP_URL . 'assets/css/songbook.css', array( 'gobotd' ), GOBOTDP_VERSION );
 		wp_register_script( 'gobotdp-songbook', GOBOTDP_URL . 'assets/js/songbook.js', array(), GOBOTDP_VERSION, true );
+		wp_localize_script(
+			'gobotdp-songbook',
+			'GOBOTDP_SB',
+			array(
+				'rest' => esc_url_raw( rest_url( 'gobo-pro/v1/' ) ),
+				'i18n' => array(
+					'voted'  => __( 'You voted for it', 'gobo-tour-dates-pro' ),
+					/* translators: %d: percent of fans */
+					'share'  => __( '%d%% of fans voted for it here', 'gobo-tour-dates-pro' ),
+					'failed' => __( 'That didn\'t go through. Please try again.', 'gobo-tour-dates-pro' ),
+				),
+			)
+		);
 	}
 
 	/**
@@ -466,7 +479,8 @@ class GOBOTDP_Songbook {
 		usort(
 			$songs,
 			function ( $a, $b ) {
-				return count( $b['plays'] ) - count( $a['plays'] ) ?: strcasecmp( $a['name'], $b['name'] );
+				$n = count( $b['plays'] ) - count( $a['plays'] );
+				return $n ? $n : strcasecmp( $a['name'], $b['name'] );
 			}
 		);
 		$played = array_filter(
@@ -514,11 +528,11 @@ class GOBOTDP_Songbook {
 			foreach ( $x['plays'] as $p ) {
 				$hit[ $p[0] ] = $p;
 			}
-			$o .= '<li class="gobotdp-sb__song" data-key="' . esc_attr( $x['key'] ) . '" data-tag="' . esc_attr( $x['tag'] ) . '" data-plays="' . (int) $c . '" data-last="' . ( $c ? (int) end( $x['plays'] )[0] : -1 ) . '" data-name="' . esc_attr( strtolower( $x['name'] ) ) . '">';
-			$o .= '<button type="button" class="gobotdp-sb__row" aria-expanded="false">';
-			$o .= '<span class="gobotdp-sb__rank">' . ( $c ? (int) ( $rank + 1 ) : '·' ) . '</span>';
-			$o .= $x['cover'] && 'art' === $set['thumb'] ? '<img class="gobotdp-sb__cover" src="' . esc_url( $x['cover'] ) . '" alt="" loading="lazy">' : '<span class="gobotdp-sb__cover is-blank" aria-hidden="true">' . esc_html( function_exists( 'mb_substr' ) ? mb_substr( $x['name'], 0, 1 ) : substr( $x['name'], 0, 1 ) ) . '</span>';
-			$o .= '<span class="gobotdp-sb__name"><b>' . esc_html( $x['name'] ) . '</b>';
+			$o   .= '<li class="gobotdp-sb__song" data-key="' . esc_attr( $x['key'] ) . '" data-tag="' . esc_attr( $x['tag'] ) . '" data-plays="' . (int) $c . '" data-last="' . ( $c ? (int) end( $x['plays'] )[0] : -1 ) . '" data-name="' . esc_attr( strtolower( $x['name'] ) ) . '">';
+			$o   .= '<button type="button" class="gobotdp-sb__row" aria-expanded="false">';
+			$o   .= '<span class="gobotdp-sb__rank">' . ( $c ? (int) ( $rank + 1 ) : '·' ) . '</span>';
+			$o   .= $x['cover'] && 'art' === $set['thumb'] ? '<img class="gobotdp-sb__cover" src="' . esc_url( $x['cover'] ) . '" alt="" loading="lazy">' : '<span class="gobotdp-sb__cover is-blank" aria-hidden="true">' . esc_html( function_exists( 'mb_substr' ) ? mb_substr( $x['name'], 0, 1 ) : substr( $x['name'], 0, 1 ) ) . '</span>';
+			$o   .= '<span class="gobotdp-sb__name"><b>' . esc_html( $x['name'] ) . '</b>';
 			$from = self::from( $x );
 			if ( $from ) {
 				$o .= '<span class="gobotdp-sb__from">' . esc_html( $from ) . '</span>';
@@ -555,9 +569,9 @@ class GOBOTDP_Songbook {
 	 * @return string
 	 */
 	private static function detail( $x, $d, $hit ) {
-		$n = count( $d['shows'] );
-		$c = count( $x['plays'] );
-		$o = '<div class="gobotdp-sb__detail">';
+		$n  = count( $d['shows'] );
+		$c  = count( $x['plays'] );
+		$o  = '<div class="gobotdp-sb__detail">';
 		$o .= '<div class="gobotdp-sb__about">';
 		if ( $x['album'] ) {
 			$types = self::release_types();
@@ -610,7 +624,12 @@ class GOBOTDP_Songbook {
 					/* translators: %d: percent of votes */
 					$o .= '<em>' . esc_html( sprintf( __( '%d%% of fans voted for it here', 'gobo-tour-dates-pro' ), $x['voted'][ $j ] ) ) . '</em>';
 				}
-				$o .= '</span></a></li>';
+				$o .= '</span></a>';
+				$vk = class_exists( 'GOBOTDP_Setlist' ) && method_exists( 'GOBOTDP_Setlist', 'votable' ) ? GOBOTDP_Setlist::votable( $s, $x['name'] ) : '';
+				if ( $vk ) {
+					$o .= '<button type="button" class="gobotdp-sb__vote" data-sb-vote data-show="' . esc_attr( (int) $s['id'] ) . '" data-song="' . esc_attr( $vk ) . '" aria-pressed="false"><i aria-hidden="true"><svg viewBox="0 0 16 16" width="13" height="13"><path d="M8 3v10M3 8h10" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></i><span>' . esc_html__( 'Vote for it here', 'gobo-tour-dates-pro' ) . '</span></button>';
+				}
+				$o .= '</li>';
 			}
 			$o .= '</ul></div>';
 		}
@@ -687,13 +706,24 @@ class GOBOTDP_Songbook {
 					<p>
 						<label><b><?php esc_html_e( 'Song thumbnails', 'gobo-tour-dates-pro' ); ?></b>
 						<select name="thumb">
-							<?php foreach ( array( 'art' => __( 'Artwork (letter tile when a song has none)', 'gobo-tour-dates-pro' ), 'tile' => __( 'Letter tiles in my colours', 'gobo-tour-dates-pro' ), 'none' => __( 'No thumbnails', 'gobo-tour-dates-pro' ) ) as $v => $l ) : ?>
+							<?php
+							foreach ( array(
+								'art'  => __( 'Artwork (letter tile when a song has none)', 'gobo-tour-dates-pro' ),
+								'tile' => __( 'Letter tiles in my colours', 'gobo-tour-dates-pro' ),
+								'none' => __( 'No thumbnails', 'gobo-tour-dates-pro' ),
+							) as $v => $l ) :
+								?>
 								<option value="<?php echo esc_attr( $v ); ?>" <?php selected( $set['thumb'], $v ); ?>><?php echo esc_html( $l ); ?></option>
 							<?php endforeach; ?>
 						</select></label>
 						<label><b><?php esc_html_e( 'Shape', 'gobo-tour-dates-pro' ); ?></b>
 						<select name="shape">
-							<?php foreach ( array( 'square' => __( 'Square, like a sleeve', 'gobo-tour-dates-pro' ), 'round' => __( 'Round, like a record', 'gobo-tour-dates-pro' ) ) as $v => $l ) : ?>
+							<?php
+							foreach ( array(
+								'square' => __( 'Square, like a sleeve', 'gobo-tour-dates-pro' ),
+								'round'  => __( 'Round, like a record', 'gobo-tour-dates-pro' ),
+							) as $v => $l ) :
+								?>
 								<option value="<?php echo esc_attr( $v ); ?>" <?php selected( $set['shape'], $v ); ?>><?php echo esc_html( $l ); ?></option>
 							<?php endforeach; ?>
 						</select></label>
@@ -759,7 +789,11 @@ class GOBOTDP_Songbook {
 							$f = 'song[' . $k . ']';
 							?>
 							<tr>
-								<td><b><?php echo esc_html( $x['name'] ); ?></b><input type="hidden" name="<?php echo esc_attr( $f ); ?>[name]" value="<?php echo esc_attr( $x['name'] ); ?>"><?php if ( $x['tag'] ) : ?><br><span class="gobotdp-sba__tag is-<?php echo esc_attr( $x['tag'] ); ?>"><?php echo esc_html( $tags[ $x['tag'] ] ); ?></span><?php endif; ?></td>
+								<td><b><?php echo esc_html( $x['name'] ); ?></b><input type="hidden" name="<?php echo esc_attr( $f ); ?>[name]" value="<?php echo esc_attr( $x['name'] ); ?>">
+								<?php
+								if ( $x['tag'] ) :
+									?>
+									<br><span class="gobotdp-sba__tag is-<?php echo esc_attr( $x['tag'] ); ?>"><?php echo esc_html( $tags[ $x['tag'] ] ); ?></span><?php endif; ?></td>
 								<td><?php echo (int) count( $x['plays'] ); ?> / <?php echo (int) $n; ?></td>
 								<td>
 									<select name="<?php echo esc_attr( $f ); ?>[release]">
@@ -840,8 +874,8 @@ class GOBOTDP_Songbook {
 			);
 		}
 		$set['releases'] = $rels;
-		$songs         = array();
-		$in            = isset( $_POST['song'] ) && is_array( $_POST['song'] ) ? wp_unslash( $_POST['song'] ) : array(); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- each field is sanitized below.
+		$songs           = array();
+		$in              = isset( $_POST['song'] ) && is_array( $_POST['song'] ) ? wp_unslash( $_POST['song'] ) : array(); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- each field is sanitized below.
 		foreach ( $in as $k => $m ) {
 			$k = sanitize_key( $k );
 			if ( ! is_array( $m ) || ! $k ) {

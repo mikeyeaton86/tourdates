@@ -346,7 +346,7 @@ class GOBOTDP_Import {
 		}
 		$out = array();
 		$row = 0;
-		while ( ( $r = fgetcsv( $h, 0, $sep ) ) !== false && $row < 1000 ) { // phpcs:ignore WordPress.CodeAnalysis.AssignmentInCondition.FoundInWhileCondition
+		while ( ( $r = fgetcsv( $h, 0, $sep ) ) !== false && $row < 1000 ) { // phpcs:ignore Generic.CodeAnalysis.AssignmentInCondition.FoundInWhileCondition
 			++$row;
 			$d = self::blank();
 			foreach ( $map as $i => $field ) {
@@ -422,14 +422,14 @@ class GOBOTDP_Import {
 			if ( ! is_array( $e ) || empty( $e['datetime'] ) ) {
 				continue;
 			}
-			$v         = isset( $e['venue'] ) && is_array( $e['venue'] ) ? $e['venue'] : array();
-			$d         = self::blank();
-			$d['key']  = 'bit:' . ( isset( $e['id'] ) ? $e['id'] : md5( $e['datetime'] ) );
-			$d['date'] = substr( $e['datetime'], 0, 10 );
-			$t         = substr( $e['datetime'], 11, 5 );
-			$d['time'] = '00:00' === $t ? '' : $t;
-			$d['title'] = isset( $v['name'] ) ? $v['name'] : ( isset( $e['title'] ) ? $e['title'] : '' );
-			$d['city']  = isset( $v['city'] ) ? $v['city'] : '';
+			$v            = isset( $e['venue'] ) && is_array( $e['venue'] ) ? $e['venue'] : array();
+			$d            = self::blank();
+			$d['key']     = 'bit:' . ( isset( $e['id'] ) ? $e['id'] : md5( $e['datetime'] ) );
+			$d['date']    = substr( $e['datetime'], 0, 10 );
+			$t            = substr( $e['datetime'], 11, 5 );
+			$d['time']    = '00:00' === $t ? '' : $t;
+			$d['title']   = isset( $v['name'] ) ? $v['name'] : ( isset( $e['title'] ) ? $e['title'] : '' );
+			$d['city']    = isset( $v['city'] ) ? $v['city'] : '';
 			$d['country'] = self::country( isset( $v['country'] ) ? $v['country'] : '' );
 			$d['region']  = self::region( $d['country'] );
 			if ( isset( $v['latitude'], $v['longitude'] ) && is_numeric( $v['latitude'] ) ) {
@@ -480,16 +480,16 @@ class GOBOTDP_Import {
 			}
 			$ev = isset( $j['resultsPage']['results']['event'] ) ? (array) $j['resultsPage']['results']['event'] : array();
 			foreach ( $ev as $e ) {
-				$d          = self::blank();
-				$v          = isset( $e['venue'] ) && is_array( $e['venue'] ) ? $e['venue'] : array();
-				$d['key']   = 'sk:' . ( isset( $e['id'] ) ? $e['id'] : md5( wp_json_encode( $e ) ) );
-				$d['date']  = isset( $e['start']['date'] ) ? $e['start']['date'] : '';
-				$d['time']  = isset( $e['start']['time'] ) && $e['start']['time'] ? substr( $e['start']['time'], 0, 5 ) : '';
-				$d['title'] = isset( $v['displayName'] ) && 'Unknown venue' !== $v['displayName'] ? $v['displayName'] : '';
-				$loc        = isset( $e['location']['city'] ) ? $e['location']['city'] : '';
-				$bits       = array_map( 'trim', explode( ',', $loc ) );
-				$d['city']  = $bits ? $bits[0] : '';
-				$ctry       = isset( $v['metroArea']['country']['displayName'] ) ? $v['metroArea']['country']['displayName'] : ( count( $bits ) > 1 ? end( $bits ) : '' );
+				$d            = self::blank();
+				$v            = isset( $e['venue'] ) && is_array( $e['venue'] ) ? $e['venue'] : array();
+				$d['key']     = 'sk:' . ( isset( $e['id'] ) ? $e['id'] : md5( wp_json_encode( $e ) ) );
+				$d['date']    = isset( $e['start']['date'] ) ? $e['start']['date'] : '';
+				$d['time']    = isset( $e['start']['time'] ) && $e['start']['time'] ? substr( $e['start']['time'], 0, 5 ) : '';
+				$d['title']   = isset( $v['displayName'] ) && 'Unknown venue' !== $v['displayName'] ? $v['displayName'] : '';
+				$loc          = isset( $e['location']['city'] ) ? $e['location']['city'] : '';
+				$bits         = array_map( 'trim', explode( ',', $loc ) );
+				$d['city']    = $bits ? $bits[0] : '';
+				$ctry         = isset( $v['metroArea']['country']['displayName'] ) ? $v['metroArea']['country']['displayName'] : ( count( $bits ) > 1 ? end( $bits ) : '' );
 				$d['country'] = self::country( $ctry );
 				$d['region']  = self::region( $d['country'] );
 				$lat          = isset( $v['lat'] ) && is_numeric( $v['lat'] ) ? $v['lat'] : ( isset( $e['location']['lat'] ) ? $e['location']['lat'] : null );
@@ -776,7 +776,14 @@ class GOBOTDP_Import {
 				}
 			}
 			delete_transient( self::slot() );
-			wp_safe_redirect( self::url( array( 'src' => $src, 'done' => $n['added'] . '-' . $n['updated'] ) ) );
+			wp_safe_redirect(
+				self::url(
+					array(
+						'src'  => $src,
+						'done' => $n['added'] . '-' . $n['updated'],
+					)
+				)
+			);
 			exit;
 		}
 
@@ -802,10 +809,24 @@ class GOBOTDP_Import {
 				}
 			);
 			set_transient( self::slot(), $list, HOUR_IN_SECONDS );
-			wp_safe_redirect( self::url( array( 'src' => $src, 'review' => 1 ) ) );
+			wp_safe_redirect(
+				self::url(
+					array(
+						'src'    => $src,
+						'review' => 1,
+					)
+				)
+			);
 			exit;
 		}
-		wp_safe_redirect( self::url( array( 'src' => $src, 'saved' => 1 ) ) );
+		wp_safe_redirect(
+			self::url(
+				array(
+					'src'   => $src,
+					'saved' => 1,
+				)
+			)
+		);
 		exit;
 	}
 
@@ -843,7 +864,7 @@ class GOBOTDP_Import {
 		if ( $err ) {
 			delete_transient( self::slot() . '_err' );
 		}
-		$tabs = array(
+		$tabs   = array(
 			'csv' => array( __( 'CSV file', 'gobo-tour-dates-pro' ), __( 'From a spreadsheet', 'gobo-tour-dates-pro' ) ),
 			'bit' => array( 'Bandsintown', __( 'Sync with your artist page', 'gobo-tour-dates-pro' ) ),
 			'sk'  => array( 'Songkick', __( 'Sync with your artist page', 'gobo-tour-dates-pro' ) ),
@@ -948,8 +969,21 @@ class GOBOTDP_Import {
 									<?php if ( 'update' === $diff['state'] ) : ?>
 										<small class="gobotdp-im__what">
 										<?php
-										/* translators: %s: list of fields */
-										echo esc_html( sprintf( __( 'Updates the %s', 'gobo-tour-dates-pro' ), implode( ', ', array_map( function ( $f ) use ( $names ) { return $names[ $f ]; }, $diff['changes'] ) ) ) ); // phpcs:ignore Generic.Formatting.MultipleStatementAlignment
+										echo esc_html(
+											sprintf(
+												/* translators: %s: list of fields */
+												__( 'Updates the %s', 'gobo-tour-dates-pro' ),
+												implode(
+													', ',
+													array_map(
+														function ( $f ) use ( $names ) {
+															return $names[ $f ];
+														},
+														$diff['changes']
+													)
+												)
+											)
+										); // phpcs:ignore Generic.Formatting.MultipleStatementAlignment
 										?>
 										</small>
 									<?php endif; ?>

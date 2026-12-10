@@ -156,8 +156,77 @@
 			} );
 		}
 
+		// Vote for a song at an upcoming show, right from the Songbook.
+		var CFG = window.GOBOTDP_SB || { i18n: {} };
+		var T = CFG.i18n || {};
+		var store = function () {
+			try {
+				return JSON.parse( localStorage.getItem( 'gobotdp_sbv' ) || '{}' ) || {};
+			} catch ( err ) {
+				return {};
+			}
+		};
+		var mark = function ( b, pct ) {
+			b.classList.add( 'is-voted' );
+			b.setAttribute( 'aria-pressed', 'true' );
+			b.disabled = true;
+			b.querySelector( 'span' ).textContent = T.voted || 'You voted for it';
+			b.querySelector( 'i' ).innerHTML = '<svg viewBox="0 0 16 16" width="13" height="13"><path d="M3.5 8.5l3 3 6-7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+			if ( 'number' === typeof pct && pct > 0 ) {
+				var where = b.parentNode.querySelector( '.gobotdp-sb__where' );
+				var em = where && where.querySelector( 'em' );
+				if ( where && ! em ) {
+					em = document.createElement( 'em' );
+					where.appendChild( em );
+				}
+				if ( em ) {
+					em.textContent = ( T.share || '%d%% of fans voted for it here' ).replace( '%d', pct ).replace( '%%', '%' );
+				}
+			}
+		};
+		var mine = store();
+		root.querySelectorAll( '[data-sb-vote]' ).forEach( function ( b ) {
+			if ( mine[ b.dataset.show + ':' + b.dataset.song ] ) {
+				mark( b );
+			}
+		} );
+		root.addEventListener( 'click', function ( e ) {
+			var b = e.target.closest( '[data-sb-vote]' );
+			if ( ! b || b.disabled ) {
+				return;
+			}
+			e.stopPropagation();
+			b.classList.add( 'is-busy' );
+			var api = window.gobotdpPreviewRest || function ( path, body ) {
+				return fetch( ( CFG.rest || '/wp-json/gobo-pro/v1/' ) + path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify( body ), credentials: 'same-origin' } ).then( function ( r ) {
+					return r.json().then( function ( j ) {
+						if ( ! r.ok ) {
+							throw j;
+						}
+						return j;
+					} );
+				} );
+			};
+			api( 'setlist/one', { show: +b.dataset.show, song: b.dataset.song } ).then( function ( j ) {
+				var all = store();
+				all[ b.dataset.show + ':' + b.dataset.song ] = 1;
+				try {
+					localStorage.setItem( 'gobotdp_sbv', JSON.stringify( all ) );
+				} catch ( err ) {}
+				b.classList.remove( 'is-busy' );
+				b.classList.add( 'is-pop' );
+				mark( b, j && j.pct );
+			} ).catch( function ( j ) {
+				b.classList.remove( 'is-busy' );
+				b.querySelector( 'span' ).textContent = ( j && j.message ) || T.failed || 'Try again';
+			} );
+		} );
+
 		// Open a song: the panel unfolds and its rings fill; one song open at a time.
 		list.addEventListener( 'click', function ( e ) {
+			if ( e.target.closest( '[data-sb-vote]' ) ) {
+				return;
+			}
 			var row = e.target.closest( '.gobotdp-sb__row' );
 			if ( ! row ) {
 				return;
