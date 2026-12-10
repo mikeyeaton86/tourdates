@@ -692,6 +692,7 @@ class GOBOTDP_Map {
 			'show'      => __( 'Show', 'gobo-tour-dates-pro' ),
 			'shows'     => __( 'Shows', 'gobo-tour-dates-pro' ),
 			'country'   => __( 'Country', 'gobo-tour-dates-pro' ),
+			'regions'   => __( 'World and continents', 'gobo-tour-dates-pro' ),
 			'countries' => __( 'Countries', 'gobo-tour-dates-pro' ),
 			'next'      => __( 'Next show', 'gobo-tour-dates-pro' ),
 			'showMap'   => __( 'Map', 'gobo-tour-dates-pro' ),
@@ -863,6 +864,7 @@ class GOBOTDP_Map {
 		$picker  = array(
 			'search'    => __( 'Search countries and continents', 'gobo-tour-dates-pro' ),
 			'close'     => __( 'Close', 'gobo-tour-dates-pro' ),
+			'regions'   => __( 'World and continents', 'gobo-tour-dates-pro' ),
 			'countries' => __( 'Countries', 'gobo-tour-dates-pro' ),
 			'none'      => __( 'No matches', 'gobo-tour-dates-pro' ),
 			'world'     => __( 'World', 'gobo-tour-dates-pro' ),
