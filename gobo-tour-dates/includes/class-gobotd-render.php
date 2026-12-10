@@ -199,18 +199,20 @@ class GOBOTD_Render {
 	/**
 	 * The short meta line under a show title.
 	 *
-	 * @param array $s Show.
+	 * @param array $s          Show.
+	 * @param bool  $with_price Add the ticket price.
 	 * @return string
 	 */
-	public static function meta_line( $s ) {
+	public static function meta_line( $s, $with_price = true ) {
 		$parts = array( trim( $s['city'] . ( $s['country'] ? ', ' . $s['country'] : '' ), ', ' ) );
 		// Festivals show the day the artist plays in the "We play" chip instead.
 		if ( 'festival' !== $s['type'] ) {
 			if ( $s['time'] ) {
+				// Non-breaking spaces keep "Show 7:30 pm" together when the line wraps.
 				/* translators: %s: show time */
-				$parts[] = sprintf( __( 'Show %s', 'gobo-tour-dates' ), date_i18n( get_option( 'time_format' ), GOBOTD_Show::ts( $s['date'], $s['time'] ) ) );
+				$parts[] = str_replace( ' ', "\u{00A0}", sprintf( __( 'Show %s', 'gobo-tour-dates' ), date_i18n( get_option( 'time_format' ), GOBOTD_Show::ts( $s['date'], $s['time'] ) ) ) );
 			}
-			if ( $s['price'] ) {
+			if ( $s['price'] && $with_price ) {
 				$parts[] = $s['price'];
 			}
 		}
@@ -558,7 +560,15 @@ class GOBOTD_Render {
 		 * @param string $html Extra HTML.
 		 * @param array  $s    Show.
 		 */
-		$html .= '<p class="gobotd-meta">' . esc_html( self::meta_line( $s ) ) . apply_filters( 'gobotd_row_meta', '', $s ) . '</p>';
+		// The price sits in its own span so phones can leave it to the show page.
+		$price = ( 'festival' !== $s['type'] && $s['price'] ) ? '<span class="gobotd-meta__price"> · ' . esc_html( $s['price'] ) . '</span>' : '';
+		// On phones the word "Show" and the price drop away, so the line stays on one row.
+		$where = trim( $s['city'] . ( $s['country'] ? ', ' . $s['country'] : '' ), ', ' );
+		$txt   = esc_html( $where );
+		if ( 'festival' !== $s['type'] && $s['time'] ) {
+			$txt .= ( '' !== $where ? ' · ' : '' ) . '<span class="gobotd-meta__time"><span class="gobotd-meta__lbl">' . esc_html__( 'Show', 'gobo-tour-dates' ) . ' </span>' . esc_html( date_i18n( get_option( 'time_format' ), GOBOTD_Show::ts( $s['date'], $s['time'] ) ) ) . '</span>';
+		}
+		$html .= '<p class="gobotd-meta"><span class="gobotd-meta__txt">' . $txt . $price . '</span>' . apply_filters( 'gobotd_row_meta', '', $s ) . '</p>';
 		$html .= self::day_strip( $s );
 		$html .= self::going_button( $s );
 		$html .= '</div>';
@@ -726,7 +736,7 @@ class GOBOTD_Render {
 	 * @return string
 	 */
 	public static function going_prompt_default() {
-		return __( 'Going to one of these? Tap "I\'m going" on your date and let your friends know.', 'gobo-tour-dates' );
+		return __( 'Going to one of these? Tap this dot on your date to say you\'re going, and let your friends know.', 'gobo-tour-dates' );
 	}
 
 	/**

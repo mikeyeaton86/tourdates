@@ -1134,6 +1134,10 @@
 			}
 			entries.forEach( function ( en ) {
 				// Each row is handled here only while the page is framed and the fade is on.
+				if ( en.target.classList.contains( 'gobotd-nofade' ) ) {
+					en.target.classList.remove( 'is-fading' );
+					return;
+				}
 				var r = en.target, st = r.style, hidden = 1 - en.intersectionRatio,
 					top = en.intersectionRect.top > en.boundingClientRect.top + 1,
 					out = top ? hidden : 0, inn = top ? 0 : hidden;
@@ -1159,7 +1163,8 @@
 			var rows = list.querySelectorAll( '.gobotd-row' ), vh = window.innerHeight, active = on();
 			for ( var i = 0; i < rows.length; i++ ) {
 				var r = rows[ i ], st = r.style;
-				if ( ! active ) {
+				// Add-ons mark a row that must hold still (an open map under it, say) with gobotd-nofade.
+				if ( ! active || r.classList.contains( 'gobotd-nofade' ) ) {
 					r.classList.remove( 'is-fading' );
 					continue;
 				}
