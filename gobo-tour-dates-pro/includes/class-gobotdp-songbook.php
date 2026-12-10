@@ -1,0 +1,729 @@
+<?php
+/**
+ * Songbook: every song from the tour's set lists, how often it is played, and the
+ * chance of hearing it at the next shows.
+ *
+ * @package GoboTourDatesPro
+ */
+
+defined( 'ABSPATH' ) || exit;
+
+/**
+ * Songbook.
+ */
+class GOBOTDP_Songbook {
+
+	const OPTION = 'gobotdp_songbook';
+
+	/**
+	 * Hooks.
+	 */
+	public static function init() {
+		add_shortcode( 'gobo_songbook', array( __CLASS__, 'shortcode' ) );
+		add_action( 'wp_enqueue_scripts', array( __CLASS__, 'register_assets' ), 20 );
+		add_action( 'admin_menu', array( __CLASS__, 'menu' ), 30 );
+		add_action( 'admin_post_gobotdp_songbook', array( __CLASS__, 'handle' ) );
+		add_action( 'admin_enqueue_scripts', array( __CLASS__, 'admin_assets' ) );
+		add_action( 'save_post_' . GOBOTD_Post_Types::SHOW, array( __CLASS__, 'flush' ) );
+		self::section();
+	}
+
+	/**
+	 * Song details the artist added: key => { album, year, cover, link, story, hide }.
+	 *
+	 * @return array
+	 */
+	public static function meta() {
+		$o = get_option( self::OPTION, array() );
+		return is_array( $o ) && isset( $o['songs'] ) && is_array( $o['songs'] ) ? $o['songs'] : array();
+	}
+
+	/**
+	 * Options.
+	 *
+	 * @return array
+	 */
+	public static function settings() {
+		$o = get_option( self::OPTION, array() );
+		return wp_parse_args(
+			is_array( $o ) ? $o : array(),
+			array(
+				'on'     => 1,
+				'teaser' => 1,
+				'page'   => 0,
+				'extra'  => '',
+			)
+		);
+	}
+
+	/**
+	 * A song's key (the same one set list voting uses).
+	 *
+	 * @param string $name Song.
+	 * @return string
+	 */
+	public static function key( $name ) {
+		return substr( md5( strtolower( trim( $name ) ) ), 0, 10 );
+	}
+
+	/**
+	 * Clear the cached numbers when a show changes.
+	 */
+	public static function flush() {
+		delete_transient( 'gobotdp_songbook' );
+	}
+
+	/**
+	 * Everything the Songbook shows.
+	 *
+	 * @return array { shows, songs, tours, next }
+	 */
+	public static function data() {
+		$cached = get_transient( 'gobotdp_songbook' );
+		if ( is_array( $cached ) && isset( $cached['v'] ) && 2 === $cached['v'] ) {
+			return self::odds( $cached );
+		}
+		$ids = get_posts(
+			array(
+				'post_type'      => GOBOTD_Post_Types::SHOW,
+				'post_status'    => 'publish',
+				'posts_per_page' => 800,
+				'fields'         => 'ids',
+				'no_found_rows'  => true,
+				'meta_key'       => '_gobotd_date', // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key
+				'orderby'        => 'meta_value',
+				'order'          => 'ASC',
+			)
+		);
+		$played = array();
+		$next   = array();
+		foreach ( $ids as $id ) {
+			$s = GOBOTD_Show::get( $id );
+			if ( $s['secret'] && ! GOBOTD_Show::unlocked() ) {
+				continue;
+			}
+			if ( $s['past'] && trim( (string) $s['setlist'] ) ) {
+				$played[] = $s;
+			} elseif ( ! $s['past'] && 'cancelled' !== $s['status'] && count( $next ) < 6 ) {
+				$next[] = $s;
+			}
+		}
+		$meta  = self::meta();
+		$songs = array();
+		$add   = function ( $name ) use ( &$songs, $meta ) {
+			$name = trim( $name );
+			$k    = self::key( $name );
+			if ( '' === $name || isset( $songs[ $k ] ) ) {
+				return $k;
+			}
+			$m           = isset( $meta[ $k ] ) ? $meta[ $k ] : array();
+			$songs[ $k ] = array(
+				'key'    => $k,
+				'name'   => $name,
+				'album'  => isset( $m['album'] ) ? (string) $m['album'] : '',
+				'year'   => isset( $m['year'] ) ? (string) $m['year'] : '',
+				'cover'  => ! empty( $m['cover'] ) ? (string) wp_get_attachment_image_url( (int) $m['cover'], 'thumbnail' ) : '',
+				'link'   => isset( $m['link'] ) ? (string) $m['link'] : '',
+				'story'  => isset( $m['story'] ) ? (string) $m['story'] : '',
+				'hide'   => ! empty( $m['hide'] ),
+				'plays'  => array(),
+				'opener' => 0,
+				'closer' => 0,
+				'encore' => 0,
+			);
+			return $k;
+		};
+		$shows = array();
+		$tours = array();
+		foreach ( $played as $i => $s ) {
+			$set   = GOBOTD_Show::setlist( $s['setlist'] );
+			$all   = array_merge( $set['main'], $set['encore'] );
+			$tslug = $s['tour'] ? $s['tour']['slug'] : '';
+			if ( $tslug && ! isset( $tours[ $tslug ] ) ) {
+				$tours[ $tslug ] = $s['tour']['name'];
+			}
+			$shows[] = array(
+				'id'   => $s['id'],
+				'city' => $s['city'],
+				'name' => $s['title'],
+				'date' => $s['date'],
+				'url'  => $s['url'],
+				'tour' => $tslug,
+				'n'    => count( $all ),
+			);
+			foreach ( $all as $pos => $name ) {
+				$k                       = $add( $name );
+				$enc                     = $pos >= count( $set['main'] );
+				$songs[ $k ]['plays'][]  = array( $i, $pos + 1, $enc ? 1 : 0 );
+				$songs[ $k ]['opener']  += 0 === $pos ? 1 : 0;
+				$songs[ $k ]['closer']  += count( $all ) - 1 === $pos ? 1 : 0;
+				$songs[ $k ]['encore']  += $enc ? 1 : 0;
+			}
+		}
+		// Songs that are in the voting list or added by hand but not played yet.
+		foreach ( array_merge( array_values( class_exists( 'GOBOTDP_Setlist' ) ? GOBOTDP_Setlist::songs( 0 ) : array() ), preg_split( '/\r\n|\r|\n/', (string) self::settings()['extra'] ) ) as $name ) {
+			$add( $name );
+		}
+		$songs = array_values(
+			array_filter(
+				$songs,
+				function ( $x ) {
+					return ! $x['hide'];
+				}
+			)
+		);
+		$out = array(
+			'v'     => 2,
+			'shows' => $shows,
+			'songs' => $songs,
+			'tours' => $tours,
+			'next'  => array_map(
+				function ( $s ) {
+					return array(
+						'id'   => $s['id'],
+						'city' => $s['city'],
+						'name' => $s['title'],
+						'date' => $s['date'],
+						'url'  => $s['url'],
+					);
+				},
+				$next
+			),
+		);
+		set_transient( 'gobotdp_songbook', $out, HOUR_IN_SECONDS );
+		return self::odds( $out );
+	}
+
+	/**
+	 * The chance of hearing each song at the next shows. Recent shows count for more,
+	 * and fans' set list votes for a show nudge a song's chance there.
+	 *
+	 * @param array $d Data.
+	 * @return array
+	 */
+	private static function odds( $d ) {
+		$n     = count( $d['shows'] );
+		$votes = array();
+		foreach ( $d['next'] as $j => $s ) {
+			$votes[ $j ] = array();
+			if ( class_exists( 'GOBOTDP_Setlist' ) && method_exists( 'GOBOTDP_Setlist', 'results' ) ) {
+				$r = GOBOTDP_Setlist::results( $s['id'] );
+				foreach ( $r['list'] as $row ) {
+					$votes[ $j ][ $row['key'] ] = $row['pct'] / 100;
+				}
+			}
+		}
+		foreach ( $d['songs'] as &$song ) {
+			$w   = 0;
+			$sum = 0;
+			$hit = array();
+			foreach ( $song['plays'] as $p ) {
+				$hit[ $p[0] ] = 1;
+			}
+			for ( $i = $n - 1, $age = 0; $i >= 0; $i--, $age++ ) {
+				$wt   = pow( 0.86, $age );
+				$w   += $wt;
+				$sum += isset( $hit[ $i ] ) ? $wt : 0;
+			}
+			$base          = $w ? ( $sum + 0.15 ) / ( $w + 0.3 ) : 0.5;
+			$base          = $song['plays'] ? $base : 0.04;
+			$song['odds']  = array();
+			$song['voted'] = array();
+			foreach ( $d['next'] as $j => $s ) {
+				$share           = isset( $votes[ $j ][ $song['key'] ] ) ? $votes[ $j ][ $song['key'] ] : 0;
+				$song['odds'][]  = (int) round( 100 * min( 0.97, $base + ( 1 - $base ) * 0.6 * $share ) );
+				$song['voted'][] = (int) round( 100 * $share );
+			}
+			$song['pct'] = $n ? (int) round( 100 * count( $song['plays'] ) / $n ) : 0;
+			$song['tag'] = self::tag( $song, $n );
+		}
+		unset( $song );
+		return $d;
+	}
+
+	/**
+	 * The badge on a song.
+	 *
+	 * @param array $song Song.
+	 * @param int   $n    Shows played.
+	 * @return string staple, often, rare, once, new, unplayed or ''.
+	 */
+	private static function tag( $song, $n ) {
+		$c = count( $song['plays'] );
+		if ( ! $c ) {
+			return 'unplayed';
+		}
+		if ( $n > 2 && 1 === $c && $song['plays'][0][0] === $n - 1 ) {
+			return 'new';
+		}
+		if ( 1 === $c ) {
+			return 'once';
+		}
+		$p = $c / max( 1, $n );
+		if ( $p >= 0.9 ) {
+			return 'staple';
+		}
+		if ( $p <= 0.3 ) {
+			return 'rare';
+		}
+		return $p >= 0.6 ? 'often' : '';
+	}
+
+	/**
+	 * Words for the badges.
+	 *
+	 * @return array
+	 */
+	public static function tags() {
+		return array(
+			'staple'   => __( 'Every night', 'gobo-tour-dates-pro' ),
+			'often'    => __( 'Most nights', 'gobo-tour-dates-pro' ),
+			'rare'     => __( 'Rarity', 'gobo-tour-dates-pro' ),
+			'once'     => __( 'Played once', 'gobo-tour-dates-pro' ),
+			'new'      => __( 'Just debuted', 'gobo-tour-dates-pro' ),
+			'unplayed' => __( 'Not played yet', 'gobo-tour-dates-pro' ),
+		);
+	}
+
+	/**
+	 * Front-end files.
+	 */
+	public static function register_assets() {
+		wp_register_style( 'gobotdp-songbook', GOBOTDP_URL . 'assets/css/songbook.css', array( 'gobotd' ), GOBOTDP_VERSION );
+		wp_register_script( 'gobotdp-songbook', GOBOTDP_URL . 'assets/js/songbook.js', array(), GOBOTDP_VERSION, true );
+	}
+
+	/**
+	 * Show pages of upcoming dates get a short "what they've been playing" teaser.
+	 */
+	public static function section() {
+		if ( class_exists( 'GOBOTDP_Sections' ) ) {
+			GOBOTDP_Sections::add( 'songbook', __( 'Songs you might hear, from the Songbook (Pro)', 'gobo-tour-dates-pro' ), array( __CLASS__, 'teaser' ), 'end', 6 );
+		}
+	}
+
+	/**
+	 * Teaser on an upcoming show page: the songs most likely tonight, and the rarities.
+	 *
+	 * @param string $html Unused.
+	 * @param array  $s    Show.
+	 * @return string
+	 */
+	public static function teaser( $html, $s ) {
+		$set = self::settings();
+		if ( ! $set['on'] || ! $set['teaser'] || $s['past'] ) {
+			return '';
+		}
+		$d = self::data();
+		$j = array_search( (int) $s['id'], array_map( 'intval', wp_list_pluck( $d['next'], 'id' ) ), true );
+		if ( false === $j || ! $d['shows'] ) {
+			return '';
+		}
+		$songs = $d['songs'];
+		usort(
+			$songs,
+			function ( $a, $b ) use ( $j ) {
+				return $b['odds'][ $j ] - $a['odds'][ $j ];
+			}
+		);
+		$wild = array_values(
+			array_filter(
+				$songs,
+				function ( $x ) use ( $j ) {
+					return $x['odds'][ $j ] < 45 && $x['plays'];
+				}
+			)
+		);
+		wp_enqueue_style( 'gobotdp-songbook' );
+		$page = self::page_url();
+		$o    = '<section class="gobotdp-sbt" aria-labelledby="gobotdp-sbt-h">';
+		$o   .= '<h2 id="gobotdp-sbt-h" class="gobotdp-sbt__title">' . esc_html__( 'Songs you might hear', 'gobo-tour-dates-pro' ) . '</h2>';
+		/* translators: %d: shows */
+		$o .= '<p class="gobotdp-sbt__sub">' . esc_html( sprintf( _n( 'Based on the last %d show.', 'Based on the last %d shows.', count( $d['shows'] ), 'gobo-tour-dates-pro' ), count( $d['shows'] ) ) ) . '</p><ol class="gobotdp-sbt__list">';
+		foreach ( array_merge( array_slice( $songs, 0, 5 ), array_slice( $wild, 0, 2 ) ) as $i => $x ) {
+			$o .= '<li class="gobotdp-sbt__song' . ( $i >= 5 ? ' is-wild' : '' ) . '"><span class="gobotdp-sbt__name">' . esc_html( $x['name'] ) . '</span><span class="gobotdp-sbt__bar"><i style="--p:' . (int) $x['odds'][ $j ] . '%"></i></span><b class="gobotdp-sbt__pct">' . (int) $x['odds'][ $j ] . '%</b>' . ( $i >= 5 ? '<em class="gobotdp-sbt__tag">' . esc_html__( 'Wildcard', 'gobo-tour-dates-pro' ) . '</em>' : '' ) . '</li>';
+		}
+		$o .= '</ol>';
+		if ( $page ) {
+			$o .= '<a class="gobotd-btn gobotd-btn--line gobotdp-sbt__more" href="' . esc_url( $page ) . '">' . esc_html__( 'Open the Songbook', 'gobo-tour-dates-pro' ) . '</a>';
+		}
+		return $o . '</section>';
+	}
+
+	/**
+	 * The Songbook page's address, if the artist made one.
+	 *
+	 * @return string
+	 */
+	public static function page_url() {
+		$id = (int) self::settings()['page'];
+		return $id && 'publish' === get_post_status( $id ) ? (string) get_permalink( $id ) : '';
+	}
+
+	/**
+	 * [gobo_songbook style=""].
+	 *
+	 * @param array $atts Attributes.
+	 * @return string
+	 */
+	public static function shortcode( $atts ) {
+		$atts = shortcode_atts(
+			array(
+				'style' => '',
+				'title' => __( 'Songbook', 'gobo-tour-dates-pro' ),
+			),
+			$atts,
+			'gobo_songbook'
+		);
+		if ( ! self::settings()['on'] ) {
+			return '';
+		}
+		return GOBOTD_Styles::wrap(
+			$atts['style'],
+			function () use ( $atts ) {
+				return self::render( sanitize_text_field( $atts['title'] ) );
+			}
+		);
+	}
+
+	/**
+	 * Format a date for fans.
+	 *
+	 * @param string $d Y-m-d.
+	 * @return string
+	 */
+	private static function when( $d ) {
+		return $d ? wp_date( 'j M', strtotime( $d . ' 12:00' ) ) : '';
+	}
+
+	/**
+	 * The page.
+	 *
+	 * @param string $title Heading.
+	 * @return string
+	 */
+	public static function render( $title ) {
+		GOBOTD_Render::enqueue();
+		wp_enqueue_style( 'gobotdp-songbook' );
+		wp_enqueue_script( 'gobotdp-songbook' );
+		$d     = self::data();
+		$n     = count( $d['shows'] );
+		$tags  = self::tags();
+		$songs = $d['songs'];
+		usort(
+			$songs,
+			function ( $a, $b ) {
+				return count( $b['plays'] ) - count( $a['plays'] ) ?: strcasecmp( $a['name'], $b['name'] );
+			}
+		);
+		$played = array_filter(
+			$songs,
+			function ( $x ) {
+				return (bool) $x['plays'];
+			}
+		);
+		$top    = $played ? reset( $played ) : null;
+		$rare   = $played ? end( $played ) : null;
+		$o      = '<div class="gobotd gobotdp-sb ' . esc_attr( GOBOTD_Settings::style_classes() ) . '" data-gobotdp-songbook>';
+		$o     .= '<header class="gobotdp-sb__head"><h2 class="gobotdp-sb__title">' . esc_html( $title ) . '</h2>';
+		$o     .= '<p class="gobotdp-sb__lede">' . esc_html__( 'Every song from the tour: how often it gets played, when it last came out, and your chances of hearing it next.', 'gobo-tour-dates-pro' ) . '</p>';
+		$o     .= '<dl class="gobotdp-sb__stats">';
+		$o     .= '<div><dt>' . esc_html__( 'Songs played', 'gobo-tour-dates-pro' ) . '</dt><dd data-count="' . count( $played ) . '">' . count( $played ) . '</dd></div>';
+		$o     .= '<div><dt>' . esc_html__( 'Shows', 'gobo-tour-dates-pro' ) . '</dt><dd data-count="' . $n . '">' . $n . '</dd></div>';
+		if ( $top ) {
+			$o .= '<div><dt>' . esc_html__( 'Most played', 'gobo-tour-dates-pro' ) . '</dt><dd class="is-text">' . esc_html( $top['name'] ) . '</dd></div>';
+		}
+		if ( $rare && $rare !== $top ) {
+			$o .= '<div><dt>' . esc_html__( 'Rarest', 'gobo-tour-dates-pro' ) . '</dt><dd class="is-text">' . esc_html( $rare['name'] ) . '</dd></div>';
+		}
+		$o .= '</dl></header>';
+		if ( ! $n && ! $songs ) {
+			return $o . '<p class="gobotd-empty">' . esc_html__( 'The Songbook fills up once set lists are added to past shows.', 'gobo-tour-dates-pro' ) . '</p></div>';
+		}
+		$o .= '<div class="gobotdp-sb__bar">';
+		$o .= '<div class="gobotdp-sb__chips" role="group" aria-label="' . esc_attr__( 'Show', 'gobo-tour-dates-pro' ) . '">';
+		foreach ( array(
+			''         => __( 'All songs', 'gobo-tour-dates-pro' ),
+			'staple'   => __( 'Every night', 'gobo-tour-dates-pro' ),
+			'rare'     => __( 'Rarities', 'gobo-tour-dates-pro' ),
+			'unplayed' => __( 'Not played yet', 'gobo-tour-dates-pro' ),
+		) as $k => $label ) {
+			$o .= '<button type="button" class="gobotd-chip' . ( '' === $k ? ' is-on' : '' ) . '" data-sb-filter="' . esc_attr( $k ) . '" aria-pressed="' . ( '' === $k ? 'true' : 'false' ) . '">' . esc_html( $label ) . '</button>';
+		}
+		$o .= '</div><label class="gobotdp-sb__search"><span class="screen-reader-text">' . esc_html__( 'Find a song', 'gobo-tour-dates-pro' ) . '</span><svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><circle cx="7" cy="7" r="4.8" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="m10.6 10.6 3.4 3.4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg><input type="search" placeholder="' . esc_attr__( 'Find a song', 'gobo-tour-dates-pro' ) . '" data-sb-search></label>';
+		$o .= '<label class="gobotdp-sb__sort"><span class="screen-reader-text">' . esc_html__( 'Sort', 'gobo-tour-dates-pro' ) . '</span><select data-sb-sort><option value="plays">' . esc_html__( 'Most played', 'gobo-tour-dates-pro' ) . '</option><option value="rare">' . esc_html__( 'Rarest first', 'gobo-tour-dates-pro' ) . '</option><option value="recent">' . esc_html__( 'Recently played', 'gobo-tour-dates-pro' ) . '</option><option value="az">' . esc_html__( 'A to Z', 'gobo-tour-dates-pro' ) . '</option></select></label>';
+		$o .= '</div><ol class="gobotdp-sb__list">';
+		foreach ( $songs as $rank => $x ) {
+			$c    = count( $x['plays'] );
+			$last = $c ? $d['shows'][ end( $x['plays'] )[0] ] : null;
+			$hit  = array();
+			foreach ( $x['plays'] as $p ) {
+				$hit[ $p[0] ] = $p;
+			}
+			$o .= '<li class="gobotdp-sb__song" data-key="' . esc_attr( $x['key'] ) . '" data-tag="' . esc_attr( $x['tag'] ) . '" data-plays="' . (int) $c . '" data-last="' . ( $c ? (int) end( $x['plays'] )[0] : -1 ) . '" data-name="' . esc_attr( strtolower( $x['name'] ) ) . '">';
+			$o .= '<button type="button" class="gobotdp-sb__row" aria-expanded="false">';
+			$o .= '<span class="gobotdp-sb__rank">' . ( $c ? (int) ( $rank + 1 ) : '·' ) . '</span>';
+			$o .= $x['cover'] ? '<img class="gobotdp-sb__cover" src="' . esc_url( $x['cover'] ) . '" alt="" loading="lazy">' : '<span class="gobotdp-sb__cover is-blank" aria-hidden="true">' . esc_html( function_exists( 'mb_substr' ) ? mb_substr( $x['name'], 0, 1 ) : substr( $x['name'], 0, 1 ) ) . '</span>';
+			$o .= '<span class="gobotdp-sb__name"><b>' . esc_html( $x['name'] ) . '</b>';
+			$sub = trim( $x['album'] . ( $x['album'] && $x['year'] ? ' · ' : '' ) . $x['year'] );
+			if ( $last ) {
+				/* translators: 1: city, 2: date */
+				$sub .= ( $sub ? ' · ' : '' ) . sprintf( __( 'Last played %1$s, %2$s', 'gobo-tour-dates-pro' ), $last['city'], self::when( $last['date'] ) );
+			}
+			$o .= '<small>' . esc_html( $sub ) . '</small></span>';
+			$o .= '<span class="gobotdp-sb__strip" aria-hidden="true">';
+			for ( $i = max( 0, $n - 16 ); $i < $n; $i++ ) {
+				$o .= '<i class="' . ( isset( $hit[ $i ] ) ? ( $hit[ $i ][2] ? 'is-on is-enc' : 'is-on' ) : '' ) . '"></i>';
+			}
+			$o .= '</span>';
+			/* translators: 1: times played, 2: shows */
+			$o .= '<span class="gobotdp-sb__pct" aria-label="' . esc_attr( sprintf( __( 'Played at %1$d of %2$d shows', 'gobo-tour-dates-pro' ), $c, $n ) ) . '"><b>' . (int) $x['pct'] . '<small>%</small></b><span class="gobotdp-sb__meter"><i style="--p:' . (int) $x['pct'] . '%"></i></span></span>';
+			$o .= $x['tag'] ? '<em class="gobotdp-sb__tag is-' . esc_attr( $x['tag'] ) . '">' . esc_html( $tags[ $x['tag'] ] ) . '</em>' : '<em class="gobotdp-sb__tag is-none"></em>';
+			$o .= '<svg class="gobotdp-sb__chev" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="m4 6 4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+			$o .= '</button>';
+			$o .= '<div class="gobotdp-sb__more"><div class="gobotdp-sb__in">';
+			$o .= self::detail( $x, $d, $hit );
+			$o .= '</div></div></li>';
+		}
+		$o .= '</ol></div>';
+		return $o;
+	}
+
+	/**
+	 * The panel that opens under a song.
+	 *
+	 * @param array $x   Song.
+	 * @param array $d   Data.
+	 * @param array $hit Plays by show index.
+	 * @return string
+	 */
+	private static function detail( $x, $d, $hit ) {
+		$n = count( $d['shows'] );
+		$c = count( $x['plays'] );
+		$o = '<div class="gobotdp-sb__detail">';
+		$o .= '<div class="gobotdp-sb__about">';
+		if ( $x['story'] ) {
+			$o .= '<p class="gobotdp-sb__story">' . esc_html( $x['story'] ) . '</p>';
+		}
+		$o .= '<dl class="gobotdp-sb__facts">';
+		/* translators: 1: plays, 2: shows */
+		$o .= '<div><dt>' . esc_html__( 'Played', 'gobo-tour-dates-pro' ) . '</dt><dd>' . esc_html( sprintf( __( '%1$d of %2$d shows', 'gobo-tour-dates-pro' ), $c, $n ) ) . '</dd></div>';
+		if ( $x['opener'] ) {
+			/* translators: %d: times */
+			$o .= '<div><dt>' . esc_html__( 'Opened the show', 'gobo-tour-dates-pro' ) . '</dt><dd>' . esc_html( sprintf( _n( '%d time', '%d times', $x['opener'], 'gobo-tour-dates-pro' ), $x['opener'] ) ) . '</dd></div>';
+		}
+		if ( $x['encore'] ) {
+			/* translators: %d: times */
+			$o .= '<div><dt>' . esc_html__( 'In the encore', 'gobo-tour-dates-pro' ) . '</dt><dd>' . esc_html( sprintf( _n( '%d time', '%d times', $x['encore'], 'gobo-tour-dates-pro' ), $x['encore'] ) ) . '</dd></div>';
+		}
+		if ( $c ) {
+			$first = $d['shows'][ $x['plays'][0][0] ];
+			$o    .= '<div><dt>' . esc_html__( 'First played', 'gobo-tour-dates-pro' ) . '</dt><dd>' . esc_html( $first['city'] . ', ' . self::when( $first['date'] ) ) . '</dd></div>';
+			$avg   = array_sum( wp_list_pluck( $x['plays'], 1 ) ) / $c;
+			/* translators: %d: position in the set */
+			$o .= '<div><dt>' . esc_html__( 'Usually comes', 'gobo-tour-dates-pro' ) . '</dt><dd>' . esc_html( sprintf( __( 'Song %d of the night', 'gobo-tour-dates-pro' ), (int) round( $avg ) ) ) . '</dd></div>';
+		}
+		$o .= '</dl>';
+		if ( $x['link'] ) {
+			$o .= '<a class="gobotd-btn gobotd-btn--line gobotdp-sb__listen" href="' . esc_url( $x['link'] ) . '" target="_blank" rel="noopener"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M5 3.5v9l7.5-4.5z" fill="currentColor"/></svg>' . esc_html__( 'Listen', 'gobo-tour-dates-pro' ) . '</a>';
+		}
+		$o .= '</div>';
+		if ( $n ) {
+			$o .= '<div class="gobotdp-sb__shows"><h3>' . esc_html__( 'Show by show', 'gobo-tour-dates-pro' ) . '</h3><ol class="gobotdp-sb__tl">';
+			foreach ( $d['shows'] as $i => $s ) {
+				$p  = isset( $hit[ $i ] ) ? $hit[ $i ] : null;
+				$o .= '<li class="' . ( $p ? 'is-on' . ( $p[2] ? ' is-enc' : '' ) : '' ) . '"><a href="' . esc_url( $s['url'] ) . '" title="' . esc_attr( $s['name'] . ', ' . $s['city'] . ', ' . self::when( $s['date'] ) ) . '"><i></i><span>' . esc_html( $s['city'] ) . '</span><small>' . esc_html( $p ? ( $p[2] ? __( 'Encore', 'gobo-tour-dates-pro' ) : '#' . $p[1] ) : '–' ) . '</small></a></li>';
+			}
+			$o .= '</ol></div>';
+		}
+		if ( $d['next'] ) {
+			$o .= '<div class="gobotdp-sb__next"><h3>' . esc_html__( 'Your next chances', 'gobo-tour-dates-pro' ) . '</h3><ul>';
+			foreach ( array_slice( $d['next'], 0, 4 ) as $j => $s ) {
+				$pc = (int) $x['odds'][ $j ];
+				$o .= '<li><a href="' . esc_url( $s['url'] ) . '"><span class="gobotdp-sb__ring" style="--p:' . $pc . '"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="17" pathLength="100"/><circle class="is-fill" cx="20" cy="20" r="17" pathLength="100"/></svg><b>' . $pc . '%</b></span><span class="gobotdp-sb__where"><b>' . esc_html( $s['city'] ) . '</b><small>' . esc_html( self::when( $s['date'] ) ) . '</small>';
+				if ( $x['voted'][ $j ] ) {
+					/* translators: %d: percent of votes */
+					$o .= '<em>' . esc_html( sprintf( __( '%d%% of fans voted for it here', 'gobo-tour-dates-pro' ), $x['voted'][ $j ] ) ) . '</em>';
+				}
+				$o .= '</span></a></li>';
+			}
+			$o .= '</ul></div>';
+		}
+		return $o . '</div>';
+	}
+
+	/**
+	 * Menu.
+	 */
+	public static function menu() {
+		add_submenu_page( 'edit.php?post_type=' . GOBOTD_Post_Types::SHOW, __( 'Songbook', 'gobo-tour-dates-pro' ), __( 'Songbook', 'gobo-tour-dates-pro' ), 'edit_posts', 'gobotdp-songbook', array( __CLASS__, 'page' ) );
+	}
+
+	/**
+	 * Admin files.
+	 *
+	 * @param string $hook Screen.
+	 */
+	public static function admin_assets( $hook ) {
+		if ( false === strpos( $hook, 'gobotdp-songbook' ) ) {
+			return;
+		}
+		wp_enqueue_media();
+		wp_enqueue_style( 'gobotdp-songbook-admin', GOBOTDP_URL . 'assets/css/songbook.css', array(), GOBOTDP_VERSION );
+	}
+
+	/**
+	 * Admin screen: song details, page, switches.
+	 */
+	public static function page() {
+		$set  = self::settings();
+		$d    = self::data();
+		$meta = self::meta();
+		$n    = count( $d['shows'] );
+		// Hidden songs are left out of data(); list them too so they can come back.
+		$rows = $d['songs'];
+		foreach ( $meta as $k => $m ) {
+			if ( ! empty( $m['hide'] ) && ! empty( $m['name'] ) ) {
+				$rows[] = array(
+					'key'   => $k,
+					'name'  => $m['name'],
+					'plays' => array(),
+					'tag'   => '',
+				);
+			}
+		}
+		$tags = self::tags();
+		?>
+		<div class="wrap gobotdp-sba">
+			<h1><?php esc_html_e( 'Songbook', 'gobo-tour-dates-pro' ); ?></h1>
+			<p class="gobotdp-sba__lede"><?php esc_html_e( 'Built from the set lists on your past shows. Add an album, cover, story and listening link to any song. Fans see how often each song is played and their chances of hearing it at the next shows.', 'gobo-tour-dates-pro' ); ?></p>
+			<?php
+			// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- display only.
+			if ( isset( $_GET['saved'] ) ) :
+				?>
+				<div class="notice notice-success"><p><?php esc_html_e( 'Saved.', 'gobo-tour-dates-pro' ); ?></p></div>
+			<?php endif; ?>
+			<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
+				<input type="hidden" name="action" value="gobotdp_songbook">
+				<?php wp_nonce_field( 'gobotdp_songbook' ); ?>
+				<div class="gobotdp-sba__card">
+					<h2><?php esc_html_e( 'The page', 'gobo-tour-dates-pro' ); ?></h2>
+					<p><label><input type="checkbox" name="on" value="1" <?php checked( $set['on'] ); ?>> <?php esc_html_e( 'Show the Songbook', 'gobo-tour-dates-pro' ); ?></label><br>
+					<label><input type="checkbox" name="teaser" value="1" <?php checked( $set['teaser'] ); ?>> <?php esc_html_e( 'Add "Songs you might hear" to upcoming show pages', 'gobo-tour-dates-pro' ); ?></label></p>
+					<?php $url = self::page_url(); ?>
+					<p>
+						<?php if ( $url ) : ?>
+							<?php esc_html_e( 'Your Songbook page:', 'gobo-tour-dates-pro' ); ?> <a href="<?php echo esc_url( $url ); ?>" target="_blank"><?php echo esc_html( $url ); ?></a>
+						<?php else : ?>
+							<button type="submit" name="do" value="page" class="button"><?php esc_html_e( 'Create the Songbook page', 'gobo-tour-dates-pro' ); ?></button>
+							<span class="description"><?php esc_html_e( 'Or put [gobo_songbook] on any page.', 'gobo-tour-dates-pro' ); ?></span>
+						<?php endif; ?>
+					</p>
+				</div>
+				<div class="gobotdp-sba__card">
+					<h2>
+						<?php
+						/* translators: 1: songs, 2: shows */
+						echo esc_html( sprintf( __( '%1$d songs from %2$d shows', 'gobo-tour-dates-pro' ), count( $rows ), $n ) );
+						?>
+					</h2>
+					<table class="widefat striped gobotdp-sba__table">
+						<thead><tr><th><?php esc_html_e( 'Song', 'gobo-tour-dates-pro' ); ?></th><th><?php esc_html_e( 'Played', 'gobo-tour-dates-pro' ); ?></th><th><?php esc_html_e( 'Album and year', 'gobo-tour-dates-pro' ); ?></th><th><?php esc_html_e( 'Cover', 'gobo-tour-dates-pro' ); ?></th><th><?php esc_html_e( 'Listen link and story', 'gobo-tour-dates-pro' ); ?></th><th><?php esc_html_e( 'Hide', 'gobo-tour-dates-pro' ); ?></th></tr></thead>
+						<tbody>
+						<?php
+						foreach ( $rows as $x ) :
+							$k = $x['key'];
+							$m = isset( $meta[ $k ] ) ? $meta[ $k ] : array();
+							$f = 'song[' . $k . ']';
+							?>
+							<tr>
+								<td><b><?php echo esc_html( $x['name'] ); ?></b><input type="hidden" name="<?php echo esc_attr( $f ); ?>[name]" value="<?php echo esc_attr( $x['name'] ); ?>"><?php if ( $x['tag'] ) : ?><br><span class="gobotdp-sba__tag is-<?php echo esc_attr( $x['tag'] ); ?>"><?php echo esc_html( $tags[ $x['tag'] ] ); ?></span><?php endif; ?></td>
+								<td><?php echo (int) count( $x['plays'] ); ?> / <?php echo (int) $n; ?></td>
+								<td><input type="text" name="<?php echo esc_attr( $f ); ?>[album]" value="<?php echo esc_attr( isset( $m['album'] ) ? $m['album'] : '' ); ?>" placeholder="<?php esc_attr_e( 'Album', 'gobo-tour-dates-pro' ); ?>"><input type="text" class="small-text" name="<?php echo esc_attr( $f ); ?>[year]" value="<?php echo esc_attr( isset( $m['year'] ) ? $m['year'] : '' ); ?>" placeholder="<?php esc_attr_e( 'Year', 'gobo-tour-dates-pro' ); ?>"></td>
+								<td class="gobotdp-sba__cover">
+									<?php $cid = isset( $m['cover'] ) ? (int) $m['cover'] : 0; ?>
+									<span data-preview><?php echo $cid ? wp_get_attachment_image( $cid, array( 44, 44 ) ) : ''; ?></span>
+									<input type="hidden" name="<?php echo esc_attr( $f ); ?>[cover]" value="<?php echo (int) $cid; ?>" data-cover>
+									<button type="button" class="button button-small" data-pick><?php esc_html_e( 'Choose', 'gobo-tour-dates-pro' ); ?></button>
+								</td>
+								<td><input type="url" class="regular-text" name="<?php echo esc_attr( $f ); ?>[link]" value="<?php echo esc_attr( isset( $m['link'] ) ? $m['link'] : '' ); ?>" placeholder="https://open.spotify.com/track/…"><textarea name="<?php echo esc_attr( $f ); ?>[story]" rows="2" class="large-text" placeholder="<?php esc_attr_e( 'The story behind it (optional)', 'gobo-tour-dates-pro' ); ?>"><?php echo esc_textarea( isset( $m['story'] ) ? $m['story'] : '' ); ?></textarea></td>
+								<td><input type="checkbox" name="<?php echo esc_attr( $f ); ?>[hide]" value="1" <?php checked( ! empty( $m['hide'] ) ); ?> aria-label="<?php esc_attr_e( 'Hide from the Songbook', 'gobo-tour-dates-pro' ); ?>"></td>
+							</tr>
+						<?php endforeach; ?>
+						</tbody>
+					</table>
+					<p><label for="gobotdp-sb-extra"><b><?php esc_html_e( 'Songs not played yet', 'gobo-tour-dates-pro' ); ?></b></label><br><textarea id="gobotdp-sb-extra" name="extra" rows="3" class="large-text" placeholder="<?php esc_attr_e( 'One per line. They show as "Not played yet", so fans can hope.', 'gobo-tour-dates-pro' ); ?>"><?php echo esc_textarea( $set['extra'] ); ?></textarea></p>
+				</div>
+				<?php submit_button( __( 'Save the Songbook', 'gobo-tour-dates-pro' ) ); ?>
+			</form>
+		</div>
+		<script>
+		document.addEventListener( 'click', function ( e ) {
+			var b = e.target.closest( '[data-pick]' );
+			if ( ! b || ! window.wp || ! wp.media ) {
+				return;
+			}
+			var td = b.closest( 'td' ), f = wp.media( { library: { type: 'image' }, multiple: false } );
+			f.on( 'select', function () {
+				var a = f.state().get( 'selection' ).first().toJSON();
+				td.querySelector( '[data-cover]' ).value = a.id;
+				td.querySelector( '[data-preview]' ).innerHTML = '<img src="' + ( a.sizes && a.sizes.thumbnail ? a.sizes.thumbnail.url : a.url ) + '" width="44" height="44" alt="">';
+			} );
+			f.open();
+		} );
+		</script>
+		<?php
+	}
+
+	/**
+	 * Save.
+	 */
+	public static function handle() {
+		if ( ! current_user_can( 'edit_posts' ) ) {
+			wp_die( esc_html__( 'Sorry, you are not allowed to do that.', 'gobo-tour-dates-pro' ) );
+		}
+		check_admin_referer( 'gobotdp_songbook' );
+		$set           = self::settings();
+		$set['on']     = empty( $_POST['on'] ) ? 0 : 1;
+		$set['teaser'] = empty( $_POST['teaser'] ) ? 0 : 1;
+		$set['extra']  = isset( $_POST['extra'] ) ? sanitize_textarea_field( wp_unslash( $_POST['extra'] ) ) : '';
+		$songs         = array();
+		$in            = isset( $_POST['song'] ) && is_array( $_POST['song'] ) ? wp_unslash( $_POST['song'] ) : array(); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- each field is sanitized below.
+		foreach ( $in as $k => $m ) {
+			$k = sanitize_key( $k );
+			if ( ! is_array( $m ) || ! $k ) {
+				continue;
+			}
+			$row = array(
+				'name'  => sanitize_text_field( isset( $m['name'] ) ? $m['name'] : '' ),
+				'album' => sanitize_text_field( isset( $m['album'] ) ? $m['album'] : '' ),
+				'year'  => substr( preg_replace( '/[^0-9]/', '', isset( $m['year'] ) ? (string) $m['year'] : '' ), 0, 4 ),
+				'cover' => absint( isset( $m['cover'] ) ? $m['cover'] : 0 ),
+				'link'  => esc_url_raw( isset( $m['link'] ) ? $m['link'] : '' ),
+				'story' => sanitize_textarea_field( isset( $m['story'] ) ? $m['story'] : '' ),
+				'hide'  => empty( $m['hide'] ) ? 0 : 1,
+			);
+			if ( $row['album'] || $row['year'] || $row['cover'] || $row['link'] || $row['story'] || $row['hide'] ) {
+				$songs[ $k ] = $row;
+			}
+		}
+		$set['songs'] = $songs;
+		if ( isset( $_POST['do'] ) && 'page' === $_POST['do'] && ! self::page_url() ) {
+			$id = wp_insert_post(
+				array(
+					'post_type'    => 'page',
+					'post_status'  => 'publish',
+					'post_title'   => __( 'Songbook', 'gobo-tour-dates-pro' ),
+					'post_content' => '<!-- wp:shortcode -->[gobo_songbook]<!-- /wp:shortcode -->',
+				)
+			);
+			if ( $id && ! is_wp_error( $id ) ) {
+				$set['page'] = (int) $id;
+			}
+		}
+		update_option( self::OPTION, $set );
+		self::flush();
+		wp_safe_redirect( add_query_arg( 'saved', 1, admin_url( 'edit.php?post_type=' . GOBOTD_Post_Types::SHOW . '&page=gobotdp-songbook' ) ) );
+		exit;
+	}
+}

@@ -1,0 +1,191 @@
+/**
+ * Gobo Tour Dates Pro: Songbook. Filter, search, sort and open songs; numbers
+ * count up and the bars fill as the list comes into view.
+ */
+( function () {
+	'use strict';
+
+	var reduce = window.matchMedia && window.matchMedia( '(prefers-reduced-motion: reduce)' ).matches;
+
+	function countUp( el ) {
+		var to = parseInt( el.getAttribute( 'data-count' ), 10 ) || 0, t0 = 0;
+		if ( reduce || to < 2 ) {
+			return;
+		}
+		var step = function ( now ) {
+			t0 = t0 || now;
+			var t = Math.min( 1, ( now - t0 ) / 900 ), e = 1 - Math.pow( 1 - t, 3 );
+			el.textContent = Math.round( to * e );
+			if ( t < 1 ) {
+				requestAnimationFrame( step );
+			}
+		};
+		el.textContent = '0';
+		requestAnimationFrame( step );
+	}
+
+	function boot( root ) {
+		if ( root.gobotdpSb ) {
+			return;
+		}
+		root.gobotdpSb = true;
+		var list = root.querySelector( '.gobotdp-sb__list' );
+		if ( ! list ) {
+			return;
+		}
+		var items = Array.prototype.slice.call( list.children ), filter = '', q = '';
+
+		// Bars fill and stats count up the first time they are seen.
+		var seen = function ( el ) {
+			el.classList.add( 'is-seen' );
+		};
+		if ( 'IntersectionObserver' in window && ! reduce ) {
+			var io = new IntersectionObserver( function ( es ) {
+				es.forEach( function ( e ) {
+					if ( e.isIntersecting ) {
+						io.unobserve( e.target );
+						if ( e.target.matches( '[data-count]' ) ) {
+							countUp( e.target );
+						} else {
+							var i = items.indexOf( e.target );
+							e.target.style.setProperty( '--d', ( Math.max( 0, i ) % 8 ) * 45 + 'ms' );
+							seen( e.target );
+						}
+					}
+				} );
+			}, { rootMargin: '0px 0px -8% 0px' } );
+			items.forEach( function ( li ) {
+				io.observe( li );
+			} );
+			root.querySelectorAll( '[data-count]' ).forEach( function ( el ) {
+				io.observe( el );
+			} );
+		} else {
+			items.forEach( seen );
+		}
+
+		// Filter and search, with the rows that stay gliding into their new places.
+		var apply = function () {
+			var first = {};
+			items.forEach( function ( li ) {
+				if ( ! li.hidden ) {
+					first[ li.getAttribute( 'data-key' ) ] = li.getBoundingClientRect().top;
+				}
+			} );
+			var shown = 0;
+			items.forEach( function ( li ) {
+				var tag = li.getAttribute( 'data-tag' );
+				var okF = ! filter || tag === filter || ( 'rare' === filter && ( 'once' === tag || 'new' === tag ) ) || ( 'staple' === filter && 'often' === tag );
+				var okQ = ! q || li.getAttribute( 'data-name' ).indexOf( q ) > -1;
+				li.hidden = ! ( okF && okQ );
+				shown += li.hidden ? 0 : 1;
+			} );
+			root.classList.toggle( 'is-empty', ! shown );
+			if ( reduce ) {
+				return;
+			}
+			items.forEach( function ( li ) {
+				if ( li.hidden ) {
+					return;
+				}
+				var k = li.getAttribute( 'data-key' ), top = li.getBoundingClientRect().top;
+				if ( k in first ) {
+					var dy = first[ k ] - top;
+					if ( Math.abs( dy ) > 1 ) {
+						li.animate( [ { transform: 'translateY(' + dy + 'px)' }, { transform: 'none' } ], { duration: 420, easing: 'cubic-bezier(.2,.8,.2,1)' } );
+					}
+				} else {
+					li.animate( [ { opacity: 0, transform: 'translateY(10px) scale(.98)' }, { opacity: 1, transform: 'none' } ], { duration: 360, easing: 'cubic-bezier(.2,.8,.2,1)' } );
+				}
+			} );
+		};
+		root.querySelectorAll( '[data-sb-filter]' ).forEach( function ( b ) {
+			b.addEventListener( 'click', function () {
+				filter = b.getAttribute( 'data-sb-filter' );
+				root.querySelectorAll( '[data-sb-filter]' ).forEach( function ( x ) {
+					x.classList.toggle( 'is-on', x === b );
+					x.setAttribute( 'aria-pressed', x === b ? 'true' : 'false' );
+				} );
+				apply();
+			} );
+		} );
+		var search = root.querySelector( '[data-sb-search]' );
+		if ( search ) {
+			search.addEventListener( 'input', function () {
+				q = search.value.trim().toLowerCase();
+				apply();
+			} );
+		}
+		var sort = root.querySelector( '[data-sb-sort]' );
+		if ( sort ) {
+			sort.addEventListener( 'change', function () {
+				var by = sort.value, num = function ( li, a ) {
+					return parseInt( li.getAttribute( a ), 10 );
+				};
+				var first = {};
+				items.forEach( function ( li ) {
+					first[ li.getAttribute( 'data-key' ) ] = li.getBoundingClientRect().top;
+				} );
+				items.sort( function ( a, b ) {
+					if ( 'az' === by ) {
+						return a.getAttribute( 'data-name' ) < b.getAttribute( 'data-name' ) ? -1 : 1;
+					}
+					if ( 'recent' === by ) {
+						return num( b, 'data-last' ) - num( a, 'data-last' ) || num( b, 'data-plays' ) - num( a, 'data-plays' );
+					}
+					if ( 'rare' === by ) {
+						var pa = num( a, 'data-plays' ) || 999, pb = num( b, 'data-plays' ) || 999;
+						return pa - pb;
+					}
+					return num( b, 'data-plays' ) - num( a, 'data-plays' );
+				} );
+				items.forEach( function ( li ) {
+					list.appendChild( li );
+				} );
+				if ( ! reduce ) {
+					items.forEach( function ( li ) {
+						var dy = first[ li.getAttribute( 'data-key' ) ] - li.getBoundingClientRect().top;
+						if ( ! li.hidden && Math.abs( dy ) > 1 ) {
+							li.animate( [ { transform: 'translateY(' + dy + 'px)' }, { transform: 'none' } ], { duration: 520, easing: 'cubic-bezier(.2,.8,.2,1)' } );
+						}
+					} );
+				}
+			} );
+		}
+
+		// Open a song: the panel unfolds and its rings fill; one song open at a time.
+		list.addEventListener( 'click', function ( e ) {
+			var row = e.target.closest( '.gobotdp-sb__row' );
+			if ( ! row ) {
+				return;
+			}
+			var li = row.parentNode, open = ! li.classList.contains( 'is-open' );
+			items.forEach( function ( x ) {
+				if ( x !== li && x.classList.contains( 'is-open' ) ) {
+					x.classList.remove( 'is-open' );
+					x.querySelector( '.gobotdp-sb__row' ).setAttribute( 'aria-expanded', 'false' );
+				}
+			} );
+			li.classList.toggle( 'is-open', open );
+			row.setAttribute( 'aria-expanded', open ? 'true' : 'false' );
+			if ( open && ! reduce ) {
+				setTimeout( function () {
+					var r = li.getBoundingClientRect();
+					if ( r.bottom > window.innerHeight ) {
+						window.scrollBy( { top: Math.min( r.bottom - window.innerHeight + 24, r.top - 80 ), behavior: 'smooth' } );
+					}
+				}, 380 );
+			}
+		} );
+	}
+
+	function start() {
+		document.querySelectorAll( '[data-gobotdp-songbook]' ).forEach( boot );
+	}
+	window.gobotdpSongbookBoot = start;
+	if ( document.readyState === 'loading' ) {
+		document.addEventListener( 'DOMContentLoaded', start );
+	} else {
+		start();
+	}
+}() );

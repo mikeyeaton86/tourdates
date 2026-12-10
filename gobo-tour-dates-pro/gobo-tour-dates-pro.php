@@ -39,6 +39,9 @@ require_once GOBOTDP_DIR . 'includes/class-gobotdp-insights.php';
 require_once GOBOTDP_DIR . 'includes/class-gobotdp-import.php';
 require_once GOBOTDP_DIR . 'includes/class-gobotdp-merch-sync.php';
 require_once GOBOTDP_DIR . 'includes/class-gobotdp-social.php';
+require_once GOBOTDP_DIR . 'includes/class-gobotdp-songbook.php';
+require_once GOBOTDP_DIR . 'includes/class-gobotdp-giveaways.php';
+require_once GOBOTDP_DIR . 'includes/class-gobotdp-squads.php';
 
 register_activation_hook( __FILE__, array( 'GOBOTDP_AB', 'install' ) );
 register_activation_hook( __FILE__, array( 'GOBOTDP_Alerts', 'install' ) );
@@ -71,6 +74,9 @@ function gobotdp_boot() {
 	GOBOTDP_Import::init();
 	GOBOTDP_Merch_Sync::init();
 	GOBOTDP_Social::init();
+	GOBOTDP_Songbook::init();
+	GOBOTDP_Giveaways::init();
+	GOBOTDP_Squads::init();
 }
 add_action( 'plugins_loaded', 'gobotdp_boot', 20 );
 
