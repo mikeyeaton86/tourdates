@@ -1266,42 +1266,58 @@
 			}
 			ctx.textBaseline = 'middle';
 			ctx.lineJoin = 'round';
-			function paint( p, b, y, fc, fd, wc, gap, fo, dim, lv ) {
+			// Names are set once at full size and scaled, never re-set at a new font size:
+			// a changing font size snaps to whole pixels and stutters, a scale glides.
+			var F1 = '600 16px ' + font, F2 = '500 16px ' + font;
+			function widths( p ) {
+				if ( p.wk !== font ) {
+					p.wk = font;
+					ctx.font = F1;
+					p.w1 = ctx.measureText( p.city ).width;
+					ctx.font = F2;
+					p.w2 = ctx.measureText( p.date ).width;
+				}
+			}
+			function text( str, f, x, y, sc, stroke ) {
+				ctx.setTransform( dpr * sc, 0, 0, dpr * sc, dpr * x, dpr * y );
+				ctx.font = f;
+				if ( stroke ) {
+					ctx.lineWidth = 5 / sc;
+					ctx.strokeText( str, 0, 0 );
+				} else {
+					ctx.fillText( str, 0, 0 );
+				}
+			}
+			function paint( p, x, y, s1, s2, gap, fo, dim, lv ) {
 				// Cities out of focus step back a little but stay easy to read: a solid halo
 				// keeps the land dots from showing through the letters.
-				var rest = playing ? 0.4 + 0.6 * playLit( p ) : ( dim ? 0.78 : 1 );
-				ctx.lineWidth = 5;
+				var rest = playing ? 0.4 + 0.6 * playLit( p ) : ( dim ? 0.78 : 1 ), x2 = x + p.w1 * s1 + gap;
+				ctx.save();
 				ctx.strokeStyle = rgba( C.bg, 0.92 );
 				ctx.globalAlpha = alpha * lv;
-				ctx.font = fc + font;
-				ctx.strokeText( p.city, b[ 0 ], y );
-				ctx.font = fd + font;
-				ctx.strokeText( p.date, b[ 0 ] + wc + gap, y );
+				text( p.city, F1, x, y, s1, true );
+				text( p.date, F2, x2, y, s2, true );
 				ctx.globalAlpha = alpha * lv * ( rest + ( 1 - rest ) * fo );
-				ctx.font = fc + font;
 				ctx.fillStyle = rgba( C.label );
 				if ( fo > 0.02 ) {
 					ctx.shadowColor = rgba( C.label, 0.45 * fo );
-					ctx.shadowBlur = 10 * fo;
+					ctx.shadowBlur = 10 * fo * dpr;
 				}
-				ctx.fillText( p.city, b[ 0 ], y );
+				text( p.city, F1, x, y, s1 );
 				ctx.shadowBlur = 0;
-				ctx.font = fd + font;
 				ctx.fillStyle = rgba( C.muted );
-				ctx.fillText( p.date, b[ 0 ] + wc + gap, y );
+				text( p.date, F2, x2, y, s2 );
 				if ( fo > 0.02 ) {
 					// The date warms to the accent colour as it comes into focus.
 					ctx.globalAlpha = alpha * lv * fo;
 					ctx.fillStyle = rgba( C.accent );
-					ctx.fillText( p.date, b[ 0 ] + wc + gap, y );
+					text( p.date, F2, x2, y, s2 );
 				}
-				ctx.globalAlpha = 1;
+				ctx.restore();
 			}
 			// A name that no longer fits fades out where it was, instead of vanishing.
 			function fade( p, b ) {
-				ctx.font = '600 12px ' + font;
-				var wc = ctx.measureText( p.city ).width;
-				paint( p, b, p.h.y, '600 12px ', '500 12px ', wc, 5, 0, true, p.lv );
+				paint( p, b[ 0 ], p.h.y, 0.75, 0.75, 5, 0, true, p.lv );
 			}
 			// The date in focus is bigger and gently pulses; every other city name steps back.
 			var focus = hover || hoverCl || picked || next, starOn = false;
@@ -1314,11 +1330,9 @@
 					labelsMoving = true;
 				}
 				var fo = p.fo, fo2 = fo * fo * ( 3 - 2 * fo );
-				var fc = '600 ' + ( 12 + 4 * fo2 ).toFixed( 2 ) + 'px ', fd = '500 ' + ( 12 + fo2 ).toFixed( 2 ) + 'px ';
-				ctx.font = fc + font;
-				var wc = ctx.measureText( p.city ).width;
-				ctx.font = fd + font;
-				var wd = ctx.measureText( p.date ).width, gap = 5 + 2 * fo2, w = wc + gap + wd, hh = 8 + 3 * fo2;
+				var s1 = ( 12 + 4 * fo2 ) / 16, s2 = ( 12 + fo2 ) / 16;
+				widths( p );
+				var wc = p.w1 * s1, wd = p.w2 * s2, gap = 5 + 2 * fo2, w = wc + gap + wd, hh = 8 + 3 * fo2;
 				var x = p.h.x, y = p.h.y, off = p.members ? 16 : 10 + 3 * fo2;
 				var right = [ x + off, y - hh, x + off + w, y + hh ], left = [ x - off - w, y - hh, x - off, y + hh ];
 				var fitsR = right[ 2 ] < W - 6, fitsL = left[ 0 ] > 6;
@@ -1364,7 +1378,7 @@
 					starEl.style.setProperty( '--gobotdp-off', off + 'px' );
 					starEl.style.setProperty( '--gobotdp-pin', rgba( p.members ? C.accent : pinColour( p ) ) );
 				}
-				paint( p, b, y, fc, fd, wc, gap, fo2, dim, p.lv );
+				paint( p, b[ 0 ], y, s1, s2, gap, fo2, dim, p.lv );
 			} );
 			starEl.hidden = ! starOn;
 		}
