@@ -2,7 +2,7 @@
 Requires at least: 6.5
 Requires PHP: 7.4
 Requires Plugins: gobo-tour-dates
-Stable tag: 0.1.0
+Stable tag: 0.1.1
 License: GPLv2 or later
 
 Pro add-on for Gobo Tour Dates. Needs the free Gobo Tour Dates plugin.
@@ -51,6 +51,11 @@ With Pro active, the "Made with Gobo" badge, the mark on share cards and the upg
 More Pro features (map, alerts, fan features, merch shop sync, fan insights) are on the way.
 
 == Changelog ==
+
+= 0.1.1 =
+* Licences and updates through Freemius.
+* The fan club box no longer shows twice next to the fan profile.
+* Fixed set list voting warnings.
 
 = 0.1.0 =
 * A/B tests of saved styles.
