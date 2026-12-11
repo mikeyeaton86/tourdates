@@ -228,8 +228,10 @@
 			st = Math.sin( tb );
 			Dp = Math.max( W, H, 300 ) * 1.6;
 		}
-		function tiltOff() {
-			return region ? 0 : TILT;
+		// How far south of a place to aim so it sits in the open part of the globe. The same distance on
+		// screen at every zoom, so a close zoom doesn't land somewhere else entirely.
+		function tiltOff( k ) {
+			return region ? 0 : Math.asin( Math.sin( TILT ) / Math.max( 1, k || view.k ) );
 		}
 		// Screen x, y, depth, and whether it can be seen (a raised point can peek over the edge).
 		function proj( v, lift ) {
@@ -520,9 +522,9 @@
 				var stepW = Rk * gridStep * D2R, size = clamp( stepW * 0.52, 0.8, 9 ) * dotK, back = view.k < 1.4 && ! region;
 				// Fine dots take over from the globe's dots as you zoom in (world map only).
 				var dA = 0;
-				if ( ! region && view.k > 4 ) {
+				if ( ! region && view.k > 2.6 ) {
 					if ( landMask ) {
-						dA = clamp( ( view.k - 4 ) / 1.6, 0, 1 );
+						dA = clamp( ( view.k - 2.6 ) / 1.4, 0, 1 );
 					} else {
 						loadMask();
 					}
@@ -590,10 +592,10 @@
 					fillBands( paths, landV * ( 1 - dA ) );
 				}
 				if ( dA > 0 ) {
-					// Pick the grid level that keeps dots about 9px apart; blend two levels so nothing pops.
+					// Pick the grid level that keeps dots about 7px apart; blend two levels so nothing pops.
 					var litOn = pins.filter( function ( p ) {
 						return p.on;
-					} ), lvl = clamp( Math.log( Rk * 0.9 * D2R / 9 ) / Math.LN2, 0, 3 ), n0 = Math.floor( lvl ), fr = n0 >= 3 ? 0 : lvl - n0;
+					} ), lvl = clamp( Math.log( Rk * 0.9 * D2R / 7 ) / Math.LN2, 0, 3 ), n0 = Math.floor( lvl ), fr = n0 >= 3 ? 0 : lvl - n0;
 					[ [ n0, 1 - fr ], [ n0 + 1, fr ] ].forEach( function ( L ) {
 						if ( L[ 1 ] < 0.02 ) {
 							return;
@@ -1376,8 +1378,9 @@
 			g.members.forEach( function ( q ) {
 				far = Math.max( far, Math.acos( clamp( dot( g.v, q.v ), -1, 1 ) ) );
 			} );
-			var want = region ? view.k * 2.2 : Math.max( view.k * 1.8, 0.3 / Math.sin( Math.max( far, 0.01 ) * 1.3 ) );
-			flyTo( ll[ 0 ] - tiltOff(), ll[ 1 ], Math.min( want, kMax ), 800 );
+			// Close enough that the dates in the bubble sit about 120px apart, and so split into their own pins.
+			var want = region ? view.k * 2.2 : Math.max( view.k * 1.8, 60 / ( R0 * Math.max( far, 1e-4 ) ) );
+			flyTo( ll[ 0 ] - tiltOff( Math.min( want, kMax ) ), ll[ 1 ], Math.min( want, kMax ), 800 );
 		}
 		var hoverCl = null;
 		function strokeRoute( upto, style, width ) {
@@ -1774,16 +1777,16 @@
 					fromDone = true;
 					var sameArea = fromPin.inArea;
 					if ( ! sameArea ) {
-						flyTo( pins[ 0 ].lat * D2R - tiltOff() * ( region ? 1 : 0.2 ), pins[ 0 ].lng * D2R, mk * 0.7, 0 );
+						flyTo( pins[ 0 ].lat * D2R - tiltOff( 1 ) * ( region ? 1 : 0.2 ), pins[ 0 ].lng * D2R, mk * 0.7, 0 );
 					} else if ( ! glide ) {
-						flyTo( fromPin.lat * D2R - tiltOff() * ( region ? 1 : 0.2 ), fromPin.lng * D2R, mk, 0 );
+						flyTo( fromPin.lat * D2R - tiltOff( 1 ) * ( region ? 1 : 0.2 ), fromPin.lng * D2R, mk, 0 );
 					}
 					glide = false;
 					var far = Math.acos( clamp( dot( pins[ 0 ].v, fromPin.v ), -1, 1 ) );
-					flyTo( pins[ 0 ].lat * D2R - tiltOff() * ( region ? 1 : 0.2 ), pins[ 0 ].lng * D2R, mk, sameArea ? clamp( 1500 + far * 1100, 1650, 3000 ) : 1300, sameArea ? mk * clamp( 0.12 + far * 1.1, 0.12, 0.72 ) : 0 );
+					flyTo( pins[ 0 ].lat * D2R - tiltOff( 1 ) * ( region ? 1 : 0.2 ), pins[ 0 ].lng * D2R, mk, sameArea ? clamp( 1500 + far * 1100, 1650, 3000 ) : 1300, sameArea ? mk * clamp( 0.12 + far * 1.1, 0.12, 0.72 ) : 0 );
 					return;
 				}
-				flyTo( pins[ 0 ].lat * D2R - tiltOff() * ( region ? 1 : 0.2 ), pins[ 0 ].lng * D2R, mk, ms );
+				flyTo( pins[ 0 ].lat * D2R - tiltOff( 1 ) * ( region ? 1 : 0.2 ), pins[ 0 ].lng * D2R, mk, ms );
 				return;
 			}
 			if ( region ) {
@@ -1830,11 +1833,11 @@
 					lf = Math.max( lf, Math.acos( clamp( dot( lc, p.v ), -1, 1 ) ) );
 				} );
 				var lll = latLng( lc );
-				flyTo( lll[ 0 ] - tiltOff() * 0.5, lll[ 1 ], ( narrow ? clamp( 0.45 / Math.sin( Math.max( lf, 0.08 ) + 0.12 ), 1.4, 1.9 ) : clamp( 0.55 / Math.sin( Math.max( lf, 0.08 ) + 0.12 ), 1.8, 2.6 ) ), ms );
+				flyTo( lll[ 0 ] - tiltOff( 1 ) * 0.5, lll[ 1 ], ( narrow ? clamp( 0.45 / Math.sin( Math.max( lf, 0.08 ) + 0.12 ), 1.4, 1.9 ) : clamp( 0.55 / Math.sin( Math.max( lf, 0.08 ) + 0.12 ), 1.8, 2.6 ) ), ms );
 				return;
 			}
 			var ll = latLng( c ), k = clamp( 0.7 / Math.sin( Math.min( far + 0.1, 1.5 ) ), 1, 1.4 );
-			flyTo( ll[ 0 ] - tiltOff(), ll[ 1 ], k, ms );
+			flyTo( ll[ 0 ] - tiltOff( 1 ), ll[ 1 ], k, ms );
 		}
 
 		// The numbers beside the globe.
@@ -2596,7 +2599,7 @@
 				card.hidden = false;
 			}
 			if ( fly ) {
-				flyTo( p.lat * D2R - tiltOff(), p.lng * D2R, view.k, 900 );
+				flyTo( p.lat * D2R - tiltOff( view.k ), p.lng * D2R, view.k, 900 );
 			}
 			request();
 		}
@@ -2649,7 +2652,7 @@
 			playBtn.querySelector( '[data-playtext]' ).textContent = L.stop;
 			var LEG = reduce ? 900 : 3300, MOVE = reduce ? 1 : 1900, ts = performance.now() + 400, last = -1, legs = arcs.length;
 			// The camera closes in on the dot, and pulls back for the long legs.
-			var kClose = Math.min( kMax, region ? view.k * 3.2 : 5 ), tOff = region ? tiltOff() : tiltOff() * 0.3;
+			var kClose = Math.min( kMax, region ? view.k * 3.2 : 5 ), tOff = region ? tiltOff() : tiltOff( kClose ) * 0.3;
 			flyTo( stops[ 0 ].lat * D2R - tOff, stops[ 0 ].lng * D2R, kClose, 900 );
 			ts += 1500;
 			playStep = function ( now ) {
