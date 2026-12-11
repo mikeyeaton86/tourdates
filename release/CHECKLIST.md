@@ -10,7 +10,7 @@ Do the steps in order. The ones marked **(you)** need your accounts or decisions
 ## 1. Before you submit anything
 
 1. **(you)** Merge PR 5 (Lite), then PR 6 (Pro).
-2. **(you)** Create a WordPress.org account. Put that username in `gobo-tour-dates/readme.txt` on the `Contributors:` line (it says `gobo` now).
+2. **(you)** Create a WordPress.org account. Done: the readme lists `goboapp`.
 3. **(you)** Create an Envato author account and fill in your tax and payout details.
 4. **(you)** Decide where these live (one domain is fine, for example `gobo.yourdomain.com`):
    - a **demo site** with Lite and Pro installed and the sample tour loaded. CodeCanyon requires a live preview link.
