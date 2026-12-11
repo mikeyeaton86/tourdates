@@ -19,7 +19,7 @@ Steps marked **(you)** need your accounts or decisions; everything else is ready
 
 1. **(you)** Sign up at freemius.com as a seller, then add a product: WordPress Plugin, **paid plans only**, free plan **off**, analytics **off**.
    - Store title: Gobo. Plugin title: Gobo Tour Dates Pro. Slug: `gobo-tour-dates-pro`. Icon: `freemius-icon-300x300.png`.
-2. **(you)** Send Claude the **Product ID** and **Public Key** (`pk_...`) from Settings › Keys. Never share the Secret Key.
+2. Done: product ID 48523 and the public key are built in by default (`--fs-id` / `--fs-key` override them). Never share the Secret Key.
 3. **(you)** Plans › add one plan ("Pro") with **lifetime** pricing only (no monthly or annual), for example 1 site / 5 sites / unlimited. Suggested: $49 / $99 / $199.
 4. **(you)** Fill in payout details and the store's support email.
 
@@ -28,7 +28,7 @@ Steps marked **(you)** need your accounts or decisions; everything else is ready
 From the repository root:
 
 ```
-python3 release/build.py --fs-id PRODUCT_ID --fs-key pk_PUBLIC_KEY --pro-url https://YOUR-SITE/pro
+python3 release/build.py --pro-url https://YOUR-SITE/pro
 ```
 
 This checks versions and PHP syntax, then writes to `dist/`:
