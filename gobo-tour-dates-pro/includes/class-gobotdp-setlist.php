@@ -93,6 +93,18 @@ class GOBOTDP_Setlist {
 	 * @return bool
 	 */
 	private static function open( $s ) {
+		// Some callers pass only part of a show: fill the gaps so nothing warns.
+		$s = wp_parse_args(
+			(array) $s,
+			array(
+				'id'     => 0,
+				'date'   => '',
+				'time'   => '',
+				'doors'  => '',
+				'past'   => false,
+				'status' => '',
+			)
+		);
 		if ( ! self::on() || $s['past'] || 'cancelled' === $s['status'] || get_post_meta( $s['id'], '_gobotdp_sv_off', true ) ) {
 			return false;
 		}

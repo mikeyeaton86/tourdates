@@ -15,6 +15,14 @@ defined( 'ABSPATH' ) || exit;
  */
 class GOBOTDP_Profile {
 
+	/**
+	 * True once [gobo_fan_profile] has been drawn on this page.
+	 *
+	 * @var bool
+	 */
+	public static $shown = false;
+
+
 	const DB_VER = 1;
 	const OPTION = 'gobotdp_profile';
 	const FLAG   = 'gobotdp_in';
@@ -1224,6 +1232,7 @@ class GOBOTDP_Profile {
 		if ( ! self::settings()['on'] ) {
 			return '';
 		}
+		self::$shown = true;
 		GOBOTD_Render::enqueue();
 		wp_enqueue_style( 'gobotdp-profile' );
 		wp_enqueue_script( 'gobotdp-profile' );

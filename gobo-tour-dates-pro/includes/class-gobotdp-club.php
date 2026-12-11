@@ -468,7 +468,7 @@ class GOBOTDP_Club {
 	 * @return string
 	 */
 	public static function list_output( $html, $atts ) {
-		if ( ! self::settings()['on'] || ! GOBOTDP_Alerts::settings()['alerts'] || ( isset( $atts['club'] ) && 'no' === $atts['club'] ) || ( isset( $atts['when'] ) && 'past' === $atts['when'] ) ) {
+		if ( ! self::settings()['on'] || ! GOBOTDP_Alerts::settings()['alerts'] || ( isset( $atts['club'] ) && 'no' === $atts['club'] ) || ( isset( $atts['when'] ) && 'past' === $atts['when'] ) || self::profile_here() ) {
 			return $html;
 		}
 		$cls = preg_match( '/<div class="gobotd gobotd-list([^"]*)"/', $html, $m ) ? $m[1] : '';
@@ -495,7 +495,31 @@ class GOBOTDP_Club {
 	 * @return string
 	 */
 	public static function shortcode() {
-		return self::settings()['on'] ? self::box( ' ' . GOBOTD_Settings::style_classes() ) : '';
+		return self::settings()['on'] && ! self::profile_here() ? self::box( ' ' . GOBOTD_Settings::style_classes() ) : '';
+	}
+
+	/**
+	 * Does this page show the fan profile? It already has the tier ladder and the
+	 * sign-up, so the pass stays out of the way rather than showing them twice.
+	 *
+	 * @return bool
+	 */
+	public static function profile_here() {
+		if ( ! class_exists( 'GOBOTDP_Profile' ) || ! GOBOTDP_Profile::settings()['on'] ) {
+			return false;
+		}
+		if ( GOBOTDP_Profile::$shown ) {
+			return true;
+		}
+		$id = get_queried_object_id();
+		if ( ! $id || ! is_singular() ) {
+			return false;
+		}
+		if ( (int) GOBOTDP_Profile::settings()['page'] === $id ) {
+			return true;
+		}
+		$post = get_post( $id );
+		return $post && has_shortcode( $post->post_content, 'gobo_fan_profile' );
 	}
 
 	/**
@@ -616,7 +640,7 @@ class GOBOTDP_Club {
 			<h2><?php esc_html_e( 'Super-fan tiers', 'gobo-tour-dates-pro' ); ?></h2>
 			<input type="hidden" name="action" value="gobotdp_club">
 			<?php wp_nonce_field( 'gobotdp_club' ); ?>
-			<label><input type="checkbox" name="club[on]" value="1" <?php checked( $set['on'] ); ?>> <?php esc_html_e( 'Give fans on the list points and tiers (shown under the tour list, or anywhere with [gobo_fan_pass])', 'gobo-tour-dates-pro' ); ?></label>
+			<label><input type="checkbox" name="club[on]" value="1" <?php checked( $set['on'] ); ?>> <?php esc_html_e( 'Give fans on the list points and tiers (shown under the tour list, or anywhere with [gobo_fan_pass]). On a page with the fan profile, the profile shows them instead, so they never appear twice', 'gobo-tour-dates-pro' ); ?></label>
 			<table class="widefat striped gobotdp-club-tiers">
 				<thead><tr><th><?php esc_html_e( 'Tier', 'gobo-tour-dates-pro' ); ?></th><th><?php esc_html_e( 'From (points)', 'gobo-tour-dates-pro' ); ?></th><th><?php esc_html_e( 'Perks, one per line', 'gobo-tour-dates-pro' ); ?></th><th><?php esc_html_e( 'Code shown to this tier (optional)', 'gobo-tour-dates-pro' ); ?></th></tr></thead>
 				<tbody>
