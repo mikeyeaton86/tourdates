@@ -1,4 +1,5 @@
 <?php
+// phpcs:disable PluginCheck.Security.DirectDB.UnescapedDBParameter -- Only table names built from $wpdb->prefix and fixed column or clause strings are interpolated; every value goes through $wpdb->prepare().
 /**
  * A/B tests: show visitors one of two (or more) saved styles at random, and count how many
  * of each group click a ticket button. The results screen says which style sells better.

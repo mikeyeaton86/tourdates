@@ -1,4 +1,5 @@
 <?php
+// phpcs:disable PluginCheck.Security.DirectDB.UnescapedDBParameter -- Only table names built from $wpdb->prefix and fixed column or clause strings are interpolated; every value goes through $wpdb->prepare().
 /**
  * Squad up: a fan starts a private group for a show and sends friends the link.
  * The group page shows who's in and who has tickets, and has its own chat.

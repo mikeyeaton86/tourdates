@@ -1,8 +1,9 @@
 === Gobo Tour Dates Pro ===
 Requires at least: 6.5
+Tested up to: 7.2
 Requires PHP: 7.4
 Requires Plugins: gobo-tour-dates
-Stable tag: 0.1.1
+Stable tag: 0.1.2
 License: GPLv2 or later
 
 Pro add-on for Gobo Tour Dates. Needs the free Gobo Tour Dates plugin.
@@ -51,6 +52,9 @@ With Pro active, the "Made with Gobo" badge, the mark on share cards and the upg
 More Pro features (map, alerts, fan features, merch shop sync, fan insights) are on the way.
 
 == Changelog ==
+
+= 0.1.2 =
+* Plugin Check clean-up: Tested up to header, notes on database queries and translations.
 
 = 0.1.1 =
 * Licences and updates through Freemius.

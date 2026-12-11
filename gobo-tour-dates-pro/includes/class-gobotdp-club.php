@@ -1,4 +1,5 @@
 <?php
+// phpcs:disable PluginCheck.Security.DirectDB.UnescapedDBParameter -- Only table names built from $wpdb->prefix and fixed column or clause strings are interpolated; every value goes through $wpdb->prepare().
 /**
  * Super-fan tiers: fans on the email list earn points for what they do
  * (going to shows, I was there, memories, votes) and climb tiers with perks.

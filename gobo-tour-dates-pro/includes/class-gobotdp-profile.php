@@ -1,4 +1,5 @@
 <?php
+// phpcs:disable PluginCheck.Security.DirectDB.UnescapedDBParameter -- Only table names built from $wpdb->prefix and fixed column or clause strings are interpolated; every value goes through $wpdb->prepare().
 /**
  * Fan profile: one place for a fan's shows, squads, super-fan level, perks,
  * photos and memories. Fans sign in with a link sent to their email (no

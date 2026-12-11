@@ -1,4 +1,5 @@
 <?php
+// phpcs:disable PluginCheck.Security.DirectDB.UnescapedDBParameter -- Only table names built from $wpdb->prefix and fixed column or clause strings are interpolated; every value goes through $wpdb->prepare().
 /**
  * Giveaways: the artist runs competitions (tickets, meet and greets, signed merch),
  * fans enter with their email, sharing earns extra entries, and the plugin draws winners.
