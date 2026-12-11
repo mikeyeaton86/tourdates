@@ -18,7 +18,7 @@ function gobosite_defaults() {
 		'support_email'  => '',
 		'fs_product_id'  => '48523',
 		'fs_public_key'  => 'pk_7ebb4a715203a3711d7b81c10c4a9',
-		'fs_plan_id'     => '',
+		'fs_plan_id'     => '85775',
 		'currency'       => '$',
 		'tier1_name'     => 'Solo',
 		'tier1_sites'    => '1',
