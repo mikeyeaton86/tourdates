@@ -1,0 +1,43 @@
+# Gobo website
+
+The marketing site for Gobo Tour Dates, built as a WordPress theme (`gobo-site/`) that runs the Gobo plugins themselves, so the site doubles as the live demo.
+
+## What's in it
+
+| Page | What it does |
+| --- | --- |
+| Home | Landing page with the real plugin embedded, features, presets, Lite vs Pro table |
+| Live demo (`/demo/`) | The full Pro tour list and map, plus past shows, merch, fan club, city votes, songbook, squads, giveaways, social wall and alerts. A **Customize** panel restyles the plugin live in the visitor's browser (presets, every colour, fonts, buttons). Nothing is saved on the site. |
+| Pricing | Lite (free, links to WordPress.org) and three one-time Pro licences sold with the **Freemius overlay checkout** |
+| Docs | 14 guides with a sidebar and next/previous links (child pages of Docs) |
+| Support, Changelog, Privacy, Licence terms, Thanks | Plain pages. Privacy and Licence terms are drafts to check before launch. |
+
+All page words live in `gobo-site/content/*.html`. Each file starts with a comment holding its title, parent, order and so on.
+
+## Set it up (no terminal needed)
+
+1. On a fresh WordPress site, install **Gobo Tour Dates** (Lite) and **Gobo Tour Dates Pro** from their zips (Plugins > Add New > Upload Plugin) and activate both.
+2. Upload `gobo-site.zip` under Appearance > Themes > Add New > Upload Theme, and activate it.
+3. Go to **Appearance > Gobo site setup** and press **Set up the site**. It builds every page, the menus and the demo band's tour (about a minute, while shows are placed on the map).
+4. In **Appearance > Customize > Gobo site**, add the support email and the Freemius **plan ID**. The product ID (48523) and public key are already filled in. Check the prices and licence names.
+
+Press **Update the site** after installing a newer theme to refresh the page words. **Reset the demo tour** reloads the demo shows, clearing visitors' RSVPs and votes.
+
+## Set it up with WP-CLI
+
+```
+GOBO_LITE_ZIP=gobo-tour-dates.zip GOBO_PRO_ZIP=gobo-tour-dates-pro.zip ./site/setup.sh /path/to/wordpress
+```
+
+`wp gobo-site setup` and `wp gobo-site reset` do the same as the two buttons. A nightly `./site/setup.sh /path/to/wordpress --reset` from cron keeps the demo fresh.
+
+## Notes
+
+- The Freemius checkout opens as an overlay on the pricing page, sells lifetime licences (1 site, 5 sites, unlimited) and sends buyers to `/thanks/`. Freemius handles payment, sales tax, licence keys and updates, so no separate licence server is needed.
+- The Buy buttons say "Coming soon" until the plan ID is set. Admins see a note saying so.
+- Inter and Inter Tight are bundled (SIL Open Font License), so the site makes no Google Fonts calls except when a demo visitor picks a font in the style panel.
+- The demo's style panel reads every preset straight from the installed plugin, so it always matches what artists get.
+
+### Demo content
+
+Setup also fills the Pro demo pages so none open empty: four giveaways (with entry counts), Instagram-style posts on the social wall for the next three shows, city votes, a sample squad with a chat (linked from the Squads page) and three photos on each past show. The photos in `gobo-site/assets/demo/` are Adobe Stock free-tier images; the fan names and handles are made up. "Reset the demo tour" removes all of it and loads it fresh.

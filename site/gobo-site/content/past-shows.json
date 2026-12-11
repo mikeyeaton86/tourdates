@@ -1,0 +1,10 @@
+[
+ {"venue":"The Fillmore","city":"San Francisco","country":"US","region":"na","days":-21,"size":"theatre","price":"$45","setlist":"Static Bloom\nParallel Lines\nGlasshouse | first time live\nNorthern Sky\nSlow Orbit | acoustic\nCity of Wires\nHalf Light\nEncore\nSatellite Heart\nPaper Satellites"},
+ {"venue":"The Wiltern","city":"Los Angeles","country":"US","region":"na","days":-24,"size":"theatre","price":"$49","setlist":"Static Bloom\nCity of Wires\nParallel Lines\nKites | with strings\nNorthern Sky\nHalf Light\nTidal\nEncore\nSatellite Heart\nPaper Satellites"},
+ {"venue":"Brooklyn Steel","city":"New York","country":"US","region":"na","days":-32,"size":"club","price":"$42","setlist":"Parallel Lines\nStatic Bloom\nNorthern Sky\nGlasshouse\nSlow Orbit\nRunaway Signal | live debut\nHalf Light\nEncore\nPaper Satellites"},
+ {"venue":"History","city":"Toronto","country":"CA","region":"na","days":-36,"size":"club","price":"C$55","setlist":"Static Bloom\nParallel Lines\nCity of Wires\nNorthern Sky | dedicated to Toronto\nKites\nHalf Light\nEncore\nSatellite Heart\nPaper Satellites"},
+ {"venue":"O2 Academy Brixton","city":"London","country":"UK","region":"eu","days":-58,"size":"club","price":"£38","setlist":"Static Bloom\nParallel Lines\nGlasshouse\nNorthern Sky\nTidal | piano\nCity of Wires\nHalf Light\nEncore\nRunaway Signal\nPaper Satellites"},
+ {"venue":"Paradiso","city":"Amsterdam","country":"NL","region":"eu","days":-63,"size":"club","price":"€36","setlist":"Parallel Lines\nStatic Bloom\nKites\nNorthern Sky\nSlow Orbit\nHalf Light\nEncore\nPaper Satellites"},
+ {"venue":"Columbiahalle","city":"Berlin","country":"DE","region":"eu","days":-67,"size":"club","price":"€39","setlist":"Static Bloom\nCity of Wires\nParallel Lines\nGlasshouse\nNorthern Sky\nTidal\nHalf Light\nEncore\nSatellite Heart\nPaper Satellites"},
+ {"venue":"Olympia","city":"Paris","country":"FR","region":"eu","days":-71,"size":"theatre","price":"€44","setlist":"Static Bloom\nParallel Lines\nNorthern Sky\nKites | en français\nSlow Orbit\nHalf Light\nEncore\nPaper Satellites"}
+]
