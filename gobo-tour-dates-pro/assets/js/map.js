@@ -1144,12 +1144,28 @@
 			var order = vis.slice().sort( function ( a, b ) {
 				return a.iso < b.iso ? -1 : 1;
 			} );
+			// A grid of CR-sized cells, so each date only checks its neighbours (fast with hundreds of dates).
+			var cells = {};
+			order.forEach( function ( q ) {
+				var key = Math.floor( q.b.x / CR ) + ',' + Math.floor( q.b.y / CR );
+				( cells[ key ] = cells[ key ] || [] ).push( q );
+			} );
 			order.forEach( function ( p ) {
 				if ( p.cl || p === picked || p === hover ) {
 					return;
 				}
-				var m = order.filter( function ( q ) {
-					return ! q.cl && q !== picked && q !== hover && Math.pow( q.b.x - p.b.x, 2 ) + Math.pow( q.b.y - p.b.y, 2 ) < CR * CR;
+				var m = [], cx = Math.floor( p.b.x / CR ), cy = Math.floor( p.b.y / CR );
+				for ( var gx = cx - 1; gx <= cx + 1; gx++ ) {
+					for ( var gy = cy - 1; gy <= cy + 1; gy++ ) {
+						( cells[ gx + ',' + gy ] || [] ).forEach( function ( q ) {
+							if ( ! q.cl && q !== picked && q !== hover && Math.pow( q.b.x - p.b.x, 2 ) + Math.pow( q.b.y - p.b.y, 2 ) < CR * CR ) {
+								m.push( q );
+							}
+						} );
+					}
+				}
+				m.sort( function ( a, b ) {
+					return a.iso < b.iso ? -1 : 1;
 				} );
 				if ( m.length < 2 ) {
 					return;
