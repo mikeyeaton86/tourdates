@@ -1,8 +1,8 @@
 === Gobo Tour Dates ===
-Contributors: gobo
+Contributors: goboapp
 Tags: tour dates, gigs, events, concerts, bands
 Requires at least: 6.2
-Tested up to: 6.7
+Tested up to: 7.2
 Requires PHP: 7.4
 Stable tag: 0.1.0
 License: GPLv2 or later
@@ -26,11 +26,14 @@ Gobo lists your tour beautifully, for free.
 * Merch cards that link to your shop, with sale prices shown as % off or amount saved.
 * Five style presets (Stadium Pop, Neon Arena, Velvet Playbill, Gig Poster, Daybreak) as a starting point. Every colour, font and button style can be changed, including badge colours, the festival colour, button gradients, font sizes and your own uploaded fonts, with a live preview.
 * Google event listings (schema.org data) so your shows can appear in search.
-* Blocks, Elementor widgets, and the shortcodes `[gobo_tour_dates]` and `[gobo_merch]`.
+* Show or hide anything: every section, button, label and breadcrumb has its own on/off switch.
+* Smooth, accessible motion that respects "reduce motion", and a layout built for phones first.
+* Works with any theme. Blocks, Elementor widgets, and the shortcodes `[gobo_tour_dates]` and `[gobo_merch]`.
+* Translation-ready.
 
 = Gobo Pro =
 
-Gobo Pro is a separate add-on with an animated tour map, fan alerts and email list, waitlists, super-fan tiers, city votes, set list voting, "I was there", fan photo uploads, a merch shop with Shopify and WooCommerce sync, photo share cards, fan insights, one-click import and roster mode. It also removes all Gobo branding.
+Gobo Pro is a separate add-on, sold on the Gobo website. It adds an animated 3D tour map with Play the tour, fan alerts and your own email list, fan profiles and a fan club, super-fan tiers and perks, waitlists, presale codes, VIP packages, city votes, set list voting, the Songbook, giveaways, squads, fan photos and memories, a social wall, Shopify and WooCommerce merch sync, imports from CSV, Bandsintown and Songkick, fan insights and A/B tests. It also removes all Gobo branding. Everything in this free plugin stays free.
 
 == Installation ==
 
@@ -79,6 +82,28 @@ Only for fonts, and only if you pick a Google font. By default Gobo downloads th
 = What does Gobo store about fans? =
 
 "I'm going" stores a count on each show and a cookie in the fan's browser so they aren't counted twice. Unlocking secret shows stores a cookie. No personal data is stored.
+
+== External services ==
+
+Gobo works without any outside service. It only connects to these when you choose to use them:
+
+* **Google Fonts** (fonts.googleapis.com and fonts.gstatic.com), when you pick a Google font. By default the font files are downloaded once, to your own site, when you save your settings, and visitors never contact Google. If you choose "Load Google fonts from Google", visitors' browsers load the fonts from Google, which receives their IP address and browser details. [Terms](https://developers.google.com/fonts/terms), [privacy policy](https://policies.google.com/privacy).
+* **Google Calendar** (calendar.google.com), only when a fan clicks a "Google Calendar" button. The show's name, date, time and venue are sent in the link so Google Calendar can fill in the event. [Terms](https://policies.google.com/terms), [privacy policy](https://policies.google.com/privacy).
+
+Links you add yourself (tickets, playlists, merch shops, Instagram handles) open those sites only when a fan clicks them.
+
+== Screenshots ==
+
+1. The tour list in the Stadium Pop style, with tour buttons, location and filters.
+2. On a phone: badges and tickets side by side, I'm going and Add to calendar.
+3. A show page with countdown, details and share.
+4. Past shows with set list, notes and a photo gallery with photographer credits.
+5. Merch cards with sale prices and a Buy button on the photo.
+
+== Upgrade Notice ==
+
+= 0.1.0 =
+First version.
 
 == Changelog ==
 

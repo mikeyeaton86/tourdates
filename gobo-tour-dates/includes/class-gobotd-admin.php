@@ -19,6 +19,8 @@ class GOBOTD_Admin {
 		add_action( 'add_meta_boxes', array( __CLASS__, 'meta_boxes' ) );
 		add_action( 'save_post_' . GOBOTD_Post_Types::SHOW, array( __CLASS__, 'save' ), 10, 2 );
 		add_action( 'admin_menu', array( __CLASS__, 'menu' ) );
+		add_filter( 'attachment_fields_to_edit', array( __CLASS__, 'photo_fields' ), 10, 2 );
+		add_filter( 'attachment_fields_to_save', array( __CLASS__, 'photo_fields_save' ), 10, 2 );
 		add_action( 'admin_enqueue_scripts', array( __CLASS__, 'assets' ) );
 		add_filter( 'manage_' . GOBOTD_Post_Types::SHOW . '_posts_columns', array( __CLASS__, 'columns' ) );
 		add_action( 'manage_' . GOBOTD_Post_Types::SHOW . '_posts_custom_column', array( __CLASS__, 'column' ), 10, 2 );
@@ -95,7 +97,27 @@ class GOBOTD_Admin {
 				wp_enqueue_media();
 			}
 			wp_register_script( 'gobotd-font-picker', GOBOTD_URL . 'assets/js/font-picker.js', array(), GOBOTD_VERSION, true );
-			wp_enqueue_script( 'gobotd-admin', GOBOTD_URL . 'assets/js/admin.js', array( 'jquery', 'wp-color-picker' ), GOBOTD_VERSION, true );
+			wp_enqueue_script( 'gobotd-admin', GOBOTD_URL . 'assets/js/admin.js', array( 'jquery', 'jquery-ui-sortable', 'wp-color-picker' ), GOBOTD_VERSION, true );
+			if ( GOBOTD_Post_Types::SHOW === $screen->post_type && 'post' === $screen->base ) {
+				wp_enqueue_script( 'gobotd-setlist-paste', GOBOTD_URL . 'assets/js/setlist-paste.js', array(), GOBOTD_VERSION, true );
+				wp_localize_script(
+					'gobotd-setlist-paste',
+					'gobotdPaste',
+					array(
+						'open'        => __( 'Paste set list', 'gobo-tour-dates' ),
+						'hint'        => __( 'Paste a song list copied from anywhere: your notes, a set list website, a spreadsheet or an email. Numbers, times and bullets are removed, "Encore" lines start the encore, and words in brackets become notes. Nothing is sent anywhere.', 'gobo-tour-dates' ),
+						'label'       => __( 'Pasted set list', 'gobo-tour-dates' ),
+						'placeholder' => __( "1. Kites (acoustic)\n2. Paper Moon 4:12\n...\nEncore:\n12. Satellite", 'gobo-tour-dates' ),
+						'replace'     => __( 'Use this set list', 'gobo-tour-dates' ),
+						'append'      => __( 'Add to the end', 'gobo-tour-dates' ),
+						'cancel'      => __( 'Cancel', 'gobo-tour-dates' ),
+						'encore'      => __( 'Encore', 'gobo-tour-dates' ),
+						/* translators: 1: number of songs, 2: songs in the encore, 3: songs with notes */
+						'found'       => __( '%1$s songs, %2$s in the encore, %3$s with notes. Check the list, then use it.', 'gobo-tour-dates' ),
+						'confirm'     => __( 'Replace the set list that is already there?', 'gobo-tour-dates' ),
+					)
+				);
+			}
 			if ( $is_settings ) {
 				wp_enqueue_style( 'gobotd', GOBOTD_URL . 'assets/css/gobo.css', array(), GOBOTD_VERSION );
 				$palettes = array();
@@ -253,13 +275,66 @@ class GOBOTD_Admin {
 	}
 
 	/**
+	 * The photographer's Instagram handle, in the image details.
+	 *
+	 * @param array   $fields Fields.
+	 * @param WP_Post $post   Attachment.
+	 * @return array
+	 */
+	public static function photo_fields( $fields, $post ) {
+		if ( ! wp_attachment_is_image( $post ) ) {
+			return $fields;
+		}
+		$fields['gobotd_ig'] = array(
+			'label' => __( 'Photographer\'s Instagram', 'gobo-tour-dates' ),
+			'input' => 'text',
+			'value' => self::ig( get_post_meta( $post->ID, '_gobotd_ig', true ) ),
+			'helps' => __( 'Shown with the photo on show pages, such as @anaruiz.photo', 'gobo-tour-dates' ),
+		);
+		return $fields;
+	}
+
+	/**
+	 * Save the Instagram handle.
+	 *
+	 * @param array $post       Attachment data.
+	 * @param array $attachment Submitted fields.
+	 * @return array
+	 */
+	public static function photo_fields_save( $post, $attachment ) {
+		if ( isset( $attachment['gobotd_ig'] ) && current_user_can( 'edit_post', $post['ID'] ) ) {
+			$ig = self::ig( $attachment['gobotd_ig'] );
+			if ( $ig ) {
+				update_post_meta( $post['ID'], '_gobotd_ig', $ig );
+			} else {
+				delete_post_meta( $post['ID'], '_gobotd_ig' );
+			}
+		}
+		return $post;
+	}
+
+	/**
+	 * Clean an Instagram handle: letters, numbers, dots and underscores, without the @
+	 * or a pasted instagram.com address.
+	 *
+	 * @param string $v Value.
+	 * @return string
+	 */
+	public static function ig( $v ) {
+		$v = trim( (string) $v );
+		$v = preg_replace( '#^(https?://)?(www\.)?instagram\.com/#i', '', $v );
+		$v = ltrim( strtok( $v, '/?#' ) ? strtok( $v, '/?#' ) : '', '@' );
+		return substr( preg_replace( '/[^A-Za-z0-9._]/', '', $v ), 0, 30 );
+	}
+
+	/**
 	 * Set list box.
 	 *
 	 * @param WP_Post $post Post.
 	 */
 	public static function box_setlist( $post ) {
-		echo '<p class="gobotd-hint">' . esc_html__( 'One song per line. Add a line with "Encore" before the encore songs.', 'gobo-tour-dates' ) . '</p>';
-		printf( '<textarea name="gobotd[setlist]" rows="8" style="width:100%%">%s</textarea>', esc_textarea( self::v( $post->ID, 'setlist' ) ) );
+		echo '<p class="gobotd-hint">' . esc_html__( 'One song per line. Add a line with "Encore" before the encore songs. To add a note, put it after a | sign, such as "Kites | Live debut".', 'gobo-tour-dates' ) . '</p>';
+		printf( '<textarea name="gobotd[setlist]" rows="14" style="width:100%%">%s</textarea>', esc_textarea( self::v( $post->ID, 'setlist' ) ) );
 		printf( '<p><label><strong>%s</strong><br><input type="url" name="gobotd[playlist]" value="%s" placeholder="https://open.spotify.com/playlist/..." style="width:100%%"></label></p>', esc_html__( 'Playlist link (Spotify, Apple Music…)', 'gobo-tour-dates' ), esc_attr( self::v( $post->ID, 'playlist' ) ) );
 	}
 
@@ -270,7 +345,7 @@ class GOBOTD_Admin {
 	 */
 	public static function box_gallery( $post ) {
 		$ids = array_filter( array_map( 'absint', explode( ',', (string) self::v( $post->ID, 'gallery' ) ) ) );
-		echo '<p class="gobotd-hint">' . esc_html__( 'Photos from the night, shown on the show page once it has passed. The image caption is used as the photo credit.', 'gobo-tour-dates' ) . '</p>';
+		echo '<p class="gobotd-hint">' . esc_html__( 'Photos from the night, shown on the show page once it has passed. Pick as many as you like at once, drag them into order (the first is shown largest), use each image\'s caption as the photo credit, and add the photographer\'s Instagram handle in the image details. Choose the layout in Settings.', 'gobo-tour-dates' ) . '</p>';
 		echo '<ul class="gobotd-thumbs" data-gobotd-thumbs>';
 		foreach ( $ids as $id ) {
 			echo '<li data-id="' . (int) $id . '">' . wp_get_attachment_image( $id, 'thumbnail' ) . '<button type="button" class="gobotd-thumb-x" aria-label="' . esc_attr__( 'Remove photo', 'gobo-tour-dates' ) . '">×</button></li>';
@@ -593,6 +668,48 @@ class GOBOTD_Admin {
 					</td></tr>
 				</table>
 
+				<h2><?php esc_html_e( 'Show pages', 'gobo-tour-dates' ); ?></h2>
+				<table class="form-table" role="presentation">
+					<tr><th><?php esc_html_e( 'Sections and their order', 'gobo-tour-dates' ); ?></th><td>
+						<?php
+						$gobotd_on  = GOBOTD_Settings::section_order();
+						$gobotd_all = GOBOTD_Settings::section_list();
+						$gobotd_ord = array_unique( array_merge( array_values( array_intersect( (array) $s['sections'], array_keys( $gobotd_all ) ) ), array_keys( $gobotd_all ) ) );
+						?>
+						<ul class="gobotd-sections" data-gobotd-sections>
+							<?php foreach ( $gobotd_ord as $gobotd_id ) : ?>
+								<li><span class="gobotd-sections__grip" aria-hidden="true"></span>
+									<input type="hidden" name="<?php echo esc_attr( $name ); ?>[sections][]" value="<?php echo esc_attr( $gobotd_id ); ?>">
+									<label><input type="checkbox" name="<?php echo esc_attr( $name ); ?>[sections_on][]" value="<?php echo esc_attr( $gobotd_id ); ?>" <?php checked( in_array( $gobotd_id, $gobotd_on, true ) ); ?>> <?php echo esc_html( $gobotd_all[ $gobotd_id ] ); ?></label>
+									<span class="gobotd-sections__move"><button type="button" class="button-link" data-move="-1" aria-label="<?php esc_attr_e( 'Move up', 'gobo-tour-dates' ); ?>">&uarr;</button><button type="button" class="button-link" data-move="1" aria-label="<?php esc_attr_e( 'Move down', 'gobo-tour-dates' ); ?>">&darr;</button></span>
+								</li>
+							<?php endforeach; ?>
+						</ul>
+						<p class="description"><?php esc_html_e( 'Drag the sections into the order you want on each show page, and untick any you don\'t want. Sections only appear when a show has something for them.', 'gobo-tour-dates' ); ?></p>
+					</td></tr>
+				</table>
+
+				<table class="form-table" role="presentation">
+					<tr><th><label for="gobotd-list-page"><?php esc_html_e( 'Your tour dates page', 'gobo-tour-dates' ); ?></label></th><td>
+						<?php
+						wp_dropdown_pages(
+							array(
+								'name'              => esc_attr( $name ) . '[list_page]',
+								'id'                => 'gobotd-list-page',
+								'selected'          => (int) $s['list_page'],
+								'show_option_none'  => esc_html__( 'Find it for me', 'gobo-tour-dates' ),
+								'option_none_value' => 0,
+							)
+						);
+						?>
+						<p class="description"><?php esc_html_e( 'Breadcrumbs on show pages link back here.', 'gobo-tour-dates' ); ?></p>
+					</td></tr>
+				</table>
+
+				<h2 id="gobotd-elements"><?php esc_html_e( 'Show or hide anything', 'gobo-tour-dates' ); ?></h2>
+				<p class="description"><?php esc_html_e( 'Switch any part of your tour pages on or off. The preview updates as you go.', 'gobo-tour-dates' ); ?></p>
+				<?php GOBOTD_Elements::fields( $name ); ?>
+
 				<h2><?php esc_html_e( 'Sample tour', 'gobo-tour-dates' ); ?></h2>
 				<table class="form-table" role="presentation">
 					<tr><th><?php esc_html_e( 'Try it with sample dates', 'gobo-tour-dates' ); ?></th><td>
@@ -713,7 +830,10 @@ class GOBOTD_Admin {
 					<div class="gobotd-pro-card"><strong><?php echo esc_html( $t ); ?></strong><span><?php echo esc_html( $d ); ?></span></div>
 				<?php endforeach; ?>
 			</div>
-			<p><a class="button button-primary button-hero" href="<?php echo esc_url( apply_filters( 'gobotd_pro_url', 'https://codecanyon.net/' ) ); ?>" target="_blank" rel="noopener"><?php esc_html_e( 'Get Gobo Pro', 'gobo-tour-dates' ); ?></a></p>
+			<?php $gobotd_pro_url = apply_filters( 'gobotd_pro_url', '' ); // The release build fills in the Gobo website. ?>
+			<?php if ( $gobotd_pro_url ) : ?>
+				<p><a class="button button-primary button-hero" href="<?php echo esc_url( $gobotd_pro_url ); ?>" target="_blank" rel="noopener"><?php esc_html_e( 'Get Gobo Pro', 'gobo-tour-dates' ); ?></a></p>
+			<?php endif; ?>
 		</div>
 		<?php
 	}

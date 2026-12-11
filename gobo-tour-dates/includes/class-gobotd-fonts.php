@@ -123,7 +123,7 @@ class GOBOTD_Fonts {
 		}
 		$mode = (int) $s['google_fonts'];
 		if ( self::GOOGLE === $mode ) {
-			wp_enqueue_style( 'gobotd-fonts', self::google_url( $fams ), array(), null ); // phpcs:ignore WordPress.WP.EnqueuedResourceVersion.MissingVersion -- Google's URL is versioned by its query.
+			wp_enqueue_style( 'gobotd-fonts', self::google_url( $fams ), array(), null ); // phpcs:ignore WordPress.WP.EnqueuedResourceParameters.MissingVersion -- Google's URL is versioned by its query.
 		} elseif ( self::LOCAL === $mode ) {
 			$local = get_option( self::OPTION );
 			if ( is_array( $local ) && ! empty( $local['url'] ) && self::key( $fams ) === $local['key'] ) {

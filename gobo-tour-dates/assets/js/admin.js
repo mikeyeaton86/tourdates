@@ -75,7 +75,7 @@
 				}
 			} );
 			$pv.attr( 'style', css );
-			$pv.attr( 'class', 'gobotd gobotd-preview gobotd--line-' + st.btn_line + ' gobotd--hover-' + st.btn_hover + ' gobotd--badge-' + st.badge_fill + ' gobotd--fill-' + st.btn_fill + ' gobotd--leftline-' + ( st.left_line || 'rainbow' ) );
+			$pv.attr( 'class', 'gobotd gobotd-preview gobotd--line-' + st.btn_line + ' gobotd--hover-' + st.btn_hover + ' gobotd--badge-' + st.badge_fill + ' gobotd--fill-' + st.btn_fill + ' gobotd--leftline-' + ( st.left_line || 'rainbow' ) + ' gobotd--leftanim-' + ( st.left_anim || 'view' ) );
 			$( 'style[data-gobotd-preview-fonts]' ).text( faces );
 			$pv.find( '.gobotd-day.is-play' ).each( function () {
 				var lab = $( this ).find( '[data-gobotd-playlabel]' ), dt = $( this ).find( '[data-gobotd-playdate]' ), txt = $.trim( val( '[data-playlabel]' ) );
@@ -152,6 +152,42 @@
 		var $g = $( '[data-gobotd-gallery]' ), $thumbs = $( '[data-gobotd-thumbs]' );
 		function syncIds() {
 			$g.val( $thumbs.children().map( function () { return $( this ).data( 'id' ); } ).get().join( ',' ) );
+		}
+		// Show or hide anything: the preview hides what is switched off.
+		var $els = $( '[data-gobotd-el]' );
+		function elsCss() {
+			var sel = [];
+			$els.each( function () {
+				if ( ! this.checked ) {
+					String( $( this ).data( 'sel' ) ).split( ',' ).forEach( function ( one ) {
+						sel.push( '.gobotd ' + one.trim() );
+					} );
+				}
+			} );
+			var $st = $( '#gobotd-els-live' );
+			if ( ! $st.length ) {
+				$st = $( '<style id="gobotd-els-live"></style>' ).appendTo( 'head' );
+			}
+			$st.text( sel.length ? sel.join( ',' ) + '{display:none!important}' : '' );
+		}
+		$els.on( 'change', elsCss );
+		elsCss();
+		// Show page sections: drag, or use the arrow buttons.
+		var $secs = $( '[data-gobotd-sections]' );
+		if ( $secs.sortable ) {
+			$secs.sortable( { axis: 'y', tolerance: 'pointer' } );
+		}
+		$secs.on( 'click', '[data-move]', function () {
+			var $li = $( this ).closest( 'li' );
+			if ( '-1' === String( $( this ).data( 'move' ) ) ) {
+				$li.prev().before( $li );
+			} else {
+				$li.next().after( $li );
+			}
+			$( this ).trigger( 'focus' );
+		} );
+		if ( $thumbs.sortable ) {
+			$thumbs.sortable( { tolerance: 'pointer', update: syncIds } );
 		}
 		$thumbs.on( 'click', '.gobotd-thumb-x', function () {
 			$( this ).parent().remove();

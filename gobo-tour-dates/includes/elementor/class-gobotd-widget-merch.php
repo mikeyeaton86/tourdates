@@ -87,7 +87,7 @@ class GOBOTD_Widget_Merch extends \Elementor\Widget_Base {
 	 * Output.
 	 */
 	protected function render() {
-		$s = $this->get_settings_for_display();
+		$s    = $this->get_settings_for_display();
 		$html = GOBOTD_Merch::grid(
 			array(
 				'limit' => absint( $s['limit'] ),

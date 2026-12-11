@@ -35,6 +35,18 @@
 		var openBtn = list.querySelector( '[data-gobotd-open]' );
 		var fxCount = list.querySelector( '[data-gobotd-fxcount]' );
 
+		// Long tours: rows out of view pause their looping animations, so hundreds of dates stay smooth.
+		if ( rows.length > 40 && window.IntersectionObserver ) {
+			var offIO = new window.IntersectionObserver( function ( es ) {
+				es.forEach( function ( e ) {
+					e.target.classList.toggle( 'gobotd-row--off', ! e.isIntersecting );
+				} );
+			}, { rootMargin: '300px 0px' } );
+			rows.forEach( function ( r ) {
+				offIO.observe( r );
+			} );
+		}
+
 		// Add-ons can add their own filters: list.gobotdTests is a map of name => { test( row ), on() , clear() }.
 		list.gobotdTests = list.gobotdTests || {};
 		function matches( row ) {
@@ -135,6 +147,14 @@
 				apply();
 			} );
 		} );
+		// Arriving from a show page's breadcrumb (?tour=slug) opens that tour.
+		try {
+			var wantTour = new URLSearchParams( window.location.search ).get( 'tour' );
+			var wantBtn = wantTour && list.querySelector( '[data-gobotd-chip="' + wantTour.replace( /[^a-z0-9_-]/gi, '' ) + '"]' );
+			if ( wantBtn ) {
+				wantBtn.click();
+			}
+		} catch ( err ) {}
 
 		var dd = list.querySelector( '[data-gobotd-dd]' );
 		if ( dd ) {
@@ -657,11 +677,49 @@
 	 * and closes by shrinking back into its photo, or by flicking the photo up or down.
 	 */
 	function initPhotos( ul ) {
-		var links = $$( ul, 'a' );
+		var links = $$( ul, 'a[data-credit]' ), box = ul.parentNode, head = box && box.querySelector( '.gobotd-gallery__nav' );
+		// From the band / From fans tabs.
+		$$( box, '.gobotd-gallery__tabs button' ).forEach( function ( b, i, all ) {
+			b.addEventListener( 'click', function () {
+				var tag = b.getAttribute( 'data-tag' );
+				all.forEach( function ( o ) {
+					o.setAttribute( 'aria-pressed', o === b ? 'true' : 'false' );
+				} );
+				$$( ul, ':scope > li' ).forEach( function ( li ) {
+					li.classList.toggle( 'is-out', !! tag && li.getAttribute( 'data-tag' ) !== tag );
+				} );
+				if ( tag ) {
+					ul.classList.add( 'is-all' );
+				}
+				var more = box.querySelector( '[data-gobotd-photos-all]' );
+				if ( more ) {
+					more.hidden = ul.classList.contains( 'is-all' );
+				}
+			} );
+		} );
+		var all = box && box.querySelector( '[data-gobotd-photos-all]' );
+		if ( all ) {
+			all.addEventListener( 'click', function () {
+				ul.classList.add( 'is-all' );
+				all.hidden = true;
+			} );
+		}
+		// Swipeable strip: the arrow buttons scroll it by most of a screen.
+		if ( head ) {
+			$$( head, 'button' ).forEach( function ( b ) {
+				b.addEventListener( 'click', function () {
+					ul.scrollBy( { left: +b.getAttribute( 'data-dir' ) * ul.clientWidth * 0.8, behavior: 'smooth' } );
+				} );
+			} );
+		}
 		links.forEach( function ( a, i ) {
 			a.addEventListener( 'click', function ( e ) {
 				e.preventDefault();
-				openLightbox( links, i );
+				var vis = links.filter( function ( l ) {
+					var li = l.closest( 'li' );
+					return ! li.classList.contains( 'is-out' ) && ( ! li.classList.contains( 'is-more' ) || ul.classList.contains( 'is-all' ) || ! ul.closest( '.gobotd--gallery-flow' ) );
+				} );
+				openLightbox( vis, Math.max( 0, vis.indexOf( a ) ) );
 			} );
 		} );
 	}
@@ -670,6 +728,8 @@
 		var EASE = 'cubic-bezier(.2,.8,.2,1)', n = links.length, idx = start, last = document.activeElement, busy = false;
 		var m = document.createElement( 'div' );
 		m.className = 'gobotd gobotd-lb';
+		var lookEl = links[ 0 ] && links[ 0 ].closest( '[class*="gobotd--ig-"]' ), look = lookEl && lookEl.className.match( /gobotd--ig-[a-z]+/ );
+		m.className += ' ' + ( look ? look[ 0 ] : 'gobotd--ig-brand' );
 		m.setAttribute( 'role', 'dialog' );
 		m.setAttribute( 'aria-modal', 'true' );
 		m.innerHTML = '<div class="gobotd-lb__bg"></div><div class="gobotd-lb__track"></div>' +
@@ -728,6 +788,23 @@
 		function label() {
 			count.textContent = ( idx + 1 ) + ' / ' + n;
 			cap.textContent = links[ idx ].getAttribute( 'data-credit' ) || '';
+			var ig = links[ idx ].getAttribute( 'data-ig' );
+			if ( ig ) {
+				cap.textContent = cap.textContent.replace( ' · @' + ig, '' ).replace( '@' + ig, '' );
+				var pill = links[ idx ].parentNode.querySelector( '.gobotd-igpill' ), il;
+				if ( pill ) {
+					il = pill.cloneNode( true );
+				} else {
+					il = document.createElement( 'a' );
+					il.href = 'https://www.instagram.com/' + encodeURIComponent( ig ) + '/';
+					il.target = '_blank';
+					il.rel = 'noopener';
+					il.className = 'gobotd-ig gobotd-igpill';
+					il.textContent = '@' + ig;
+				}
+				il.classList.add( 'gobotd-lb__ig' );
+				cap.appendChild( il );
+			}
 			$$( strip, '.gobotd-lb__thumb' ).forEach( function ( b, i ) {
 				b.classList.toggle( 'is-on', i === idx );
 				if ( i === idx ) {
@@ -1134,6 +1211,10 @@
 			}
 			entries.forEach( function ( en ) {
 				// Each row is handled here only while the page is framed and the fade is on.
+				if ( en.target.classList.contains( 'gobotd-nofade' ) ) {
+					en.target.classList.remove( 'is-fading' );
+					return;
+				}
 				var r = en.target, st = r.style, hidden = 1 - en.intersectionRatio,
 					top = en.intersectionRect.top > en.boundingClientRect.top + 1,
 					out = top ? hidden : 0, inn = top ? 0 : hidden;
@@ -1159,7 +1240,8 @@
 			var rows = list.querySelectorAll( '.gobotd-row' ), vh = window.innerHeight, active = on();
 			for ( var i = 0; i < rows.length; i++ ) {
 				var r = rows[ i ], st = r.style;
-				if ( ! active ) {
+				// Add-ons mark a row that must hold still (an open map under it, say) with gobotd-nofade.
+				if ( ! active || r.classList.contains( 'gobotd-nofade' ) ) {
 					r.classList.remove( 'is-fading' );
 					continue;
 				}
@@ -1188,6 +1270,258 @@
 		new window.MutationObserver( req ).observe( list, { childList: true, subtree: true, attributes: true, attributeFilter: [ 'hidden' ] } );
 		run();
 	}
+	// "% left" badges fill from left to right when they come into view, and again on hover;
+	// the number counts down as the tickets go.
+	function initFill( el ) {
+		if ( el.gobotdFill ) {
+			return;
+		}
+		el.gobotdFill = true;
+		if ( el.closest( '.gobotd--leftanim-off' ) ) {
+			return;
+		}
+		var reduce = window.matchMedia && window.matchMedia( '(prefers-reduced-motion: reduce)' ).matches;
+		if ( reduce || ! window.IntersectionObserver || ! window.requestAnimationFrame ) {
+			return;
+		}
+		var left = parseInt( el.getAttribute( 'data-gobotd-fill' ), 10 ), txt = el.querySelector( 'span' ), MS = 1400, busy = false;
+		var tpl = txt ? txt.textContent.replace( /[\d\u2007]+/, String( left ) ) : '', at = tpl.indexOf( String( left ) );
+		var from = left < 10 ? 99 : Math.pow( 10, String( left ).length ) - 1, pad = String( from ).length;
+		function ease( t ) {
+			return t < 0.5 ? 4 * t * t * t : 1 - Math.pow( -2 * t + 2, 3 ) / 2;
+		}
+		function show( n ) {
+			if ( at > -1 ) {
+				// Figure spaces keep the badge the same width while the digits count down.
+				n = String( n );
+				while ( n.length < pad && n !== String( left ) ) {
+					n = '\u2007' + n;
+				}
+				txt.textContent = tpl.slice( 0, at ) + n + tpl.slice( at + String( left ).length );
+			}
+		}
+		function play() {
+			if ( busy ) {
+				return;
+			}
+			busy = true;
+			el.classList.remove( 'is-filling', 'is-filled', 'gobotd-fill--wait' );
+			void el.offsetWidth;
+			el.classList.add( 'is-filling' );
+			var t0 = performance.now();
+			( function step( now ) {
+				var k = Math.min( 1, ( now - t0 ) / MS );
+				show( Math.round( from + ( left - from ) * ease( k ) ) );
+				if ( k < 1 ) {
+					requestAnimationFrame( step );
+					return;
+				}
+				el.classList.add( 'is-filled' );
+				setTimeout( function () {
+					busy = false;
+				}, 500 );
+			}( t0 ) );
+		}
+		el.classList.remove( 'is-filling', 'is-filled' );
+		el.classList.add( 'gobotd-fill--wait' );
+		show( from );
+		var io = new window.IntersectionObserver( function ( es ) {
+			if ( es[ 0 ].isIntersecting ) {
+				io.disconnect();
+				setTimeout( play, 120 );
+			}
+		}, { threshold: 0.9 } );
+		io.observe( el );
+		el.addEventListener( 'pointerenter', function ( e ) {
+			if ( e.pointerType === 'mouse' && el.classList.contains( 'is-filled' ) ) {
+				play();
+			}
+		} );
+	}
+
+	// Add to calendar on a list row: a small menu (Apple / Outlook file, or Google). On a
+	// phone it rises as a sheet from the bottom of the screen. Delegated, so rows the list
+	// redraws keep working.
+	var calOpen = null;
+	function calMenu( cal ) {
+		return cal.gobotdMenu || ( cal.gobotdMenu = cal.querySelector( '.gobotd-cal__menu' ) );
+	}
+	function closeCal( refocus ) {
+		if ( ! calOpen ) {
+			return;
+		}
+		var cal = calOpen, menu = calMenu( cal );
+		calOpen = null;
+		cal.classList.remove( 'is-open' );
+		cal.querySelector( '.gobotd-cal__btn' ).setAttribute( 'aria-expanded', 'false' );
+		menu.hidden = true;
+		menu.classList.remove( 'is-sheet' );
+		if ( menu.parentNode !== cal ) {
+			cal.appendChild( menu );
+		}
+		var layer = document.querySelector( '.gobotd-cal-layer' );
+		if ( layer ) {
+			layer.remove();
+		}
+		if ( refocus ) {
+			cal.querySelector( '.gobotd-cal__btn' ).focus();
+		}
+	}
+	function openCal( cal ) {
+		closeCal();
+		var menu = calMenu( cal ), list = cal.closest( '.gobotd' ) || document.body;
+		calOpen = cal;
+		cal.classList.add( 'is-open' );
+		cal.querySelector( '.gobotd-cal__btn' ).setAttribute( 'aria-expanded', 'true' );
+		if ( window.matchMedia( '(max-width: 600px)' ).matches ) {
+			// Lifted out of the list onto the page (keeping the list's colours and fonts),
+			// so nothing in the row can clip or cover it.
+			var layer = document.createElement( 'div' ), shade = document.createElement( 'div' );
+			layer.className = ( list.className || '' ) + ' gobotd-cal-layer';
+			shade.className = 'gobotd-cal-shade';
+			layer.append( shade, menu );
+			document.body.appendChild( layer );
+			menu.classList.add( 'is-sheet' );
+		}
+		menu.hidden = false;
+		menu.querySelector( 'a' ).focus( { preventScroll: true } );
+	}
+	document.addEventListener( 'click', function ( e ) {
+		var t = e.target.closest ? e.target : e.target.parentNode;
+		var btn = t.closest( '.gobotd-cal__btn' );
+		if ( btn ) {
+			e.preventDefault();
+			e.stopPropagation();
+			var cal = btn.closest( '[data-gobotd-cal]' );
+			if ( calOpen === cal ) {
+				closeCal();
+			} else {
+				openCal( cal );
+			}
+		} else if ( calOpen && t.closest( '.gobotd-cal__menu' ) ) {
+			e.stopPropagation();
+			setTimeout( closeCal, 150 );
+		} else if ( calOpen ) {
+			if ( t.closest( '.gobotd-cal-shade' ) ) {
+				e.preventDefault();
+				e.stopPropagation();
+			}
+			closeCal();
+		}
+	}, true );
+	document.addEventListener( 'keydown', function ( e ) {
+		if ( 'Escape' === e.key && calOpen ) {
+			closeCal( true );
+		}
+	} );
+
+	/* ---------- Play in: pages fill in piece by piece, as the set list does ---------- */
+	var rvIO = null;
+	function rvOff( el ) {
+		var host = el.closest && el.closest( '.gobotd' );
+		return host && host.classList.contains( 'gobotd--playin-off' );
+	}
+	function rvDone( e ) {
+		var t = e.target;
+		if ( t.classList && t.classList.contains( 'is-rv-in' ) && ( 'transform' === e.propertyName || 'opacity' === e.propertyName ) ) {
+			t.classList.remove( 'gobotd-rv', 'is-rv-in' );
+			t.style.removeProperty( '--rv' );
+		}
+	}
+	/**
+	 * Fade units up as they come into view, a short beat apart.
+	 * units: elements to watch. opts.inner: animate each unit's children instead of the unit
+	 * (for rows that already move, such as list rows with the scroll fade). opts.step: ms between units.
+	 */
+	function playIn( units, opts ) {
+		opts = opts || {};
+		var reduce = window.matchMedia && window.matchMedia( '(prefers-reduced-motion: reduce)' ).matches;
+		if ( reduce || ! ( 'IntersectionObserver' in window ) ) {
+			return;
+		}
+		if ( ! rvIO ) {
+			rvIO = new IntersectionObserver( function ( entries ) {
+				var hit = entries.filter( function ( en ) {
+					return en.isIntersecting;
+				} ).sort( function ( a, b ) {
+					return ( a.boundingClientRect.top - b.boundingClientRect.top ) || ( a.boundingClientRect.left - b.boundingClientRect.left );
+				} );
+				hit.forEach( function ( en, i ) {
+					var u = en.target, o = u.gobotdRv || {}, base = ( o.base || 0 ) + Math.min( i, 14 ) * ( o.step || 55 );
+					rvIO.unobserve( u );
+					( o.inner ? $$( u, ':scope > *' ) : [ u ] ).forEach( function ( t, j ) {
+						t.style.setProperty( '--rv', ( base + j * 45 ) + 'ms' );
+						t.classList.add( 'is-rv-in' );
+					} );
+					$$( u, '[data-gobotd-count]' ).forEach( countUp );
+					if ( u.matches( '[data-gobotd-count]' ) ) {
+						countUp( u );
+					}
+				} );
+			}, { rootMargin: '0px 0px -6% 0px' } );
+		}
+		Array.prototype.forEach.call( units, function ( u ) {
+			if ( ! u || u.gobotdRv || rvOff( u ) ) {
+				return;
+			}
+			u.gobotdRv = opts;
+			( opts.inner ? $$( u, ':scope > *' ) : [ u ] ).forEach( function ( t ) {
+				t.classList.add( 'gobotd-rv' );
+			} );
+			var host = u.closest( '.gobotd' ) || document.body;
+			if ( ! host.gobotdRvDone ) {
+				host.gobotdRvDone = true;
+				host.addEventListener( 'transitionend', rvDone );
+			}
+			rvIO.observe( u );
+		} );
+	}
+	window.gobotdPlayIn = playIn;
+	function countUp( el ) {
+		if ( el.gobotdCounted ) {
+			return;
+		}
+		el.gobotdCounted = true;
+		var m = ( el.textContent || '' ).match( /^(\D*)(\d+)(.*)$/ );
+		if ( ! m ) {
+			return;
+		}
+		var to = parseInt( m[ 2 ], 10 ), t0 = performance.now(), dur = Math.min( 1100, 300 + to * 30 );
+		( function tick( t ) {
+			var k = Math.min( 1, Math.max( 0, ( t - t0 ) / dur ) ), e = 1 - Math.pow( 1 - k, 3 );
+			el.textContent = m[ 1 ] + Math.round( to * e ) + m[ 3 ];
+			if ( k < 1 ) {
+				requestAnimationFrame( tick );
+			}
+		} )( t0 );
+	}
+	function initPlayIn() {
+		// A page saved mid-animation (a cache or a snapshot) must never stay hidden.
+		$$( document, '.gobotd-rv, .is-rv-in' ).forEach( function ( el ) {
+			el.classList.remove( 'gobotd-rv', 'is-rv-in' );
+			el.style.removeProperty( '--rv' );
+		} );
+		$$( document, '.gobotd-single' ).forEach( function ( page ) {
+			playIn( $$( page, ':scope > .gobotd-kicker, :scope > .gobotd-place, :scope > .gobotd-times, :scope > .gobotd-days' ), { step: 90 } );
+			playIn( $$( page, '.gobotd-setlist .gobotd-gallery__head, .gobotd-sl li, .gobotd-sl__enc > .gobotd-lbl' ), { step: 38 } );
+			playIn( $$( page, '.gobotd-gallery__head, .gobotd-gallery__tabs, .gobotd-photos > li' ), { step: 60 } );
+			playIn( $$( page, ':scope > *' ).filter( function ( el ) {
+				return ! el.matches( '.gobotd-kicker, .gobotd-place, .gobotd-times, .gobotd-days, .gobotd-setlist, script, style' ) && ! el.querySelector( '.gobotd-photos, .gobotd-sl' ) && el.offsetHeight > 0;
+			} ), { step: 80 } );
+		} );
+		$$( document, '.gobotd-list' ).forEach( function ( list ) {
+			playIn( $$( list, '.gobotd-chips, .gobotd-tools, .gobotd-banner, .gobotd-tour-h' ), { step: 70 } );
+			playIn( $$( list, '.gobotd-row' ), { inner: true, step: 50 } );
+		} );
+		$$( document, '.gobotd-merch' ).forEach( function ( m ) {
+			playIn( $$( m, '.gobotd-merch__title, .gobotd-merch__item' ), { step: 60 } );
+		} );
+		// Add-ons list their own pieces: window.gobotdPlayInMore.push( [ selector, { step: 60 } ] ).
+		( window.gobotdPlayInMore || [] ).forEach( function ( r ) {
+			playIn( $$( document, r[ 0 ] ), r[ 1 ] );
+		} );
+	}
+
 	function boot() {
 		$$( document, '[data-gobotd-photos]' ).forEach( initPhotos );
 		$$( document, '[data-gobotd-list]' ).forEach( initList );
@@ -1199,6 +1533,8 @@
 		$$( document, '[data-gobotd-going]' ).forEach( initGoing );
 		$$( document, '[data-gobotd-nudge]' ).forEach( initNudge );
 		$$( document, '[data-gobotd-share]' ).forEach( initShare );
+		$$( document, '[data-gobotd-fill]' ).forEach( initFill );
+		initPlayIn();
 	}
 	if ( document.readyState === 'loading' ) {
 		document.addEventListener( 'DOMContentLoaded', boot );

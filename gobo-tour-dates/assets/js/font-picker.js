@@ -70,7 +70,7 @@
 		opts = opts || {};
 		css();
 		var wrap = document.createElement( 'span' ), panel = document.createElement( 'div' ), cats = document.createElement( 'div' ),
-			list = document.createElement( 'ul' ), count = document.createElement( 'p' ), cat = '', active = -1, shown = [];
+			list = document.createElement( 'ul' ), count = document.createElement( 'p' ), cat = '', active = -1, shown = [], all = [];
 		wrap.className = 'gobo-fp';
 		input.parentNode.insertBefore( wrap, input );
 		wrap.appendChild( input );
@@ -109,11 +109,24 @@
 					has.push( f );
 				}
 			} );
-			var all = starts.concat( has );
-			shown = all.slice( 0, 60 );
+			all = starts.concat( has );
+			shown = [];
 			list.textContent = '';
 			active = -1;
-			shown.forEach( function ( f, i ) {
+			more();
+			count.textContent = all.length ? all.length + ' ' + ( opts.labels && opts.labels.results || 'fonts' ) : ( opts.labels && opts.labels.none || 'No Google font matches. You can still use this name for a theme or uploaded font.' );
+		}
+		// The list grows 80 fonts at a time as it scrolls, so every font can be reached
+		// without building 1,800 rows at once.
+		function more() {
+			var from = shown.length, add = all.slice( from, from + 80 );
+			if ( ! add.length ) {
+				return;
+			}
+			shown = shown.concat( add );
+			var frag = document.createDocumentFragment();
+			add.forEach( function ( f, n ) {
+				var i = from + n;
 				var li = document.createElement( 'li' ), b = document.createElement( 'button' ), sm = document.createElement( 'small' );
 				b.type = 'button';
 				b.setAttribute( 'role', 'option' );
@@ -123,12 +136,24 @@
 				sm.textContent = catLabel( f[ 1 ] );
 				b.appendChild( sm );
 				li.appendChild( b );
-				list.appendChild( li );
+				frag.appendChild( li );
 			} );
-			count.textContent = all.length ? ( all.length > shown.length ? shown.length + ' / ' + all.length : all.length ) + ' ' + ( opts.labels && opts.labels.results || 'fonts' ) : ( opts.labels && opts.labels.none || 'No Google font matches. You can still use this name for a theme or uploaded font.' );
-			preview( shown.slice( 0, 30 ).map( function ( f ) {
+			list.appendChild( frag );
+			if ( ! from ) {
+				inView();
+			}
+		}
+		// Load the letters for the rows on screen (and just below), once scrolling settles.
+		var timer = 0;
+		function inView() {
+			var row = list.firstElementChild ? list.firstElementChild.offsetHeight || 40 : 40;
+			var top = Math.max( 0, Math.floor( list.scrollTop / row ) - 2 );
+			var fams = shown.slice( top, top + Math.ceil( ( list.clientHeight || 320 ) / row ) + 10 ).map( function ( f ) {
 				return f[ 0 ];
-			} ) );
+			} );
+			for ( var i = 0; i < fams.length; i += 20 ) {
+				preview( fams.slice( i, i + 20 ) );
+			}
 		}
 		function open() {
 			if ( panel.hidden ) {
@@ -155,6 +180,9 @@
 			}
 		}
 		function setActive( i ) {
+			if ( i >= shown.length && shown.length < all.length ) {
+				more();
+			}
 			var btns = list.querySelectorAll( 'button' );
 			if ( ! btns.length ) {
 				return;
@@ -215,11 +243,12 @@
 			}
 		} );
 		list.addEventListener( 'scroll', function () {
-			var top = Math.floor( list.scrollTop / 40 );
-			preview( shown.slice( top, top + 20 ).map( function ( f ) {
-				return f[ 0 ];
-			} ) );
-		} );
+			if ( list.scrollTop + list.clientHeight > list.scrollHeight - 400 ) {
+				more();
+			}
+			clearTimeout( timer );
+			timer = setTimeout( inView, 90 );
+		}, { passive: true } );
 		return { close: close };
 	}
 
