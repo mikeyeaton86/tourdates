@@ -2328,7 +2328,8 @@
 				b.innerHTML = '<svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><path d="M8 14.5s4.5-4.2 4.5-8a4.5 4.5 0 0 0-9 0c0 3.8 4.5 8 4.5 8z" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="8" cy="6.5" r="1.6" fill="currentColor"/></svg><span></span>';
 				b.querySelector( 'span' ).textContent = L.showMap || 'Map';
 				b.title = L.showMap || 'Map';
-				meta.appendChild( b );
+				// The pin leads the place line, so it never wraps onto a line of its own.
+				meta.insertBefore( b, meta.firstChild );
 				row.classList.add( 'has-rowmap' );
 				b.addEventListener( 'click', function ( e ) {
 					e.stopPropagation();

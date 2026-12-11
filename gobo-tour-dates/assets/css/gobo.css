@@ -531,6 +531,8 @@ a.gobotd-merch__card:hover .gobotd-merch__img { transform: scale(1.05); }
 .gobotd-sl li.gobotd-rv.is-rv-in .gobotd-sl__n { color: inherit; }
 .gobotd-photos > li.gobotd-rv, .gobotd-merch__item.gobotd-rv { transform: translate3d(0, 26px, 0) scale(.94); }
 .gobotd-photos > li.gobotd-rv.is-rv-in, .gobotd-merch__item.gobotd-rv.is-rv-in { transform: none; }
+/* Buttons fade and slide without the blur: iPhones redraw a blurred gradient outline in a visible jolt. */
+.gobotd-acts.gobotd-rv, .gobotd-rv .gobotd-acts, .gobotd-gc.gobotd-rv { filter: none; will-change: opacity, transform; }
 .gobotd--playin-off .gobotd-rv { opacity: 1; transform: none; filter: none; transition: none; }
 @media (prefers-reduced-motion: reduce) { .gobotd-rv { opacity: 1; transform: none; filter: none; transition: none; } }
 
@@ -544,3 +546,12 @@ a.gobotd-merch__card:hover .gobotd-merch__img { transform: scale(1.05); }
 .gobotd-crumbs [aria-current] { color: var(--gobotd-muted); }
 /* Rows out of view pause their looping animations (long tours). */
 .gobotd-row--off, .gobotd-row--off *, .gobotd-row--off *::before, .gobotd-row--off *::after { animation-play-state: paused !important; }
+/* Phones: place, then the show time on its own line, the same on every row. */
+@container gobotd (max-width: 600px) {
+	.gobotd-row .gobotd-meta { align-items: flex-start; flex-wrap: nowrap; }
+	.gobotd-row .gobotd-meta__txt { display: flex; flex-direction: column; min-width: 0; }
+	.gobotd-row .gobotd-meta__sep { display: none; }
+	.gobotd-row .gobotd-meta__when { display: block; }
+	.gobotd-row .gobotd-meta__when > .gobotd-meta__price:first-child .gobotd-meta__dot { display: none; }
+}
+

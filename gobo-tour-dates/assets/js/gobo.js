@@ -1423,7 +1423,8 @@
 	}
 	function rvDone( e ) {
 		var t = e.target;
-		if ( t.classList && t.classList.contains( 'is-rv-in' ) && ( 'transform' === e.propertyName || 'opacity' === e.propertyName ) ) {
+		// Tidy up only when the last part (the slide) has finished, or the piece jumps its last few pixels.
+		if ( t.classList && t.classList.contains( 'is-rv-in' ) && 'transform' === e.propertyName ) {
 			t.classList.remove( 'gobotd-rv', 'is-rv-in' );
 			t.style.removeProperty( '--rv' );
 		}
