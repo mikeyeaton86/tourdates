@@ -1,8 +1,7 @@
 <?php
 /**
  * Plugin Name:       Gobo Tour Dates Pro
- * Plugin URI:        https://example.com/gobo
- * Description:       Pro add-on for Gobo Tour Dates: an animated tour map, tour alerts by email, fan photos and "I was there" on show pages, and A/B tests of your saved styles, with more Pro features to come. Removes all Gobo branding.
+ * Description:       Pro add-on for Gobo Tour Dates: 3D tour map, tour alerts and email list, fan profiles and fan club, fan photos and memories, Songbook, giveaways, squads, social wall, fan insights, import and merch sync. Removes all Gobo branding.
  * Version:           0.1.0
  * Requires at least: 6.5
  * Requires PHP:      7.4
@@ -23,6 +22,10 @@ define( 'GOBOTDP_FILE', __FILE__ );
 define( 'GOBOTDP_DIR', plugin_dir_path( __FILE__ ) );
 define( 'GOBOTDP_URL', plugin_dir_url( __FILE__ ) );
 
+// Licences and updates (Freemius). Loaded first, as Freemius asks.
+require_once GOBOTDP_DIR . 'includes/gobotdp-freemius.php';
+
+require_once GOBOTDP_DIR . 'includes/class-gobotdp-sections.php';
 require_once GOBOTDP_DIR . 'includes/class-gobotdp-ab.php';
 require_once GOBOTDP_DIR . 'includes/class-gobotdp-map.php';
 require_once GOBOTDP_DIR . 'includes/class-gobotdp-fans.php';
@@ -34,6 +37,15 @@ require_once GOBOTDP_DIR . 'includes/class-gobotdp-votes.php';
 require_once GOBOTDP_DIR . 'includes/class-gobotdp-setlist.php';
 require_once GOBOTDP_DIR . 'includes/class-gobotdp-club.php';
 require_once GOBOTDP_DIR . 'includes/class-gobotdp-near.php';
+require_once GOBOTDP_DIR . 'includes/class-gobotdp-insights.php';
+require_once GOBOTDP_DIR . 'includes/class-gobotdp-import.php';
+require_once GOBOTDP_DIR . 'includes/class-gobotdp-merch-sync.php';
+require_once GOBOTDP_DIR . 'includes/class-gobotdp-social.php';
+require_once GOBOTDP_DIR . 'includes/class-gobotdp-songbook.php';
+require_once GOBOTDP_DIR . 'includes/class-gobotdp-giveaways.php';
+require_once GOBOTDP_DIR . 'includes/class-gobotdp-squads.php';
+require_once GOBOTDP_DIR . 'includes/class-gobotdp-profile.php';
+require_once GOBOTDP_DIR . 'includes/class-gobotdp-elements.php';
 
 register_activation_hook( __FILE__, array( 'GOBOTDP_AB', 'install' ) );
 register_activation_hook( __FILE__, array( 'GOBOTDP_Alerts', 'install' ) );
@@ -50,6 +62,7 @@ function gobotdp_boot() {
 	// Tells Lite that Pro is here: Lite then hides its upgrade prompts and Gobo branding.
 	add_action( 'gobotd_pro_loaded', '__return_true' );
 	add_filter( 'gobotd_share_mark', '__return_false' );
+	GOBOTDP_Sections::init();
 	GOBOTDP_AB::init();
 	GOBOTDP_Map::init();
 	GOBOTDP_Fans::init();
@@ -61,8 +74,25 @@ function gobotdp_boot() {
 	GOBOTDP_Setlist::init();
 	GOBOTDP_Club::init();
 	GOBOTDP_Near::init();
+	GOBOTDP_Insights::init();
+	GOBOTDP_Import::init();
+	GOBOTDP_Merch_Sync::init();
+	GOBOTDP_Social::init();
+	GOBOTDP_Songbook::init();
+	GOBOTDP_Giveaways::init();
+	GOBOTDP_Squads::init();
+	GOBOTDP_Profile::init();
+	GOBOTDP_Elements::init();
 }
 add_action( 'plugins_loaded', 'gobotdp_boot', 20 );
+
+/**
+ * Translations: WordPress's own language folder first, then the plugin's languages/ folder.
+ */
+function gobotdp_textdomain() {
+	load_plugin_textdomain( 'gobo-tour-dates-pro', false, dirname( plugin_basename( GOBOTDP_FILE ) ) . '/languages' );
+}
+add_action( 'init', 'gobotdp_textdomain', 1 );
 
 /**
  * Notice when Lite is missing.

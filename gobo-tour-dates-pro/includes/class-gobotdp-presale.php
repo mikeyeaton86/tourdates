@@ -19,7 +19,7 @@ class GOBOTDP_Presale {
 	public static function init() {
 		add_action( 'add_meta_boxes', array( __CLASS__, 'meta_box' ) );
 		add_action( 'save_post_' . GOBOTD_Post_Types::SHOW, array( __CLASS__, 'save' ), 20 );
-		add_filter( 'gobotd_single_top', array( __CLASS__, 'panel' ), 20, 2 );
+		GOBOTDP_Sections::add( 'presale', __( 'Fan presale code (Pro)', 'gobo-tour-dates-pro' ), array( __CLASS__, 'panel' ), 'top', 20 );
 		add_filter( 'gobotd_row_attr', array( __CLASS__, 'row_attr' ), 10, 2 );
 		add_filter( 'gobotdp_alerts_show_box', array( __CLASS__, 'hide_notify' ), 10, 2 );
 		add_action( 'rest_api_init', array( __CLASS__, 'routes' ) );

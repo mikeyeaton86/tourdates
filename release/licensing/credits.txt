@@ -1,0 +1,33 @@
+Gobo Tour Dates and Gobo Tour Dates Pro
+=======================================
+
+Both plugins are free software, released under the GNU General Public License,
+version 2 or (at your option) any later version. The full text is in license.txt.
+
+Your Gobo Pro licence gives you automatic updates and support for Gobo Tour
+Dates Pro. It does not limit your rights under the GPL.
+
+Third-party code and data included
+----------------------------------
+
+Freemius WordPress SDK 2.13.5 (Freemius, Inc.), GPL version 3
+  Bundled in gobo-tour-dates-pro/vendor/freemius/ for licences and updates.
+  Because of it, Gobo Tour Dates Pro as distributed is covered by GPL version 3
+  (which its "or any later version" licence allows).
+  https://github.com/Freemius/wordpress-sdk
+
+topojson-client 3 (Mike Bostock), ISC licence
+  Bundled in gobo-tour-dates-pro/assets/js/vendor/geo.min.js to draw map outlines.
+  https://github.com/topojson/topojson-client
+
+Natural Earth (via world-atlas), public domain
+  Country outlines and land dots in gobo-tour-dates-pro/assets/data/.
+  https://www.naturalearthdata.com/  https://github.com/topojson/world-atlas
+
+Google Fonts list (font names and styles only)
+  gobo-tour-dates/assets/data/google-fonts.json. Font files are only downloaded
+  when the site owner picks a font; each font keeps its own licence (most are SIL OFL).
+
+Map tiles (optional, Pro street maps)
+  OpenStreetMap data (c) OpenStreetMap contributors, ODbL. CARTO and Mapbox tiles
+  follow those providers' terms. Tiles load only if the site owner turns street maps on.

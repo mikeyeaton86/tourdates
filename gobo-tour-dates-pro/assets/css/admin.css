@@ -75,3 +75,6 @@
 .gobotdp-pill.is-wait { background: #fcf0e3; color: #8a4b0f; }
 @media (max-width: 700px) { .gobotdp-fans-table th:nth-child(4), .gobotdp-fans-table td:nth-child(4) { display: none; } }
 .gobotdp-fanset__row .gobotdp-fanset__wide { flex: 1 1 100%; }
+
+.gobotdp-lic__state.is-wait { background: #fcf9e8; color: #6e5800; }
+.gobotdp-lic__msg { color: #50575e; }

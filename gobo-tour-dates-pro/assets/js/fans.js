@@ -5,6 +5,8 @@
  */
 ( function () {
 	'use strict';
+	// Fill in like the rest of the page (Gobo Lite plays these in as they come into view).
+	( window.gobotdPlayInMore = window.gobotdPlayInMore || [] ).push( [ '.gobotdp-memory, .gobotdp-up', { step: 70 } ] );
 
 	var C = window.GOBOTDP_FANS || { rest: '', i18n: {} };
 	function t( k ) {
@@ -177,6 +179,7 @@
 			var fd = new FormData();
 			fd.append( 'name', name );
 			fd.append( 'text', text );
+			fd.append( 'ig', form.elements.ig ? form.elements.ig.value : '' );
 			fd.append( 'consent', '1' );
 			fd.append( 'website', form.elements.website.value );
 			files.forEach( function ( f ) {

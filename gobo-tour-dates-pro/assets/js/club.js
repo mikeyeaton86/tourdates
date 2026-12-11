@@ -5,6 +5,8 @@
  */
 ( function () {
 	'use strict';
+	// Fill in like the rest of the page (Gobo Lite plays these in as they come into view).
+	( window.gobotdPlayInMore = window.gobotdPlayInMore || [] ).push( [ '.gobotdp-club__intro, .gobotdp-club__ladder > li, .gobotdp-club__cta', { step: 70 } ] );
 	var C = window.GOBOTDP_CLUB || { rest: '', i18n: {}, earn: [] };
 	var reduce = window.matchMedia && window.matchMedia( '(prefers-reduced-motion: reduce)' ).matches;
 	var boxes = [], last = null;
@@ -116,6 +118,11 @@
 			how.appendChild( hl );
 			side.appendChild( how );
 		}
+		if ( window.GOBOTDP_ME && window.GOBOTDP_ME.page && ! box.querySelector( '.gobotdp-club__me' ) ) {
+			var me = el( 'a', 'gobotd-btn gobotd-btn--line gobotdp-club__me', ( window.GOBOTDP_ME.i18n || {} ).me || 'My profile' );
+			me.href = window.GOBOTDP_ME.page;
+			side.appendChild( me );
+		}
 		wrap.appendChild( side );
 
 		out.hidden = true;
@@ -165,6 +172,16 @@
 	}
 
 	function update( d ) {
+		if ( d && false === d.in && last ) {
+			// Signed out on this device: back to the join card.
+			last = null;
+			boxes.forEach( function ( b ) {
+				b.querySelector( '[data-in]' ).hidden = true;
+				b.querySelector( '[data-out]' ).hidden = false;
+				b.classList.remove( 'is-member' );
+			} );
+			return;
+		}
 		if ( ! d || ! d.in ) {
 			return;
 		}
@@ -257,6 +274,13 @@
 	}
 	window.gobotdpClubBoot = boot;
 	window.gobotdpClubUpdate = update;
+	window.gobotdpClubRefresh = function () {
+		if ( C.rest ) {
+			fetch( C.rest + 'pass', { credentials: 'same-origin' } ).then( function ( r ) {
+				return r.json();
+			} ).then( update ).catch( function () {} );
+		}
+	};
 	if ( document.readyState === 'loading' ) {
 		document.addEventListener( 'DOMContentLoaded', boot );
 	} else {

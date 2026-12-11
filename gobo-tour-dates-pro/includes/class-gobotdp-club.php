@@ -177,7 +177,7 @@ class GOBOTDP_Club {
 	 *
 	 * @param int $id Fan.
 	 */
-	private static function remember( $id ) {
+	public static function remember( $id ) {
 		if ( ! headers_sent() ) {
 			setcookie( self::COOKIE, self::sign( $id ), time() + YEAR_IN_SECONDS, COOKIEPATH ? COOKIEPATH : '/', COOKIE_DOMAIN, is_ssl(), true );
 		}
@@ -200,7 +200,8 @@ class GOBOTDP_Club {
 		if ( $id && hash_equals( self::sign( $id ), $raw ) ) {
 			global $wpdb;
 			$row = $wpdb->get_row( $wpdb->prepare( "SELECT * FROM {$wpdb->prefix}gobotdp_fans WHERE id = %d", $id ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
-			$fan = $row && 'confirmed' === $row->status ? $row : null;
+			// Members on the email list, and fans with a profile who signed in by email link.
+			$fan = $row && in_array( $row->status, array( 'confirmed', 'profile' ), true ) ? $row : null;
 		}
 		return $fan;
 	}
@@ -402,7 +403,7 @@ class GOBOTDP_Club {
 	 * @param object $fan Fan.
 	 * @return array
 	 */
-	private static function pass_data( $fan ) {
+	public static function pass_data( $fan ) {
 		$pts               = self::points( (int) $fan->id );
 		list( $i, $t, $n ) = self::tier( $pts );
 		$from              = (int) $t['at'];
@@ -511,21 +512,27 @@ class GOBOTDP_Club {
 		foreach ( $tiers as $t ) {
 			$names[] = array( $t['name'], (int) $t['at'] );
 		}
-		$out  = '<div class="gobotd gobotdp-club-wrap' . esc_attr( $cls ) . '"><section class="gobotdp-club" id="gobotdp-pass" data-gobotdp-club data-tiers="' . esc_attr( wp_json_encode( $names ) ) . '" aria-labelledby="gobotdp-club-h">';
-		$out .= '<div class="gobotdp-club__out" data-out>';
-		$out .= '<div class="gobotdp-club__intro"><p class="gobotdp-club__kick">' . esc_html__( 'Fan club', 'gobo-tour-dates-pro' ) . '</p><h2 class="gobotdp-club__h" id="gobotdp-club-h">' . esc_html__( 'Become a super-fan', 'gobo-tour-dates-pro' ) . '</h2>';
-		$out .= '<p class="gobotdp-club__s">' . esc_html__( 'Join our tour alerts, then earn points every time you say you\'re going, vote or share a memory. Higher tiers unlock presale codes, merch discounts and more.', 'gobo-tour-dates-pro' ) . '</p></div>';
-		$out .= '<ol class="gobotdp-club__ladder">';
+		$out      = '<div class="gobotd gobotdp-club-wrap' . esc_attr( $cls ) . '"><section class="gobotdp-club" id="gobotdp-pass" data-gobotdp-club data-tiers="' . esc_attr( wp_json_encode( $names ) ) . '" aria-labelledby="gobotdp-club-h">';
+		$out     .= '<div class="gobotdp-club__out" data-out>';
+		$out     .= '<div class="gobotdp-club__intro"><p class="gobotdp-club__kick">' . esc_html__( 'Fan club', 'gobo-tour-dates-pro' ) . '</p><h2 class="gobotdp-club__h" id="gobotdp-club-h">' . esc_html__( 'Become a super-fan', 'gobo-tour-dates-pro' ) . '</h2>';
+		$profiles = class_exists( 'GOBOTDP_Profile' ) && GOBOTDP_Profile::settings()['on'];
+		$out     .= '<p class="gobotdp-club__s">' . ( $profiles ? esc_html__( 'Join with your email, then earn points every time you say you\'re going, vote or share a memory. Higher tiers unlock presale codes, merch discounts and more. No password needed.', 'gobo-tour-dates-pro' ) : esc_html__( 'Join our tour alerts, then earn points every time you say you\'re going, vote or share a memory. Higher tiers unlock presale codes, merch discounts and more.', 'gobo-tour-dates-pro' ) ) . '</p></div>';
+		$out     .= '<ol class="gobotdp-club__ladder">';
 		foreach ( $tiers as $i => $t ) {
 			/* translators: %d: points */
 			$out .= '<li style="--i:' . (int) $i . '"><b>' . esc_html( $t['name'] ) . '</b><span>' . esc_html( $t['at'] ? sprintf( __( '%d pts', 'gobo-tour-dates-pro' ), $t['at'] ) : __( 'Join', 'gobo-tour-dates-pro' ) ) . '</span></li>';
 		}
 		$out .= '</ol>';
 		$out .= '<div class="gobotdp-club__cta">';
-		if ( GOBOTDP_Alerts::settings()['alerts_list'] ) {
+		if ( class_exists( 'GOBOTDP_Profile' ) && GOBOTDP_Profile::settings()['on'] ) {
+			// One step: an email, then a sign-in link. Using the link makes them a member.
+			wp_enqueue_style( 'gobotdp-profile' );
+			wp_enqueue_script( 'gobotdp-profile' );
+			$out .= '<div data-gobotdp-join data-label="' . esc_attr__( 'Join the fan club', 'gobo-tour-dates-pro' ) . '"></div>';
+		} elseif ( GOBOTDP_Alerts::settings()['alerts_list'] ) {
 			$out .= '<a class="gobotd-btn" href="#gobotdp-alerts" data-join>' . esc_html__( 'Join with tour alerts', 'gobo-tour-dates-pro' ) . '</a>';
 		}
-		$out .= '<details class="gobotdp-club__back"><summary>' . esc_html__( 'Already a member? Get your pass', 'gobo-tour-dates-pro' ) . '</summary><form data-link novalidate><label class="screen-reader-text" for="gobotdp-club-e">' . esc_html__( 'Email', 'gobo-tour-dates-pro' ) . '</label><input id="gobotdp-club-e" class="gobotd-input" type="email" name="email" autocomplete="email" placeholder="' . esc_attr__( 'Your email', 'gobo-tour-dates-pro' ) . '" required><button class="gobotd-btn gobotd-btn--line" type="submit">' . esc_html__( 'Email my pass', 'gobo-tour-dates-pro' ) . '</button></form><p data-link-msg role="status"></p></details>';
+		$out .= class_exists( 'GOBOTDP_Profile' ) && GOBOTDP_Profile::settings()['on'] ? '' : '<details class="gobotdp-club__back"><summary>' . esc_html__( 'Already a member? Get your pass', 'gobo-tour-dates-pro' ) . '</summary><form data-link novalidate><label class="screen-reader-text" for="gobotdp-club-e">' . esc_html__( 'Email', 'gobo-tour-dates-pro' ) . '</label><input id="gobotdp-club-e" class="gobotd-input" type="email" name="email" autocomplete="email" placeholder="' . esc_attr__( 'Your email', 'gobo-tour-dates-pro' ) . '" required><button class="gobotd-btn gobotd-btn--line" type="submit">' . esc_html__( 'Email my pass', 'gobo-tour-dates-pro' ) . '</button></form><p data-link-msg role="status"></p></details>';
 		$out .= '</div></div>';
 		$out .= '<div class="gobotdp-club__in" data-in hidden></div>';
 		$out .= '</section></div>';

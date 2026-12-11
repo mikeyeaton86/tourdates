@@ -24,8 +24,9 @@ class GOBOTDP_Fans {
 	 * Hooks.
 	 */
 	public static function init() {
-		add_filter( 'gobotd_single_extra', array( __CLASS__, 'section' ), 10, 2 );
+		GOBOTDP_Sections::add( 'fans', __( 'Fan photos, memories and I was there (Pro)', 'gobo-tour-dates-pro' ), array( __CLASS__, 'section' ), 'end', 10 );
 		add_action( 'rest_api_init', array( __CLASS__, 'routes' ) );
+		add_filter( 'gobotd_gallery_items', array( __CLASS__, 'gallery_items' ), 10, 2 );
 		add_action( 'wp_enqueue_scripts', array( __CLASS__, 'register_assets' ) );
 		add_action( 'admin_menu', array( __CLASS__, 'menu' ) );
 		add_action( 'admin_post_gobotdp_fans', array( __CLASS__, 'handle' ) );
@@ -114,6 +115,44 @@ class GOBOTDP_Fans {
 	}
 
 	/**
+	 * Add approved fan photos to the show's photo gallery, tagged Fan, mixed in with the
+	 * band's own photos.
+	 *
+	 * @param array $items Band photos.
+	 * @param array $s     Show.
+	 * @return array
+	 */
+	public static function gallery_items( $items, $s ) {
+		if ( ! self::settings()['fans_upload'] || ! self::started( $s ) ) {
+			return $items;
+		}
+		$fans = array();
+		foreach ( self::memories( (int) $s['id'] ) as $c ) {
+			$ig = (string) get_comment_meta( $c->comment_ID, '_gobotdp_ig', true );
+			foreach ( self::photos( $c->comment_ID ) as $pid ) {
+				$it = GOBOTD_Render::photo_item( $pid, $c->comment_author, $ig, 'fan' );
+				if ( $it ) {
+					$fans[] = $it;
+				}
+			}
+		}
+		if ( ! $fans ) {
+			return $items;
+		}
+		// Mix them: one band photo, then two fan photos, and so on.
+		$out = array();
+		while ( $items || $fans ) {
+			if ( $items ) {
+				$out[] = array_shift( $items );
+			}
+			for ( $i = 0; $i < 2 && $fans; $i++ ) {
+				$out[] = array_shift( $fans );
+			}
+		}
+		return $out;
+	}
+
+	/**
 	 * The fan section at the end of a show page.
 	 *
 	 * @param string $html Extra HTML so far.
@@ -128,23 +167,17 @@ class GOBOTDP_Fans {
 		$id     = (int) $s['id'];
 		$open   = self::window_open( $s );
 		$mem    = self::memories( $id );
-		$photos = '';
 		$quotes = '';
 		foreach ( $mem as $c ) {
-			foreach ( self::photos( $c->comment_ID ) as $pid ) {
-				$full = wp_get_attachment_image_url( $pid, 'large' );
-				if ( ! $full ) {
-					continue;
-				}
-				/* translators: %s: fan's name */
-				$credit  = sprintf( __( 'Photo: %s', 'gobo-tour-dates-pro' ), $c->comment_author );
-				$photos .= '<li><a href="' . esc_url( $full ) . '" data-credit="' . esc_attr( $credit ) . '">' . wp_get_attachment_image( $pid, 'medium_large', false, array( 'loading' => 'lazy' ) ) . '</a><span class="gobotd-credit">' . esc_html( $c->comment_author ) . '</span></li>';
-			}
 			if ( '' !== trim( $c->comment_content ) ) {
-				$quotes .= '<li class="gobotdp-memory"><blockquote>' . wpautop( esc_html( $c->comment_content ) ) . '</blockquote><p class="gobotdp-memory__by">' . esc_html( $c->comment_author ) . '</p></li>';
+				$ig      = (string) get_comment_meta( $c->comment_ID, '_gobotdp_ig', true );
+				$hue     = absint( crc32( $c->comment_author ) ) % 360;
+				$by      = '<span class="gobotdp-memory__face" style="--h:' . (int) $hue . '" aria-hidden="true">' . esc_html( function_exists( 'mb_substr' ) ? mb_strtoupper( mb_substr( $c->comment_author, 0, 1 ) ) : strtoupper( substr( $c->comment_author, 0, 1 ) ) ) . '</span><b>' . esc_html( $c->comment_author ) . '</b>';
+				$by     .= $ig ? ' ' . GOBOTD_Render::ig_pill( $ig, 'is-sm' ) : '';
+				$quotes .= '<li class="gobotdp-memory"><blockquote>' . wpautop( esc_html( $c->comment_content ) ) . '</blockquote><p class="gobotdp-memory__by">' . $by . '</p></li>';
 			}
 		}
-		if ( ! $set['fans_there'] && ! $open && '' === $photos && '' === $quotes ) {
+		if ( ! $set['fans_there'] && ! $open && '' === $quotes ) {
 			return $html;
 		}
 		$today  = ! $s['past'];
@@ -175,6 +208,7 @@ class GOBOTDP_Fans {
 			$out .= '<span>' . esc_html( sprintf( __( 'Up to %1$d photos, %2$d MB each', 'gobo-tour-dates-pro' ), $max, (int) $set['fans_mb'] ) ) . '</span></label></div>';
 			$out .= '<ul class="gobotdp-up__thumbs" data-gobotdp-thumbs></ul>';
 			$out .= '<label class="gobotdp-up__f"><span>' . esc_html__( 'Your name', 'gobo-tour-dates-pro' ) . '</span><input class="gobotd-input" name="name" maxlength="60" autocomplete="name" required></label>';
+			$out .= '<label class="gobotdp-up__f"><span>' . esc_html__( 'Your Instagram', 'gobo-tour-dates-pro' ) . ' <em>' . esc_html__( '(optional, shown with your photos)', 'gobo-tour-dates-pro' ) . '</em></span><input class="gobotd-input" name="ig" maxlength="40" placeholder="@" autocapitalize="off" autocorrect="off" spellcheck="false"></label>';
 			$out .= '<label class="gobotdp-up__f"><span>' . esc_html__( 'Your memory of the night', 'gobo-tour-dates-pro' ) . ' <em>' . esc_html__( '(optional)', 'gobo-tour-dates-pro' ) . '</em></span><textarea class="gobotd-input" name="text" rows="3" maxlength="1000"></textarea></label>';
 			$out .= '<label class="gobotdp-up__hp" aria-hidden="true">Website <input name="website" tabindex="-1" autocomplete="off"></label>';
 			/* translators: %s: artist name */
@@ -185,9 +219,6 @@ class GOBOTDP_Fans {
 			$out .= '</form>';
 		}
 
-		if ( $photos ) {
-			$out .= '<h3 class="gobotdp-fans__h">' . esc_html__( 'Fan photos', 'gobo-tour-dates-pro' ) . '</h3><ul class="gobotd-photos gobotdp-fans__photos" data-gobotd-photos>' . $photos . '</ul>';
-		}
 		if ( $quotes ) {
 			$out .= '<h3 class="gobotdp-fans__h">' . esc_html__( 'Memories', 'gobo-tour-dates-pro' ) . '</h3><ul class="gobotdp-memories">' . $quotes . '</ul>';
 		}
@@ -422,6 +453,10 @@ class GOBOTDP_Fans {
 			return new WP_Error( 'gobotdp_failed', __( 'That didn\'t send. Please try again.', 'gobo-tour-dates-pro' ), array( 'status' => 500 ) );
 		}
 		update_comment_meta( $cid, '_gobotdp_photos', $ids );
+		$ig = GOBOTD_Admin::ig( (string) $req->get_param( 'ig' ) );
+		if ( $ig ) {
+			update_comment_meta( $cid, '_gobotdp_ig', $ig );
+		}
 		foreach ( $ids as $aid ) {
 			update_post_meta( $aid, '_gobotdp_fan', $cid );
 		}

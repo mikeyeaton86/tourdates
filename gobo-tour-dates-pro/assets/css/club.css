@@ -81,3 +81,5 @@
 	.gobotdp-club__in, .gobotdp-club__perks li, .gobotdp-club__card::after, .gobotdp-club__fill, .gobotdp-club__steps .is-here .gobotdp-club__dot, .gobotdp-club-pop { animation: none; }
 	.gobotdp-club__fill { transition: none; }
 }
+
+.gobotdp-club__me { width: auto; margin-top: 14px; align-self: flex-start; }
