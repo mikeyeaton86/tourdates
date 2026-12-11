@@ -37,3 +37,7 @@ GOBO_LITE_ZIP=gobo-tour-dates.zip GOBO_PRO_ZIP=gobo-tour-dates-pro.zip ./site/se
 - The Buy buttons say "Coming soon" until the plan ID is set. Admins see a note saying so.
 - Inter and Inter Tight are bundled (SIL Open Font License), so the site makes no Google Fonts calls except when a demo visitor picks a font in the style panel.
 - The demo's style panel reads every preset straight from the installed plugin, so it always matches what artists get.
+
+### Demo content
+
+Setup also fills the Pro demo pages so none open empty: four giveaways (with entry counts), Instagram-style posts on the social wall for the next three shows, city votes, a sample squad with a chat (linked from the Squads page) and three photos on each past show. The photos in `gobo-site/assets/demo/` are Adobe Stock free-tier images; the fan names and handles are made up. "Reset the demo tour" removes all of it and loads it fresh.

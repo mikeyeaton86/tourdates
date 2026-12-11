@@ -296,3 +296,8 @@ a { color: inherit; }
 @media (max-width: 860px) { .gs-foot__in { grid-template-columns: 1fr; } }
 
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } html { scroll-behavior: auto; } }
+
+/* The plugin's back to top button sits above the demo's Customize pill instead of on top of it. */
+.gs-demo-page .gobotdp-top { bottom: calc(max(22px, env(safe-area-inset-bottom)) + 70px); }
+.gs-sample-squad { margin: 28px 0 0; text-align: center; }
+@media (max-width: 640px) { .gs-demo-page .gobotdp-top { bottom: calc(max(14px, env(safe-area-inset-bottom)) + 68px); right: 14px; } }

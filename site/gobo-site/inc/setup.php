@@ -259,6 +259,9 @@ function gobosite_setup( $log = null ) {
 		}
 	}
 
+	// Sample content for the Pro demo pages (giveaways, social wall, votes, a squad, photos).
+	gobosite_seed_demo( $say );
+
 	// Remove WordPress's starter content.
 	foreach ( array( 'hello-world' => 'post', 'sample-page' => 'page' ) as $slug => $type ) {
 		$p = get_page_by_path( $slug, OBJECT, $type );

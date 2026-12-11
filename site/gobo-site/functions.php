@@ -7,7 +7,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'GOBOSITE_VER', '1.0.2' );
+define( 'GOBOSITE_VER', '1.0.3' );
 define( 'GOBOSITE_DIR', get_template_directory() );
 define( 'GOBOSITE_URL', get_template_directory_uri() );
 
@@ -15,6 +15,7 @@ require GOBOSITE_DIR . '/inc/options.php';
 require GOBOSITE_DIR . '/inc/demo-panel.php';
 require GOBOSITE_DIR . '/inc/docs.php';
 require GOBOSITE_DIR . '/inc/setup.php';
+require GOBOSITE_DIR . '/inc/demo-seed.php';
 require GOBOSITE_DIR . '/inc/admin.php';
 
 add_action(

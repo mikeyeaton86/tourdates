@@ -12,6 +12,7 @@ defined( 'ABSPATH' ) || exit;
  * Remove the demo content (the plugin's sample tour and the site's past shows).
  */
 function gobosite_reset_demo() {
+	gobosite_unseed_demo();
 	if ( class_exists( 'GOBOTD_Sample' ) ) {
 		GOBOTD_Sample::remove();
 	}
