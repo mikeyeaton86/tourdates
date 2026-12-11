@@ -81,6 +81,56 @@ add_action(
 );
 
 /**
+ * Paint the visitor's saved look before the page renders, so changing demo pages
+ * never flashes the default colours. panel.js saves the finished CSS for this.
+ */
+add_action(
+	'wp_head',
+	function () {
+		if ( ! gobosite_is_demo() ) {
+			return;
+		}
+		?>
+<script id="gs-look-early">
+(function () {
+	try {
+		if (/[?&]look=/.test(location.search)) { return; }
+		var d = JSON.parse(localStorage.getItem('gobo-demo-look-css') || 'null');
+		if (!d || !d.css) { return; }
+		var st = document.createElement('style');
+		st.id = 'gs-look';
+		st.textContent = d.css;
+		document.head.appendChild(st);
+		Object.keys(d.fonts || {}).forEach(function (f) {
+			var l = document.createElement('link');
+			l.rel = 'stylesheet'; l.href = d.fonts[f]; l.setAttribute('data-gs-font', f);
+			document.head.appendChild(l);
+		});
+		var cls = d.cls || [];
+		var fix = function (el) {
+			Array.prototype.slice.call(el.classList).forEach(function (c) {
+				if (/^gobotd--(line|fill|badge)-/.test(c)) { el.classList.remove(c); }
+			});
+			cls.forEach(function (c) { el.classList.add(c); });
+		};
+		var mo = new MutationObserver(function (ms) {
+			ms.forEach(function (m) {
+				m.addedNodes.forEach(function (n) {
+					if (n.nodeType === 1 && n.classList.contains('gobotd')) { fix(n); }
+				});
+			});
+		});
+		mo.observe(document.documentElement, { childList: true, subtree: true });
+		document.addEventListener('DOMContentLoaded', function () { mo.disconnect(); });
+	} catch (e) { /* storage blocked */ }
+})();
+</script>
+		<?php
+	},
+	1
+);
+
+/**
  * Demo sub-navigation: one link per demo page.
  */
 function gobosite_demo_nav() {
@@ -101,5 +151,45 @@ function gobosite_demo_nav() {
 		$pro = get_post_meta( $k->ID, '_gobosite_pro', true );
 		echo '<a href="' . esc_url( get_permalink( $k ) ) . '"' . ( $cur === $k->ID ? ' aria-current="page"' : '' ) . '>' . esc_html( $k->post_title ) . ( $pro ? ' <i class="gs-pro">Pro</i>' : '' ) . '</a>';
 	}
-	echo '</div></nav>';
+	echo '</div>';
+	$arrow = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 6 8.5 12l6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+	echo '<button type="button" class="gs-demonav__arrow is-prev" data-dir="-1" aria-label="' . esc_attr__( 'Scroll demo pages left', 'gobo-site' ) . '" hidden>' . $arrow . '</button>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- fixed SVG.
+	echo '<button type="button" class="gs-demonav__arrow is-next" data-dir="1" aria-label="' . esc_attr__( 'Scroll demo pages right', 'gobo-site' ) . '" hidden>' . $arrow . '</button>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- fixed SVG.
+	echo '</nav>';
+	// Runs straight after the menu is parsed: put it back where the visitor left it, before it paints.
+	?>
+<script>
+(function () {
+	var nav = document.querySelector('.gs-demonav'), row = nav && nav.querySelector('.gs-demonav__in');
+	if (!row) { return; }
+	var KEY = 'gobo-demonav-x', cur = row.querySelector('[aria-current]');
+	try { var x = sessionStorage.getItem(KEY); if (x !== null) { row.scrollLeft = +x; } } catch (e) {}
+	function centre(smooth) {
+		if (!cur) { return; }
+		var to = cur.offsetLeft - (row.clientWidth - cur.offsetWidth) / 2;
+		row.scrollTo({ left: Math.max(0, to), behavior: smooth ? 'smooth' : 'auto' });
+	}
+	function ends() {
+		var max = row.scrollWidth - row.clientWidth;
+		nav.classList.toggle('can-prev', row.scrollLeft > 4);
+		nav.classList.toggle('can-next', row.scrollLeft < max - 4);
+		nav.querySelectorAll('.gs-demonav__arrow').forEach(function (b) { b.hidden = max <= 4; });
+	}
+	row.addEventListener('scroll', ends, { passive: true });
+	window.addEventListener('resize', ends);
+	nav.addEventListener('click', function (e) {
+		var b = e.target.closest('.gs-demonav__arrow');
+		if (b) {
+			row.scrollBy({ left: +b.getAttribute('data-dir') * row.clientWidth * 0.7, behavior: 'smooth' });
+			return;
+		}
+		if (e.target.closest('a')) {
+			try { sessionStorage.setItem(KEY, row.scrollLeft); } catch (err) {}
+		}
+	});
+	ends();
+	requestAnimationFrame(function () { centre(true); });
+})();
+</script>
+	<?php
 }

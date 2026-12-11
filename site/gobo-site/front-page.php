@@ -39,7 +39,7 @@ $tiers   = gobosite_tiers();
 <section class="gs-live">
 	<div class="gs-wrap">
 		<header class="gs-sechead">
-			<p class="gs-num">01</p>
+			<p class="gs-num"><?php esc_html_e( 'Live demo', 'gobo-site' ); ?></p>
 			<h2 class="gs-h2"><?php esc_html_e( 'This is the real plugin, not a screenshot.', 'gobo-site' ); ?></h2>
 			<p><?php esc_html_e( 'Tap a date, filter by city, press I\'m going. It\'s a fictional band, but every button works.', 'gobo-site' ); ?></p>
 		</header>
@@ -52,7 +52,7 @@ $tiers   = gobosite_tiers();
 <section class="gs-features" id="features">
 	<div class="gs-wrap">
 		<header class="gs-sechead">
-			<p class="gs-num">02</p>
+			<p class="gs-num"><?php esc_html_e( 'Features', 'gobo-site' ); ?></p>
 			<h2 class="gs-h2"><?php esc_html_e( 'Everything a tour page needs.', 'gobo-site' ); ?></h2>
 			<p><?php esc_html_e( 'All the usual details, plus the things fans keep asking for.', 'gobo-site' ); ?></p>
 		</header>
@@ -90,7 +90,7 @@ $tiers   = gobosite_tiers();
 <section class="gs-style">
 	<div class="gs-wrap gs-style__in">
 		<header class="gs-sechead">
-			<p class="gs-num">03</p>
+			<p class="gs-num"><?php esc_html_e( 'Styling', 'gobo-site' ); ?></p>
 			<h2 class="gs-h2"><?php esc_html_e( 'Nothing is hard-coded. Make it yours.', 'gobo-site' ); ?></h2>
 			<p><?php esc_html_e( 'Start from a preset, then change every colour, gradient, badge, button and font. Use any Google font or upload your own, and see it change live.', 'gobo-site' ); ?></p>
 			<p><a class="gs-btn gs-btn--grad" href="<?php echo esc_url( $demo ); ?>"><?php esc_html_e( 'Restyle the demo yourself', 'gobo-site' ); ?></a></p>
@@ -108,7 +108,7 @@ $tiers   = gobosite_tiers();
 <section class="gs-compare" id="compare">
 	<div class="gs-wrap">
 		<header class="gs-sechead">
-			<p class="gs-num">04</p>
+			<p class="gs-num"><?php esc_html_e( 'Lite and Pro', 'gobo-site' ); ?></p>
 			<h2 class="gs-h2"><?php esc_html_e( 'Start free. Upgrade when the tour gets bigger.', 'gobo-site' ); ?></h2>
 		</header>
 		<div class="gs-table" role="table">
@@ -148,7 +148,7 @@ $tiers   = gobosite_tiers();
 
 <section class="gs-own">
 	<div class="gs-wrap gs-own__in">
-		<p class="gs-num">05</p>
+		<p class="gs-num"><?php esc_html_e( 'Your data', 'gobo-site' ); ?></p>
 		<h2 class="gs-display gs-display--md"><?php esc_html_e( 'Your fans. Your site. Your data.', 'gobo-site' ); ?></h2>
 		<div class="gs-cols">
 			<p><?php esc_html_e( 'Your dates live on your own website instead of inside someone else\'s widget, so fans stay on your pages and search engines credit you.', 'gobo-site' ); ?></p>
