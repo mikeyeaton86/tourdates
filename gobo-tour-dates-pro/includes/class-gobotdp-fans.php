@@ -541,7 +541,8 @@ class GOBOTDP_Fans {
 		/* translators: %s: show name */
 		$subject = sprintf( __( 'New fan photos for %s', 'gobo-tour-dates-pro' ), $s['title'] );
 		$body    = __( 'Fans have sent new photos or memories. They\'ll appear on your site once you approve them:', 'gobo-tour-dates-pro' ) . "\n\n" . self::url();
-		wp_mail( get_option( 'admin_email' ), $subject, $body );
+		$from = GOBOTDP_Alerts::sender();
+		wp_mail( get_option( 'admin_email' ), $subject, $body, array( 'From: "' . str_replace( array( '"', "\r", "\n" ), '', $from['name'] ) . '" <' . $from['email'] . '>' ) );
 	}
 
 	/**

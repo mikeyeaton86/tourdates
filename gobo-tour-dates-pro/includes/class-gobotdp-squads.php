@@ -470,6 +470,9 @@ class GOBOTDP_Squads {
 		);
 		$sid             = (int) $wpdb->insert_id;
 		list( , $token ) = self::add_person( $sid, $you, true );
+		if ( class_exists( 'GOBOTDP_Profile' ) ) {
+			GOBOTDP_Profile::squad_joined( $code, $token );
+		}
 		return rest_ensure_response(
 			array(
 				'code'  => $code,
@@ -644,6 +647,9 @@ class GOBOTDP_Squads {
 		$now = current_time( 'mysql', true );
 		if ( 'join' === $do ) {
 			if ( $me ) {
+				if ( class_exists( 'GOBOTDP_Profile' ) ) {
+					GOBOTDP_Profile::squad_joined( $sq->code, (string) ( $req->get_header( 'x-gobo-squad' ) ? $req->get_header( 'x-gobo-squad' ) : $req->get_param( 'token' ) ) );
+				}
 				return rest_ensure_response( array( 'ok' => true ) );
 			}
 			$name = self::clean( $req->get_param( 'name' ), 30 );
@@ -659,6 +665,9 @@ class GOBOTDP_Squads {
 			}
 			list( , $token ) = self::add_person( $sq->id, $name, false );
 			$wpdb->update( $t['sq'], array( 'active' => $now ), array( 'id' => $sq->id ), array( '%s' ), array( '%d' ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+			if ( class_exists( 'GOBOTDP_Profile' ) ) {
+				GOBOTDP_Profile::squad_joined( $sq->code, $token );
+			}
 			return rest_ensure_response( array( 'token' => $token ) );
 		}
 		if ( ! $me ) {
@@ -703,6 +712,9 @@ class GOBOTDP_Squads {
 		}
 		if ( 'leave' === $do ) {
 			$wpdb->delete( $t['pp'], array( 'id' => $me->id ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+			if ( class_exists( 'GOBOTDP_Profile' ) ) {
+				GOBOTDP_Profile::squad_left( $sq->code );
+			}
 			return rest_ensure_response( array( 'ok' => true ) );
 		}
 		return new WP_Error( 'gobotdp_what', __( 'That didn\'t work. Please try again.', 'gobo-tour-dates-pro' ), array( 'status' => 400 ) );

@@ -79,6 +79,11 @@ class GOBOTDP_Alerts {
 				'alerts_onsale' => 1,
 				'alerts_km'     => 100,
 				'alerts_from'   => '',
+				'mail_name'     => '',
+				'mail_reply'    => '',
+				'mail_logo'     => '',
+				'mail_bar'      => 1,
+				'mail_artist'   => 1,
 			)
 		);
 	}
@@ -499,12 +504,14 @@ class GOBOTDP_Alerts {
 	 * @param array  $show  Optional show for a card.
 	 * @param array  $btn   Optional [ label, url ].
 	 * @param string $code  Optional code to show big (presale codes).
+	 * @param string $note  Optional footer line (why the fan got this email).
 	 * @return string
 	 */
-	public static function render( $fan, $head, $body, $show = null, $btn = null, $code = '' ) {
+	public static function render( $fan, $head, $body, $show = null, $btn = null, $code = '', $note = '' ) {
 		$p      = GOBOTD_Settings::palette();
-		$artist = GOBOTD_Settings::value( 'artist' );
-		$artist = $artist ? $artist : get_bloginfo( 'name' );
+		$set    = self::settings();
+		$artist = self::sender()['name'];
+		$logo   = self::logo();
 		$font   = '-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif';
 		$grad   = 'linear-gradient(90deg,' . $p['grad1'] . ',' . $p['grad2'] . ',' . $p['grad3'] . ',' . $p['grad4'] . ')';
 		$paras  = '';
@@ -530,18 +537,27 @@ class GOBOTDP_Alerts {
 		if ( $btn ) {
 			$button = '<p style="margin:6px 0 20px"><a href="' . esc_url( $btn[1] ) . '" style="display:inline-block;padding:13px 24px;border-radius:999px;background:' . esc_attr( $p['btn_bg'] ) . ';color:' . esc_attr( $p['btn_text'] ) . ';font-weight:700;font-size:16px;text-decoration:none">' . esc_html( $btn[0] ) . '</a></p>';
 		}
-		$unsub = $fan ? add_query_arg( 'gobotdp_unsub', $fan->token, home_url( '/' ) ) : '#';
+		$unsub = $fan && ! empty( $fan->token ) && isset( $fan->status ) && 'confirmed' === $fan->status ? add_query_arg( 'gobotdp_unsub', $fan->token, home_url( '/' ) ) : '';
 		/* translators: %s: site name */
-		$why = sprintf( __( 'You\'re getting this because you signed up for alerts on %s.', 'gobo-tour-dates-pro' ), wp_parse_url( home_url(), PHP_URL_HOST ) );
+		$why  = '' !== $note ? $note : sprintf( __( 'You\'re getting this because you signed up for alerts on %s.', 'gobo-tour-dates-pro' ), wp_parse_url( home_url(), PHP_URL_HOST ) );
+		$bar  = $set['mail_bar'] ? '<tr><td style="height:6px;border-radius:6px;background:' . esc_attr( $p['grad1'] ) . ';background-image:' . esc_attr( $grad ) . '"></td></tr>' : '';
+		$top  = '';
+		if ( $logo ) {
+			$top .= '<p style="margin:0 0 20px"><img src="' . esc_url( $logo ) . '" alt="' . esc_attr( $artist ) . '" height="40" style="display:block;height:40px;width:auto;max-width:220px;border:0"></p>';
+		}
+		if ( $set['mail_artist'] && ! $logo ) {
+			$top .= '<p style="margin:0 0 18px;font-size:14px;font-weight:700;letter-spacing:.04em;color:' . esc_attr( $p['muted'] ) . '">' . esc_html( $artist ) . '</p>';
+		}
+		$foot = esc_html( $why ) . ( $unsub ? ' <a href="' . esc_url( $unsub ) . '" style="color:' . esc_attr( $p['muted'] ) . '">' . esc_html__( 'Unsubscribe', 'gobo-tour-dates-pro' ) . '</a>' : '' );
 
 		return '<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"></head><body style="margin:0;padding:0;background:' . esc_attr( $p['bg'] ) . '">'
 			. '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:' . esc_attr( $p['bg'] ) . ';font-family:' . esc_attr( $font ) . '"><tr><td align="center" style="padding:28px 14px">'
 			. '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px">'
-			. '<tr><td style="height:6px;border-radius:6px;background:' . esc_attr( $p['grad1'] ) . ';background-image:' . esc_attr( $grad ) . '"></td></tr>'
-			. '<tr><td style="padding:22px 4px 6px"><p style="margin:0 0 18px;font-size:14px;font-weight:700;letter-spacing:.04em;color:' . esc_attr( $p['muted'] ) . '">' . esc_html( $artist ) . '</p>'
+			. $bar
+			. '<tr><td style="padding:22px 4px 6px">' . $top
 			. '<h1 style="margin:0 0 14px;font-size:28px;line-height:1.15;font-weight:800;letter-spacing:-.02em;color:' . esc_attr( $p['text'] ) . '">' . esc_html( $head ) . '</h1>'
 			. $paras . $card . $button
-			. '</td></tr><tr><td style="padding:18px 4px;border-top:1px solid ' . esc_attr( $p['line'] ) . ';font-size:12px;line-height:1.5;color:' . esc_attr( $p['muted'] ) . '">' . esc_html( $why ) . ' <a href="' . esc_url( $unsub ) . '" style="color:' . esc_attr( $p['muted'] ) . '">' . esc_html__( 'Unsubscribe', 'gobo-tour-dates-pro' ) . '</a></td></tr>'
+			. '</td></tr><tr><td style="padding:18px 4px;border-top:1px solid ' . esc_attr( $p['line'] ) . ';font-size:12px;line-height:1.5;color:' . esc_attr( $p['muted'] ) . '">' . $foot . '</td></tr>'
 			. '</table></td></tr></table></body></html>';
 	}
 
@@ -554,17 +570,85 @@ class GOBOTDP_Alerts {
 	 * @return bool
 	 */
 	public static function mail( $fan, $subject, $html ) {
-		$headers = array( 'Content-Type: text/html; charset=UTF-8' );
-		$from    = self::settings()['alerts_from'];
-		if ( $from ) {
-			$artist    = GOBOTD_Settings::value( 'artist' );
-			$headers[] = 'From: ' . ( $artist ? $artist : get_bloginfo( 'name' ) ) . ' <' . $from . '>';
+		$headers   = array( 'Content-Type: text/html; charset=UTF-8' );
+		$sender    = self::sender();
+		$headers[] = 'From: ' . self::header_name( $sender['name'] ) . ' <' . $sender['email'] . '>';
+		if ( $sender['reply'] && strtolower( $sender['reply'] ) !== strtolower( $sender['email'] ) ) {
+			$headers[] = 'Reply-To: ' . self::header_name( $sender['name'] ) . ' <' . $sender['reply'] . '>';
 		}
 		if ( 'confirmed' === $fan->status ) {
 			$unsub     = add_query_arg( 'gobotdp_unsub', $fan->token, home_url( '/' ) );
 			$headers[] = 'List-Unsubscribe: <' . esc_url_raw( $unsub ) . '>';
 		}
 		return wp_mail( $fan->email, $subject, $html, $headers );
+	}
+
+	/**
+	 * Who fan emails come from. The name defaults to the artist (or the site title), never
+	 * "WordPress". The address defaults to the admin email when it's on this site's domain;
+	 * otherwise to no-reply@ this domain (sending as a Gmail or other outside address from a
+	 * web server sends mail to spam), with replies going to the admin email.
+	 *
+	 * @return array name, email, reply.
+	 */
+	public static function sender() {
+		$set    = self::settings();
+		$artist = GOBOTD_Settings::value( 'artist' );
+		$name   = '' !== trim( (string) $set['mail_name'] ) ? $set['mail_name'] : ( $artist ? $artist : get_bloginfo( 'name' ) );
+		$name   = '' !== trim( wp_strip_all_tags( (string) $name ) ) ? wp_strip_all_tags( (string) $name ) : __( 'Tour alerts', 'gobo-tour-dates-pro' );
+		$admin  = (string) get_option( 'admin_email' );
+		$email  = is_email( $set['alerts_from'] ) ? $set['alerts_from'] : self::default_from();
+		$reply  = is_email( $set['mail_reply'] ) ? $set['mail_reply'] : ( is_email( $admin ) ? $admin : '' );
+		return array(
+			'name'  => $name,
+			'email' => $email,
+			'reply' => $reply,
+		);
+	}
+
+	/**
+	 * The address used when the artist hasn't set one.
+	 *
+	 * @return string
+	 */
+	public static function default_from() {
+		$host  = strtolower( (string) wp_parse_url( home_url(), PHP_URL_HOST ) );
+		$host  = preg_replace( '/^www\./', '', $host );
+		$admin = strtolower( (string) get_option( 'admin_email' ) );
+		$at    = strrpos( $admin, '@' );
+		if ( false !== $at && $host && substr( $admin, $at + 1 ) === $host ) {
+			return $admin;
+		}
+		if ( ! $host || false === strpos( $host, '.' ) || preg_match( '/^[0-9.]+$/', $host ) ) {
+			return is_email( $admin ) ? $admin : 'no-reply@example.com';
+		}
+		return 'no-reply@' . $host;
+	}
+
+	/**
+	 * A display name that is safe in an email header.
+	 *
+	 * @param string $name Name.
+	 * @return string
+	 */
+	private static function header_name( $name ) {
+		$name = trim( preg_replace( '/[\r\n"<>]+/', ' ', (string) $name ) );
+		return '"' . $name . '"';
+	}
+
+	/**
+	 * The logo shown at the top of emails: the email logo setting, then the site logo.
+	 *
+	 * @return string URL or ''.
+	 */
+	public static function logo() {
+		$set = self::settings();
+		if ( $set['mail_logo'] ) {
+			return $set['mail_logo'];
+		}
+		$id = (int) get_theme_mod( 'custom_logo' );
+		$u  = $id ? wp_get_attachment_image_url( $id, 'medium' ) : '';
+		return $u ? $u : '';
 	}
 
 	/**
@@ -579,7 +663,9 @@ class GOBOTDP_Alerts {
 		/* translators: %s: artist */
 		$subject = sprintf( __( 'Confirm your %s tour alerts', 'gobo-tour-dates-pro' ), $artist );
 		$body    = __( 'Tap the button to confirm your email, and we\'ll let you know when we play near you and when tickets go on sale.', 'gobo-tour-dates-pro' ) . "\n\n" . __( 'If you didn\'t sign up, ignore this email and you won\'t hear from us.', 'gobo-tour-dates-pro' );
-		self::mail( $fan, $subject, self::render( null, __( 'One tap and you\'re in', 'gobo-tour-dates-pro' ), $body, null, array( __( 'Confirm my email', 'gobo-tour-dates-pro' ), $link ) ) );
+		/* translators: %s: site address */
+		$note = sprintf( __( 'Someone entered this email on %s.', 'gobo-tour-dates-pro' ), wp_parse_url( home_url(), PHP_URL_HOST ) );
+		self::mail( $fan, $subject, self::render( null, __( 'One tap and you\'re in', 'gobo-tour-dates-pro' ), $body, null, array( __( 'Confirm my email', 'gobo-tour-dates-pro' ), $link ), '', $note ) );
 	}
 
 	/* ---------------------------------------------------------------- Audiences and sending */
@@ -983,6 +1069,11 @@ class GOBOTDP_Alerts {
 	public static function admin_assets( $hook ) {
 		if ( false !== strpos( (string) $hook, self::PAGE ) ) {
 			wp_enqueue_style( 'gobotdp-admin', GOBOTDP_URL . 'assets/css/admin.css', array(), GOBOTDP_VERSION );
+			wp_enqueue_media();
+			wp_add_inline_script(
+				'media-editor',
+				"document.addEventListener('click',function(e){var b=e.target.closest('[data-gobotdp-pick]');if(!b||!window.wp||!wp.media)return;e.preventDefault();var f=wp.media({library:{type:'image'},multiple:false});f.on('select',function(){var a=f.state().get('selection').first().toJSON(),i=b.form.querySelector('[name='+b.getAttribute('data-gobotdp-pick')+']');if(i){i.value=(a.sizes&&a.sizes.medium?a.sizes.medium.url:a.url);}});f.open();});"
+			);
 		}
 	}
 
@@ -1207,8 +1298,24 @@ class GOBOTDP_Alerts {
 				<label><input type="checkbox" name="alerts_onsale" value="1" <?php checked( $set['alerts_onsale'] ); ?>> <?php esc_html_e( 'Email fans who asked when tickets go on sale', 'gobo-tour-dates-pro' ); ?></label>
 				<div class="gobotdp-fanset__row">
 					<label><?php esc_html_e( '"Nearby" means within', 'gobo-tour-dates-pro' ); ?> <input type="number" name="alerts_km" min="5" max="2000" value="<?php echo esc_attr( $set['alerts_km'] ); ?>" class="small-text"> km</label>
-					<label><?php esc_html_e( 'Send from', 'gobo-tour-dates-pro' ); ?> <input type="email" name="alerts_from" value="<?php echo esc_attr( $set['alerts_from'] ); ?>" placeholder="<?php echo esc_attr( get_option( 'admin_email' ) ); ?>"></label>
 				</div>
+				<?php $gobotdp_sender = self::sender(); ?>
+				<h3 class="gobotdp-fanset__h"><?php esc_html_e( 'Emails to fans', 'gobo-tour-dates-pro' ); ?></h3>
+				<p class="description"><?php esc_html_e( 'Sign-in links, alert confirmations, new show, on-sale and presale emails all use this sender and your style colours.', 'gobo-tour-dates-pro' ); ?></p>
+				<div class="gobotdp-fanset__row">
+					<label><?php esc_html_e( 'From name', 'gobo-tour-dates-pro' ); ?> <input type="text" name="mail_name" maxlength="80" value="<?php echo esc_attr( $set['mail_name'] ); ?>" placeholder="<?php echo esc_attr( $gobotdp_sender['name'] ); ?>"></label>
+					<label><?php esc_html_e( 'From address', 'gobo-tour-dates-pro' ); ?> <input type="email" name="alerts_from" value="<?php echo esc_attr( $set['alerts_from'] ); ?>" placeholder="<?php echo esc_attr( self::default_from() ); ?>"></label>
+					<label><?php esc_html_e( 'Replies go to', 'gobo-tour-dates-pro' ); ?> <input type="email" name="mail_reply" value="<?php echo esc_attr( $set['mail_reply'] ); ?>" placeholder="<?php echo esc_attr( get_option( 'admin_email' ) ); ?>"></label>
+				</div>
+				<p class="description"><?php esc_html_e( 'Use an address on your own domain (like hello@yourband.com) so emails don\'t land in spam. Leave a box empty to use the grey suggestion.', 'gobo-tour-dates-pro' ); ?></p>
+				<div class="gobotdp-fanset__row">
+					<label class="gobotdp-fanset__wide"><?php esc_html_e( 'Logo at the top of emails (leave empty to use your site logo, if you have one)', 'gobo-tour-dates-pro' ); ?><br><input type="url" name="mail_logo" class="regular-text" value="<?php echo esc_attr( $set['mail_logo'] ); ?>" placeholder="https://"> <button type="button" class="button" data-gobotdp-pick="mail_logo"><?php esc_html_e( 'Choose image', 'gobo-tour-dates-pro' ); ?></button></label>
+				</div>
+				<label><input type="checkbox" name="mail_artist" value="1" <?php checked( (bool) $set['mail_artist'] ); ?>> <?php esc_html_e( 'Show the name at the top of emails (when there is no logo)', 'gobo-tour-dates-pro' ); ?></label>
+				<label><input type="checkbox" name="mail_bar" value="1" <?php checked( $set['mail_bar'] ); ?>> <?php esc_html_e( 'Show the gradient strip at the top of emails', 'gobo-tour-dates-pro' ); ?></label>
+				<p>
+					<button class="button" name="mail_test" value="1"><?php esc_html_e( 'Save and send me a test email', 'gobo-tour-dates-pro' ); ?></button>
+				</p>
 				<p class="description"><?php esc_html_e( 'For big lists, use an email sending plugin (such as an SMTP plugin) so alerts land in inboxes. Fans can be exported and erased with WordPress\'s privacy tools.', 'gobo-tour-dates-pro' ); ?></p>
 				<p><button class="button button-primary"><?php esc_html_e( 'Save settings', 'gobo-tour-dates-pro' ); ?></button></p>
 			</form>
@@ -1296,10 +1403,30 @@ class GOBOTDP_Alerts {
 			}
 			$all['alerts_km']   = isset( $_POST['alerts_km'] ) ? min( 2000, max( 5, absint( $_POST['alerts_km'] ) ) ) : 100;
 			$all['alerts_from'] = isset( $_POST['alerts_from'] ) ? sanitize_email( wp_unslash( $_POST['alerts_from'] ) ) : '';
+			$all['mail_reply']  = isset( $_POST['mail_reply'] ) ? sanitize_email( wp_unslash( $_POST['mail_reply'] ) ) : '';
+			$all['mail_name']   = isset( $_POST['mail_name'] ) ? substr( sanitize_text_field( wp_unslash( $_POST['mail_name'] ) ), 0, 80 ) : '';
+			$all['mail_logo']   = isset( $_POST['mail_logo'] ) ? esc_url_raw( wp_unslash( $_POST['mail_logo'] ) ) : '';
+			$all['mail_bar']    = empty( $_POST['mail_bar'] ) ? 0 : 1;
+			$all['mail_artist'] = empty( $_POST['mail_artist'] ) ? 0 : 1;
 			$all['sv_songs']    = isset( $_POST['sv_songs'] ) ? sanitize_textarea_field( wp_unslash( $_POST['sv_songs'] ) ) : '';
 			$all['sv_picks']    = isset( $_POST['sv_picks'] ) ? min( 10, max( 1, absint( $_POST['sv_picks'] ) ) ) : 3;
 			update_option( GOBOTDP_Map::OPTION, $all );
 			$args['done'] = 'settings';
+			if ( ! empty( $_POST['mail_test'] ) ) {
+				$me   = (object) array(
+					'email'  => wp_get_current_user()->user_email,
+					'token'  => 'test',
+					'status' => 'test',
+				);
+				$next = GOBOTD_Show::query( array( 'when' => 'upcoming', 'limit' => 1 ) );
+				$next = $next ? $next[0] : null;
+				self::mail(
+					$me,
+					'[Test] ' . __( 'How your emails look', 'gobo-tour-dates-pro' ),
+					self::render( $me, __( 'Tickets are on sale', 'gobo-tour-dates-pro' ), __( 'This is how emails to your fans look: sign-in links, alerts and presale codes all use this design.', 'gobo-tour-dates-pro' ), $next, array( __( 'Get tickets', 'gobo-tour-dates-pro' ), $next ? $next['url'] : home_url( '/' ) ), '', __( 'This is a test email from your site.', 'gobo-tour-dates-pro' ) )
+				);
+				$args['done'] = 'test';
+			}
 		}
 		// phpcs:enable
 		wp_safe_redirect( self::url( $args ) );
