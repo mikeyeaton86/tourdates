@@ -620,7 +620,10 @@ class GOBOTDP_Squads {
 				);
 			}
 		}
-		return rest_ensure_response( $out );
+		$res = rest_ensure_response( $out );
+		// Page caches (SiteGround, Varnish, etc.) must not keep a squad: it changes with every message and join.
+		$res->header( 'Cache-Control', 'no-store, no-cache, must-revalidate, max-age=0, private' );
+		return $res;
 	}
 
 	/**

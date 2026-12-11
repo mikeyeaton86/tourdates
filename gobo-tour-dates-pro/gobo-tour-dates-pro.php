@@ -2,7 +2,7 @@
 /**
  * Plugin Name:       Gobo Tour Dates Pro
  * Description:       Pro add-on for Gobo Tour Dates: 3D tour map, tour alerts and email list, fan profiles and fan club, fan photos and memories, Songbook, giveaways, squads, social wall, fan insights, import and merch sync. Removes all Gobo branding.
- * Version:           0.1.2
+ * Version:           0.1.3
  * Requires at least: 6.5
  * Requires PHP:      7.4
  * Requires Plugins:  gobo-tour-dates
@@ -17,7 +17,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'GOBOTDP_VERSION', '0.1.2' );
+define( 'GOBOTDP_VERSION', '0.1.3' );
 define( 'GOBOTDP_FILE', __FILE__ );
 define( 'GOBOTDP_DIR', plugin_dir_path( __FILE__ ) );
 define( 'GOBOTDP_URL', plugin_dir_url( __FILE__ ) );
@@ -112,3 +112,20 @@ function gobotdp_deactivate() {
 	wp_clear_scheduled_hook( 'gobotdp_alerts_hourly' );
 	wp_clear_scheduled_hook( 'gobotdp_alerts_tick' );
 }
+
+/**
+ * Fan-facing REST answers change per fan and per minute, so host page caches
+ * (SiteGround, Varnish, WP Rocket and the like) must never store them.
+ *
+ * @param WP_REST_Response|WP_HTTP_Response|mixed $res Response.
+ * @param WP_REST_Server                         $server Server.
+ * @param WP_REST_Request                        $req Request.
+ * @return mixed
+ */
+function gobotdp_rest_no_store( $res, $server, $req ) {
+	if ( $res instanceof WP_HTTP_Response && 0 === strpos( $req->get_route(), '/gobo-pro/v1' ) ) {
+		$res->header( 'Cache-Control', 'no-store, no-cache, must-revalidate, max-age=0, private' );
+	}
+	return $res;
+}
+add_filter( 'rest_post_dispatch', 'gobotdp_rest_no_store', 10, 3 );

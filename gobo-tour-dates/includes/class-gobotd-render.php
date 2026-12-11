@@ -561,14 +561,20 @@ class GOBOTD_Render {
 		 * @param array  $s    Show.
 		 */
 		// The price sits in its own span so phones can leave it to the show page.
-		$price = ( 'festival' !== $s['type'] && $s['price'] ) ? '<span class="gobotd-meta__price"> · ' . esc_html( $s['price'] ) . '</span>' : '';
+		$price = ( 'festival' !== $s['type'] && $s['price'] ) ? '<span class="gobotd-meta__price"><span class="gobotd-meta__dot"> · </span>' . esc_html( $s['price'] ) . '</span>' : '';
 		// On phones the word "Show" and the price drop away, so the line stays on one row.
 		$where = trim( $s['city'] . ( $s['country'] ? ', ' . $s['country'] : '' ), ', ' );
-		$txt   = esc_html( $where );
+		$txt   = '' !== $where ? '<span class="gobotd-meta__where">' . esc_html( $where ) . '</span>' : '';
+		$when  = '';
 		if ( 'festival' !== $s['type'] && $s['time'] ) {
-			$txt .= ( '' !== $where ? ' · ' : '' ) . '<span class="gobotd-meta__time"><span class="gobotd-meta__lbl">' . esc_html__( 'Show', 'gobo-tour-dates' ) . ' </span>' . esc_html( date_i18n( get_option( 'time_format' ), GOBOTD_Show::ts( $s['date'], $s['time'] ) ) ) . '</span>';
+			$when = '<span class="gobotd-meta__time"><span class="gobotd-meta__lbl">' . esc_html__( 'Show', 'gobo-tour-dates' ) . ' </span>' . esc_html( date_i18n( get_option( 'time_format' ), GOBOTD_Show::ts( $s['date'], $s['time'] ) ) ) . '</span>';
 		}
-		$html .= '<p class="gobotd-meta"><span class="gobotd-meta__txt">' . $txt . $price . '</span>' . apply_filters( 'gobotd_row_meta', '', $s ) . '</p>';
+		$when .= $price;
+		if ( '' !== $when ) {
+			// In narrow lists the time (and price) take their own line, in the same place on every row.
+			$txt .= ( '' !== $where ? '<span class="gobotd-meta__sep"> · </span>' : '' ) . '<span class="gobotd-meta__when">' . $when . '</span>';
+		}
+		$html .= '<p class="gobotd-meta"><span class="gobotd-meta__txt">' . $txt . '</span>' . apply_filters( 'gobotd_row_meta', '', $s ) . '</p>';
 		$html .= self::day_strip( $s );
 		$html .= self::row_actions( $s );
 		$html .= '</div>';

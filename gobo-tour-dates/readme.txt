@@ -4,7 +4,7 @@ Tags: tour dates, gigs, events, concerts, bands
 Requires at least: 6.2
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 0.1.0
+Stable tag: 0.1.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -102,10 +102,17 @@ Links you add yourself (tickets, playlists, merch shops, Instagram handles) open
 
 == Upgrade Notice ==
 
+= 0.1.1 =
+Tidier list rows on phones and smoother buttons as rows appear.
+
 = 0.1.0 =
 First version.
 
 == Changelog ==
+
+= 0.1.1 =
+* Phones and narrow lists: the show time (and price) sit on their own line under the place, the same on every row.
+* Buttons play in smoothly as rows appear (no blur jolt on iPhone).
 
 = 0.1.0 =
 * First version.

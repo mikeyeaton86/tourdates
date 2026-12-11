@@ -44,6 +44,11 @@
 		if ( token ) {
 			opt.headers[ 'X-Gobo-Squad' ] = token;
 		}
+		if ( 'GET' === method && token ) {
+			// Members' reads must never come from a page cache, or a fresh join looks like it failed.
+			body = Object.assign( {}, body || {}, { _: Date.now() } );
+			opt.cache = 'no-store';
+		}
 		if ( 'GET' === method && body ) {
 			url += ( url.indexOf( '?' ) > -1 ? '&' : '?' ) + new URLSearchParams( body ).toString();
 		} else if ( body ) {
@@ -324,8 +329,15 @@
 			if ( room !== r ) {
 				return;
 			}
-			if ( ! d.me && token() ) {
+			if ( ! d.me && token() && token() !== r.joined ) {
 				keep( r.code, null );
+			}
+			if ( ! d.me && r.joined && token() === r.joined ) {
+				// Just joined but the answer is stale: ask again in a moment rather than show the form.
+				setTimeout( function () {
+					load( true );
+				}, 800 );
+				return;
 			}
 			r.data = d;
 			if ( first || ! r.built || !! d.me !== r.member ) {
@@ -575,6 +587,10 @@
 				e.preventDefault();
 				b.disabled = true;
 				api( 'POST', 'squads/' + r.code, { do: 'join', name: inp.value }, '' ).then( function ( res ) {
+					if ( ! res || ! res.token ) {
+						throw new Error( L.failed );
+					}
+					r.joined = res.token;
 					keep( r.code, { token: res.token, show: d.show.id, name: d.name } );
 					load( true );
 				} ).catch( function ( err ) {
