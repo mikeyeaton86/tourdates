@@ -133,7 +133,9 @@ def main():
     if a.pro_url:
         if not re.match(r'^https://[^\s\'"]+$', a.pro_url):
             fail('--pro-url must be an https:// URL')
-        lswap['includes/class-gobotd-admin.php'] = ("'gobotd_pro_url', 'https://codecanyon.net/'", "'gobotd_pro_url', '%s'" % a.pro_url)
+        lswap['includes/class-gobotd-admin.php'] = ("'gobotd_pro_url', ''", "'gobotd_pro_url', '%s'" % a.pro_url)
+    else:
+        print('  WARNING: no --pro-url, so the free plugin hides its "Get Gobo Pro" button.')
     lite_zip = zip_folder(a.lite, 'gobo-tour-dates', os.path.join(a.out, 'gobo-tour-dates-%s.zip' % lv), lswap)
     swap = {}
     if a.fs_id or a.fs_key:

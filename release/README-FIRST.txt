@@ -14,7 +14,7 @@ Quick start
 1. In WordPress go to Plugins > Add New > Upload Plugin.
 2. Upload gobo-tour-dates.zip and activate it (skip if it's already installed).
 3. Upload gobo-tour-dates-pro.zip and activate it.
-4. Go to Gobo > Pro licence and paste your purchase code to turn on
-   automatic updates. Every feature works without it.
+4. Go to Gobo > Pro licence and enter the licence key from your purchase
+   email to turn on automatic updates. Every feature works without it.
 
 Do not upload this whole download to WordPress: it is not a plugin itself.
