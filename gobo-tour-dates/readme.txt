@@ -1,5 +1,5 @@
 === Gobo Tour Dates ===
-Contributors: gobo
+Contributors: goboapp
 Tags: tour dates, gigs, events, concerts, bands
 Requires at least: 6.2
 Tested up to: 7.2
