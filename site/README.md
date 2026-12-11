@@ -40,4 +40,4 @@ GOBO_LITE_ZIP=gobo-tour-dates.zip GOBO_PRO_ZIP=gobo-tour-dates-pro.zip ./site/se
 
 ### Demo content
 
-Setup also fills the Pro demo pages so none open empty: four giveaways (with entry counts), Instagram-style posts on the social wall for the next three shows, city votes, a sample squad with a chat (linked from the Squads page) and three photos on each past show. The photos in `gobo-site/assets/demo/` are Adobe Stock free-tier images; the fan names and handles are made up. "Reset the demo tour" removes all of it and loads it fresh.
+Setup also fills the Pro demo pages so none open empty: four giveaways (with entry counts), a busy social wall for the next three shows (40 posts each: photos, carousels and short muted reels, with likes and comments), city votes, a sample squad with a chat (linked from the Squads page) and three photos on each past show. The photos and clips in `gobo-site/assets/demo/` are Adobe Stock free-tier assets; the fan names and handles are made up. "Reset the demo tour" removes all of it and loads it fresh.
