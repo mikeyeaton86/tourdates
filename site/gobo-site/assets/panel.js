@@ -73,13 +73,21 @@
 		loaded[f] = 1;
 		var l = document.createElement('link');
 		l.rel = 'stylesheet';
+		if (document.querySelector('link[data-gs-font="' + f + '"]')) {
+			return;
+		}
+		l.setAttribute('data-gs-font', f);
 		l.href = 'https://fonts.googleapis.com/css2?family=' + encodeURIComponent(f).replace(/%20/g, '+') + ':wght@' + (WEIGHTS[f] || '400..900') + '&display=swap';
 		document.head.appendChild(l);
 	}
 
-	var styleEl = document.createElement('style');
-	styleEl.id = 'gs-look';
-	document.head.appendChild(styleEl);
+	// The head script (demo-panel.php) may already have painted the saved look before this file loaded.
+	var styleEl = document.getElementById('gs-look');
+	if (!styleEl) {
+		styleEl = document.createElement('style');
+		styleEl.id = 'gs-look';
+		document.head.appendChild(styleEl);
+	}
 
 	function classes(el) {
 		['line', 'fill', 'badge'].forEach(function (t) {
@@ -115,7 +123,13 @@
 			'body.gs-dark{--gs-demo-bg:' + p.bg + ';--gs-demo-text:' + p.text + ';--gs-demo-muted:' + p.muted + ';--gs-demo-line:' + p.line + ';--gs-demo-grad:' + grad(p) + '}';
 		document.querySelectorAll('.gobotd').forEach(classes);
 		if (save) {
-			try { localStorage.setItem(KEY, JSON.stringify(look)); } catch (e) { /* private mode */ }
+			try {
+				localStorage.setItem(KEY, JSON.stringify(look));
+				// Ready-made CSS for the next page, so it paints in the visitor's colours straight away.
+				var fonts = {};
+				['head', 'body', 'btn'].forEach(function (k) { var f = look['font_' + k]; if (f && !SELF[f]) { fonts[f] = 'https://fonts.googleapis.com/css2?family=' + encodeURIComponent(f).replace(/%20/g, '+') + ':wght@' + (WEIGHTS[f] || '400..900') + '&display=swap'; } });
+				localStorage.setItem(KEY + '-css', JSON.stringify({ css: styleEl.textContent, cls: ['gobotd--line-' + look.btn_line, 'gobotd--fill-' + look.btn_fill, 'gobotd--badge-' + look.badge_fill], fonts: fonts }));
+			} catch (e) { /* private mode */ }
 		}
 		sync();
 	}
