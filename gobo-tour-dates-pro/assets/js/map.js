@@ -1380,7 +1380,37 @@
 			} );
 			// Close enough that the dates in the bubble sit about 120px apart, and so split into their own pins.
 			var want = region ? view.k * 2.2 : Math.max( view.k * 1.8, 60 / ( R0 * Math.max( far, 1e-4 ) ) );
-			flyTo( ll[ 0 ] - tiltOff( Math.min( want, kMax ) ), ll[ 1 ], Math.min( want, kMax ), 800 );
+			var k = Math.min( want, kMax );
+			flyTo( ll[ 0 ] - tiltOff( k ), ll[ 1 ], k, 800 );
+			// Dates too close to ever split (one city, or the same venue on several nights): list them instead.
+			if ( ! region && R0 * k * far * 2 < ( narrow ? 40 : 36 ) ) {
+				listCard( g );
+			}
+		}
+		function listCard( g ) {
+			closeCard();
+			card.innerHTML = '';
+			var cities = [];
+			g.members.forEach( function ( q ) {
+				if ( cities.indexOf( q.city ) < 0 ) {
+					cities.push( q.city );
+				}
+			} );
+			var b = document.createElement( 'b' );
+			b.textContent = ( L.nDates || '%d dates' ).replace( '%d', g.members.length ) + ' · ' + cities.join( ', ' );
+			var ul = document.createElement( 'ul' );
+			ul.className = 'gobotdp-map__list';
+			g.members.forEach( function ( q ) {
+				var li = document.createElement( 'li' ), a = document.createElement( 'a' ), v = document.createElement( 'strong' ), d = document.createElement( 'small' );
+				a.href = q.url;
+				v.textContent = q.venue;
+				d.textContent = q.date;
+				a.append( v, d );
+				li.appendChild( a );
+				ul.appendChild( li );
+			} );
+			card.append( b, ul );
+			card.hidden = false;
 		}
 		var hoverCl = null;
 		function strokeRoute( upto, style, width ) {
@@ -2802,7 +2832,7 @@
 			lastTouch = now;
 			if ( ids.length === 1 && start.ptrs[ ids[ 0 ] ] ) {
 				var dx = at[ 0 ] - start.ptrs[ ids[ 0 ] ][ 0 ], dy = at[ 1 ] - start.ptrs[ ids[ 0 ] ][ 1 ];
-				if ( Math.abs( dx ) + Math.abs( dy ) > 4 ) {
+				if ( Math.abs( dx ) + Math.abs( dy ) > ( e.pointerType === 'touch' ? 10 : 4 ) ) {
 					moved = true;
 					stage.classList.add( 'is-dragging' );
 				}
