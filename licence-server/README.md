@@ -26,10 +26,13 @@ Every Pro feature works without a code. The code only turns on one-click updates
    define( 'GOBO_TESTED', '7.2' );
    ```
 
-5. Point the plugin at it. Add one line to `gobo-tour-dates-pro/includes/class-gobotdp-licence.php` before you build the zip, in `api()`, or ship it as a constant in the main plugin file:
+5. Point the plugin at it when you build the release:
 
-   ```php
-   define( 'GOBOTDP_LICENCE_API', 'https://yoursite.com/gobo-licence' );
    ```
+   python3 release/build.py --licence-api https://yoursite.com/gobo-licence
+   ```
+
+   That writes the address into the Pro zip (`GOBOTDP_Licence::DEFAULT_API`). A site can still override it with `define( 'GOBOTDP_LICENCE_API', '...' );` in wp-config.php.
+6. Upload `dist/gobo-tour-dates-pro-<version>.zip` to the `GOBO_ZIP` path.
 
 To release an update, upload the new zip, then change `GOBO_VERSION`. Sites see the update within 12 hours.

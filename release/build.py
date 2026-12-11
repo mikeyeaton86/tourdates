@@ -1,0 +1,163 @@
+#!/usr/bin/env python3
+"""Build the release files for Gobo Tour Dates.
+
+Run from the repository root:
+
+    python3 release/build.py
+
+It makes, in dist/:
+
+  gobo-tour-dates-<version>.zip          Lite, for WordPress.org (upload to SVN trunk, or test-install)
+  gobo-tour-dates-pro-<version>.zip      Pro, the installable plugin (also what the licence server hands out)
+  codecanyon/gobo-tour-dates-pro-<version>-codecanyon.zip
+                                         The CodeCanyon "Main File": Pro zip, a copy of Lite, documentation, licensing
+
+Checks before packing: both plugins' version headers match their constants and the readme's Stable tag,
+every PHP file passes `php -l` (when php is installed), and nothing from the exclude list slips in.
+Options: --licence-api URL (your licence server, required for a real release), --lite PATH and --pro PATH
+to build from other folders, --skip-php to skip the lint.
+"""
+import argparse
+import os
+import re
+import shutil
+import subprocess
+import sys
+import zipfile
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+HERE = os.path.join(ROOT, 'release')
+
+# Never shipped: development tools, VCS and editor files, build leftovers.
+EXCLUDE_DIRS = {'.git', '.github', 'node_modules', 'tools', 'tests', '.wordpress-org', '__pycache__'}
+EXCLUDE_FILES = {'.distignore', '.gitignore', '.DS_Store', 'Thumbs.db', 'phpcs.xml', 'phpcs.xml.dist', 'composer.json', 'composer.lock', 'package.json', 'package-lock.json'}
+EXCLUDE_EXT = ('.map', '.log', '.orig', '.rej', '.swp')
+
+
+def fail(msg):
+    print('ERROR: ' + msg)
+    sys.exit(1)
+
+
+def header(path, name):
+    with open(path, encoding='utf-8') as f:
+        m = re.search(r'^\s*\*?\s*' + re.escape(name) + r':\s*(.+)$', f.read(), re.M)
+    return m.group(1).strip() if m else ''
+
+
+def files_of(folder):
+    out = []
+    for base, dirs, files in os.walk(folder):
+        dirs[:] = sorted(d for d in dirs if d not in EXCLUDE_DIRS and not d.startswith('.'))
+        for fn in sorted(files):
+            if fn in EXCLUDE_FILES or fn.startswith('.') or fn.endswith(EXCLUDE_EXT):
+                continue
+            out.append(os.path.join(base, fn))
+    return out
+
+
+def lint(folder):
+    if not shutil.which('php'):
+        print('  (php not found: skipped php -l)')
+        return
+    bad = []
+    for p in files_of(folder):
+        if p.endswith('.php'):
+            r = subprocess.run(['php', '-l', p], capture_output=True, text=True)
+            if r.returncode:
+                bad.append(r.stdout.strip() or r.stderr.strip())
+    if bad:
+        fail('PHP syntax errors:\n' + '\n'.join(bad))
+
+
+def check(folder, main, const):
+    mf = os.path.join(folder, main)
+    if not os.path.isfile(mf):
+        fail('missing ' + mf)
+    v = header(mf, 'Version')
+    with open(mf, encoding='utf-8') as f:
+        src = f.read()
+    m = re.search(r"define\(\s*'" + const + r"',\s*'([^']+)'", src)
+    if not m or m.group(1) != v:
+        fail('%s: Version header %s does not match %s %s' % (main, v, const, m.group(1) if m else '(missing)'))
+    rd = os.path.join(folder, 'readme.txt')
+    if os.path.isfile(rd):
+        st = header(rd, 'Stable tag')
+        if st and st != v:
+            fail('%s readme Stable tag %s does not match version %s' % (main, st, v))
+    return v
+
+
+def zip_folder(folder, slug, dest, swap=None):
+    # swap: {relative path: (old text, new text)} changed in the packed copy only.
+    swap = swap or {}
+    with zipfile.ZipFile(dest, 'w', zipfile.ZIP_DEFLATED) as z:
+        for p in files_of(folder):
+            rel = os.path.relpath(p, folder).replace(os.sep, '/')
+            if rel in swap:
+                with open(p, encoding='utf-8') as f:
+                    src = f.read()
+                old, new = swap[rel]
+                if old not in src:
+                    fail('could not set %s in %s' % (old, rel))
+                z.writestr(os.path.join(slug, rel), src.replace(old, new, 1))
+            else:
+                z.write(p, os.path.join(slug, rel))
+    return dest
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument('--lite', default=os.path.join(ROOT, 'gobo-tour-dates'))
+    ap.add_argument('--pro', default=os.path.join(ROOT, 'gobo-tour-dates-pro'))
+    ap.add_argument('--out', default=os.path.join(ROOT, 'dist'))
+    ap.add_argument('--skip-php', action='store_true')
+    ap.add_argument('--licence-api', default=os.environ.get('GOBO_LICENCE_API', ''),
+                    help='Your licence server URL (the folder with verify.php), built into the Pro zip')
+    ap.add_argument('--pro-url', default=os.environ.get('GOBO_PRO_URL', ''),
+                    help='Your CodeCanyon item page, used by the Lite "Get Gobo Pro" button')
+    a = ap.parse_args()
+
+    lv = check(a.lite, 'gobo-tour-dates.php', 'GOBOTD_VERSION')
+    pv = check(a.pro, 'gobo-tour-dates-pro.php', 'GOBOTDP_VERSION')
+    print('Lite %s, Pro %s' % (lv, pv))
+    if not a.skip_php:
+        lint(a.lite)
+        lint(a.pro)
+
+    os.makedirs(os.path.join(a.out, 'codecanyon'), exist_ok=True)
+    lswap = {}
+    if a.pro_url:
+        if not re.match(r'^https://[^\s\'"]+$', a.pro_url):
+            fail('--pro-url must be an https:// URL')
+        lswap['includes/class-gobotd-admin.php'] = ("'gobotd_pro_url', 'https://codecanyon.net/'", "'gobotd_pro_url', '%s'" % a.pro_url)
+    lite_zip = zip_folder(a.lite, 'gobo-tour-dates', os.path.join(a.out, 'gobo-tour-dates-%s.zip' % lv), lswap)
+    swap = {}
+    if a.licence_api:
+        if not re.match(r'^https://[^\s\'"]+$', a.licence_api):
+            fail('--licence-api must be an https:// URL')
+        swap['includes/class-gobotdp-licence.php'] = ("const DEFAULT_API = '';", "const DEFAULT_API = '%s';" % a.licence_api.rstrip('/'))
+    else:
+        print('  WARNING: no --licence-api given, so buyers cannot activate licences or get updates from this build.')
+    pro_zip = zip_folder(a.pro, 'gobo-tour-dates-pro', os.path.join(a.out, 'gobo-tour-dates-pro-%s.zip' % pv), swap)
+
+    # The CodeCanyon download: what a buyer gets from "Download > All files & documentation".
+    top = 'gobo-tour-dates-pro-%s' % pv
+    cc = os.path.join(a.out, 'codecanyon', '%s-codecanyon.zip' % top)
+    with zipfile.ZipFile(cc, 'w', zipfile.ZIP_DEFLATED) as z:
+        z.write(pro_zip, top + '/gobo-tour-dates-pro.zip')
+        z.write(lite_zip, top + '/gobo-tour-dates.zip')
+        for sub in ('documentation', 'licensing'):
+            src = os.path.join(HERE, sub)
+            for p in files_of(src):
+                z.write(p, os.path.join(top, sub, os.path.relpath(p, src)))
+        z.write(os.path.join(HERE, 'README-FIRST.txt'), top + '/README-FIRST.txt')
+
+    for p in (lite_zip, pro_zip, cc):
+        with zipfile.ZipFile(p) as z:
+            n = len(z.namelist())
+        print('  %s  (%d files, %.1f MB)' % (os.path.relpath(p, ROOT), n, os.path.getsize(p) / 1e6))
+
+
+if __name__ == '__main__':
+    main()

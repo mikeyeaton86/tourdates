@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gobo Tour Dates Pro: documentation</title>
+<style>
+:root { --ink: #0d1030; --muted: #5b5f7a; --line: #e4e5ee; --bg: #fafafd; --accent: #5b3df5; --grad: linear-gradient(90deg, #ff5f8f, #ffb347, #4fd1c5, #5b3df5); }
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: 24px; }
+body { margin: 0; font: 16px/1.65 "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: var(--ink); background: var(--bg); }
+.wrap { display: grid; grid-template-columns: 260px 1fr; max-width: 1180px; margin: 0 auto; }
+nav { position: sticky; top: 0; align-self: start; height: 100vh; overflow: auto; padding: 36px 24px; border-right: 1px solid var(--line); }
+nav .logo { display: flex; align-items: center; gap: 10px; font-weight: 800; letter-spacing: -.02em; font-size: 18px; margin-bottom: 26px; }
+nav .logo i { width: 28px; height: 28px; border-radius: 8px; background: var(--grad); display: inline-block; }
+nav a { display: block; padding: 5px 10px; margin: 0 -10px; border-radius: 8px; color: var(--muted); text-decoration: none; font-size: 14px; }
+nav a:hover { background: #eeeefa; color: var(--ink); }
+nav b { display: block; margin: 18px 0 6px; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--ink); }
+main { padding: 48px 56px 120px; max-width: 860px; }
+h1 { font-size: 44px; line-height: 1.05; letter-spacing: -.035em; margin: 0 0 12px; }
+h2 { font-size: 28px; letter-spacing: -.025em; margin: 64px 0 12px; padding-top: 24px; border-top: 1px solid var(--line); }
+h3 { font-size: 19px; letter-spacing: -.015em; margin: 32px 0 6px; }
+p.lead { font-size: 19px; color: var(--muted); margin: 0 0 24px; }
+.strip { height: 6px; border-radius: 3px; background: var(--grad); margin: 0 0 32px; width: 120px; }
+code { font: 14px/1.4 ui-monospace, SFMono-Regular, Menlo, monospace; background: #eeeefa; padding: 2px 6px; border-radius: 6px; }
+pre { background: var(--ink); color: #f2f2ff; padding: 16px 18px; border-radius: 12px; overflow: auto; }
+pre code { background: none; padding: 0; color: inherit; }
+table { width: 100%; border-collapse: collapse; margin: 12px 0 20px; font-size: 15px; }
+th, td { text-align: left; vertical-align: top; padding: 10px 12px; border-bottom: 1px solid var(--line); }
+th { font-size: 12px; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+ol li, ul li { margin: 4px 0; }
+.note { background: #fff; border: 1px solid var(--line); border-left: 4px solid var(--accent); border-radius: 10px; padding: 14px 18px; margin: 16px 0; }
+.path { font-weight: 600; white-space: nowrap; }
+@media (max-width: 860px) { .wrap { grid-template-columns: 1fr; } nav { position: static; height: auto; border-right: 0; border-bottom: 1px solid var(--line); } main { padding: 32px 22px 80px; } h1 { font-size: 34px; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav>
+	<div class="logo"><i></i>Gobo Pro</div>
+	<b>Start</b>
+	<a href="#welcome">Welcome</a>
+	<a href="#requirements">Requirements</a>
+	<a href="#install">Installation</a>
+	<a href="#licence">Licence and updates</a>
+	<a href="#first-steps">First steps</a>
+	<a href="#shortcodes">Shortcodes and blocks</a>
+	<b>Pro features</b>
+	<a href="#map">Tour map</a>
+	<a href="#alerts">Fans and alerts</a>
+	<a href="#profiles">Fan profiles and fan club</a>
+	<a href="#uploads">Fan photos and memories</a>
+	<a href="#showday">Show day, presale and VIP</a>
+	<a href="#songbook">Songbook and set list voting</a>
+	<a href="#giveaways">Giveaways</a>
+	<a href="#squads">Squads</a>
+	<a href="#social">Social wall</a>
+	<a href="#merch">Merch sync</a>
+	<a href="#import">Import dates</a>
+	<a href="#insights">Fan insights</a>
+	<a href="#ab">A/B tests</a>
+	<a href="#switches">Show or hide anything</a>
+	<b>More</b>
+	<a href="#privacy">Privacy and GDPR</a>
+	<a href="#translate">Translation</a>
+	<a href="#faq">FAQ and troubleshooting</a>
+	<a href="#support">Support</a>
+	<a href="#changelog">Changelog</a>
+</nav>
+<main>
+
+<h1 id="welcome">Gobo Tour Dates Pro</h1>
+<p class="lead">Tour dates that sell tickets and grow your fanbase. Pro adds a 3D tour map, fan alerts, fan profiles and a fan club, fan photos, the Songbook, giveaways, squads, a social wall, merch sync, imports and fan insights to the free Gobo Tour Dates plugin.</p>
+<div class="strip"></div>
+
+<p>Your download contains:</p>
+<table>
+	<tr><th>File</th><th>What it is</th></tr>
+	<tr><td><code>gobo-tour-dates-pro.zip</code></td><td>The Pro plugin. Install this.</td></tr>
+	<tr><td><code>gobo-tour-dates.zip</code></td><td>Gobo Tour Dates (free). Pro needs it. It's also on WordPress.org.</td></tr>
+	<tr><td><code>documentation/</code></td><td>This guide.</td></tr>
+	<tr><td><code>licensing/</code></td><td>The GPL licence and third-party credits.</td></tr>
+</table>
+
+<h2 id="requirements">Requirements</h2>
+<ul>
+	<li>WordPress 6.5 or newer.</li>
+	<li>PHP 7.4 or newer (8.1 or newer recommended).</li>
+	<li>Gobo Tour Dates (free) installed and active.</li>
+	<li>Works with any theme, the block editor, Elementor and the classic editor.</li>
+</ul>
+
+<h2 id="install">Installation</h2>
+<ol>
+	<li>In WordPress, go to <span class="path">Plugins › Add New › Upload Plugin</span>.</li>
+	<li>Upload <code>gobo-tour-dates.zip</code> and activate it. Skip this if Gobo Tour Dates is already installed.</li>
+	<li>Upload <code>gobo-tour-dates-pro.zip</code> and activate it.</li>
+	<li>A new set of Pro screens appears under the <span class="path">Gobo</span> menu.</li>
+</ol>
+<div class="note">Upload the two plugin zips, not the whole download. WordPress will say "No valid plugins were found" if you upload the outer zip.</div>
+
+<h2 id="licence">Licence and updates</h2>
+<ol>
+	<li>Find your purchase code: on CodeCanyon go to <span class="path">Downloads</span>, click <span class="path">Download › License certificate &amp; purchase code</span>.</li>
+	<li>In WordPress go to <span class="path">Gobo › Pro licence</span>, paste the code and click <strong>Activate</strong>.</li>
+	<li>Updates now appear on the Plugins screen like any other plugin. The licence is checked again once a week.</li>
+</ol>
+<p>One purchase code covers one live site. Local, staging and development sites (<code>localhost</code>, addresses ending <code>.local</code> or <code>.test</code>, and addresses starting <code>staging.</code>, <code>dev.</code> or <code>test.</code>) don't use it up. Moving to a new site? Click <strong>Remove</strong> on the old site first, then activate on the new one.</p>
+<div class="note">Every Pro feature works without activating. The licence only turns on automatic updates and support.</div>
+
+<h2 id="first-steps">First steps</h2>
+<ol>
+	<li><strong>Try the sample tour.</strong> <span class="path">Gobo › Settings › Load sample tour</span> adds dates, a festival and merch for a made-up band. <strong>Remove sample tour</strong> deletes only that sample content.</li>
+	<li><strong>Add tours</strong> under <span class="path">Gobo › Tours</span> (optional): a name, subtitle and colour each.</li>
+	<li><strong>Add shows</strong> under <span class="path">Gobo › Add show</span>. The title is the venue or festival name. Or bring dates in from a CSV, Bandsintown or Songkick (see <a href="#import">Import dates</a>).</li>
+	<li><strong>Place the list</strong> on a page with the <em>Gobo tour dates</em> block, the Elementor widget, or <code>[gobo_tour_dates]</code>. With Pro active the tour map appears above it.</li>
+	<li><strong>Pick a look</strong> in <span class="path">Gobo › Settings</span>: start from a preset, then change any colour, font, button, badge or animation, with a live preview. Save several looks under <strong>Saved styles</strong>.</li>
+</ol>
+
+<h2 id="shortcodes">Shortcodes and blocks</h2>
+<p>Every shortcode also has a block or an Elementor widget, so you rarely need to type them.</p>
+<table>
+	<tr><th>Shortcode</th><th>Shows</th></tr>
+	<tr><td><code>[gobo_tour_dates]</code></td><td>The tour list (and, with Pro, the tour map). Options: <code>tour="slug"</code> or <code>tour="festivals"</code>, <code>when="past"</code>, <code>limit="10"</code>, <code>filters="no"</code>, <code>chips="no"</code>, <code>style="Style B"</code>. Pro adds <code>map="no"</code>, <code>map_area="GB"</code> or <code>map_area="europe"</code>, and <code>ab="test name"</code>.</td></tr>
+	<tr><td><code>[gobo_merch]</code></td><td>Your merch.</td></tr>
+	<tr><td><code>[gobo_alerts]</code></td><td>Tour alerts sign-up (Pro).</td></tr>
+	<tr><td><code>[gobo_fan_profile]</code></td><td>Fan profile and fan club sign-in (Pro).</td></tr>
+	<tr><td><code>[gobo_fan_pass]</code></td><td>The fan's super-fan pass and points (Pro).</td></tr>
+	<tr><td><code>[gobo_city_votes]</code></td><td>"Bring us to your city" votes (Pro).</td></tr>
+	<tr><td><code>[gobo_songbook]</code></td><td>The Songbook (Pro).</td></tr>
+	<tr><td><code>[gobo_giveaways]</code></td><td>Giveaways (Pro).</td></tr>
+	<tr><td><code>[gobo_squads]</code></td><td>Squads (Pro).</td></tr>
+	<tr><td><code>[gobo_social show="123"]</code></td><td>The social wall for a show; leave out <code>show</code> for the next show (Pro).</td></tr>
+</table>
+
+<h2 id="map">Tour map</h2>
+<p><span class="path">Gobo › Tour map</span>. An animated 3D globe of your tour with the route drawn between dates, big counts (shows, countries, distance) and a <strong>Play the tour</strong> button that flies from city to city.</p>
+<ul>
+	<li><strong>Area:</strong> the whole world, a continent or a single country. Per list with <code>map_area</code>.</li>
+	<li><strong>Style:</strong> dots, round dots, scan lines, crosses, solid or realistic land, with an optional latitude and longitude grid. Every colour has hue, saturation, lightness and opacity sliders.</li>
+	<li><strong>Crowded areas</strong> merge into "3 dates" bubbles. Tap one to zoom in.</li>
+	<li><strong>Row maps</strong> (optional): each list row can open a small map that zooms into the venue's streets. Street tiles come from OpenStreetMap by default, or CARTO, Mapbox (with your token) or your own tile address. Turn them off to load no tiles at all.</li>
+	<li><strong>Back to top</strong> button with a progress ring.</li>
+</ul>
+
+<h2 id="alerts">Fans and alerts</h2>
+<p><span class="path">Gobo › Fans &amp; alerts</span>. Your own email list, kept in your WordPress database.</p>
+<ul>
+	<li><strong>Tour alerts:</strong> fans sign up with their city and get an email when you add a show near them, and when tickets go on sale. Double opt-in is on by default.</li>
+	<li><strong>Waitlists</strong> for sold-out shows.</li>
+	<li><strong>Super-fan tiers:</strong> fans earn points for joining, saying they're going, "I was there", sharing a memory, voting for songs and voting for a city. Set each tier's name, points and perks, with an optional perk code.</li>
+	<li><strong>City votes:</strong> "Bring us to your city", with counts in Fan insights.</li>
+	<li><strong>Export</strong> your list as CSV at any time.</li>
+</ul>
+<p>Emails are sent through WordPress. For reliable delivery use an SMTP plugin or a sending service.</p>
+
+<h2 id="profiles">Fan profiles and fan club</h2>
+<p>Fans sign in with a magic link sent to their email: no password, and they are not WordPress users. One profile ties together their name, photo, Instagram, the shows they're going to, their squads, level and points, perks and photos. Signing in doubles as joining the fan club. Profiles appear in <span class="path">Gobo › Fan insights</span>, where you can search, export or delete a fan.</p>
+<p>Put <code>[gobo_fan_profile]</code> on a page, for example "Fan club".</p>
+
+<h2 id="uploads">Fan photos and memories</h2>
+<p>From show day, each show page lets fans add photos and a memory, and tap <strong>I was there</strong>. Everything waits for you in <span class="path">Gobo › Fan uploads</span>. Location data (EXIF) is removed from photos and IP addresses are not stored. Approved photos join your own photos in one gallery with Band and Fan tags and the photographer's Instagram handle.</p>
+
+<h2 id="showday">Show day, presale and VIP</h2>
+<ul>
+	<li><strong>Show-day mode</strong> turns the show page into a "Tonight" page: doors, stage times and the essentials.</li>
+	<li><strong>Presale codes</strong> per show, sent to your fan club or alerts list.</li>
+	<li><strong>VIP packages:</strong> cards on the show page that link to your ticket company's VIP page, or to a WooCommerce product.</li>
+</ul>
+
+<h2 id="songbook">Songbook and set list voting</h2>
+<p><span class="path">Gobo › Songbook</span>. Built from the set lists you add to past shows: a page per song with plays this tour, last played, rarity, where it usually comes in the set, a show-by-show timeline and its odds at each upcoming show. Add album or single artwork for thumbnails.</p>
+<p><strong>Set list voting:</strong> fans vote for the songs they want at a show, on the show page or straight from the Songbook. Voting closes when doors open. Use <strong>Paste set list</strong> on a show to clean up a set list copied from anywhere.</p>
+
+<h2 id="giveaways">Giveaways</h2>
+<p><span class="path">Gobo › Giveaways</span>. Run a competition per show (tickets, meet and greet, signed merch). Entries can join your email list. Draw a winner when it closes.</p>
+
+<h2 id="squads">Squads</h2>
+<p>Fans start a group for a show, share an invite link, see who's in and chat in the squad's comments. Links, blocked words and posts reported twice go to <span class="path">Gobo › Squads</span> for moderation.</p>
+
+<h2 id="social">Social wall</h2>
+<p><span class="path">Gobo › Social wall</span>. A swipeable, story-style feed for each show's hashtag. You approve every post.</p>
+<ul>
+	<li><strong>Instagram:</strong> connect an Instagram Business or Creator account. Hashtag search only returns the last 24 hours, so Gobo saves posts as they arrive. Reels play muted until tapped.</li>
+	<li><strong>TikTok:</strong> fans paste TikTok links, and a <strong>Post yours</strong> button copies the show's hashtag and opens TikTok.</li>
+	<li>Approved fan photos join the feed too.</li>
+</ul>
+
+<h2 id="merch">Merch sync</h2>
+<p><span class="path">Gobo › Merch sync</span>. Bring products in from Shopify (store address and a Storefront API access token) or WooCommerce (this site, or another shop's public Store API). Prices, sale prices, photos and stock stay in step, and Buy buttons go to your store.</p>
+
+<h2 id="import">Import dates</h2>
+<p><span class="path">Gobo › Import dates</span>. Upload a CSV, or connect Bandsintown (artist name and your Bandsintown app ID) or Songkick (API key). You see what's new or changed before anything is imported, and Bandsintown and Songkick can keep syncing.</p>
+
+<h2 id="insights">Fan insights</h2>
+<p><span class="path">Gobo › Fan insights</span>. A demand map of where your fans are, the best places to add a date, each show's pulse (going, alerts, waitlist, votes), fan profiles, and a printable <strong>Promoter report</strong> per show.</p>
+
+<h2 id="ab">A/B tests</h2>
+<p><span class="path">Gobo › A/B tests</span>. Show two saved styles to different visitors and compare ticket clicks. Start a test, then use <code>[gobo_tour_dates ab="test name"]</code> or the block's A/B setting.</p>
+
+<h2 id="switches">Show or hide anything</h2>
+<p><span class="path">Gobo › Settings › Show or hide anything</span>. Every section, page, tab, button and label has an on/off switch, including breadcrumbs, map parts and each Pro feature. The preview updates as you switch.</p>
+
+<h2 id="privacy">Privacy and GDPR</h2>
+<ul>
+	<li>All fan data stays in your own WordPress database. Gobo has no servers that receive fan data.</li>
+	<li>Alerts use double opt-in and store a city, not an exact location.</li>
+	<li>Gobo adds its data to WordPress's <span class="path">Tools › Export / Erase Personal Data</span>, and you can delete a fan from Fan insights.</li>
+	<li>Optional services, only if you turn them on: Google Fonts (downloaded to your site by default), map tiles, Instagram, Shopify, Bandsintown and Songkick.</li>
+	<li>The licence check sends your purchase code and site address to the Gobo licence server, and nothing about your fans.</li>
+</ul>
+
+<h2 id="translate">Translation</h2>
+<p>Both plugins are translation-ready. The templates are <code>languages/gobo-tour-dates.pot</code> and <code>languages/gobo-tour-dates-pro.pot</code>. Translate with Loco Translate or Poedit, or on translate.wordpress.org for the free plugin.</p>
+
+<h2 id="faq">FAQ and troubleshooting</h2>
+<h3>Pro says Gobo Tour Dates is required.</h3>
+<p>Install and activate the free plugin first (it's in your download as <code>gobo-tour-dates.zip</code>).</p>
+<h3>The map doesn't appear.</h3>
+<p>Check the map isn't switched off under <span class="path">Gobo › Settings › Show or hide anything</span>, the list doesn't use <code>map="no"</code>, and your shows have a city. Shows are placed on the map from their city and country.</p>
+<h3>Alert emails aren't arriving.</h3>
+<p>Your host may not send email reliably. Install an SMTP plugin and send a test from it.</p>
+<h3>My theme changes how Gobo looks.</h3>
+<p>Gobo resets the common theme styles that leak into plugins. If something still looks off, set the colour or font in Gobo's settings, which always win.</p>
+<h3>I can't activate my licence.</h3>
+<p>Check you pasted the purchase code (not your order number), and remove it from your old site if you moved. Updates and support need an active licence; features don't.</p>
+
+<h2 id="support">Support</h2>
+<p>Support is through the <strong>Support</strong> tab on the CodeCanyon item page and is included for 6 months from purchase (extendable on CodeCanyon). Please include your WordPress and PHP versions, your theme, and what you expected to happen.</p>
+
+<h2 id="changelog">Changelog</h2>
+<h3>0.1.0</h3>
+<ul><li>First release.</li></ul>
+
+</main>
+</div>
+</body>
+</html>

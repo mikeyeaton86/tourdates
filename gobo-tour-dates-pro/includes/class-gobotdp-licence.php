@@ -21,6 +21,12 @@ class GOBOTDP_Licence {
 	const PAGE   = 'gobotdp-licence';
 
 	/**
+	 * Your licence server, filled in by release/build.py --licence-api when the release zip is made.
+	 * A site can still override it with GOBOTDP_LICENCE_API in wp-config.php or the gobotdp_licence_api filter.
+	 */
+	const DEFAULT_API = '';
+
+	/**
 	 * Hooks.
 	 */
 	public static function init() {
@@ -45,12 +51,12 @@ class GOBOTDP_Licence {
 	}
 
 	/**
-	 * The licence server's address. Set GOBOTDP_LICENCE_API in wp-config.php or use the filter.
+	 * The licence server's address: GOBOTDP_LICENCE_API if set, else the one built into the release.
 	 *
 	 * @return string
 	 */
 	public static function api() {
-		$url = defined( 'GOBOTDP_LICENCE_API' ) ? (string) GOBOTDP_LICENCE_API : '';
+		$url = defined( 'GOBOTDP_LICENCE_API' ) ? (string) GOBOTDP_LICENCE_API : self::DEFAULT_API;
 		/**
 		 * The licence server URL (the folder with verify.php, update.php and download.php).
 		 *
