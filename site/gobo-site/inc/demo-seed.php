@@ -24,19 +24,20 @@ function gobosite_demo_media() {
 	$have = isset( $seed['media'] ) && is_array( $seed['media'] ) ? $seed['media'] : array();
 	$out  = array();
 	require_once ABSPATH . 'wp-admin/includes/image.php';
-	foreach ( glob( GOBOSITE_DIR . '/assets/demo/*.jpg' ) as $file ) {
-		$name = basename( $file, '.jpg' );
+	foreach ( array_merge( glob( GOBOSITE_DIR . '/assets/demo/*.jpg' ), glob( GOBOSITE_DIR . '/assets/demo/*.mp4' ) ) as $file ) {
+		$ext  = pathinfo( $file, PATHINFO_EXTENSION );
+		$name = basename( $file, '.' . $ext ) . ( 'mp4' === $ext ? '-mp4' : '' );
 		if ( ! empty( $have[ $name ] ) && 'attachment' === get_post_type( $have[ $name ] ) ) {
 			$out[ $name ] = (int) $have[ $name ];
 			continue;
 		}
-		$up = wp_upload_bits( 'gobo-demo-' . $name . '.jpg', null, file_get_contents( $file ) ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- bundled file.
+		$up = wp_upload_bits( 'gobo-demo-' . basename( $file ), null, file_get_contents( $file ) ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- bundled file.
 		if ( ! empty( $up['error'] ) ) {
 			continue;
 		}
 		$att = wp_insert_attachment(
 			array(
-				'post_mime_type' => 'image/jpeg',
+				'post_mime_type' => 'mp4' === $ext ? 'video/mp4' : 'image/jpeg',
 				'post_title'     => 'Gobo demo ' . $name,
 				'post_status'    => 'inherit',
 			),
@@ -73,7 +74,7 @@ function gobosite_seed_demo( $say ) {
 	global $wpdb;
 	$seed  = get_option( GOBOSITE_SEED, array() );
 	$media = gobosite_demo_media();
-	$pics  = array_values( $media );
+	$pics  = array_values( array_intersect_key( $media, array_flip( preg_grep( '/^fan-\d+$/', array_keys( $media ) ) ) ) );
 	$next  = gobosite_next_shows( 3 );
 
 	// The sample band's name, so hashtags and sign-up text say Paper Satellites and not the site title.
@@ -179,45 +180,102 @@ function gobosite_seed_demo( $say ) {
 		$say( 'Added ' . count( $made ) . ' giveaways.' );
 	}
 
-	// Social wall: approved Instagram-style posts on the next three shows (the page shows the next one).
-	if ( class_exists( 'GOBOTDP_Social' ) && $pics && $next ) {
+	// Social wall: a busy feed for the next three shows (the page shows the next one): photos,
+	// carousels and short muted reels, with likes and comments where the plugin stores them.
+	if ( class_exists( 'GOBOTDP_Social' ) && $next && ( empty( $seed['social'] ) || (int) $seed['social'] < 2 ) ) {
 		GOBOTDP_Social::install();
-		$t     = $wpdb->prefix . 'gobotdp_social';
-		$posts = array(
-			array( 'fan-1', 'mara.sees.bands', 'Phones up for Half Light. Every single one of us.' ),
-			array( 'fan-6', 'jonnyonthebarrier', 'Confetti in my hair until next week and I am not complaining' ),
-			array( 'fan-2', 'sofia.loud', 'Three hours early and worth every minute' ),
-			array( 'fan-5', 'thatgiglife_', 'Best crowd of the whole tour, no contest' ),
-			array( 'fan-4', 'ellie.frontrow', 'When the lights hit during the encore' ),
-			array( 'fan-8', 'gigdiaries.tom', 'Filmed the whole of Runaway Signal, sorry to the person behind me' ),
-			array( 'fan-3', 'kai.and.the.crowd', 'Hands up if you lost your voice' ),
-			array( 'fan-7', 'nora.goes.out', 'Still buzzing. Same time next year?' ),
+		$t = $wpdb->prefix . 'gobotdp_social';
+		$wpdb->query( "DELETE FROM {$t} WHERE ext_id LIKE 'gobo-demo-%'" ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery,WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+		$cols   = $wpdb->get_col( "SHOW COLUMNS FROM {$t}" ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery,WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+		$counts = in_array( 'likes', (array) $cols, true ) && in_array( 'comments', (array) $cols, true );
+		$photos = array_values( array_intersect_key( $media, array_flip( preg_grep( '/^(fan|wall)-\d+$/', array_keys( $media ) ) ) ) );
+		$reels  = array();
+		foreach ( preg_grep( '/^reel-\d+$/', array_keys( $media ) ) as $r ) {
+			if ( ! empty( $media[ $r . '-mp4' ] ) ) {
+				$reels[] = array( $media[ $r ], (string) wp_get_attachment_url( $media[ $r . '-mp4' ] ) );
+			}
+		}
+		$handles = array( 'mara.sees.bands', 'jonnyonthebarrier', 'sofia.loud', 'thatgiglife_', 'ellie.frontrow', 'gigdiaries.tom', 'kai.and.the.crowd', 'nora.goes.out', 'livewithlena', 'barrierbaby', 'sam_in_the_pit', 'priya.plays.loud', 'encore.emma', 'theo.on.tour', 'soundcheck.sara', 'ravi.records', 'jules.at.the.gig', 'noisy.neighbour', 'hannahfrontrow', 'setlist.sid', 'clara.crowdsurfs', 'mo.and.the.music', 'lucy.lights', 'benji.bootleg', 'tessa.tunes', 'dan.goes.deaf', 'iris.in.the.crowd', 'olly.on.the.rail', 'gemma.gigs', 'finn.feels.it', 'zara.sings.along', 'leo.loudest', 'amelie.amped', 'callum.claps', 'rosie.rocks.on', 'nico.night.out', 'freya.firstrow', 'jas.and.the.band', 'mila.makes.noise', 'eddie.encores' );
+		$caps    = array(
+			'Phones up for Half Light. Every single one of us.',
+			'Confetti in my hair until next week and I am not complaining',
+			'Three hours early and worth every minute',
+			'Best crowd of the whole tour, no contest',
+			'When the lights hit during the encore',
+			'Filmed the whole of Runaway Signal, sorry to the person behind me',
+			'Hands up if you lost your voice',
+			'Still buzzing. Same time next year?',
+			'First gig with my sister and she cried at the opener',
+			'Front row. Barrier. Bruises. Worth it.',
+			'They played the deep cut!!! I screamed',
+			'Matching tour tees, obviously',
+			'POV: the whole room sings the bridge back to them',
+			'Drove 4 hours for this and would do it again tomorrow',
+			'Ten years of this band and they just keep getting better',
+			'That drum solo though',
+			'My ears are ringing and my heart is full',
+			'Caught the setlist at the end. Framing it.',
+			'Rain outside, magic inside',
+			'Proposed during Satellites. She said yes!!',
+			'Squad photo before doors',
+			'The pre-show queue was a party on its own',
+			'Can we talk about the light show',
+			'Still can\'t believe they did the acoustic one',
+			'Best night of the year, easily',
+			'Lost my friends, found the front',
+			'Someone tell the sound guy he\'s a genius',
+			'Sang every word, have no voice, no regrets',
 		);
 		$n = 0;
 		foreach ( $next as $s => $show ) {
-			foreach ( $posts as $i => $p ) {
-				if ( empty( $media[ $p[0] ] ) ) {
+			for ( $i = 0; $i < 40; $i++ ) {
+				$k     = $i + $s * 7;
+				$media_json = array();
+				$att   = 0;
+				if ( $reels && 0 === $i % 6 ) {
+					$r          = $reels[ ( $i / 6 + $s ) % count( $reels ) ];
+					$kind       = 'video';
+					$att        = $r[0];
+					$media_json = array( array( 'video', $r[1] ) );
+				} elseif ( $photos && 3 === $i % 5 ) {
+					$kind = 'carousel';
+					$many = 2 + $k % 3;
+					for ( $c = 0; $c < $many; $c++ ) {
+						$pid          = $photos[ ( $k * 3 + $c * 5 ) % count( $photos ) ];
+						$att          = $att ? $att : $pid;
+						$media_json[] = array( 'photo', (string) wp_get_attachment_image_url( $pid, 'large' ) );
+					}
+				} elseif ( $photos ) {
+					$kind         = 'photo';
+					$att          = $photos[ ( $k * 7 ) % count( $photos ) ];
+					$media_json[] = array( 'photo', (string) wp_get_attachment_image_url( $att, 'large' ) );
+				} else {
 					continue;
 				}
-				$ok = $wpdb->query( // phpcs:ignore WordPress.DB.DirectDatabaseQuery
-					$wpdb->prepare(
-						"INSERT IGNORE INTO {$t} (show_id, network, ext_id, kind, media, thumb, link, author, caption, posted, status, att, created) VALUES (%d, 'instagram', %s, 'photo', %s, '', 'https://www.instagram.com/', %s, %s, %s, 'approved', %d, %s)", // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
-						(int) $show['id'],
-						'gobo-demo-' . (int) $show['id'] . '-' . $i,
-						wp_json_encode( array( array( 'photo', (string) wp_get_attachment_image_url( $media[ $p[0] ], 'large' ) ) ) ),
-						$p[1],
-						$p[2],
-						gmdate( 'Y-m-d H:i:s', time() - ( $i + 1 ) * 3700 ),
-						$media[ $p[0] ],
-						gmdate( 'Y-m-d H:i:s' )
-					)
+				$row = array(
+					'show_id' => (int) $show['id'],
+					'network' => 'instagram',
+					'ext_id'  => 'gobo-demo-' . (int) $show['id'] . '-' . $i,
+					'kind'    => $kind,
+					'media'   => wp_json_encode( $media_json ),
+					'thumb'   => '',
+					'link'    => 'https://www.instagram.com/',
+					'author'  => $handles[ ( $k * 11 ) % count( $handles ) ],
+					'caption' => $caps[ ( $k * 5 ) % count( $caps ) ],
+					'posted'  => gmdate( 'Y-m-d H:i:s', time() - ( $i * 2900 + ( $k * 1300 ) % 2700 ) ),
+					'status'  => 'approved',
+					'att'     => $att,
+					'created' => gmdate( 'Y-m-d H:i:s' ),
 				);
-				$n += (int) $ok;
+				if ( $counts ) {
+					$row['likes']    = 40 + ( $k * 137 ) % 2400 + ( 'video' === $kind ? 1800 : 0 );
+					$row['comments'] = 2 + ( $k * 31 ) % 140;
+				}
+				$n += (int) $wpdb->insert( $t, $row ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
 			}
 		}
-		if ( $n ) {
-			$say( "Added $n social wall posts." );
-		}
+		$seed['social'] = $counts ? 2 : 1;
+		$say( "Added $n social wall posts." );
 	}
 
 	// City votes.
@@ -326,6 +384,7 @@ function gobosite_unseed_demo() {
 		$wpdb->delete( $wpdb->prefix . 'gobotdp_squad_people', array( 'squad_id' => $id ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
 		$wpdb->delete( $wpdb->prefix . 'gobotdp_squads', array( 'id' => $id ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
 	}
+	unset( $seed['social'] );
 	// Keep the photos in the media library; they are reused on the next setup.
 	update_option( GOBOSITE_SEED, array( 'media' => isset( $seed['media'] ) ? $seed['media'] : array() ), false );
 }
