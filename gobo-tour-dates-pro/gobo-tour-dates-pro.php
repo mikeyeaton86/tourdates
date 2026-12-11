@@ -22,6 +22,9 @@ define( 'GOBOTDP_FILE', __FILE__ );
 define( 'GOBOTDP_DIR', plugin_dir_path( __FILE__ ) );
 define( 'GOBOTDP_URL', plugin_dir_url( __FILE__ ) );
 
+// Licences and updates (Freemius). Loaded first, as Freemius asks.
+require_once GOBOTDP_DIR . 'includes/gobotdp-freemius.php';
+
 require_once GOBOTDP_DIR . 'includes/class-gobotdp-sections.php';
 require_once GOBOTDP_DIR . 'includes/class-gobotdp-ab.php';
 require_once GOBOTDP_DIR . 'includes/class-gobotdp-map.php';
@@ -43,7 +46,6 @@ require_once GOBOTDP_DIR . 'includes/class-gobotdp-giveaways.php';
 require_once GOBOTDP_DIR . 'includes/class-gobotdp-squads.php';
 require_once GOBOTDP_DIR . 'includes/class-gobotdp-profile.php';
 require_once GOBOTDP_DIR . 'includes/class-gobotdp-elements.php';
-require_once GOBOTDP_DIR . 'includes/class-gobotdp-licence.php';
 
 register_activation_hook( __FILE__, array( 'GOBOTDP_AB', 'install' ) );
 register_activation_hook( __FILE__, array( 'GOBOTDP_Alerts', 'install' ) );
@@ -81,7 +83,6 @@ function gobotdp_boot() {
 	GOBOTDP_Squads::init();
 	GOBOTDP_Profile::init();
 	GOBOTDP_Elements::init();
-	GOBOTDP_Licence::init();
 }
 add_action( 'plugins_loaded', 'gobotdp_boot', 20 );
 
@@ -109,5 +110,4 @@ function gobotdp_needs_lite() {
 function gobotdp_deactivate() {
 	wp_clear_scheduled_hook( 'gobotdp_alerts_hourly' );
 	wp_clear_scheduled_hook( 'gobotdp_alerts_tick' );
-	wp_clear_scheduled_hook( 'gobotdp_licence_recheck' );
 }

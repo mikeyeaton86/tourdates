@@ -8,13 +8,14 @@ Run from the repository root:
 It makes, in dist/:
 
   gobo-tour-dates-<version>.zip          Lite, for WordPress.org (upload to SVN trunk, or test-install)
-  gobo-tour-dates-pro-<version>.zip      Pro, the installable plugin (also what the licence server hands out)
-  codecanyon/gobo-tour-dates-pro-<version>-codecanyon.zip
-                                         The CodeCanyon "Main File": Pro zip, a copy of Lite, documentation, licensing
+  gobo-tour-dates-pro-<version>.zip      Pro, the installable plugin: upload this to Freemius as a new version
+  gobo-tour-dates-pro-<version>-bundle.zip
+                                         For buyers who want everything in one download: Pro zip, a copy of Lite,
+                                         documentation, licensing
 
 Checks before packing: both plugins' version headers match their constants and the readme's Stable tag,
 every PHP file passes `php -l` (when php is installed), and nothing from the exclude list slips in.
-Options: --licence-api URL (your licence server, required for a real release), --lite PATH and --pro PATH
+Options: --fs-id ID --fs-key pk_... (Freemius, required for a real release), --pro-url URL, --lite PATH and --pro PATH
 to build from other folders, --skip-php to skip the lint.
 """
 import argparse
@@ -29,7 +30,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 HERE = os.path.join(ROOT, 'release')
 
 # Never shipped: development tools, VCS and editor files, build leftovers.
-EXCLUDE_DIRS = {'.git', '.github', 'node_modules', 'tools', 'tests', '.wordpress-org', '__pycache__'}
+EXCLUDE_DIRS = {'.git', '.github', 'node_modules', 'tools', 'tests', '.wordpress-org', '__pycache__', 'gulptasks', 'patches'}
 EXCLUDE_FILES = {'.distignore', '.gitignore', '.DS_Store', 'Thumbs.db', 'phpcs.xml', 'phpcs.xml.dist', 'composer.json', 'composer.lock', 'package.json', 'package-lock.json'}
 EXCLUDE_EXT = ('.map', '.log', '.orig', '.rej', '.swp')
 
@@ -112,10 +113,12 @@ def main():
     ap.add_argument('--pro', default=os.path.join(ROOT, 'gobo-tour-dates-pro'))
     ap.add_argument('--out', default=os.path.join(ROOT, 'dist'))
     ap.add_argument('--skip-php', action='store_true')
-    ap.add_argument('--licence-api', default=os.environ.get('GOBO_LICENCE_API', ''),
-                    help='Your licence server URL (the folder with verify.php), built into the Pro zip')
+    ap.add_argument('--fs-id', default=os.environ.get('GOBO_FS_ID', ''),
+                    help='Freemius product ID for Gobo Pro, built into the Pro zip')
+    ap.add_argument('--fs-key', default=os.environ.get('GOBO_FS_KEY', ''),
+                    help='Freemius public key (pk_...). Never the secret key.')
     ap.add_argument('--pro-url', default=os.environ.get('GOBO_PRO_URL', ''),
-                    help='Your CodeCanyon item page, used by the Lite "Get Gobo Pro" button')
+                    help='Your Pro sales page, used by the Lite "Get Gobo Pro" button')
     a = ap.parse_args()
 
     lv = check(a.lite, 'gobo-tour-dates.php', 'GOBOTD_VERSION')
@@ -125,7 +128,7 @@ def main():
         lint(a.lite)
         lint(a.pro)
 
-    os.makedirs(os.path.join(a.out, 'codecanyon'), exist_ok=True)
+    os.makedirs(a.out, exist_ok=True)
     lswap = {}
     if a.pro_url:
         if not re.match(r'^https://[^\s\'"]+$', a.pro_url):
@@ -133,17 +136,19 @@ def main():
         lswap['includes/class-gobotd-admin.php'] = ("'gobotd_pro_url', 'https://codecanyon.net/'", "'gobotd_pro_url', '%s'" % a.pro_url)
     lite_zip = zip_folder(a.lite, 'gobo-tour-dates', os.path.join(a.out, 'gobo-tour-dates-%s.zip' % lv), lswap)
     swap = {}
-    if a.licence_api:
-        if not re.match(r'^https://[^\s\'"]+$', a.licence_api):
-            fail('--licence-api must be an https:// URL')
-        swap['includes/class-gobotdp-licence.php'] = ("const DEFAULT_API = '';", "const DEFAULT_API = '%s';" % a.licence_api.rstrip('/'))
+    if a.fs_id or a.fs_key:
+        if not re.match(r'^\d+$', a.fs_id) or not re.match(r'^pk_[A-Za-z0-9]+$', a.fs_key):
+            fail('--fs-id must be the numeric product ID and --fs-key the public key (pk_...)')
+        swap['includes/gobotdp-freemius.php'] = (
+            "define( 'GOBOTDP_FS_ID', '' );\n}\nif ( ! defined( 'GOBOTDP_FS_KEY' ) ) {\n\tdefine( 'GOBOTDP_FS_KEY', '' );",
+            "define( 'GOBOTDP_FS_ID', '%s' );\n}\nif ( ! defined( 'GOBOTDP_FS_KEY' ) ) {\n\tdefine( 'GOBOTDP_FS_KEY', '%s' );" % (a.fs_id, a.fs_key))
     else:
-        print('  WARNING: no --licence-api given, so buyers cannot activate licences or get updates from this build.')
+        print('  WARNING: no --fs-id/--fs-key, so this Pro build has licences and updates switched off (fine for testing).')
     pro_zip = zip_folder(a.pro, 'gobo-tour-dates-pro', os.path.join(a.out, 'gobo-tour-dates-pro-%s.zip' % pv), swap)
 
-    # The CodeCanyon download: what a buyer gets from "Download > All files & documentation".
+    # Everything in one download (documentation and the free plugin alongside Pro).
     top = 'gobo-tour-dates-pro-%s' % pv
-    cc = os.path.join(a.out, 'codecanyon', '%s-codecanyon.zip' % top)
+    cc = os.path.join(a.out, '%s-bundle.zip' % top)
     with zipfile.ZipFile(cc, 'w', zipfile.ZIP_DEFLATED) as z:
         z.write(pro_zip, top + '/gobo-tour-dates-pro.zip')
         z.write(lite_zip, top + '/gobo-tour-dates.zip')
