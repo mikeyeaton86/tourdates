@@ -4,7 +4,7 @@ Tags: tour dates, gigs, events, concerts, bands
 Requires at least: 6.2
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 0.1.1
+Stable tag: 0.1.2
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -102,6 +102,9 @@ Links you add yourself (tickets, playlists, merch shops, Instagram handles) open
 
 == Upgrade Notice ==
 
+= 0.1.2 =
+Cleaner list rows on phones: nothing overlaps the I'm going pills any more.
+
 = 0.1.1 =
 Tidier list rows on phones and smoother buttons as rows appear.
 
@@ -109,6 +112,10 @@ Tidier list rows on phones and smoother buttons as rows appear.
 First version.
 
 == Changelog ==
+
+= 0.1.2 =
+* Phones: the venue and tour tag wrap beside the I'm going and calendar pills, and the place, time and extras (waitlist, VIP) get the full width below them, so nothing overlaps.
+* Long venue names break cleanly instead of running under the pills.
 
 = 0.1.1 =
 * Phones and narrow lists: the show time (and price) sit on their own line under the place, the same on every row.

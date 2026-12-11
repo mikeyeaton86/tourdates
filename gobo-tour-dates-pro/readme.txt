@@ -3,7 +3,7 @@ Requires at least: 6.5
 Tested up to: 7.2
 Requires PHP: 7.4
 Requires Plugins: gobo-tour-dates
-Stable tag: 0.1.3
+Stable tag: 0.1.4
 License: GPLv2 or later
 
 Pro add-on for Gobo Tour Dates. Needs the free Gobo Tour Dates plugin.
@@ -52,6 +52,11 @@ With Pro active, the "Made with Gobo" badge, the mark on share cards and the upg
 More Pro features (map, alerts, fan features, merch shop sync, fan insights) are on the way.
 
 == Changelog ==
+
+= 0.1.4 =
+* Social wall: a new full wall layout (default) with a dense masonry grid, fan avatars, likes and comments, a live "latest post" line, a "N new posts" pill as approved posts arrive, and "See more posts". Videos play muted in the wall as they scroll into view, with sound in the story viewer. The swipe row stays: Social wall setting Layout, or [gobo_social layout="rail"].
+* Instagram: reels are saved to the media library so they keep playing after Instagram's links expire; likes and comments counts are kept up to date.
+* List rows: the map pin sits inside the place line at the same height as the text; the waitlist pill gets its own line.
 
 = 0.1.3 =
 * Squads: joining works on hosts with page caching (SiteGround and others); fan data from Pro's REST API is never cached.

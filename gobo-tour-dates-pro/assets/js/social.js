@@ -5,7 +5,7 @@
 ( function () {
 	'use strict';
 	// Fill in like the rest of the page (Gobo Lite plays these in as they come into view).
-	( window.gobotdPlayInMore = window.gobotdPlayInMore || [] ).push( [ '.gobotdp-sw__head, .gobotdp-sw__tile', { step: 60 } ] );
+	( window.gobotdPlayInMore = window.gobotdPlayInMore || [] ).push( [ '.gobotdp-sw__head, .gobotdp-wl__live, .gobotdp-sw__rail .gobotdp-sw__tile, .gobotdp-wl__item:not(.is-later)', { step: 45 } ] );
 
 	var CFG = window.GOBOTDP_SOCIAL || { i18n: {} };
 	var T = CFG.i18n || {};
@@ -619,7 +619,184 @@
 			} );
 	} );
 
-	function boot() {}
+	/* ------------------------------------------------------------ Wall layout */
+
+	function fmt( s, n ) {
+		return String( s || '' ).replace( '%d', n ).replace( '%s', n );
+	}
+	function ago( iso ) {
+		var d = Math.max( 0, ( Date.now() - new Date( iso ).getTime() ) / 1000 );
+		if ( d < 60 ) {
+			return T.now || 'just now';
+		}
+		if ( d < 3600 ) {
+			return fmt( T.m || '%dm', Math.floor( d / 60 ) );
+		}
+		if ( d < 86400 ) {
+			return fmt( T.h || '%dh', Math.floor( d / 3600 ) );
+		}
+		return fmt( T.d || '%dd', Math.floor( d / 86400 ) );
+	}
+	function short( n ) {
+		return n >= 10000 ? Math.round( n / 1000 ) + 'k' : n >= 1000 ? ( Math.round( n / 100 ) / 10 ) + 'k' : String( n );
+	}
+	function hue( name ) {
+		// The same colour PHP gives (crc32), close enough: any stable hash will do for new tiles.
+		var h = 0;
+		for ( var i = 0; i < name.length; i++ ) {
+			h = ( h * 31 + name.charCodeAt( i ) ) | 0;
+		}
+		return Math.abs( h ) % 360;
+	}
+	function esc( t ) {
+		var d = document.createElement( 'div' );
+		d.textContent = t == null ? '' : String( t );
+		return d.innerHTML;
+	}
+	function words( t, n ) {
+		var w = String( t || '' ).split( /\s+/ ).filter( Boolean );
+		return w.length > n ? w.slice( 0, n ).join( ' ' ) + '…' : w.join( ' ' );
+	}
+	var STAT = {
+		like: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z" fill="currentColor"/></svg>',
+		chat: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 17.5V6.5A2.5 2.5 0 0 1 7.5 4h9A2.5 2.5 0 0 1 19 6.5v7a2.5 2.5 0 0 1-2.5 2.5H9z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>',
+	};
+	function tileFor( sl, i ) {
+		var video = 'photo' !== sl.type, img = video ? sl.poster : sl.src, name = String( sl.by || '' ).replace( /^@/, '' );
+		var media = 'video' === sl.type ? '<video src="' + esc( sl.src ) + '"' + ( img ? ' poster="' + esc( img ) + '"' : '' ) + ' muted loop playsinline preload="none" data-autoplay></video>' : img ? '<img src="' + esc( img ) + '" alt="" decoding="async">' : '';
+		var li = el( 'li', 'gobotdp-wl__item is-fresh' );
+		li.innerHTML = '<button type="button" class="gobotdp-sw__tile gobotdp-wl__tile is-' + esc( sl.net ) + ( video ? ' is-video' : '' ) + '" data-i="' + i + '" data-id="' + esc( sl.id || '' ) + '">' +
+			'<span class="gobotdp-wl__media' + ( video ? ' is-tall' : '' ) + '">' + media + '<span class="gobotdp-sw__net">' + ( GLYPH[ sl.net ] || GLYPH.fan ) + '</span>' +
+			( video ? '<span class="gobotdp-wl__play" aria-hidden="true">' + ICON.play + '</span>' : '' ) + '</span>' +
+			'<span class="gobotdp-wl__foot"><span class="gobotdp-wl__who"><i class="gobotdp-wl__av" style="--h:' + hue( name ) + '">' + esc( name.charAt( 0 ).toUpperCase() ) + '</i><b>' + esc( sl.by || T.fan || '' ) + '</b>' + ( sl.at ? '<time datetime="' + esc( sl.at ) + '" data-ago>' + esc( ago( sl.at ) ) + '</time>' : '' ) + '</span>' +
+			( sl.text ? '<span class="gobotdp-wl__cap">' + esc( words( sl.text, 18 ) ) + '</span>' : '' ) +
+			( sl.likes || sl.chats ? '<span class="gobotdp-wl__stats">' + ( sl.likes ? '<span>' + STAT.like + short( sl.likes ) + '</span>' : '' ) + ( sl.chats ? '<span>' + STAT.chat + short( sl.chats ) + '</span>' : '' ) + '</span>' : '' ) +
+			'</span></button>';
+		return li;
+	}
+
+	// Reels play silently while they're on screen, like a feed does.
+	var vio = null;
+	function watchVideos( root ) {
+		if ( reduce || ! ( 'IntersectionObserver' in window ) || ( navigator.connection && navigator.connection.saveData ) ) {
+			return;
+		}
+		vio = vio || new IntersectionObserver( function ( entries ) {
+			entries.forEach( function ( en ) {
+				var v = en.target;
+				if ( en.isIntersecting && en.intersectionRatio > 0.55 ) {
+					v.muted = true;
+					var p = v.play();
+					if ( p && p.catch ) {
+						p.catch( function () {} );
+					}
+					v.closest( '.gobotdp-wl__media' ).classList.add( 'is-playing' );
+				} else if ( ! v.paused ) {
+					v.pause();
+					v.closest( '.gobotdp-wl__media' ).classList.remove( 'is-playing' );
+				}
+			} );
+		}, { threshold: [ 0, 0.6 ] } );
+		root.querySelectorAll( 'video[data-autoplay]:not([data-watched])' ).forEach( function ( v ) {
+			v.setAttribute( 'data-watched', '' );
+			vio.observe( v );
+		} );
+	}
+
+	function initWall( wall ) {
+		if ( wall.gobotdpWall ) {
+			return;
+		}
+		wall.gobotdpWall = true;
+		var grid = wall.querySelector( '.gobotdp-wl__grid' );
+		if ( ! grid ) {
+			return;
+		}
+		watchVideos( wall );
+		var more = wall.querySelector( '.gobotdp-wl__more' );
+		if ( more ) {
+			more.addEventListener( 'click', function () {
+				var later = grid.querySelectorAll( '.is-later' );
+				Array.prototype.slice.call( later, 0, 18 ).forEach( function ( li, k ) {
+					li.style.setProperty( '--k', k );
+					li.classList.remove( 'is-later' );
+					li.classList.add( 'is-fresh' );
+				} );
+				watchVideos( wall );
+				if ( later.length <= 18 ) {
+					more.parentNode.remove();
+				}
+			} );
+		}
+		// Times stay current ("4m" becomes "5m").
+		setInterval( function () {
+			wall.querySelectorAll( '[data-ago]' ).forEach( function ( t ) {
+				t.textContent = ago( t.getAttribute( 'datetime' ) );
+			} );
+		}, 30000 );
+		// New posts arrive while the page is open: a pill offers them, then they slide in at the top.
+		var fresh = wall.querySelector( '.gobotdp-wl__fresh' ), waiting = [];
+		function known() {
+			var ids = {};
+			slidesOf( wall ).forEach( function ( x ) {
+				ids[ x.id ] = 1;
+			} );
+			return ids;
+		}
+		function check() {
+			if ( document.hidden || ! CFG.rest ) {
+				return;
+			}
+			fetch( CFG.rest + wall.getAttribute( 'data-show' ) + '?_=' + Date.now(), { cache: 'no-store' } ).then( function ( r ) {
+				return r.ok ? r.json() : null;
+			} ).then( function ( j ) {
+				if ( ! j || ! j.slides ) {
+					return;
+				}
+				var ids = known(), seen = {};
+				waiting = j.slides.filter( function ( x ) {
+					if ( ! x.id || ids[ x.id ] || ( x.group && seen[ x.group ] ) ) {
+						return false;
+					}
+					if ( x.group ) {
+						seen[ x.group ] = 1;
+					}
+					return true;
+				} );
+				if ( waiting.length && fresh ) {
+					fresh.textContent = 1 === waiting.length ? ( T.fresh1 || '1 new post' ) : fmt( T.fresh || '%d new posts', waiting.length );
+					fresh.hidden = false;
+					requestAnimationFrame( function () {
+						fresh.classList.add( 'is-in' );
+					} );
+				}
+			} ).catch( function () {} );
+		}
+		if ( fresh ) {
+			fresh.addEventListener( 'click', function () {
+				var all = slidesOf( wall );
+				waiting.slice().reverse().forEach( function ( sl, k ) {
+					all.push( sl );
+					var li = tileFor( sl, all.length - 1 );
+					li.style.setProperty( '--k', waiting.length - 1 - k );
+					grid.insertBefore( li, grid.firstChild );
+				} );
+				wall.setAttribute( 'data-slides', JSON.stringify( all ) );
+				waiting = [];
+				fresh.classList.remove( 'is-in' );
+				setTimeout( function () {
+					fresh.hidden = true;
+				}, 300 );
+				watchVideos( wall );
+				grid.scrollIntoView( { behavior: reduce ? 'auto' : 'smooth', block: 'start' } );
+			} );
+		}
+		setInterval( check, 30000 );
+	}
+
+	function boot() {
+		document.querySelectorAll( '[data-gobotdp-social][data-wall]' ).forEach( initWall );
+	}
 
 	window.gobotdpSocialBoot = boot;
 	if ( document.readyState === 'loading' ) {

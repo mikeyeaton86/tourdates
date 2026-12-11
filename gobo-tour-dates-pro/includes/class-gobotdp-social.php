@@ -24,7 +24,7 @@ class GOBOTDP_Social {
 	const PAGE   = 'gobotdp-social';
 	const OPTION = 'gobotdp_social';
 	const TABLE  = 'gobotdp_social';
-	const DB_VER = '1';
+	const DB_VER = '2';
 	const CRON   = 'gobotdp_social_fetch';
 
 	/**
@@ -72,6 +72,8 @@ class GOBOTDP_Social {
 				posted datetime NOT NULL,
 				status varchar(10) NOT NULL DEFAULT 'pending',
 				att bigint(20) unsigned NOT NULL DEFAULT 0,
+				likes int(10) unsigned NOT NULL DEFAULT 0,
+				comments int(10) unsigned NOT NULL DEFAULT 0,
 				created datetime NOT NULL,
 				PRIMARY KEY  (id),
 				UNIQUE KEY ext (network,ext_id),
@@ -111,6 +113,7 @@ class GOBOTDP_Social {
 				'fanphotos' => 1,
 				'title'     => '',
 				'cta'       => '',
+				'layout'    => 'wall',
 				'last'      => array(),
 			)
 		);
@@ -335,7 +338,7 @@ class GOBOTDP_Social {
 				$id . '/' . $edge,
 				array(
 					'user_id' => $s['ig_user'],
-					'fields'  => 'id,media_type,media_url,permalink,caption,timestamp,children{media_type,media_url}',
+					'fields'  => 'id,media_type,media_url,thumbnail_url,permalink,caption,timestamp,like_count,comments_count,children{media_type,media_url}',
 					'limit'   => 50,
 				)
 			);
@@ -377,22 +380,24 @@ class GOBOTDP_Social {
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery -- our own table.
 		$ok = $wpdb->query(
 			$wpdb->prepare(
-				'INSERT IGNORE INTO ' . self::table() . ' (show_id, network, ext_id, kind, media, thumb, link, author, caption, posted, status, created) VALUES (%d, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)', // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared
+				'INSERT INTO ' . self::table() . ' (show_id, network, ext_id, kind, media, thumb, link, author, caption, posted, status, likes, comments, created) VALUES (%d, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %d, %d, %s) ON DUPLICATE KEY UPDATE likes = VALUES(likes), comments = VALUES(comments)', // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared
 				$show,
 				'instagram',
 				(string) $m['id'],
 				$kind,
 				wp_json_encode( $media ),
-				'',
+				isset( $m['thumbnail_url'] ) ? esc_url_raw( $m['thumbnail_url'] ) : '',
 				isset( $m['permalink'] ) ? esc_url_raw( $m['permalink'] ) : '',
 				'',
 				isset( $m['caption'] ) ? wp_strip_all_tags( $m['caption'] ) : '',
 				isset( $m['timestamp'] ) ? gmdate( 'Y-m-d H:i:s', strtotime( $m['timestamp'] ) ) : current_time( 'mysql', true ),
 				'pending',
+				isset( $m['like_count'] ) ? (int) $m['like_count'] : 0,
+				isset( $m['comments_count'] ) ? (int) $m['comments_count'] : 0,
 				current_time( 'mysql', true )
 			)
 		);
-		return (bool) $ok;
+		return 1 === (int) $ok; // 1 = new row, 2 = counts refreshed.
 	}
 
 	/**
@@ -491,9 +496,16 @@ class GOBOTDP_Social {
 			'gobo-pro/v1',
 			'/social/(?P<id>\d+)',
 			array(
-				'methods'             => 'POST',
-				'callback'            => array( __CLASS__, 'rest_add' ),
-				'permission_callback' => '__return_true',
+				array(
+					'methods'             => 'POST',
+					'callback'            => array( __CLASS__, 'rest_add' ),
+					'permission_callback' => '__return_true',
+				),
+				array(
+					'methods'             => 'GET',
+					'callback'            => array( __CLASS__, 'rest_list' ),
+					'permission_callback' => '__return_true',
+				),
 			)
 		);
 	}
@@ -577,15 +589,45 @@ class GOBOTDP_Social {
 				}
 			}
 			if ( $media && 'video' === $media[0][0] && $src === $media[0][1] ) {
-				$src = ''; // A video alone: keep its link, the feed plays it from Instagram while it lasts.
+				$src = $row['thumb']; // A reel: its cover becomes the poster.
+			}
+		}
+		require_once ABSPATH . 'wp-admin/includes/file.php';
+		require_once ABSPATH . 'wp-admin/includes/media.php';
+		require_once ABSPATH . 'wp-admin/includes/image.php';
+		// Instagram's video links expire after a few days, so reels are copied into the media library too.
+		if ( 'instagram' === $row['network'] && is_array( $media ) ) {
+			$changed = false;
+			foreach ( $media as $k => $m ) {
+				if ( 'video' !== $m[0] || false === strpos( (string) $m[1], 'cdninstagram' ) && false === strpos( (string) $m[1], 'fbcdn' ) ) {
+					continue;
+				}
+				$vtmp = download_url( $m[1], 120 );
+				if ( is_wp_error( $vtmp ) ) {
+					continue;
+				}
+				$vid = media_handle_sideload(
+					array(
+						'name'     => 'instagram-' . $row['ext_id'] . '-' . $k . '.mp4',
+						'tmp_name' => $vtmp,
+					),
+					(int) $row['show_id']
+				);
+				if ( is_wp_error( $vid ) ) {
+					wp_delete_file( $vtmp );
+					continue;
+				}
+				update_post_meta( $vid, '_gobotdp_social', 1 );
+				$media[ $k ][1] = wp_get_attachment_url( $vid );
+				$changed        = true;
+			}
+			if ( $changed ) {
+				$wpdb->update( self::table(), array( 'media' => wp_json_encode( $media ) ), array( 'id' => $id ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
 			}
 		}
 		if ( '' === $src ) {
 			return;
 		}
-		require_once ABSPATH . 'wp-admin/includes/file.php';
-		require_once ABSPATH . 'wp-admin/includes/media.php';
-		require_once ABSPATH . 'wp-admin/includes/image.php';
 		$tmp = download_url( $src, 30 );
 		if ( is_wp_error( $tmp ) ) {
 			return;
@@ -628,7 +670,7 @@ class GOBOTDP_Social {
 					'net'    => 'tiktok',
 					'by'     => $by,
 					'text'   => $r['caption'],
-				);
+				) + self::extra( $r, 1 );
 				continue;
 			}
 			if ( ! $media ) {
@@ -639,10 +681,13 @@ class GOBOTDP_Social {
 					'net'    => 'instagram',
 					'by'     => $by,
 					'text'   => $r['caption'],
-				);
+				) + self::extra( $r, 1 );
 				continue;
 			}
 			foreach ( $media as $i => $m ) {
+				if ( ! is_array( $m ) || ! isset( $m[0], $m[1] ) ) {
+					continue;
+				}
 				$out[] = array(
 					'type'   => $m[0],
 					'src'    => 'photo' === $m[0] && $local && 0 === $i ? $local : $m[1],
@@ -652,7 +697,7 @@ class GOBOTDP_Social {
 					'by'     => $by,
 					'text'   => 0 === $i ? $r['caption'] : '',
 					'group'  => count( $media ) > 1 ? (int) $r['id'] : 0,
-				);
+				) + self::extra( $r, count( $media ) );
 			}
 		}
 		if ( $set['fanphotos'] && class_exists( 'GOBOTDP_Fans' ) ) {
@@ -666,12 +711,45 @@ class GOBOTDP_Social {
 							'net'  => 'fan',
 							'by'   => $c->comment_author,
 							'text' => wp_trim_words( $c->comment_content, 30 ),
+							'id'   => 'f' . $pid,
+							'at'   => gmdate( 'c', strtotime( $c->comment_date_gmt ) ),
 						);
 					}
 				}
 			}
 		}
 		return $out;
+	}
+
+	/**
+	 * Wall details for a post: its ID, likes, comments, when, and how many pieces it has.
+	 *
+	 * @param array $r   Row.
+	 * @param int   $num Pieces (photos/videos).
+	 * @return array
+	 */
+	private static function extra( $r, $num ) {
+		return array(
+			'id'    => (int) $r['id'],
+			'likes' => isset( $r['likes'] ) ? (int) $r['likes'] : 0,
+			'chats' => isset( $r['comments'] ) ? (int) $r['comments'] : 0,
+			'at'    => gmdate( 'c', strtotime( $r['posted'] . ' UTC' ) ),
+			'n'     => (int) $num,
+		);
+	}
+
+	/**
+	 * Newest posts for a show, for the wall's live check (approved only).
+	 *
+	 * @param WP_REST_Request $req Request.
+	 * @return WP_REST_Response|WP_Error
+	 */
+	public static function rest_list( $req ) {
+		$id = absint( $req['id'] );
+		if ( ! self::settings()['on'] || GOBOTD_Post_Types::SHOW !== get_post_type( $id ) ) {
+			return new WP_Error( 'gobotdp_none', __( 'Not found.', 'gobo-tour-dates-pro' ), array( 'status' => 404 ) );
+		}
+		return rest_ensure_response( array( 'slides' => self::slides( $id ) ) );
 	}
 
 	/* ---------------------------------------------------------------- Front end */
@@ -702,6 +780,18 @@ class GOBOTDP_Social {
 					'thanks'  => __( 'Thanks! The band will have a look and it will appear here soon.', 'gobo-tour-dates-pro' ),
 					'failed'  => __( 'That didn\'t work. Check the link and try again.', 'gobo-tour-dates-pro' ),
 					'fan'     => __( 'Fan photo', 'gobo-tour-dates-pro' ),
+					/* translators: %d: number of new posts */
+					'fresh'   => __( '%d new posts', 'gobo-tour-dates-pro' ),
+					'fresh1'  => __( '1 new post', 'gobo-tour-dates-pro' ),
+					'now'     => __( 'just now', 'gobo-tour-dates-pro' ),
+					/* translators: %d: minutes */
+					'm'       => __( '%dm', 'gobo-tour-dates-pro' ),
+					/* translators: %d: hours */
+					'h'       => __( '%dh', 'gobo-tour-dates-pro' ),
+					/* translators: %d: days */
+					'd'       => __( '%dd', 'gobo-tour-dates-pro' ),
+					/* translators: %s: time, such as 4m */
+					'latest'  => __( 'latest %s ago', 'gobo-tour-dates-pro' ),
 				),
 			)
 		);
@@ -729,10 +819,14 @@ class GOBOTDP_Social {
 	 * @param array $s Show.
 	 * @return string
 	 */
-	public static function wall( $s ) {
+	public static function wall( $s, $layout = '' ) {
 		$set = self::settings();
 		if ( ! $set['on'] ) {
 			return '';
+		}
+		$layout = in_array( $layout, array( 'wall', 'rail' ), true ) ? $layout : ( 'rail' === $set['layout'] ? 'rail' : 'wall' );
+		if ( 'wall' === $layout ) {
+			return self::grid( $s );
 		}
 		$tag    = self::tag( $s );
 		$slides = self::slides( (int) $s['id'] );
@@ -790,6 +884,163 @@ class GOBOTDP_Social {
 	}
 
 	/**
+	 * A colour for a fan's initial, the same every time for the same name.
+	 *
+	 * @param string $name Name.
+	 * @return int Hue.
+	 */
+	private static function hue( $name ) {
+		return abs( crc32( strtolower( (string) $name ) ) ) % 360;
+	}
+
+	/**
+	 * The wall layout: a dense grid of posts with who's posting, likes, comments and how long ago.
+	 * Reels play muted as they scroll into view; new posts slide in while the page is open.
+	 *
+	 * @param array $s Show.
+	 * @return string
+	 */
+	public static function grid( $s ) {
+		$set    = self::settings();
+		$tag    = self::tag( $s );
+		$slides = self::slides( (int) $s['id'] );
+		wp_enqueue_style( 'gobotdp-social' );
+		wp_enqueue_script( 'gobotdp-social' );
+		$title  = '' !== $set['title'] ? $set['title'] : ( $s['past'] ? __( 'From the night', 'gobo-tour-dates-pro' ) : __( 'Going? Share it', 'gobo-tour-dates-pro' ) );
+		$cta    = '' !== $set['cta'] ? $set['cta'] : __( 'Post yours with', 'gobo-tour-dates-pro' );
+		$tiles  = '';
+		$seen   = array();
+		$fans   = array();
+		$posts  = 0;
+		$latest = 0;
+		foreach ( $slides as $i => $sl ) {
+			if ( ! empty( $sl['group'] ) ) {
+				if ( isset( $seen[ $sl['group'] ] ) ) {
+					continue;
+				}
+				$seen[ $sl['group'] ] = 1;
+			}
+			++$posts;
+			$by = isset( $sl['by'] ) ? (string) $sl['by'] : '';
+			if ( '' !== $by ) {
+				$fans[ strtolower( $by ) ] = $by;
+			}
+			$at     = ! empty( $sl['at'] ) ? strtotime( $sl['at'] ) : 0;
+			$latest = max( $latest, $at );
+			$video  = 'photo' !== $sl['type'];
+			$img    = ! $video ? $sl['src'] : ( isset( $sl['poster'] ) ? $sl['poster'] : '' );
+			$media  = '';
+			if ( 'video' === $sl['type'] ) {
+				$media = '<video src="' . esc_url( $sl['src'] ) . '"' . ( $img ? ' poster="' . esc_url( $img ) . '"' : '' ) . ' muted loop playsinline preload="none" data-autoplay></video>';
+			} elseif ( $img ) {
+				$media = '<img src="' . esc_url( $img ) . '" alt="" loading="lazy" decoding="async">';
+			}
+			$name   = ltrim( $by, '@' );
+			$likes  = isset( $sl['likes'] ) ? (int) $sl['likes'] : 0;
+			$chats  = isset( $sl['chats'] ) ? (int) $sl['chats'] : 0;
+			$num    = isset( $sl['n'] ) ? (int) $sl['n'] : 1;
+			$tiles .= '<li class="gobotdp-wl__item' . ( $posts > 18 ? ' is-later' : '' ) . '"><button type="button" class="gobotdp-sw__tile gobotdp-wl__tile is-' . esc_attr( $sl['net'] ) . ( $video ? ' is-video' : '' ) . '" data-i="' . esc_attr( $i ) . '" data-id="' . esc_attr( isset( $sl['id'] ) ? $sl['id'] : '' ) . '">'
+				. '<span class="gobotdp-wl__media' . ( $video ? ' is-tall' : '' ) . '">' . $media
+				. '<span class="gobotdp-sw__net">' . self::glyph( $sl['net'] ) . '</span>'
+				. ( $num > 1 ? '<span class="gobotdp-wl__many" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="7" y="7" width="13" height="13" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M4 16V6a2 2 0 0 1 2-2h10" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>' . (int) $num . '</span>' : '' )
+				. ( $video ? '<span class="gobotdp-wl__play" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/></svg></span>' : '' )
+				. '</span>'
+				. '<span class="gobotdp-wl__foot">'
+				. '<span class="gobotdp-wl__who"><i class="gobotdp-wl__av" style="--h:' . (int) self::hue( $name ) . '">' . esc_html( strtoupper( function_exists( 'mb_substr' ) ? mb_substr( $name, 0, 1 ) : substr( $name, 0, 1 ) ) ) . '</i><b>' . esc_html( $by ? $by : __( 'Fan photo', 'gobo-tour-dates-pro' ) ) . '</b>' . ( $at ? '<time datetime="' . esc_attr( gmdate( 'c', $at ) ) . '" data-ago>' . esc_html( self::ago( $at ) ) . '</time>' : '' ) . '</span>'
+				. ( '' !== trim( (string) $sl['text'] ) ? '<span class="gobotdp-wl__cap">' . esc_html( wp_trim_words( $sl['text'], 18 ) ) . '</span>' : '' )
+				. ( $likes || $chats ? '<span class="gobotdp-wl__stats">' . ( $likes ? '<span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z" fill="currentColor"/></svg>' . esc_html( self::short( $likes ) ) . '</span>' : '' ) . ( $chats ? '<span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 17.5V6.5A2.5 2.5 0 0 1 7.5 4h9A2.5 2.5 0 0 1 19 6.5v7a2.5 2.5 0 0 1-2.5 2.5H9z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>' . esc_html( self::short( $chats ) ) . '</span>' : '' ) . '</span>' : '' )
+				. '</span>'
+				. '<span class="screen-reader-text">' . esc_html( trim( $by . ' ' . wp_trim_words( $sl['text'], 12 ) ) ) . '</span></button></li>';
+		}
+		$faces = '';
+		foreach ( array_slice( array_values( $fans ), 0, 5 ) as $k => $f ) {
+			$n      = ltrim( $f, '@' );
+			$faces .= '<i class="gobotdp-wl__av" style="--h:' . (int) self::hue( $n ) . ';--k:' . (int) $k . '">' . esc_html( strtoupper( function_exists( 'mb_substr' ) ? mb_substr( $n, 0, 1 ) : substr( $n, 0, 1 ) ) ) . '</i>';
+		}
+		$ig = 'https://www.instagram.com/explore/tags/' . rawurlencode( strtolower( $tag ) ) . '/';
+		$tt = 'https://www.tiktok.com/tag/' . rawurlencode( strtolower( $tag ) );
+		ob_start();
+		?>
+		<section class="gobotdp-sw gobotdp-wl<?php echo $slides ? '' : ' is-empty'; ?>" data-gobotdp-social data-wall data-show="<?php echo esc_attr( $s['id'] ); ?>" data-slides="<?php echo esc_attr( wp_json_encode( $slides ) ); ?>" aria-label="<?php esc_attr_e( 'Fan posts', 'gobo-tour-dates-pro' ); ?>">
+			<div class="gobotdp-sw__head">
+				<div>
+					<h2 class="gobotdp-sw__title"><?php echo esc_html( $title ); ?></h2>
+					<p class="gobotdp-sw__cta"><?php echo esc_html( $cta ); ?> <button type="button" class="gobotdp-sw__tag" data-tag="<?php echo esc_attr( '#' . $tag ); ?>"><b>#<?php echo esc_html( $tag ); ?></b><span aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16 8V6.5A2.5 2.5 0 0 0 13.5 4h-7A2.5 2.5 0 0 0 4 6.5v7A2.5 2.5 0 0 0 6.5 16H8" fill="none" stroke="currentColor" stroke-width="2"/></svg></span><span class="screen-reader-text"><?php esc_html_e( 'Copy hashtag', 'gobo-tour-dates-pro' ); ?></span></button></p>
+				</div>
+				<div class="gobotdp-sw__post">
+					<a class="gobotdp-sw__go is-instagram" href="<?php echo esc_url( $ig ); ?>" target="_blank" rel="noopener" data-copy><?php echo self::glyph( 'instagram' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- fixed SVG. ?><span>Instagram</span></a>
+					<a class="gobotdp-sw__go is-tiktok" href="<?php echo esc_url( $tt ); ?>" target="_blank" rel="noopener" data-copy><?php echo self::glyph( 'tiktok' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- fixed SVG. ?><span>TikTok</span></a>
+				</div>
+			</div>
+			<?php if ( $tiles ) : ?>
+				<div class="gobotdp-wl__live">
+					<span class="gobotdp-wl__dot" aria-hidden="true"></span>
+					<span class="gobotdp-wl__faces" aria-hidden="true"><?php echo $faces; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped above. ?></span>
+					<span class="gobotdp-wl__count">
+						<?php
+						/* translators: 1: posts, 2: fans */
+						echo esc_html( sprintf( _n( '%1$s post', '%1$s posts', $posts, 'gobo-tour-dates-pro' ), number_format_i18n( $posts ) ) . ' · ' . sprintf( _n( '%s fan', '%s fans', max( 1, count( $fans ) ), 'gobo-tour-dates-pro' ), number_format_i18n( max( 1, count( $fans ) ) ) ) );
+						?>
+					</span>
+					<?php if ( $latest ) : ?>
+						<span class="gobotdp-wl__latest"><?php /* translators: %s: time, such as 4m */ printf( esc_html__( 'latest %s ago', 'gobo-tour-dates-pro' ), '<time datetime="' . esc_attr( gmdate( 'c', $latest ) ) . '" data-ago>' . esc_html( self::ago( $latest ) ) . '</time>' ); ?></span>
+					<?php endif; ?>
+				</div>
+				<button type="button" class="gobotdp-wl__fresh" hidden></button>
+				<ul class="gobotdp-wl__grid"><?php echo $tiles; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped above. ?></ul>
+				<?php if ( $posts > 18 ) : ?>
+					<p class="gobotdp-wl__more-wrap"><button type="button" class="gobotd-btn gobotd-btn--line gobotdp-wl__more"><?php esc_html_e( 'See more posts', 'gobo-tour-dates-pro' ); ?></button></p>
+				<?php endif; ?>
+			<?php else : ?>
+				<p class="gobotdp-sw__none"><?php esc_html_e( 'Be the first: post a photo or video with the hashtag and it will show up here.', 'gobo-tour-dates-pro' ); ?></p>
+			<?php endif; ?>
+			<?php if ( $set['tiktok'] ) : ?>
+				<form class="gobotdp-sw__add" data-gobotdp-social-add>
+					<label><span class="screen-reader-text"><?php esc_html_e( 'TikTok link', 'gobo-tour-dates-pro' ); ?></span><input type="url" name="url" required placeholder="<?php esc_attr_e( 'Posted on TikTok? Paste the link', 'gobo-tour-dates-pro' ); ?>" inputmode="url"></label>
+					<input type="text" name="website" tabindex="-1" autocomplete="off" class="gobotdp-hp" aria-hidden="true">
+					<button type="submit" class="gobotd-btn gobotd-btn--line"><?php esc_html_e( 'Add', 'gobo-tour-dates-pro' ); ?></button>
+					<p class="gobotdp-sw__msg" role="status"></p>
+				</form>
+			<?php endif; ?>
+		</section>
+		<?php
+		return (string) ob_get_clean();
+	}
+
+	/**
+	 * "4m", "3h", "2d".
+	 *
+	 * @param int $t Timestamp.
+	 * @return string
+	 */
+	private static function ago( $t ) {
+		$d = max( 0, time() - (int) $t );
+		if ( $d < 60 ) {
+			return __( 'just now', 'gobo-tour-dates-pro' );
+		}
+		if ( $d < HOUR_IN_SECONDS ) {
+			/* translators: %d: minutes */
+			return sprintf( __( '%dm', 'gobo-tour-dates-pro' ), floor( $d / 60 ) );
+		}
+		if ( $d < DAY_IN_SECONDS ) {
+			/* translators: %d: hours */
+			return sprintf( __( '%dh', 'gobo-tour-dates-pro' ), floor( $d / HOUR_IN_SECONDS ) );
+		}
+		/* translators: %d: days */
+		return sprintf( __( '%dd', 'gobo-tour-dates-pro' ), floor( $d / DAY_IN_SECONDS ) );
+	}
+
+	/**
+	 * 1234 becomes 1.2k.
+	 *
+	 * @param int $n Number.
+	 * @return string
+	 */
+	private static function short( $n ) {
+		return $n >= 10000 ? round( $n / 1000 ) . 'k' : ( $n >= 1000 ? round( $n / 1000, 1 ) . 'k' : (string) $n );
+	}
+
+	/**
 	 * Show page section.
 	 *
 	 * @param string $html HTML so far.
@@ -807,13 +1058,20 @@ class GOBOTDP_Social {
 	 * @return string
 	 */
 	public static function shortcode( $atts ) {
-		$atts = shortcode_atts( array( 'show' => 0 ), $atts, 'gobo_social' );
+		$atts = shortcode_atts(
+			array(
+				'show'   => 0,
+				'layout' => '',
+			),
+			$atts,
+			'gobo_social'
+		);
 		$id   = absint( $atts['show'] );
 		if ( ! $id ) {
 			$next = GOBOTD_Show::query( array( 'limit' => 1 ) );
 			$id   = $next ? (int) $next[0]['id'] : 0;
 		}
-		return $id && GOBOTD_Post_Types::SHOW === get_post_type( $id ) ? '<div class="gobotd">' . self::wall( GOBOTD_Show::get( $id ) ) . '</div>' : '';
+		return $id && GOBOTD_Post_Types::SHOW === get_post_type( $id ) ? '<div class="gobotd">' . self::wall( GOBOTD_Show::get( $id ), sanitize_key( $atts['layout'] ) ) . '</div>' : '';
 	}
 
 	/* ---------------------------------------------------------------- Admin */
@@ -877,6 +1135,7 @@ class GOBOTDP_Social {
 			foreach ( array( 'on', 'tiktok', 'fanphotos' ) as $k ) {
 				$s[ $k ] = empty( $_POST[ $k ] ) ? 0 : 1;
 			}
+			$s['layout'] = isset( $_POST['layout'] ) && 'rail' === $_POST['layout'] ? 'rail' : 'wall';
 			$s['before'] = isset( $_POST['before'] ) ? min( 30, absint( $_POST['before'] ) ) : 7;
 			$s['after']  = isset( $_POST['after'] ) ? min( 30, absint( $_POST['after'] ) ) : 10;
 			update_option( self::OPTION, $s, false );
@@ -1048,6 +1307,7 @@ class GOBOTDP_Social {
 							<label><?php esc_html_e( 'Hashtag pattern', 'gobo-tour-dates-pro' ); ?><input type="text" name="pattern" value="<?php echo esc_attr( $set['pattern'] ); ?>"><em>{artist} {city} {venue} {tour} {year}</em></label>
 							<label><?php esc_html_e( 'Wall title', 'gobo-tour-dates-pro' ); ?><input type="text" name="title" value="<?php echo esc_attr( $set['title'] ); ?>" placeholder="<?php esc_attr_e( 'Going? Share it', 'gobo-tour-dates-pro' ); ?>"></label>
 							<label><?php esc_html_e( 'Hashtag prompt', 'gobo-tour-dates-pro' ); ?><input type="text" name="cta" value="<?php echo esc_attr( $set['cta'] ); ?>" placeholder="<?php esc_attr_e( 'Post yours with', 'gobo-tour-dates-pro' ); ?>"></label>
+							<label><?php esc_html_e( 'Layout', 'gobo-tour-dates-pro' ); ?><select name="layout"><option value="wall" <?php selected( $set['layout'], 'wall' ); ?>><?php esc_html_e( 'Wall: a busy grid of posts, reels play as you scroll, new posts appear live', 'gobo-tour-dates-pro' ); ?></option><option value="rail" <?php selected( $set['layout'], 'rail' ); ?>><?php esc_html_e( 'Row: one swipeable row of posts', 'gobo-tour-dates-pro' ); ?></option></select><em><?php esc_html_e( 'Per page: [gobo_social layout="rail"]', 'gobo-tour-dates-pro' ); ?></em></label>
 						</div>
 						<p class="description"><?php esc_html_e( 'Colours and fonts follow your list style (accent, gradient, buttons).', 'gobo-tour-dates-pro' ); ?></p>
 					</div>

@@ -503,7 +503,17 @@ a.gobotd-merch__card:hover .gobotd-merch__img { transform: scale(1.05); }
 /* Phones: I'm going and Add to calendar become two small matching pills, stacked in the row's top corner */
 @container gobotd (max-width: 480px) {
 	.gobotd-row:has(.gobotd-going) { position: relative; }
-	.gobotd-row:has(.gobotd-going) .gobotd-main { padding-right: 70px; }
+	/* A float the size of the pills sits in the top corner: the venue and tour tag wrap beside it, lines below it get the full width. */
+	.gobotd-row:has(.gobotd-going) .gobotd-main { padding-right: 0; }
+	.gobotd-row:has(.gobotd-going) .gobotd-main::before { content: ""; float: right; width: 72px; height: 66px; }
+	.gobotd-row:has(.gobotd-going) .gobotd-venue { display: block; }
+	.gobotd-row:has(.gobotd-going) .gobotd-venue .gobotd-tag { margin-top: 6px; }
+	.gobotd-row:has(.gobotd-going) .gobotd-meta { display: block; }
+	.gobotd-row:has(.gobotd-going) .gobotd-meta > * + * { margin-top: 6px; }
+	.gobotd-row:has(.gobotd-going) .gobotd-meta > :not(.gobotd-meta__txt) { display: inline-flex; margin-right: 6px; }
+	.gobotd-row:has(.gobotd-going) .gobotd-meta__txt { display: block; }
+	.gobotd-row .gobotd-venue > a { overflow-wrap: anywhere; hyphens: auto; }
+	.gobotd-row .gobotd-venue .gobotd-tag { max-width: 100%; white-space: normal; }
 	.gobotd-row:has(.gobotd-going) .gobotd-venue { padding-right: 0; }
 	.gobotd-row .gobotd-gc { position: absolute; top: 16px; right: 10px; z-index: 2; margin: 0; display: grid; gap: 6px; }
 	.gobotd-row .gobotd-going { position: static; margin: 0; height: 30px; padding: 0 10px 0 6px; gap: 5px; }
@@ -548,8 +558,10 @@ a.gobotd-merch__card:hover .gobotd-merch__img { transform: scale(1.05); }
 .gobotd-row--off, .gobotd-row--off *, .gobotd-row--off *::before, .gobotd-row--off *::after { animation-play-state: paused !important; }
 /* Phones: place, then the show time on its own line, the same on every row. */
 @container gobotd (max-width: 600px) {
-	.gobotd-row .gobotd-meta { align-items: flex-start; flex-wrap: nowrap; }
-	.gobotd-row .gobotd-meta__txt { display: flex; flex-direction: column; min-width: 0; }
+	/* The place and time take the full width; extras (waitlist, VIP, distance) wrap onto their own line below. */
+	.gobotd-row .gobotd-meta { flex-wrap: wrap; align-items: center; }
+	.gobotd-row .gobotd-meta__txt { display: flex; flex-direction: column; flex: 1 1 100%; min-width: 0; }
+	.gobotd-row .gobotd-meta__where { display: flex; align-items: flex-start; }
 	.gobotd-row .gobotd-meta__sep { display: none; }
 	.gobotd-row .gobotd-meta__when { display: block; }
 	.gobotd-row .gobotd-meta__when > .gobotd-meta__price:first-child .gobotd-meta__dot { display: none; }
