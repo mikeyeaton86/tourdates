@@ -2,7 +2,7 @@
 /**
  * Plugin Name:       Gobo Tour Dates Pro
  * Description:       Pro add-on for Gobo Tour Dates: 3D tour map, tour alerts and email list, fan profiles and fan club, fan photos and memories, Songbook, giveaways, squads, social wall, fan insights, import and merch sync. Removes all Gobo branding.
- * Version:           0.1.1
+ * Version:           0.1.2
  * Requires at least: 6.5
  * Requires PHP:      7.4
  * Requires Plugins:  gobo-tour-dates
@@ -17,7 +17,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'GOBOTDP_VERSION', '0.1.1' );
+define( 'GOBOTDP_VERSION', '0.1.2' );
 define( 'GOBOTDP_FILE', __FILE__ );
 define( 'GOBOTDP_DIR', plugin_dir_path( __FILE__ ) );
 define( 'GOBOTDP_URL', plugin_dir_url( __FILE__ ) );
@@ -90,7 +90,8 @@ add_action( 'plugins_loaded', 'gobotdp_boot', 20 );
  * Translations: WordPress's own language folder first, then the plugin's languages/ folder.
  */
 function gobotdp_textdomain() {
-	load_plugin_textdomain( 'gobo-tour-dates-pro', false, dirname( plugin_basename( GOBOTDP_FILE ) ) . '/languages' );
+	// Pro is sold outside WordPress.org, so WordPress won't load its translations by itself.
+	load_plugin_textdomain( 'gobo-tour-dates-pro', false, dirname( plugin_basename( GOBOTDP_FILE ) ) . '/languages' ); // phpcs:ignore PluginCheck.CodeAnalysis.DiscouragedFunctions.load_plugin_textdomainFound
 }
 add_action( 'init', 'gobotdp_textdomain', 1 );
 
