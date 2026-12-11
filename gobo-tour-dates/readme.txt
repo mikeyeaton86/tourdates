@@ -33,7 +33,7 @@ Gobo lists your tour beautifully, for free.
 
 = Gobo Pro =
 
-Gobo Pro is a separate add-on, sold on CodeCanyon. It adds an animated 3D tour map with Play the tour, fan alerts and your own email list, fan profiles and a fan club, super-fan tiers and perks, waitlists, presale codes, VIP packages, city votes, set list voting, the Songbook, giveaways, squads, fan photos and memories, a social wall, Shopify and WooCommerce merch sync, imports from CSV, Bandsintown and Songkick, fan insights and A/B tests. It also removes all Gobo branding. Everything in this free plugin stays free.
+Gobo Pro is a separate add-on, sold on the Gobo website. It adds an animated 3D tour map with Play the tour, fan alerts and your own email list, fan profiles and a fan club, super-fan tiers and perks, waitlists, presale codes, VIP packages, city votes, set list voting, the Songbook, giveaways, squads, fan photos and memories, a social wall, Shopify and WooCommerce merch sync, imports from CSV, Bandsintown and Songkick, fan insights and A/B tests. It also removes all Gobo branding. Everything in this free plugin stays free.
 
 == Installation ==
 

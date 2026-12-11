@@ -830,7 +830,10 @@ class GOBOTD_Admin {
 					<div class="gobotd-pro-card"><strong><?php echo esc_html( $t ); ?></strong><span><?php echo esc_html( $d ); ?></span></div>
 				<?php endforeach; ?>
 			</div>
-			<p><a class="button button-primary button-hero" href="<?php echo esc_url( apply_filters( 'gobotd_pro_url', 'https://codecanyon.net/' ) ); ?>" target="_blank" rel="noopener"><?php esc_html_e( 'Get Gobo Pro', 'gobo-tour-dates' ); ?></a></p>
+			<?php $gobotd_pro_url = apply_filters( 'gobotd_pro_url', '' ); // The release build fills in the Gobo website. ?>
+			<?php if ( $gobotd_pro_url ) : ?>
+				<p><a class="button button-primary button-hero" href="<?php echo esc_url( $gobotd_pro_url ); ?>" target="_blank" rel="noopener"><?php esc_html_e( 'Get Gobo Pro', 'gobo-tour-dates' ); ?></a></p>
+			<?php endif; ?>
 		</div>
 		<?php
 	}
