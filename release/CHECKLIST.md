@@ -28,7 +28,7 @@ Steps marked **(you)** need your accounts or decisions; everything else is ready
 From the repository root:
 
 ```
-python3 release/build.py --pro-url https://YOUR-SITE/pro
+python3 release/build.py   (Freemius keys and https://gobotourdates.com/pricing/ are built in)
 ```
 
 This checks versions and PHP syntax, then writes to `dist/`:

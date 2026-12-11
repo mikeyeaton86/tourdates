@@ -117,7 +117,7 @@ def main():
                     help='Freemius product ID for Gobo Pro, built into the Pro zip')
     ap.add_argument('--fs-key', default=os.environ.get('GOBO_FS_KEY', 'pk_7ebb4a715203a3711d7b81c10c4a9'),
                     help='Freemius public key (pk_...). Never the secret key.')
-    ap.add_argument('--pro-url', default=os.environ.get('GOBO_PRO_URL', ''),
+    ap.add_argument('--pro-url', default=os.environ.get('GOBO_PRO_URL', 'https://gobotourdates.com/pricing/'),
                     help='Your Pro sales page, used by the Lite "Get Gobo Pro" button')
     a = ap.parse_args()
 
