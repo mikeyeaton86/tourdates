@@ -542,3 +542,5 @@ a.gobotd-merch__card:hover .gobotd-merch__img { transform: scale(1.05); }
 .gobotd .gobotd-crumbs a { color: var(--gobotd-text); text-decoration: none; border-bottom: 1px solid transparent; transition: border-color .2s ease, color .2s ease; }
 .gobotd .gobotd-crumbs a:hover { color: var(--gobotd-accent); border-bottom-color: currentColor; }
 .gobotd-crumbs [aria-current] { color: var(--gobotd-muted); }
+/* Rows out of view pause their looping animations (long tours). */
+.gobotd-row--off, .gobotd-row--off *, .gobotd-row--off *::before, .gobotd-row--off *::after { animation-play-state: paused !important; }

@@ -35,6 +35,18 @@
 		var openBtn = list.querySelector( '[data-gobotd-open]' );
 		var fxCount = list.querySelector( '[data-gobotd-fxcount]' );
 
+		// Long tours: rows out of view pause their looping animations, so hundreds of dates stay smooth.
+		if ( rows.length > 40 && window.IntersectionObserver ) {
+			var offIO = new window.IntersectionObserver( function ( es ) {
+				es.forEach( function ( e ) {
+					e.target.classList.toggle( 'gobotd-row--off', ! e.isIntersecting );
+				} );
+			}, { rootMargin: '300px 0px' } );
+			rows.forEach( function ( r ) {
+				offIO.observe( r );
+			} );
+		}
+
 		// Add-ons can add their own filters: list.gobotdTests is a map of name => { test( row ), on() , clear() }.
 		list.gobotdTests = list.gobotdTests || {};
 		function matches( row ) {
