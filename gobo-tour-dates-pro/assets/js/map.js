@@ -620,9 +620,10 @@
 			if ( OFF.labels || tA > 0.5 ) {
 				starEl.hidden = true;
 			} else {
+				// The bubbles say "N dates" themselves, so they get no name beside them.
 				labels( vis.filter( function ( p ) {
 					return ! p.cl;
-				} ).concat( clusters ), now );
+				} ), now );
 			}
 			venuePin( now );
 		}
@@ -1136,7 +1137,7 @@
 		// Dates that sit on top of each other become one bubble with a count; tap it to zoom in.
 		var clusters = [];
 		function group( vis ) {
-			var CR = narrow ? 26 : 22, out = [];
+			var CR = narrow ? 40 : 36, out = [];
 			vis.forEach( function ( p ) {
 				p.cl = null;
 			} );
@@ -1170,7 +1171,7 @@
 					}
 				} );
 				g.city = cities[ 0 ] + ( cities.length > 1 ? ' +' + ( cities.length - 1 ) : '' );
-				g.date = ( L.nDates || '%d dates' ).replace( '%d', m.length );
+				g.date = L.clTap || 'Tap to see them';
 				g.iso = m[ 0 ].iso;
 				out.push( g );
 			} );
@@ -1184,7 +1185,11 @@
 			if ( ! g.seen ) {
 				return;
 			}
-			var txt = String( g.members.length ), r = ( txt.length > 1 ? 12 : 10 ) * ( g === hoverCl ? 1.15 : 1 );
+			// A pill that says what it is ("2 dates"), not a bare number.
+			var txt = ( L.nDates || '%d dates' ).replace( '%d', g.members.length ), sc = g === hoverCl ? 1.1 : 1;
+			ctx.font = '700 11px ' + font;
+			var r = 11 * sc, hw = ( ctx.measureText( txt ).width / 2 + 10 ) * sc;
+			g.hw = hw;
 			ctx.globalAlpha = fade;
 			ctx.strokeStyle = rgba( C.muted, 0.6 );
 			ctx.lineWidth = 1.2;
@@ -1192,14 +1197,19 @@
 			ctx.moveTo( b.x, b.y );
 			ctx.lineTo( h.x, h.y );
 			ctx.stroke();
-			var rg = ctx.createLinearGradient( h.x - r, h.y - r, h.x + r, h.y + r );
+			var rg = ctx.createLinearGradient( h.x - hw, h.y - r, h.x + hw, h.y + r );
 			rg.addColorStop( 0, rgba( C.g1 ) );
 			rg.addColorStop( 0.33, rgba( C.g2 ) );
 			rg.addColorStop( 0.66, rgba( C.g3 ) );
 			rg.addColorStop( 1, rgba( C.g4 ) );
 			ctx.fillStyle = rgba( C.bg, 0.92 );
 			ctx.beginPath();
-			ctx.arc( h.x, h.y, r, 0, Math.PI * 2 );
+			ctx.moveTo( h.x - hw + r, h.y - r );
+			ctx.arcTo( h.x + hw, h.y - r, h.x + hw, h.y + r, r );
+			ctx.arcTo( h.x + hw, h.y + r, h.x - hw, h.y + r, r );
+			ctx.arcTo( h.x - hw, h.y + r, h.x - hw, h.y - r, r );
+			ctx.arcTo( h.x - hw, h.y - r, h.x + hw, h.y - r, r );
+			ctx.closePath();
 			ctx.fill();
 			ctx.strokeStyle = rg;
 			ctx.lineWidth = 2;
@@ -1218,7 +1228,7 @@
 				if ( ! g.seen || ! g.h ) {
 					return;
 				}
-				var d = Math.pow( g.h.x - x, 2 ) + Math.pow( g.h.y - y, 2 );
+				var dx = Math.max( 0, Math.abs( g.h.x - x ) - ( g.hw || 0 ) + 11 ), d = dx * dx + Math.pow( g.h.y - y, 2 );
 				if ( d < bd ) {
 					bd = d;
 					best = g;
@@ -1280,9 +1290,13 @@
 				return;
 			}
 			var dots = order.map( function ( p ) {
-				var d = p.members ? 12 : 6;
-				return [ p.h.x - d, p.h.y - d, p.h.x + d, p.h.y + d, p ];
-			} );
+				var d = p.members ? 12 : 6, w = p.members && p.hw ? p.hw + 2 : d;
+				return [ p.h.x - w, p.h.y - d, p.h.x + w, p.h.y + d, p ];
+			} ).concat( clusters.filter( function ( g ) {
+				return g.seen && g.h;
+			} ).map( function ( g ) {
+				return [ g.h.x - ( g.hw || 12 ) - 2, g.h.y - 13, g.h.x + ( g.hw || 12 ) + 2, g.h.y + 13, g ];
+			} ) );
 			function clash( b, self ) {
 				return boxes.some( function ( o ) {
 					return b[ 0 ] < o[ 2 ] && b[ 2 ] > o[ 0 ] && b[ 1 ] < o[ 3 ] && b[ 3 ] > o[ 1 ];
@@ -2145,6 +2159,7 @@
 				b.setAttribute( 'aria-expanded', 'false' );
 				b.innerHTML = '<svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><path d="M8 14.5s4.5-4.2 4.5-8a4.5 4.5 0 0 0-9 0c0 3.8 4.5 8 4.5 8z" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="8" cy="6.5" r="1.6" fill="currentColor"/></svg><span></span>';
 				b.querySelector( 'span' ).textContent = L.showMap || 'Map';
+				b.title = L.showMap || 'Map';
 				meta.appendChild( b );
 				row.classList.add( 'has-rowmap' );
 				b.addEventListener( 'click', function ( e ) {

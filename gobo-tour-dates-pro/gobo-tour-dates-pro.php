@@ -1,8 +1,7 @@
 <?php
 /**
  * Plugin Name:       Gobo Tour Dates Pro
- * Plugin URI:        https://example.com/gobo
- * Description:       Pro add-on for Gobo Tour Dates: an animated tour map, tour alerts by email, fan photos and "I was there" on show pages, and A/B tests of your saved styles, with more Pro features to come. Removes all Gobo branding.
+ * Description:       Pro add-on for Gobo Tour Dates: 3D tour map, tour alerts and email list, fan profiles and fan club, fan photos and memories, Songbook, giveaways, squads, social wall, fan insights, import and merch sync. Removes all Gobo branding.
  * Version:           0.1.0
  * Requires at least: 6.5
  * Requires PHP:      7.4
@@ -44,6 +43,7 @@ require_once GOBOTDP_DIR . 'includes/class-gobotdp-giveaways.php';
 require_once GOBOTDP_DIR . 'includes/class-gobotdp-squads.php';
 require_once GOBOTDP_DIR . 'includes/class-gobotdp-profile.php';
 require_once GOBOTDP_DIR . 'includes/class-gobotdp-elements.php';
+require_once GOBOTDP_DIR . 'includes/class-gobotdp-licence.php';
 
 register_activation_hook( __FILE__, array( 'GOBOTDP_AB', 'install' ) );
 register_activation_hook( __FILE__, array( 'GOBOTDP_Alerts', 'install' ) );
@@ -81,8 +81,17 @@ function gobotdp_boot() {
 	GOBOTDP_Squads::init();
 	GOBOTDP_Profile::init();
 	GOBOTDP_Elements::init();
+	GOBOTDP_Licence::init();
 }
 add_action( 'plugins_loaded', 'gobotdp_boot', 20 );
+
+/**
+ * Translations: WordPress's own language folder first, then the plugin's languages/ folder.
+ */
+function gobotdp_textdomain() {
+	load_plugin_textdomain( 'gobo-tour-dates-pro', false, dirname( plugin_basename( GOBOTDP_FILE ) ) . '/languages' );
+}
+add_action( 'init', 'gobotdp_textdomain', 1 );
 
 /**
  * Notice when Lite is missing.
@@ -100,4 +109,5 @@ function gobotdp_needs_lite() {
 function gobotdp_deactivate() {
 	wp_clear_scheduled_hook( 'gobotdp_alerts_hourly' );
 	wp_clear_scheduled_hook( 'gobotdp_alerts_tick' );
+	wp_clear_scheduled_hook( 'gobotdp_licence_recheck' );
 }

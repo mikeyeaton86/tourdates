@@ -75,3 +75,11 @@
 .gobotdp-pill.is-wait { background: #fcf0e3; color: #8a4b0f; }
 @media (max-width: 700px) { .gobotdp-fans-table th:nth-child(4), .gobotdp-fans-table td:nth-child(4) { display: none; } }
 .gobotdp-fanset__row .gobotdp-fanset__wide { flex: 1 1 100%; }
+
+/* Pro licence */
+.gobotdp-lic .gobotdp-card { max-width: 640px; }
+.gobotdp-lic__state { display: inline-block; padding: 3px 10px; border-radius: 999px; background: #f0f0f1; font-weight: 600; margin-right: 8px; }
+.gobotdp-lic__state.is-ok { background: #e6f6ec; color: #116329; }
+.gobotdp-lic__state.is-bad { background: #fcf0f1; color: #8a2424; }
+.gobotdp-lic__state.is-wait { background: #fcf9e8; color: #6e5800; }
+.gobotdp-lic__msg { color: #50575e; }

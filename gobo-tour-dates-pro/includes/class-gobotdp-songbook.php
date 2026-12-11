@@ -608,10 +608,10 @@ class GOBOTDP_Songbook {
 		}
 		$o .= '</div>';
 		if ( $n ) {
-			$o .= '<div class="gobotdp-sb__shows"><h3>' . esc_html__( 'Show by show', 'gobo-tour-dates-pro' ) . '</h3><ol class="gobotdp-sb__tl">';
+			$o .= '<div class="gobotdp-sb__shows"><h3>' . esc_html__( 'Show by show', 'gobo-tour-dates-pro' ) . '</h3><p class="gobotdp-sb__tlnote">' . esc_html__( 'Where it came in each night\'s set.', 'gobo-tour-dates-pro' ) . '</p><ol class="gobotdp-sb__tl">';
 			foreach ( $d['shows'] as $i => $s ) {
 				$p  = isset( $hit[ $i ] ) ? $hit[ $i ] : null;
-				$o .= '<li class="' . ( $p ? 'is-on' . ( $p[2] ? ' is-enc' : '' ) : '' ) . '"><a href="' . esc_url( $s['url'] ) . '" title="' . esc_attr( $s['name'] . ', ' . $s['city'] . ', ' . self::when( $s['date'] ) ) . '"><i></i><span>' . esc_html( $s['city'] ) . '</span><small>' . esc_html( $p ? ( $p[2] ? __( 'Encore', 'gobo-tour-dates-pro' ) : '#' . $p[1] ) : '–' ) . '</small></a></li>';
+				$o .= '<li class="' . ( $p ? 'is-on' . ( $p[2] ? ' is-enc' : '' ) : '' ) . '"><a href="' . esc_url( $s['url'] ) . '" title="' . esc_attr( $s['name'] . ', ' . $s['city'] . ', ' . self::when( $s['date'] ) ) . '"><i></i><span>' . esc_html( $s['city'] ) . '</span><small>' . esc_html( $p ? ( $p[2] ? __( 'Encore', 'gobo-tour-dates-pro' ) : sprintf( /* translators: 1: position in the set, 2: songs in the set */ __( 'Song %1$d of %2$d', 'gobo-tour-dates-pro' ), $p[1], isset( $s['n'] ) ? $s['n'] : $p[1] ) ) : __( 'Not played', 'gobo-tour-dates-pro' ) ) . '</small></a></li>';
 			}
 			$o .= '</ol></div>';
 		}

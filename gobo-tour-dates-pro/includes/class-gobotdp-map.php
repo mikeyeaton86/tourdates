@@ -689,8 +689,9 @@ class GOBOTDP_Map {
 			'see'       => __( 'See show', 'gobo-tour-dates-pro' ),
 			'jump'      => __( 'See this date', 'gobo-tour-dates-pro' ),
 			'top'       => __( 'Back to top', 'gobo-tour-dates-pro' ),
-			/* translators: %d: number of dates */
+			/* translators: %d: number of dates in one map bubble */
 			'nDates'    => __( '%d dates', 'gobo-tour-dates-pro' ),
+			'clTap'     => __( 'Tap to see them', 'gobo-tour-dates-pro' ),
 			'map'       => __( 'Tour map', 'gobo-tour-dates-pro' ),
 			'show'      => __( 'Show', 'gobo-tour-dates-pro' ),
 			'shows'     => __( 'Shows', 'gobo-tour-dates-pro' ),
