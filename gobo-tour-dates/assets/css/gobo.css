@@ -1,3 +1,12 @@
+/* Theme guard: stop a theme's global button, heading, list and image styles leaking in. Kept at the
+   top and at class strength, so Gobo's own classes below still win. */
+:is(.gobotd, [class^="gobotdp-"], [class*=" gobotdp-"]) :where(button, input, select, textarea) { text-transform: none; letter-spacing: normal; min-height: 0; margin: 0; box-sizing: border-box; font-family: inherit; }
+:is(.gobotd, [class^="gobotdp-"], [class*=" gobotdp-"]) :where(h1, h2, h3, h4, h5, h6) { text-transform: none; letter-spacing: normal; font-family: inherit; color: inherit; }
+:is(.gobotd, [class^="gobotdp-"], [class*=" gobotdp-"]) :where(img) { border: 0; padding: 0; box-shadow: none; }
+:is(.gobotd, [class^="gobotdp-"], [class*=" gobotdp-"]) :where(a) { font-weight: inherit; }
+:is(.gobotd, [class^="gobotdp-"], [class*=" gobotdp-"]) :where(a:hover) { background: none; }
+:is(.gobotd, [class^="gobotdp-"], [class*=" gobotdp-"]) :where(svg) { width: revert-layer; height: revert-layer; }
+.gobotd, .gobotd *, .gobotd *::before, .gobotd *::after { box-sizing: border-box; }
 /* Gobo Tour Dates — front end. Colours come from CSS variables set by the chosen preset. */
 .gobotd {
 	--gobotd-bg: #0A1033; --gobotd-surface: #131B4A; --gobotd-text: #FFFFFF; --gobotd-muted: #A8B3E0;
@@ -494,7 +503,8 @@ a.gobotd-merch__card:hover .gobotd-merch__img { transform: scale(1.05); }
 /* Phones: I'm going and Add to calendar become two small matching pills, stacked in the row's top corner */
 @container gobotd (max-width: 480px) {
 	.gobotd-row:has(.gobotd-going) { position: relative; }
-	.gobotd-row:has(.gobotd-going) .gobotd-venue { padding-right: 64px; }
+	.gobotd-row:has(.gobotd-going) .gobotd-main { padding-right: 70px; }
+	.gobotd-row:has(.gobotd-going) .gobotd-venue { padding-right: 0; }
 	.gobotd-row .gobotd-gc { position: absolute; top: 16px; right: 10px; z-index: 2; margin: 0; display: grid; gap: 6px; }
 	.gobotd-row .gobotd-going { position: static; margin: 0; height: 30px; padding: 0 10px 0 6px; gap: 5px; }
 	.gobotd-row .gobotd-cal__btn { width: 100%; height: 30px; padding: 0 6px; }

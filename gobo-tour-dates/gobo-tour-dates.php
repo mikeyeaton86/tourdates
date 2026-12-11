@@ -1,7 +1,6 @@
 <?php
 /**
  * Plugin Name:       Gobo Tour Dates
- * Plugin URI:        https://example.com/gobo
  * Description:       Beautiful tour dates for bands, comedians and theatre companies: named tours, festivals, ticket badges, filters, show pages and past shows.
  * Version:           0.1.0
  * Requires at least: 6.2

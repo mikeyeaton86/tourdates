@@ -2,7 +2,7 @@
 Contributors: gobo
 Tags: tour dates, gigs, events, concerts, bands
 Requires at least: 6.2
-Tested up to: 6.7
+Tested up to: 7.2
 Requires PHP: 7.4
 Stable tag: 0.1.0
 License: GPLv2 or later
@@ -79,6 +79,15 @@ Only for fonts, and only if you pick a Google font. By default Gobo downloads th
 = What does Gobo store about fans? =
 
 "I'm going" stores a count on each show and a cookie in the fan's browser so they aren't counted twice. Unlocking secret shows stores a cookie. No personal data is stored.
+
+== External services ==
+
+Gobo works without any outside service. It only connects to these when you choose to use them:
+
+* **Google Fonts** (fonts.googleapis.com and fonts.gstatic.com), when you pick a Google font. By default the font files are downloaded once, to your own site, when you save your settings, and visitors never contact Google. If you choose "Load Google fonts from Google", visitors' browsers load the fonts from Google, which receives their IP address and browser details. [Terms](https://developers.google.com/fonts/terms), [privacy policy](https://policies.google.com/privacy).
+* **Google Calendar** (calendar.google.com), only when a fan clicks a "Google Calendar" button. The show's name, date, time and venue are sent in the link so Google Calendar can fill in the event. [Terms](https://policies.google.com/terms), [privacy policy](https://policies.google.com/privacy).
+
+Links you add yourself (tickets, playlists, merch shops, Instagram handles) open those sites only when a fan clicks them.
 
 == Changelog ==
 
