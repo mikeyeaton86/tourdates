@@ -373,6 +373,93 @@
 
 		// Drawing.
 		var hoverMoving = false;
+		// Zooming in on the world: past the globe's own dots, finer dots are made from the country outlines
+		// (assets/data/land.json, drawn once into a land mask), so a small country like the UK stays crisp.
+		var KMAX_WORLD = 24, landMask = null, maskBusy = false, MW = 4096, MH = 2048;
+		function loadMask() {
+			var url = box.getAttribute( 'data-land' );
+			if ( landMask || maskBusy || ! url || ! window.gobotdpGeo ) {
+				return;
+			}
+			maskBusy = true;
+			fetch( url ).then( function ( r ) {
+				return r.json();
+			} ).then( function ( d ) {
+				var t = d.topo, all = window.gobotdpGeo.merge( t, t.objects.countries.geometries );
+				var cv = document.createElement( 'canvas' );
+				cv.width = MW;
+				cv.height = MH;
+				var c2 = cv.getContext( '2d', { willReadFrequently: true } );
+				c2.fillStyle = '#000';
+				c2.beginPath();
+				( 'MultiPolygon' === all.type ? all.coordinates : [ all.coordinates ] ).forEach( function ( poly ) {
+					poly.forEach( function ( ring ) {
+						ring.forEach( function ( q, i ) {
+							var x = ( q[ 0 ] + 180 ) / 360 * MW, y = ( 90 - q[ 1 ] ) / 180 * MH;
+							if ( i ) {
+								c2.lineTo( x, y );
+							} else {
+								c2.moveTo( x, y );
+							}
+						} );
+						c2.closePath();
+					} );
+				} );
+				c2.fill( 'evenodd' );
+				var px = c2.getImageData( 0, 0, MW, MH ).data, m = new Uint8Array( MW * MH );
+				for ( var i = 0; i < m.length; i++ ) {
+					m[ i ] = px[ i * 4 + 3 ] > 100 ? 1 : 0;
+				}
+				landMask = m;
+				request();
+			} ).catch( function () {
+				maskBusy = false;
+			} );
+		}
+		function onLand( lat, lng ) {
+			var x = Math.floor( ( ( ( lng + 180 ) % 360 + 360 ) % 360 ) / 360 * MW ), y = Math.floor( ( 90 - lat ) / 180 * MH );
+			return y >= 0 && y < MH && landMask[ y * MW + x ] === 1;
+		}
+		// One level of fine dots: a staggered grid every s degrees, like the globe's own dots.
+		function detailDots( paths, B, s, mark, dotSize, litPins ) {
+			var D = 180 / Math.PI, lat0 = view.p * D, lng0 = view.l * D, dmax = 0;
+			[ [ 0, 0 ], [ W, 0 ], [ 0, H ], [ W, H ] ].forEach( function ( c ) {
+				dmax = Math.max( dmax, Math.hypot( c[ 0 ] - cx, c[ 1 ] - cy ) );
+			} );
+			var ang = dmax >= Rk ? 90 : Math.asin( dmax / Rk ) * D + s;
+			var la1 = Math.max( -85, lat0 - ang ), la2 = Math.min( 85, lat0 + ang );
+			var c1 = Math.cos( 1.8 * s * D2R ), c2 = Math.cos( 3.8 * s * D2R ), step = Rk * s * D2R;
+			for ( var r = Math.ceil( la1 / s ); r * s <= la2; r++ ) {
+				var lat = r * s, cl2 = Math.cos( lat * D2R ), ls = s / Math.max( 0.05, cl2 ), off = ( r & 1 ) * 0.5;
+				var span = ang >= 89 || Math.abs( lat ) + ang > 88 ? 180 : Math.min( 180, ang / Math.max( 0.05, cl2 ) );
+				var sz = Math.sin( lat * D2R );
+				for ( var c = Math.ceil( ( lng0 - span ) / ls - off ); ( c + off ) * ls <= lng0 + span; c++ ) {
+					var lng = ( c + off ) * ls;
+					if ( ! onLand( lat, lng ) ) {
+						continue;
+					}
+					var lo = lng * D2R, X = cl2 * Math.cos( lo ), Y = cl2 * Math.sin( lo );
+					var x = -sl * X + cl * Y, t = cl * X + sl * Y, y = cp * sz - sp * t, z = sp * sz + cp * t;
+					if ( z <= 0 ) {
+						continue;
+					}
+					var px = cx + Rk * x, py = cy - Rk * y;
+					if ( px < -10 || py < -10 || px > W + 10 || py > H + 10 ) {
+						continue;
+					}
+					var best = -1;
+					for ( var j = 0; j < litPins.length; j++ ) {
+						var v = litPins[ j ].v, dd = X * v[ 0 ] + Y * v[ 1 ] + sz * v[ 2 ];
+						if ( dd > best ) {
+							best = dd;
+						}
+					}
+					var lv = best > c1 ? 2 : ( best > c2 ? 1 : 0 ), b = Math.min( B - 1, Math.floor( z * B ) ), zk = 0.55 + 0.45 * z;
+					mark( paths[ b + B * lv ], px, py, clamp( step * 0.52, 0.8, 9 ) * dotSize * zk, 'solid' === terrain || 'lines' === terrain ? Math.max( zk, z ) : zk, step );
+				}
+			}
+		}
+
 		var picked = null, hover = null, playing = false, runner = null, t0 = performance.now();
 		function draw( now ) {
 			camera();
@@ -430,9 +517,19 @@
 				for ( b = 0; b < B * 3 + 1; b++ ) {
 					paths.push( new Path2D() );
 				}
-				var step = Rk * gridStep * D2R, size = clamp( step * 0.52, 0.8, 9 ) * dotK, back = view.k < 1.4 && ! region;
+				var stepW = Rk * gridStep * D2R, size = clamp( stepW * 0.52, 0.8, 9 ) * dotK, back = view.k < 1.4 && ! region;
+				// Fine dots take over from the globe's dots as you zoom in (world map only).
+				var dA = 0;
+				if ( ! region && view.k > 4 ) {
+					if ( landMask ) {
+						dA = clamp( ( view.k - 4 ) / 1.6, 0, 1 );
+					} else {
+						loadMask();
+					}
+				}
 				// One mark of land, in the chosen terrain style.
-				var mark = function ( path, x0, y0, d, k ) {
+				var mark = function ( path, x0, y0, d, k, st2 ) {
+					var step = st2 || stepW;
 					if ( 'round' === terrain ) {
 						path.moveTo( x0 + d / 2, y0 );
 						path.arc( x0, y0, d / 2, 0, 6.2832 );
@@ -458,7 +555,7 @@
 					b = isFinite( q.s ) ? clamp( Math.floor( ( q.s - 0.78 ) / 0.42 * B ), 0, B - 1 ) : B - 1;
 					mark( paths[ b + B * lit[ i ] ], q.x, q.y, size * q.s, q.s );
 				}
-				for ( i = 0; ! region && i < nDots; i++ ) {
+				for ( i = 0; ! region && dA < 1 && i < nDots; i++ ) {
 					var X = DX[ i ], Y = DY[ i ], Z = DZ[ i ];
 					var x = -sl * X + cl * Y, t = cl * X + sl * Y, y = cp * Z - sp * t, z = sp * Z + cp * t;
 					var px = cx + Rk * x, py = cy - Rk * y;
@@ -476,16 +573,38 @@
 					mark( paths[ b + B * lit[ i ] ], px, py, size * zk, 'solid' === terrain || 'lines' === terrain ? Math.max( zk, z ) : zk );
 				}
 				var solidK = 'solid' === terrain ? 0.55 : 1;
-				ctx.fillStyle = rgba( C.land, 0.07 * landV );
+				var fillBands = function ( ps, v ) {
+					for ( b = 0; b < B; b++ ) {
+						var a = 0.18 + 0.82 * Math.pow( ( b + 0.5 ) / B, 0.8 );
+						ctx.fillStyle = rgba( C.land, Math.min( 1, a * ( region ? 0.7 : 0.5 ) * v * solidK ) );
+						ctx.fill( ps[ b ] );
+						ctx.fillStyle = rgba( C.lit, Math.min( 1, a * 0.55 * v * solidK ) );
+						ctx.fill( ps[ b + B ] );
+						ctx.fillStyle = rgba( C.lit, Math.min( 1, a * v * solidK ) );
+						ctx.fill( ps[ b + B * 2 ] );
+					}
+				};
+				ctx.fillStyle = rgba( C.land, 0.07 * landV * ( 1 - dA ) );
 				ctx.fill( paths[ B * 3 ] );
-				for ( b = 0; b < B; b++ ) {
-					var a = 0.18 + 0.82 * Math.pow( ( b + 0.5 ) / B, 0.8 );
-					ctx.fillStyle = rgba( C.land, Math.min( 1, a * ( region ? 0.7 : 0.5 ) * landV * solidK ) );
-					ctx.fill( paths[ b ] );
-					ctx.fillStyle = rgba( C.lit, Math.min( 1, a * 0.55 * landV * solidK ) );
-					ctx.fill( paths[ b + B ] );
-					ctx.fillStyle = rgba( C.lit, Math.min( 1, a * landV * solidK ) );
-					ctx.fill( paths[ b + B * 2 ] );
+				if ( dA < 1 ) {
+					fillBands( paths, landV * ( 1 - dA ) );
+				}
+				if ( dA > 0 ) {
+					// Pick the grid level that keeps dots about 9px apart; blend two levels so nothing pops.
+					var litOn = pins.filter( function ( p ) {
+						return p.on;
+					} ), lvl = clamp( Math.log( Rk * 0.9 * D2R / 9 ) / Math.LN2, 0, 3 ), n0 = Math.floor( lvl ), fr = n0 >= 3 ? 0 : lvl - n0;
+					[ [ n0, 1 - fr ], [ n0 + 1, fr ] ].forEach( function ( L ) {
+						if ( L[ 1 ] < 0.02 ) {
+							return;
+						}
+						var dp = [];
+						for ( var bb = 0; bb < B * 3; bb++ ) {
+							dp.push( new Path2D() );
+						}
+						detailDots( dp, B, 0.9 / Math.pow( 2, L[ 0 ] ), mark, dotK, litOn );
+						fillBands( dp, landV * dA * L[ 1 ] );
+					} );
 				}
 			}
 			if ( LOOK.grid ) {
@@ -1620,7 +1739,7 @@
 		}
 		document.addEventListener( 'visibilitychange', request );
 
-		var kMin = 0.8, kMax = 6, fromDone = false, glide = false, quiet = box.hasAttribute( 'data-quiet' );
+		var kMin = 0.8, kMax = KMAX_WORLD, fromDone = false, glide = false, quiet = box.hasAttribute( 'data-quiet' );
 		function flyTo( lat, lng, k, ms, hop ) {
 			var a = { l: view.l, p: view.p, k: view.k }, b = { l: lng, p: clamp( lat, -1.2, 1.35 ), k: clamp( k, kMin, kMax ) };
 			var dl = b.l - a.l;
@@ -1675,7 +1794,7 @@
 				return;
 			}
 			kMin = 0.8;
-			kMax = 6;
+			kMax = KMAX_WORLD;
 			var on = pins.filter( function ( p ) {
 				return p.on;
 			} );
