@@ -41,3 +41,9 @@ GOBO_LITE_ZIP=gobo-tour-dates.zip GOBO_PRO_ZIP=gobo-tour-dates-pro.zip ./site/se
 ### Demo content
 
 Setup also fills the Pro demo pages so none open empty: four giveaways (with entry counts), a busy social wall for the next three shows (40 posts each: photos, carousels and short muted reels, with likes and comments), city votes, a sample squad with a chat (linked from the Squads page) and three photos on each past show. The photos and clips in `gobo-site/assets/demo/` are Adobe Stock free-tier assets; the fan names and handles are made up. "Reset the demo tour" removes all of it and loads it fresh.
+
+### Launch tools (Customize > Gobo site)
+
+- **Coming soon page** (on by default): visitors who aren't logged in see a teaser, sent with `noindex`. You see the real site while logged in. The preview link on Appearance > Gobo site setup lets friends see it too. Untick it to launch.
+- **Search:** titles, meta descriptions, Open Graph and Twitter cards (default share image `assets/og-card.png`, 1200x630), and SoftwareApplication structured data with the prices. The WordPress sitemap is at `/wp-sitemap.xml`, with users, Thanks, Privacy and Terms left out. These tags switch off automatically if Yoast, Rank Math, SEOPress or AIOSEO is installed.
+- **Analytics:** paste the Cloudflare Web Analytics token. It sets no cookies, so you don't need a consent banner, and logged-in editors aren't counted.

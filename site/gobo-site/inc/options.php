@@ -32,6 +32,11 @@ function gobosite_defaults() {
 		'refund_days'    => '14',
 		'updates_note'   => 'One payment. Yours for life, with lifetime updates.',
 		'demo_note'      => 'Everything here is the real plugin. Change the style and nothing is saved, so play as much as you like.',
+		'coming_soon'    => 1,
+		'soon_text'      => 'A tour dates plugin for WordPress, made for bands, comedians and theatre companies. Launching very soon.',
+		'seo_desc'       => 'Gobo Tour Dates is a WordPress plugin for bands, comedians and theatre companies: a beautiful tour list, show pages, ticket badges, a tour map and fan features. Free Lite version, one-time Pro licence.',
+		'gsc_verify'     => '',
+		'cf_beacon'      => '',
 	);
 }
 
@@ -111,13 +116,18 @@ add_action(
 		$fields['refund_days']  = array( __( 'Refund window (days)', 'gobo-site' ), 'text' );
 		$fields['updates_note'] = array( __( 'Line under the prices', 'gobo-site' ), 'text' );
 		$fields['demo_note']    = array( __( 'Note on the live demo', 'gobo-site' ), 'textarea' );
+		$fields['coming_soon']  = array( __( 'Coming soon page: visitors see a teaser until you untick this (you always see the full site while logged in)', 'gobo-site' ), 'checkbox' );
+		$fields['soon_text']    = array( __( 'Coming soon: line under the logo', 'gobo-site' ), 'textarea' );
+		$fields['seo_desc']     = array( __( 'Search and share description for the home page (about 155 characters)', 'gobo-site' ), 'textarea' );
+		$fields['gsc_verify']   = array( __( 'Google Search Console: HTML tag code (only the content="..." value). Not needed if you verify with Cloudflare DNS', 'gobo-site' ), 'text' );
+		$fields['cf_beacon']    = array( __( 'Cloudflare Web Analytics token (from the JS snippet: the "token" value)', 'gobo-site' ), 'text' );
 		$d                      = gobosite_defaults();
 		foreach ( $fields as $key => $f ) {
 			$wp->add_setting(
 				'gobosite_' . $key,
 				array(
 					'default'           => $d[ $key ],
-					'sanitize_callback' => 'url' === $f[1] ? 'esc_url_raw' : ( 'email' === $f[1] ? 'sanitize_email' : ( 'textarea' === $f[1] ? 'sanitize_textarea_field' : 'sanitize_text_field' ) ),
+					'sanitize_callback' => 'checkbox' === $f[1] ? 'absint' : ( 'url' === $f[1] ? 'esc_url_raw' : ( 'email' === $f[1] ? 'sanitize_email' : ( 'textarea' === $f[1] ? 'sanitize_textarea_field' : 'sanitize_text_field' ) ) ),
 				)
 			);
 			$wp->add_control(
