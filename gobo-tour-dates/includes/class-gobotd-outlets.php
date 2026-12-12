@@ -250,7 +250,7 @@ class GOBOTD_Outlets {
 			. '<div class="gobotd-tix__head">' . $head . '<button type="button" class="gobotd-tix__x" aria-label="' . esc_attr__( 'Close', 'gobo-tour-dates' ) . '"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button></div>'
 			. '<ul class="gobotd-tix__list">' . $items . '</ul></div>';
 		$data  = ' data-look="' . esc_attr( $look ) . '" data-phone="' . esc_attr( self::st( 'tix_phone' ) ) . '" data-anim="' . esc_attr( self::st( 'tix_anim' ) ) . '" data-first="' . esc_url( $list[0]['url'] ) . '"';
-		return '<span class="gobotd-tix gobotd-tix--' . esc_attr( $logos ) . '" data-gobotd-tix' . $data . '><button type="button" class="' . esc_attr( $cls ) . '" aria-haspopup="dialog" aria-expanded="false" data-gobotd-tix-open>' . esc_html( $label ) . ' <span class="gobotd-tix__n">' . count( $list ) . '</span></button>' . $panel . '</span>';
+		return '<span class="gobotd-tix gobotd-tix--' . esc_attr( $logos ) . '" data-gobotd-tix' . $data . '><button type="button" class="' . esc_attr( $cls ) . '" aria-haspopup="dialog" aria-expanded="false" data-gobotd-tix-open>' . esc_html( $label ) . '<span class="gobotd-tix__n" aria-hidden="true">' . count( $list ) . '</span><svg class="gobotd-tix__chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>' . $panel . '</span>';
 	}
 
 	/**

@@ -3,7 +3,7 @@ Requires at least: 6.5
 Tested up to: 7.2
 Requires PHP: 7.4
 Requires Plugins: gobo-tour-dates
-Stable tag: 0.1.6
+Stable tag: 0.1.7
 License: GPLv2 or later
 
 Pro add-on for Gobo Tour Dates. Needs the free Gobo Tour Dates plugin.
@@ -52,6 +52,9 @@ With Pro active, the "Made with Gobo" badge, the mark on share cards and the upg
 More Pro features (map, alerts, fan features, merch shop sync, fan insights) are on the way.
 
 == Changelog ==
+
+= 0.1.7 =
+* Phones: in list rows the show time starts where the place name starts, after the map pin.
 
 = 0.1.6 =
 * Tour map: Play the tour no longer gets slower with every stop (each stop was starting an extra animation loop), and zoomed-in land dots only draw what is on screen.
