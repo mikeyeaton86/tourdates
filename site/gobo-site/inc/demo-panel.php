@@ -117,6 +117,15 @@ add_action(
 			ms.forEach(function (m) {
 				m.addedNodes.forEach(function (n) {
 					if (n.nodeType === 1 && n.classList.contains('gobotd')) { fix(n); }
+					// The visitor's map style, set before the Pro map starts so it never flashes the default.
+					if (n.nodeType === 1 && d.map && (d.map.style || d.map.grid !== '') && n.hasAttribute('data-gobotdp-map')) {
+						var raw = n.getAttribute('data-look') || '{}', lk = {};
+						try { lk = JSON.parse(raw) || {}; } catch (e2) {}
+						n.setAttribute('data-gs-base', raw);
+						if (d.map.style) { lk.style = d.map.style; }
+						if (d.map.grid !== '' && d.map.grid !== undefined) { lk.grid = +d.map.grid; }
+						n.setAttribute('data-look', JSON.stringify(lk));
+					}
 				});
 			});
 		});
