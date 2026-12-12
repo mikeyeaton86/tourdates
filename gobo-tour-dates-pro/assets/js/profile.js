@@ -201,7 +201,7 @@
 				return;
 			}
 			btn.disabled = true;
-			api( 'me/link', { email: inp.value, alerts: cb.checked ? 1 : 0, website: hp.value, back: location.href.split( '#' )[ 0 ] } ).then( function () {
+			api( 'me/link', { email: inp.value, alerts: cb.checked ? 1 : 0, website: hp.value, back: location.href.split( '#' )[ 0 ], squads: localSquads(), going: localGoing() } ).then( function () {
 				f.classList.add( 'is-sent' );
 				msg.textContent = L.sent;
 				if ( window.gobotdpPreviewSignIn ) {

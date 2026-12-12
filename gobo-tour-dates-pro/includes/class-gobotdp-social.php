@@ -114,6 +114,7 @@ class GOBOTDP_Social {
 				'title'     => '',
 				'cta'       => '',
 				'layout'    => 'wall',
+				'tiles'     => 'even',
 				'last'      => array(),
 			)
 		);
@@ -939,7 +940,7 @@ class GOBOTDP_Social {
 			$likes  = isset( $sl['likes'] ) ? (int) $sl['likes'] : 0;
 			$chats  = isset( $sl['chats'] ) ? (int) $sl['chats'] : 0;
 			$num    = isset( $sl['n'] ) ? (int) $sl['n'] : 1;
-			$tiles .= '<li class="gobotdp-wl__item' . ( $posts > 18 ? ' is-later' : '' ) . '"><button type="button" class="gobotdp-sw__tile gobotdp-wl__tile is-' . esc_attr( $sl['net'] ) . ( $video ? ' is-video' : '' ) . '" data-i="' . esc_attr( $i ) . '" data-id="' . esc_attr( isset( $sl['id'] ) ? $sl['id'] : '' ) . '">'
+			$tiles .= '<li class="gobotdp-wl__item' . ( $posts > 24 ? ' is-later' : '' ) . '"><button type="button" class="gobotdp-sw__tile gobotdp-wl__tile is-' . esc_attr( $sl['net'] ) . ( $video ? ' is-video' : '' ) . '" data-i="' . esc_attr( $i ) . '" data-id="' . esc_attr( isset( $sl['id'] ) ? $sl['id'] : '' ) . '">'
 				. '<span class="gobotdp-wl__media' . ( $video ? ' is-tall' : '' ) . '">' . $media
 				. '<span class="gobotdp-sw__net">' . self::glyph( $sl['net'] ) . '</span>'
 				. ( $num > 1 ? '<span class="gobotdp-wl__many" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="7" y="7" width="13" height="13" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M4 16V6a2 2 0 0 1 2-2h10" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>' . (int) $num . '</span>' : '' )
@@ -961,7 +962,7 @@ class GOBOTDP_Social {
 		$tt = 'https://www.tiktok.com/tag/' . rawurlencode( strtolower( $tag ) );
 		ob_start();
 		?>
-		<section class="gobotdp-sw gobotdp-wl<?php echo $slides ? '' : ' is-empty'; ?>" data-gobotdp-social data-wall data-show="<?php echo esc_attr( $s['id'] ); ?>" data-slides="<?php echo esc_attr( wp_json_encode( $slides ) ); ?>" aria-label="<?php esc_attr_e( 'Fan posts', 'gobo-tour-dates-pro' ); ?>">
+		<section class="gobotdp-sw gobotdp-wl<?php echo $slides ? '' : ' is-empty'; ?><?php echo 'masonry' === self::settings()['tiles'] ? ' gobotdp-wl--masonry' : ''; ?>" data-gobotdp-social data-wall data-show="<?php echo esc_attr( $s['id'] ); ?>" data-slides="<?php echo esc_attr( wp_json_encode( $slides ) ); ?>" aria-label="<?php esc_attr_e( 'Fan posts', 'gobo-tour-dates-pro' ); ?>">
 			<div class="gobotdp-sw__head">
 				<div>
 					<h2 class="gobotdp-sw__title"><?php echo esc_html( $title ); ?></h2>
@@ -988,7 +989,7 @@ class GOBOTDP_Social {
 				</div>
 				<button type="button" class="gobotdp-wl__fresh" hidden></button>
 				<ul class="gobotdp-wl__grid"><?php echo $tiles; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped above. ?></ul>
-				<?php if ( $posts > 18 ) : ?>
+				<?php if ( $posts > 24 ) : ?>
 					<p class="gobotdp-wl__more-wrap"><button type="button" class="gobotd-btn gobotd-btn--line gobotdp-wl__more"><?php esc_html_e( 'See more posts', 'gobo-tour-dates-pro' ); ?></button></p>
 				<?php endif; ?>
 			<?php else : ?>
@@ -1136,6 +1137,7 @@ class GOBOTDP_Social {
 				$s[ $k ] = empty( $_POST[ $k ] ) ? 0 : 1;
 			}
 			$s['layout'] = isset( $_POST['layout'] ) && 'rail' === $_POST['layout'] ? 'rail' : 'wall';
+			$s['tiles']  = isset( $_POST['tiles'] ) && 'masonry' === $_POST['tiles'] ? 'masonry' : 'even';
 			$s['before'] = isset( $_POST['before'] ) ? min( 30, absint( $_POST['before'] ) ) : 7;
 			$s['after']  = isset( $_POST['after'] ) ? min( 30, absint( $_POST['after'] ) ) : 10;
 			update_option( self::OPTION, $s, false );
@@ -1308,6 +1310,7 @@ class GOBOTDP_Social {
 							<label><?php esc_html_e( 'Wall title', 'gobo-tour-dates-pro' ); ?><input type="text" name="title" value="<?php echo esc_attr( $set['title'] ); ?>" placeholder="<?php esc_attr_e( 'Going? Share it', 'gobo-tour-dates-pro' ); ?>"></label>
 							<label><?php esc_html_e( 'Hashtag prompt', 'gobo-tour-dates-pro' ); ?><input type="text" name="cta" value="<?php echo esc_attr( $set['cta'] ); ?>" placeholder="<?php esc_attr_e( 'Post yours with', 'gobo-tour-dates-pro' ); ?>"></label>
 							<label><?php esc_html_e( 'Layout', 'gobo-tour-dates-pro' ); ?><select name="layout"><option value="wall" <?php selected( $set['layout'], 'wall' ); ?>><?php esc_html_e( 'Wall: a busy grid of posts, reels play as you scroll, new posts appear live', 'gobo-tour-dates-pro' ); ?></option><option value="rail" <?php selected( $set['layout'], 'rail' ); ?>><?php esc_html_e( 'Row: one swipeable row of posts', 'gobo-tour-dates-pro' ); ?></option></select><em><?php esc_html_e( 'Per page: [gobo_social layout="rail"]', 'gobo-tour-dates-pro' ); ?></em></label>
+							<label><?php esc_html_e( 'Wall tiles', 'gobo-tour-dates-pro' ); ?><select name="tiles"><option value="even" <?php selected( $set['tiles'], 'even' ); ?>><?php esc_html_e( 'Even rows: every post the same size, lined up', 'gobo-tour-dates-pro' ); ?></option><option value="masonry" <?php selected( $set['tiles'], 'masonry' ); ?>><?php esc_html_e( 'Masonry: posts keep their own shape, staggered columns', 'gobo-tour-dates-pro' ); ?></option></select></label>
 						</div>
 						<p class="description"><?php esc_html_e( 'Colours and fonts follow your list style (accent, gradient, buttons).', 'gobo-tour-dates-pro' ); ?></p>
 					</div>

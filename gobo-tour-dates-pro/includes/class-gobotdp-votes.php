@@ -104,6 +104,16 @@ class GOBOTDP_Votes {
 	}
 
 	/**
+	 * How many cities the board shows, and how many more "Show more" adds.
+	 *
+	 * @return array [ shown, more ].
+	 */
+	public static function sizes() {
+		$s = GOBOTDP_Alerts::settings();
+		return array( max( 3, min( 100, (int) $s['votes_top'] ) ), max( 0, min( 200, (int) $s['votes_more'] ) ) );
+	}
+
+	/**
 	 * The board's key for a city name.
 	 *
 	 * @param string $name City.
@@ -169,18 +179,23 @@ class GOBOTDP_Votes {
 	public static function box( $cls ) {
 		wp_enqueue_style( 'gobotdp-votes' );
 		wp_enqueue_script( 'gobotdp-votes' );
-		$top  = self::top();
+		list( $shown, $more ) = self::sizes();
+		$top  = self::top( $shown + $more );
 		$max  = $top ? max( 1, $top[0]['votes'] ) : 1;
 		$uid  = 'gobotdp-v' . wp_rand( 100, 99999 );
 		$out  = '<div class="gobotd gobotdp-votes-wrap' . esc_attr( $cls ) . '"><section class="gobotdp-votes" data-gobotdp-votes aria-labelledby="' . esc_attr( $uid ) . '-h">';
 		$out .= '<div class="gobotdp-votes__text"><span class="gobotdp-votes__pin" aria-hidden="true"></span><div><h2 class="gobotdp-votes__t" id="' . esc_attr( $uid ) . '-h">' . esc_html__( 'Bring us to your city', 'gobo-tour-dates-pro' ) . '</h2><p class="gobotdp-votes__s">' . esc_html__( 'Not playing near you? Vote for your city. The more votes, the more likely we come.', 'gobo-tour-dates-pro' ) . '</p></div></div>';
 		$out .= '<form class="gobotdp-votes__form" novalidate><label class="screen-reader-text" for="' . esc_attr( $uid ) . '-c">' . esc_html__( 'Your city', 'gobo-tour-dates-pro' ) . '</label><input id="' . esc_attr( $uid ) . '-c" class="gobotd-input" name="city" maxlength="80" autocomplete="address-level2" placeholder="' . esc_attr__( 'Your city', 'gobo-tour-dates-pro' ) . '" required><button class="gobotd-btn" type="submit">' . esc_html__( 'Vote', 'gobo-tour-dates-pro' ) . '</button></form>';
 		$out .= '<p class="gobotdp-votes__msg" data-msg role="status" aria-live="polite"></p>';
-		$out .= '<ol class="gobotdp-votes__board" data-board data-max="' . esc_attr( $max ) . '">';
+		$out .= '<ol class="gobotdp-votes__board" data-board data-max="' . esc_attr( $max ) . '" data-shown="' . esc_attr( $shown ) . '">';
 		foreach ( $top as $i => $c ) {
-			$out .= self::item( $c, $max, $i );
+			$out .= self::item( $c, $max, $i, $i >= $shown );
 		}
-		$out .= '</ol></section></div>';
+		$out .= '</ol>';
+		$extra = max( 0, count( $top ) - $shown );
+		/* translators: %d: number of cities */
+		$out .= '<p class="gobotdp-votes__more"' . ( $extra ? '' : ' hidden' ) . '><button type="button" class="gobotd-btn gobotd-btn--line" data-more data-label="' . esc_attr__( 'Show %d more cities', 'gobo-tour-dates-pro' ) . '" data-less="' . esc_attr__( 'Show the top cities only', 'gobo-tour-dates-pro' ) . '">' . esc_html( sprintf( _n( 'Show %d more city', 'Show %d more cities', $extra, 'gobo-tour-dates-pro' ), $extra ) ) . '</button></p>';
+		$out .= '</section></div>';
 		return $out;
 	}
 
@@ -190,14 +205,15 @@ class GOBOTDP_Votes {
 	 * @param array $c   City.
 	 * @param int   $max Top votes.
 	 * @param int   $i   Place.
+	 * @param bool  $later Hidden until "Show more".
 	 * @return string
 	 */
-	private static function item( $c, $max, $i ) {
+	private static function item( $c, $max, $i, $later = false ) {
 		/* translators: %d: votes */
 		$n = sprintf( _n( '%d vote', '%d votes', $c['votes'], 'gobo-tour-dates-pro' ), $c['votes'] );
 		/* translators: %s: city */
 		$vf = sprintf( __( 'Vote for %s', 'gobo-tour-dates-pro' ), $c['name'] );
-		return '<li data-key="' . esc_attr( $c['key'] ) . '" data-votes="' . esc_attr( $c['votes'] ) . '" style="--w:' . esc_attr( round( 100 * $c['votes'] / $max, 1 ) ) . '%;--i:' . (int) $i . '"><span class="gobotdp-votes__bar" aria-hidden="true"></span><b>' . esc_html( $c['name'] ) . '</b><em data-n>' . esc_html( $n ) . '</em><button type="button" class="gobotdp-votes__plus" data-name="' . esc_attr( $c['name'] ) . '" aria-label="' . esc_attr( $vf ) . '">+1</button></li>';
+		return '<li' . ( $later ? ' class="is-more"' : '' ) . ' data-key="' . esc_attr( $c['key'] ) . '" data-votes="' . esc_attr( $c['votes'] ) . '" style="--w:' . esc_attr( round( 100 * $c['votes'] / $max, 1 ) ) . '%;--i:' . (int) $i . '"><span class="gobotdp-votes__bar" aria-hidden="true"></span><b>' . esc_html( $c['name'] ) . '</b><em data-n>' . esc_html( $n ) . '</em><button type="button" class="gobotdp-votes__plus" data-name="' . esc_attr( $c['name'] ) . '" aria-label="' . esc_attr( $vf ) . '">+1</button></li>';
 	}
 
 	/**
@@ -280,7 +296,7 @@ class GOBOTDP_Votes {
 				'name'  => $row ? $row->name : $name,
 				'votes' => $votes,
 				'again' => $dup,
-				'top'   => self::top(),
+				'top'   => self::top( array_sum( self::sizes() ) ),
 			)
 		);
 	}
@@ -289,7 +305,7 @@ class GOBOTDP_Votes {
 	 * Votes on the Fans & alerts screen.
 	 */
 	public static function admin_section() {
-		$top = self::top( 25 );
+		$top = self::top( 100 );
 		?>
 		<div class="gobotdp-card">
 			<h2><?php esc_html_e( 'City votes', 'gobo-tour-dates-pro' ); ?></h2>

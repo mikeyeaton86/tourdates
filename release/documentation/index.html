@@ -123,7 +123,7 @@ ol li, ul li { margin: 4px 0; }
 	<tr><th>Shortcode</th><th>Shows</th></tr>
 	<tr><td><code>[gobo_tour_dates]</code></td><td>The tour list (and, with Pro, the tour map). Options: <code>tour="slug"</code> or <code>tour="festivals"</code>, <code>when="past"</code>, <code>limit="10"</code>, <code>filters="no"</code>, <code>chips="no"</code>, <code>style="Style B"</code>. Pro adds <code>map="no"</code>, <code>map_area="GB"</code> or <code>map_area="europe"</code>, and <code>ab="test name"</code>.</td></tr>
 	<tr><td><code>[gobo_merch]</code></td><td>Your merch.</td></tr>
-	<tr><td><code>[gobo_alerts]</code></td><td>Tour alerts sign-up (Pro).</td></tr>
+	<tr><td><code>[gobo_alerts]</code></td><td>Tour alerts sign-up (Pro). <code>look="button"</code> for a button that opens it as a pop-up. A menu link to <code>#gobo-alerts</code> opens the pop-up too.</td></tr>
 	<tr><td><code>[gobo_fan_profile]</code></td><td>Fan profile and fan club sign-in (Pro).</td></tr>
 	<tr><td><code>[gobo_fan_pass]</code></td><td>The fan's super-fan pass and points (Pro).</td></tr>
 	<tr><td><code>[gobo_city_votes]</code></td><td>"Bring us to your city" votes (Pro).</td></tr>
@@ -137,6 +137,7 @@ ol li, ul li { margin: 4px 0; }
 <p><span class="path">Gobo › Tour map</span>. An animated 3D globe of your tour with the route drawn between dates, big counts (shows, countries, distance) and a <strong>Play the tour</strong> button that flies from city to city.</p>
 <ul>
 	<li><strong>Area:</strong> the whole world, a continent or a single country. Per list with <code>map_area</code>.</li>
+	<li><strong>Position:</strong> above the list, beside it on wide screens (stays in view while fans scroll) or below. Per list with <code>map_pos="above|side|below"</code>.</li>
 	<li><strong>Style:</strong> dots, round dots, scan lines, crosses, solid or realistic land, with an optional latitude and longitude grid. Every colour has hue, saturation, lightness and opacity sliders.</li>
 	<li><strong>Crowded areas</strong> merge into "3 dates" bubbles. Tap one to zoom in.</li>
 	<li><strong>Row maps</strong> (optional): each list row can open a small map that zooms into the venue's streets. Street tiles come from OpenStreetMap by default, or CARTO, Mapbox (with your token) or your own tile address. Turn them off to load no tiles at all.</li>
@@ -152,7 +153,7 @@ ol li, ul li { margin: 4px 0; }
 	<li><strong>City votes:</strong> "Bring us to your city", with counts in Fan insights.</li>
 	<li><strong>Export</strong> your list as CSV at any time.</li>
 </ul>
-<p>Emails are sent through WordPress. For reliable delivery use an SMTP plugin or a sending service.</p>
+<p><strong>Emails to fans</strong> (sign-in links, alert confirmations, new show, on-sale and presale emails) use your style colours and your logo. Under <em>Emails to fans</em> set the From name (your artist name by default), the From address and where replies go, then press <em>Save and send me a test email</em>. Use an address on your own domain so emails don't land in spam. Emails are sent through WordPress; for big lists use an SMTP plugin or a sending service.</p>
 
 <h2 id="profiles">Fan profiles and fan club</h2>
 <p>Fans sign in with a magic link sent to their email: no password, and they are not WordPress users. One profile ties together their name, photo, Instagram, the shows they're going to, their squads, level and points, perks and photos. Signing in doubles as joining the fan club. Profiles appear in <span class="path">Gobo › Fan insights</span>, where you can search, export or delete a fan.</p>
@@ -229,6 +230,10 @@ ol li, ul li { margin: 4px 0; }
 <p>Support is by email (reply to your purchase email, or use <a href="https://gobotourdates.com/support/">gobotourdates.com/support</a>) and is included while your licence is active. Please include your WordPress and PHP versions, your theme, and what you expected to happen.</p>
 
 <h2 id="changelog">Changelog</h2>
+<h3>0.1.6</h3>
+<ul><li>Smoother Play the tour on long tours.</li><li>Map position: above, beside (stays in view) or below the list.</li><li>Tour alerts as a pop-up, opened from a strip under the list or any link to <code>#gobo-alerts</code>.</li><li>City votes: top 30 plus a "Show 70 more" button.</li><li>Social wall: even rows (or masonry), smoother See more posts.</li></ul>
+<h3>0.1.5</h3>
+<ul><li>Emails to fans come from your name (new From name, From address and reply-to settings under Fans &amp; alerts), with your logo and a test email button.</li><li>Squads join the fan profile, including squads joined before signing in.</li></ul>
 <h3>0.1.4</h3>
 <ul><li>Social wall: a full wall layout (default) with a masonry grid of posts, fan avatars, likes and comments, a live latest-post line and a "new posts" pill. Videos play muted in the wall and with sound in the viewer. The swipe row is still there (Layout setting, or <code>layout="rail"</code>).</li><li>Instagram reels are saved to your media library so they keep playing.</li><li>Phone list rows: the map pin sits in the place line and the waitlist pill has its own line.</li></ul>
 <h3>0.1.3</h3>

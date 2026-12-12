@@ -260,6 +260,9 @@ class GOBOTDP_Profile {
 				'fan'    => (int) $fan->id,
 				'alerts' => $req->get_param( 'alerts' ) ? 1 : 0,
 				'back'   => wp_validate_redirect( esc_url_raw( (string) $req->get_param( 'back' ) ), '' ),
+				// The link often opens in another browser (the mail app's), so bring this device's squads and shows along.
+				'squads' => self::valid_squads( (array) $req->get_param( 'squads' ) ),
+				'going'  => self::shows( array_slice( (array) $req->get_param( 'going' ), 0, 200 ) ),
 			),
 			self::TTL
 		);
@@ -269,7 +272,10 @@ class GOBOTDP_Profile {
 			__( 'Your fan profile', 'gobo-tour-dates-pro' ),
 			__( 'Tap the button to sign in on this device. The link works once, for 30 minutes.', 'gobo-tour-dates-pro' ) . "\n\n" . __( 'If you didn\'t ask for this, you can ignore this email.', 'gobo-tour-dates-pro' ),
 			null,
-			array( __( 'Sign in', 'gobo-tour-dates-pro' ), $link )
+			array( __( 'Sign in', 'gobo-tour-dates-pro' ), $link ),
+			'',
+			/* translators: %s: site address */
+			sprintf( __( 'You asked for a sign-in link on %s.', 'gobo-tour-dates-pro' ), wp_parse_url( home_url(), PHP_URL_HOST ) )
 		);
 		GOBOTDP_Alerts::mail( $fan, __( 'Your sign-in link', 'gobo-tour-dates-pro' ), $html );
 		return rest_ensure_response( array( 'state' => 'sent' ) );
@@ -315,6 +321,9 @@ class GOBOTDP_Profile {
 			}
 			self::sign_in( (int) $fan->id );
 			self::row( (int) $fan->id );
+			if ( ! empty( $data['squads'] ) || ! empty( $data['going'] ) ) {
+				self::attach( (int) $fan->id, isset( $data['squads'] ) ? (array) $data['squads'] : array(), isset( $data['going'] ) ? (array) $data['going'] : array() );
+			}
 		}
 		$to = $data['back'] ? $data['back'] : $to;
 		wp_safe_redirect( add_query_arg( 'gobotdp_profile', $fan ? 'in' : 'expired', remove_query_arg( 'gobotdp_profile', $to ) ) . '#gobotdp-profile' );
@@ -628,32 +637,90 @@ class GOBOTDP_Profile {
 		if ( is_wp_error( $fan ) ) {
 			return $fan;
 		}
-		$row   = self::row( (int) $fan->id );
-		$going = self::shows( array_merge( (array) json_decode( (string) $row->going, true ), (array) $req->get_param( 'going' ) ) );
-		$keep  = json_decode( (string) $row->squads, true );
-		$keep  = is_array( $keep ) ? $keep : array();
-		foreach ( (array) $req->get_param( 'squads' ) as $code => $token ) {
-			$code  = preg_replace( '/[^A-Za-z0-9]/', '', (string) $code );
-			$token = preg_replace( '/[^A-Za-z0-9]/', '', (string) $token );
-			if ( $code && $token && count( $keep ) < 60 && GOBOTDP_Squads::summary( $code, $token ) ) {
-				$keep[ $code ] = $token;
-			}
-		}
-		self::save(
-			(int) $fan->id,
-			array(
-				'going'  => wp_json_encode( $going ),
-				'squads' => wp_json_encode( (object) $keep ),
-			)
-		);
+		self::attach( (int) $fan->id, (array) $req->get_param( 'squads' ), (array) $req->get_param( 'going' ) );
 		$row = self::row( (int) $fan->id );
 		return self::answer(
 			array(
-				'going'  => $going,
+				'going'  => self::shows( (array) json_decode( (string) $row->going, true ) ),
 				'squads' => self::squads( $row ),
 				'name'   => $row->name,
 			)
 		);
+	}
+
+	/**
+	 * Squads only the device's own squads the profile should keep: code => private token pairs,
+	 * each checked against its squad.
+	 *
+	 * @param array $squads Code => token.
+	 * @return array
+	 */
+	private static function valid_squads( $squads ) {
+		$out = array();
+		foreach ( (array) $squads as $code => $token ) {
+			$code  = preg_replace( '/[^A-Za-z0-9]/', '', (string) $code );
+			$token = preg_replace( '/[^A-Za-z0-9]/', '', (string) $token );
+			if ( $code && $token && count( $out ) < 60 && GOBOTDP_Squads::summary( $code, $token ) ) {
+				$out[ $code ] = $token;
+			}
+		}
+		return $out;
+	}
+
+	/**
+	 * Add squads and shows to a profile (never removes any).
+	 *
+	 * @param int   $id     Fan id.
+	 * @param array $squads Code => token.
+	 * @param array $going  Show ids.
+	 */
+	public static function attach( $id, $squads, $going = array() ) {
+		$row  = self::row( (int) $id );
+		$keep = json_decode( (string) $row->squads, true );
+		$keep = is_array( $keep ) ? $keep : array();
+		foreach ( self::valid_squads( $squads ) as $code => $token ) {
+			if ( isset( $keep[ $code ] ) || count( $keep ) < 60 ) {
+				$keep[ $code ] = $token;
+			}
+		}
+		self::save(
+			(int) $id,
+			array(
+				'going'  => wp_json_encode( self::shows( array_merge( (array) json_decode( (string) $row->going, true ), (array) $going ) ) ),
+				'squads' => wp_json_encode( (object) $keep ),
+			)
+		);
+	}
+
+	/**
+	 * A fan who is signed in joined or started a squad: it goes straight onto their profile.
+	 *
+	 * @param string $code  Squad code.
+	 * @param string $token The fan's private token in that squad.
+	 */
+	public static function squad_joined( $code, $token ) {
+		$fan = self::settings()['on'] ? GOBOTDP_Club::current() : null;
+		if ( $fan ) {
+			self::attach( (int) $fan->id, array( $code => $token ) );
+		}
+	}
+
+	/**
+	 * A signed-in fan left a squad: take it off their profile.
+	 *
+	 * @param string $code Squad code.
+	 */
+	public static function squad_left( $code ) {
+		$fan = self::settings()['on'] ? GOBOTDP_Club::current() : null;
+		if ( ! $fan ) {
+			return;
+		}
+		$row  = self::row( (int) $fan->id );
+		$keep = json_decode( (string) $row->squads, true );
+		if ( is_array( $keep ) && isset( $keep[ $code ] ) ) {
+			unset( $keep[ $code ] );
+			self::save( (int) $fan->id, array( 'squads' => wp_json_encode( (object) $keep ) ) );
+		}
 	}
 
 	/**

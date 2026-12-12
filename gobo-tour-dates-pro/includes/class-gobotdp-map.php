@@ -51,6 +51,7 @@ class GOBOTDP_Map {
 				'map_area' => 'world',
 				'map_rows' => 1,
 				'map_top'  => 1,
+				'map_pos'  => 'above',
 				'map_unit' => 'km',
 				'map_look' => array(),
 				'tiles'    => array(),
@@ -383,6 +384,7 @@ class GOBOTDP_Map {
 	public static function shortcode_atts( $out, $pairs, $atts ) {
 		$out['map']      = isset( $atts['map'] ) ? sanitize_key( $atts['map'] ) : '';
 		$out['map_area'] = isset( $atts['map_area'] ) ? sanitize_text_field( $atts['map_area'] ) : '';
+		$out['map_pos']  = isset( $atts['map_pos'] ) ? sanitize_key( $atts['map_pos'] ) : '';
 		return $out;
 	}
 
@@ -631,7 +633,23 @@ class GOBOTDP_Map {
 			$area = $atts['mapArea'];
 		}
 		$map = self::markup( isset( $atts['tour'] ) ? sanitize_title( $atts['tour'] ) : '', $area, isset( $m[1] ) ? $m[1] : '' );
-		return '' === $map ? $html : substr( $html, 0, $pos ) . $map . substr( $html, $pos );
+		if ( '' === $map ) {
+			return $html;
+		}
+		$where = self::settings()['map_pos'];
+		if ( ! empty( $atts['map_pos'] ) ) {
+			$where = $atts['map_pos'];
+		} elseif ( ! empty( $atts['mapPos'] ) ) {
+			$where = $atts['mapPos'];
+		}
+		if ( 'below' === $where ) {
+			return $html . $map;
+		}
+		if ( 'side' === $where ) {
+			// Wide screens: the list on the left, the map stays in view on the right. Narrow screens: map on top.
+			return substr( $html, 0, $pos ) . '<div class="gobotdp-mapside"><div class="gobotdp-mapside__map">' . $map . '</div><div class="gobotdp-mapside__list">' . substr( $html, $pos ) . '</div></div>';
+		}
+		return substr( $html, 0, $pos ) . $map . substr( $html, $pos );
 	}
 
 	/**
@@ -677,6 +695,12 @@ class GOBOTDP_Map {
 		if ( ! $pins ) {
 			return '';
 		}
+		if ( self::in_editor_preview() ) {
+			$n = count( $pins );
+			/* translators: %d: number of dates on the map */
+			$note = sprintf( _n( 'Tour map with %d date. It comes to life on your live page.', 'Tour map with %d dates. It comes to life on your live page.', $n, 'gobo-tour-dates-pro' ), $n );
+			return '<div class="gobotd gobotdp-map gobotdp-map--editor ' . esc_attr( $classes ) . '" style="display:flex;align-items:center;justify-content:center;gap:12px;min-height:150px;border-radius:var(--gobotd-radius,16px);background:radial-gradient(120% 140% at 50% 120%,var(--gobotd-surface),var(--gobotd-bg));color:var(--gobotd-muted);font:600 15px/1.4 var(--gobotd-font-body,inherit)"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M2.5 12h19M12 2.5c2.6 2.8 3.9 6 3.9 9.5S14.6 18.7 12 21.5M12 2.5C9.4 5.3 8.1 8.5 8.1 12s1.3 6.7 3.9 9.5"/></svg>' . esc_html( $note ) . '</div>';
+		}
 		wp_enqueue_style( 'gobotdp-map' );
 		wp_enqueue_script( 'gobotdp-map' );
 		$labels = array(
@@ -714,6 +738,19 @@ class GOBOTDP_Map {
 			'globe'     => __( 'Zoom out', 'gobo-tour-dates-pro' ),
 		);
 		return '<div class="gobotd gobotdp-map ' . esc_attr( $classes ) . '" data-gobotdp-map' . ( self::settings()['map_rows'] ? ' data-rowmap' : '' ) . ( self::settings()['map_top'] ? ' data-backtop' : '' ) . ' data-regions="' . esc_url( GOBOTDP_URL . 'assets/data/regions/' ) . '%s.json?v=' . esc_attr( GOBOTDP_VERSION ) . '" data-area="' . esc_attr( self::clean_area( $area ) ) . '" data-area-name="' . esc_attr( self::area_name( $area ) ) . '" data-unit="' . esc_attr( self::settings()['map_unit'] ) . '" data-continents="' . esc_attr( wp_json_encode( self::continent_codes() ) ) . '" data-world="' . esc_url( self::area_url( $area ) ) . '" data-pins="' . esc_attr( wp_json_encode( $pins ) ) . '"' . self::look_attrs( self::look() ) . self::tiles_attr() . ' data-land="' . esc_url( GOBOTDP_URL . 'assets/data/land.json?v=' . GOBOTDP_VERSION ) . '" data-labels="' . esc_attr( wp_json_encode( $labels ) ) . '" role="region" aria-label="' . esc_attr( $labels['map'] ) . '"><div class="gobotdp-map__stage" data-stage></div></div>';
+	}
+
+	/**
+	 * True while the block editor asks for a server-side preview of a block.
+	 *
+	 * @return bool
+	 */
+	public static function in_editor_preview() {
+		if ( ! defined( 'REST_REQUEST' ) || ! REST_REQUEST ) {
+			return false;
+		}
+		$uri = isset( $_SERVER['REQUEST_URI'] ) ? sanitize_text_field( wp_unslash( $_SERVER['REQUEST_URI'] ) ) : '';
+		return false !== strpos( $uri, 'block-renderer' );
 	}
 
 	/**
@@ -781,6 +818,7 @@ class GOBOTDP_Map {
 		$all['map']      = empty( $_POST['map'] ) ? 0 : 1;
 		$all['map_rows'] = empty( $_POST['map_rows'] ) ? 0 : 1;
 		$all['map_top']  = empty( $_POST['map_top'] ) ? 0 : 1;
+		$all['map_pos']  = isset( $_POST['map_pos'] ) && in_array( $_POST['map_pos'], array( 'above', 'below', 'side' ), true ) ? sanitize_key( $_POST['map_pos'] ) : 'above';
 		$all['map_unit'] = isset( $_POST['map_unit'] ) && 'mi' === $_POST['map_unit'] ? 'mi' : 'km';
 		$all['map_area'] = self::clean_area( isset( $_POST['map_area'] ) ? sanitize_text_field( wp_unslash( $_POST['map_area'] ) ) : 'world' );
 		$raw             = isset( $_POST['look'] ) && is_array( $_POST['look'] ) ? map_deep( wp_unslash( $_POST['look'] ), 'sanitize_text_field' ) : array(); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- sanitized by map_deep and look().
@@ -894,7 +932,13 @@ class GOBOTDP_Map {
 				<input type="hidden" name="action" value="gobotdp_map_save">
 				<?php wp_nonce_field( 'gobotdp_map_save' ); ?>
 				<table class="form-table" role="presentation">
-					<tr><th><?php esc_html_e( 'Show the map', 'gobo-tour-dates-pro' ); ?></th><td><label><input type="checkbox" name="map" value="1" <?php checked( $set['map'] ); ?>> <?php esc_html_e( 'Above upcoming tour lists', 'gobo-tour-dates-pro' ); ?></label><br>
+					<tr><th><?php esc_html_e( 'Show the map', 'gobo-tour-dates-pro' ); ?></th><td><label><input type="checkbox" name="map" value="1" <?php checked( $set['map'] ); ?>> <?php esc_html_e( 'With upcoming tour lists', 'gobo-tour-dates-pro' ); ?></label>
+						<select name="map_pos" aria-label="<?php esc_attr_e( 'Where the map sits', 'gobo-tour-dates-pro' ); ?>">
+							<option value="above" <?php selected( $set['map_pos'], 'above' ); ?>><?php esc_html_e( 'Above the list', 'gobo-tour-dates-pro' ); ?></option>
+							<option value="side" <?php selected( $set['map_pos'], 'side' ); ?>><?php esc_html_e( 'Beside the list on wide screens (stays in view as fans scroll)', 'gobo-tour-dates-pro' ); ?></option>
+							<option value="below" <?php selected( $set['map_pos'], 'below' ); ?>><?php esc_html_e( 'Below the list', 'gobo-tour-dates-pro' ); ?></option>
+						</select>
+						<em><?php esc_html_e( 'One list: [gobo_tour_dates map_pos="side"]', 'gobo-tour-dates-pro' ); ?></em><br>
 						<label><input type="checkbox" name="map_rows" value="1" <?php checked( $set['map_rows'] ); ?>> <?php esc_html_e( 'Fans can open a date in the list to see its own map underneath', 'gobo-tour-dates-pro' ); ?></label><br>
 						<label><input type="checkbox" name="map_top" value="1" <?php checked( $set['map_top'] ); ?>> <?php esc_html_e( 'Back to top button: glides up to the map, lighting up each date on the way', 'gobo-tour-dates-pro' ); ?></label>
 						<p class="description"><?php esc_html_e( 'On computers, pointing at a date in the list also turns the map to it.', 'gobo-tour-dates-pro' ); ?></p></td></tr>

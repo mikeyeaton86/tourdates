@@ -620,7 +620,7 @@ class GOBOTDP_Club {
 		// The same answer either way, so the form can't be used to check who's on the list.
 		if ( $fan && 'confirmed' === $fan->status ) {
 			$link = add_query_arg( 'gobotdp_pass', $fan->token, home_url( '/' ) );
-			$html = GOBOTDP_Alerts::render( $fan, __( 'Your fan pass', 'gobo-tour-dates-pro' ), __( 'Tap the button to open your fan pass on this device. Your points and perks come with you.', 'gobo-tour-dates-pro' ), null, array( __( 'Open my fan pass', 'gobo-tour-dates-pro' ), $link ) );
+			$html = GOBOTDP_Alerts::render( $fan, __( 'Your fan pass', 'gobo-tour-dates-pro' ), __( 'Tap the button to open your fan pass on this device. Your points and perks come with you.', 'gobo-tour-dates-pro' ), null, array( __( 'Open my fan pass', 'gobo-tour-dates-pro' ), $link ), '', sprintf( /* translators: %s: site address */ __( 'You asked for your fan pass link on %s.', 'gobo-tour-dates-pro' ), wp_parse_url( home_url(), PHP_URL_HOST ) ) );
 			GOBOTDP_Alerts::mail( $fan, __( 'Your fan pass link', 'gobo-tour-dates-pro' ), $html );
 		}
 		return rest_ensure_response( array( 'state' => 'sent' ) );

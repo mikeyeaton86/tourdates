@@ -717,14 +717,37 @@
 		if ( more ) {
 			more.addEventListener( 'click', function () {
 				var later = grid.querySelectorAll( '.is-later' );
-				Array.prototype.slice.call( later, 0, 18 ).forEach( function ( li, k ) {
+				if ( ! later.length || more.classList.contains( 'is-busy' ) ) {
+					return;
+				}
+				// The wall grows smoothly to its new height while the new cards rise in one by one.
+				var h0 = grid.offsetHeight, slow = ! window.matchMedia || ! window.matchMedia( '(prefers-reduced-motion: reduce)' ).matches;
+				Array.prototype.slice.call( later, 0, 24 ).forEach( function ( li, k ) {
 					li.style.setProperty( '--k', k );
 					li.classList.remove( 'is-later' );
 					li.classList.add( 'is-fresh' );
 				} );
 				watchVideos( wall );
-				if ( later.length <= 18 ) {
-					more.parentNode.remove();
+				if ( slow ) {
+					var h1 = grid.scrollHeight;
+					more.classList.add( 'is-busy' );
+					grid.style.height = h0 + 'px';
+					grid.style.overflow = 'hidden';
+					grid.offsetHeight; // eslint-disable-line no-unused-expressions
+					grid.style.height = h1 + 'px';
+					setTimeout( function () {
+						grid.style.height = '';
+						grid.style.overflow = '';
+						more.classList.remove( 'is-busy' );
+					}, 760 );
+				}
+				if ( later.length <= 24 ) {
+					var wrap = more.parentNode;
+					wrap.style.transition = 'opacity .4s';
+					wrap.style.opacity = '0';
+					setTimeout( function () {
+						wrap.remove();
+					}, slow ? 420 : 0 );
 				}
 			} );
 		}

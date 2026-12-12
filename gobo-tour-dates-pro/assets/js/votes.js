@@ -39,6 +39,32 @@
 				b.textContent = on ? '✓' : '+1';
 			} );
 		}
+		var shown = +board.getAttribute( 'data-shown' ) || 30, moreBtn = box.querySelector( '[data-more]' );
+		function moreLabel() {
+			if ( ! moreBtn ) {
+				return;
+			}
+			var extra = board.querySelectorAll( 'li.is-more' ).length;
+			moreBtn.parentNode.hidden = ! extra;
+			moreBtn.textContent = box.classList.contains( 'is-all' ) ? moreBtn.getAttribute( 'data-less' ) : moreBtn.getAttribute( 'data-label' ).replace( '%d', extra );
+		}
+		if ( moreBtn ) {
+			moreBtn.addEventListener( 'click', function () {
+				var open = ! box.classList.contains( 'is-all' );
+				box.classList.toggle( 'is-all', open );
+				if ( open ) {
+					board.querySelectorAll( 'li.is-more' ).forEach( function ( li, k ) {
+						li.style.setProperty( '--k', Math.min( k, 30 ) );
+						li.classList.remove( 'is-rise' );
+						void li.offsetWidth;
+						li.classList.add( 'is-rise' );
+					} );
+				} else {
+					board.scrollIntoView( { block: 'start', behavior: reduce ? 'auto' : 'smooth' } );
+				}
+				moreLabel();
+			} );
+		}
 		function row( c, i, max ) {
 			var li = document.createElement( 'li' );
 			li.setAttribute( 'data-key', c.key );
@@ -80,6 +106,7 @@
 					} )( ts );
 				}
 				li.classList.toggle( 'is-new', ! old[ c.key ] );
+				li.classList.toggle( 'is-more', i >= shown );
 				frag.appendChild( li );
 			} );
 			board.innerHTML = '';
@@ -97,6 +124,7 @@
 				} );
 			}
 			mark();
+			moreLabel();
 			var h = hot && board.querySelector( '[data-key="' + hot + '"]' );
 			if ( h ) {
 				h.classList.remove( 'is-hot' );

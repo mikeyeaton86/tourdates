@@ -3,7 +3,7 @@ Requires at least: 6.5
 Tested up to: 7.2
 Requires PHP: 7.4
 Requires Plugins: gobo-tour-dates
-Stable tag: 0.1.4
+Stable tag: 0.1.6
 License: GPLv2 or later
 
 Pro add-on for Gobo Tour Dates. Needs the free Gobo Tour Dates plugin.
@@ -52,6 +52,18 @@ With Pro active, the "Made with Gobo" badge, the mark on share cards and the upg
 More Pro features (map, alerts, fan features, merch shop sync, fan insights) are on the way.
 
 == Changelog ==
+
+= 0.1.6 =
+* Tour map: Play the tour no longer gets slower with every stop (each stop was starting an extra animation loop), and zoomed-in land dots only draw what is on screen.
+* Tour map position: above the list, beside it on wide screens (the map stays in view as fans scroll), or below. Setting in Tour map, or map_pos="side" on one list. Themes with a fixed header can set the CSS variable --gobotdp-sticky-top (default 16px) so the side map clears it.
+* Tour alerts: new pop-up look (default): a slim strip under the list opens the sign-up in a frosted pop-up (a bottom sheet on phones). Menu links to #gobo-alerts open it from anywhere; [gobo_alerts look="button"] for a button on its own. The full box is still an option.
+* City votes: the board shows the top 30 cities with a "Show 70 more" button (both numbers are settings).
+* Social wall: even rows by default (every card the same size, lined up; masonry is an option), 24 posts per page, more space around See more posts, and new posts rise in smoothly while the wall grows.
+
+= 0.1.5 =
+* Emails to fans come from your name, never "WordPress": new From name, From address and Replies go to settings (Fans & alerts). The address defaults to your admin email when it is on your own domain, otherwise no-reply@ your domain so mail stays out of spam.
+* Email design: your logo (or your site logo) at the top, gradient strip on/off, and a "Save and send me a test email" button. Sign-in and fan pass emails say why they were sent and no longer show an Unsubscribe link.
+* Squads join the fan profile: joining or starting a squad while signed in adds it to the profile, and squads joined before signing in come along when the fan signs in, even if the email link opens in another browser.
 
 = 0.1.4 =
 * Social wall: a new full wall layout (default) with a dense masonry grid, fan avatars, likes and comments, a live "latest post" line, a "N new posts" pill as approved posts arrive, and "See more posts". Videos play muted in the wall as they scroll into view, with sound in the story viewer. The swipe row stays: Social wall setting Layout, or [gobo_social layout="rail"].

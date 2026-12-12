@@ -422,18 +422,60 @@
 			var x = Math.floor( ( ( ( lng + 180 ) % 360 + 360 ) % 360 ) / 360 * MW ), y = Math.floor( ( 90 - lat ) / 180 * MH );
 			return y >= 0 && y < MH && landMask[ y * MW + x ] === 1;
 		}
+		// The point on the globe under a screen pixel, or null for sky.
+		function unproj( px, py ) {
+			var x = ( px - cx ) / Rk, y = ( cy - py ) / Rk, q = x * x + y * y;
+			if ( q > 1 ) {
+				return null;
+			}
+			var z = Math.sqrt( 1 - q ), Z = cp * y + sp * z, t = -sp * y + cp * z, X = -sl * x + cl * t, Y = cl * x + sl * t;
+			return [ Math.asin( Math.max( -1, Math.min( 1, Z ) ) ) * 180 / Math.PI, Math.atan2( Y, X ) * 180 / Math.PI ];
+		}
+		// The latitude/longitude box the screen shows, when the whole screen is land or sea
+		// (no sky). Longitudes are kept next to the centre's so the box never wraps.
+		function screenWindow() {
+			var mid = unproj( W / 2, H / 2 );
+			if ( ! mid ) {
+				return null;
+			}
+			var la1 = 90, la2 = -90, dl = 0, N = 6;
+			for ( var i = 0; i <= N; i++ ) {
+				for ( var j = 0; j <= N; j++ ) {
+					var g = unproj( W * i / N, H * j / N );
+					if ( ! g ) {
+						return null;
+					}
+					var d = ( ( g[ 1 ] - mid[ 1 ] ) % 360 + 540 ) % 360 - 180;
+					la1 = Math.min( la1, g[ 0 ] );
+					la2 = Math.max( la2, g[ 0 ] );
+					dl = Math.max( dl, Math.abs( d ) );
+				}
+			}
+			if ( la2 - la1 > 120 ) {
+				return null;
+			}
+			return { lat: mid[ 0 ], lng: mid[ 1 ], la1: la1, la2: la2, dl: dl * 1.08 };
+		}
 		// One level of fine dots: a staggered grid every s degrees, like the globe's own dots.
 		function detailDots( paths, B, s, mark, dotSize, litPins ) {
-			var D = 180 / Math.PI, lat0 = view.p * D, lng0 = view.l * D, dmax = 0;
+			var D = 180 / Math.PI, lat0 = view.p * D, lng0 = view.l * D, dmax = 0, win = screenWindow();
 			[ [ 0, 0 ], [ W, 0 ], [ 0, H ], [ W, H ] ].forEach( function ( c ) {
 				dmax = Math.max( dmax, Math.hypot( c[ 0 ] - cx, c[ 1 ] - cy ) );
 			} );
 			var ang = dmax >= Rk ? 90 : Math.asin( dmax / Rk ) * D + s;
 			var la1 = Math.max( -85, lat0 - ang ), la2 = Math.min( 85, lat0 + ang );
+			if ( win ) {
+				// Zoomed in, the globe's centre is far off screen: only walk the patch of land
+				// the screen shows, not the whole half of the globe (that made long tours stutter).
+				lat0 = win.lat;
+				lng0 = win.lng;
+				la1 = Math.max( -85, win.la1 - s );
+				la2 = Math.min( 85, win.la2 + s );
+			}
 			var c1 = Math.cos( 1.8 * s * D2R ), c2 = Math.cos( 3.8 * s * D2R ), step = Rk * s * D2R;
 			for ( var r = Math.ceil( la1 / s ); r * s <= la2; r++ ) {
 				var lat = r * s, cl2 = Math.cos( lat * D2R ), ls = s / Math.max( 0.05, cl2 ), off = ( r & 1 ) * 0.5;
-				var span = ang >= 89 || Math.abs( lat ) + ang > 88 ? 180 : Math.min( 180, ang / Math.max( 0.05, cl2 ) );
+				var span = win ? Math.min( 180, win.dl + ls ) : ( ang >= 89 || Math.abs( lat ) + ang > 88 ? 180 : Math.min( 180, ang / Math.max( 0.05, cl2 ) ) );
 				var sz = Math.sin( lat * D2R );
 				for ( var c = Math.ceil( ( lng0 - span ) / ls - off ); ( c + off ) * ls <= lng0 + span; c++ ) {
 					var lng = ( c + off ) * ls;
@@ -1758,7 +1800,9 @@
 				need = false;
 				draw( now );
 			}
-			if ( busy && inView && ! document.hidden ) {
+			// Only one loop at a time: playStep or a draw may already have asked for the next frame.
+			// (Overwriting raf here stacked a new loop at every stop, so long tours got slower.)
+			if ( busy && inView && ! document.hidden && ! raf ) {
 				raf = requestAnimationFrame( frame );
 			}
 		}
