@@ -111,6 +111,14 @@ function gobosite_setup( $log = null ) {
 		}
 		$put( $slug, $meta, $html, $ids['demo'] );
 	}
+	// Demo pages that are now part of the tour list itself (alerts strip, city votes board).
+	foreach ( array( 'alerts', 'city-votes' ) as $slug ) {
+		$old = get_page_by_path( 'demo/' . $slug );
+		if ( $old && 'trash' !== $old->post_status ) {
+			wp_trash_post( $old->ID );
+			$say( "Moved the old /demo/$slug/ page to the bin." );
+		}
+	}
 
 	// 3. Docs.
 	list( $meta, $html ) = $read( "$dir/docs/docs.html" );

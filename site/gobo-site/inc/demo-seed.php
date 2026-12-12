@@ -81,12 +81,35 @@ function gobosite_seed_demo( $say ) {
 	if ( class_exists( 'GOBOTD_Settings' ) ) {
 		$set = get_option( GOBOTD_Settings::OPTION, array() );
 		$set = is_array( $set ) ? $set : array();
+		$demo = get_page_by_path( 'demo' );
+		$want = $demo ? (int) $demo->ID : 0;
+		$fix  = array();
 		if ( empty( $set['artist'] ) || get_bloginfo( 'name' ) === $set['artist'] ) {
 			$set['artist'] = 'Paper Satellites';
+			$fix[]         = 'Set the artist name to Paper Satellites.';
+		}
+		// "See all dates" and the breadcrumbs on show pages go to the demo's tour page, not the marketing home page.
+		if ( $want && (int) ( $set['list_page'] ?? 0 ) !== $want ) {
+			$set['list_page'] = $want;
+			$fix[]            = 'Show pages now link back to the demo tour page.';
+		}
+		if ( $fix ) {
 			remove_all_filters( 'sanitize_option_' . GOBOTD_Settings::OPTION );
 			update_option( GOBOTD_Settings::OPTION, $set );
-			$say( 'Set the artist name to Paper Satellites.' );
+			delete_transient( 'gobotd_list_page' );
+			array_map( $say, $fix );
 		}
+	}
+
+	// WordPress's default site title shows in browser tabs and search results.
+	$title = trim( (string) get_option( 'blogname' ) );
+	if ( '' === $title || preg_match( '/^my wordpress( (website|site|blog))?$/i', $title ) ) {
+		update_option( 'blogname', 'Gobo Tour Dates' );
+		$say( 'Set the site title to Gobo Tour Dates.' );
+	}
+	$tag = trim( (string) get_option( 'blogdescription' ) );
+	if ( '' === $tag || 'Just another WordPress site' === $tag ) {
+		update_option( 'blogdescription', 'Tour dates for bands, comedians and theatre companies' );
 	}
 
 	// Past shows: three photos each, with made-up photographer handles.
