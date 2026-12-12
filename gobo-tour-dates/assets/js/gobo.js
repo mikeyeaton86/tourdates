@@ -1574,7 +1574,7 @@
 
 	function place( o ) {
 		var b = o.btn.getBoundingClientRect(), p = o.panel, vw = window.innerWidth, vh = window.innerHeight;
-		var w = Math.min( Math.max( 300, b.width ), vw - 24, 380 );
+		var w = Math.min( Math.max( 340, b.width ), vw - 24, 400 );
 		p.style.width = w + 'px';
 		var h = p.offsetHeight;
 		var left = Math.max( 12, Math.min( b.right - w, vw - w - 12 ) );
