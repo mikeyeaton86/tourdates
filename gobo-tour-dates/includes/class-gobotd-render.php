@@ -18,6 +18,7 @@ class GOBOTD_Render {
 	public static function init() {
 		add_shortcode( 'gobo_tour_dates', array( __CLASS__, 'shortcode' ) );
 		add_action( 'wp_enqueue_scripts', array( __CLASS__, 'register_assets' ) );
+		add_action( 'enqueue_block_assets', array( __CLASS__, 'editor_assets' ) );
 		add_filter( 'the_content', array( __CLASS__, 'single_content' ) );
 		add_filter( 'get_the_date', array( __CLASS__, 'show_date' ), 10, 3 );
 	}
@@ -57,6 +58,24 @@ class GOBOTD_Render {
 				),
 			)
 		);
+	}
+
+	/**
+	 * Style the block previews inside the block editor (its iframe loads what is enqueued here),
+	 * so a freshly added Gobo block already looks like the live site.
+	 */
+	public static function editor_assets() {
+		if ( ! is_admin() ) {
+			return;
+		}
+		if ( ! wp_style_is( 'gobotd', 'registered' ) ) {
+			self::register_assets();
+		}
+		wp_enqueue_style( 'gobotd' );
+		$css = GOBOTD_Settings::font_face_css() . '.gobotd{' . GOBOTD_Settings::css_vars() . '}' . GOBOTD_Elements::css()
+			. '.gobotd .gobotd-rv{opacity:1;transform:none;filter:none}';
+		wp_add_inline_style( 'gobotd', $css );
+		GOBOTD_Fonts::enqueue();
 	}
 
 	/**
