@@ -1057,7 +1057,7 @@
 
 	// Phones: swipe a date left to open its tickets. The buttons stay, so this is only a shortcut.
 	function initSwipe( row ) {
-		var link = row.querySelector( '.gobotd-acts a.gobotd-btn[target="_blank"]' );
+		var link = row.querySelector( '.gobotd-acts a.gobotd-btn[target="_blank"], .gobotd-acts [data-gobotd-tix-open]' );
 		if ( ! link || row.dataset.gobotdSwipe ) {
 			return;
 		}
@@ -1065,7 +1065,7 @@
 		var act = document.createElement( 'span' );
 		act.className = 'gobotd-swipe-act';
 		act.setAttribute( 'aria-hidden', 'true' );
-		act.textContent = link.textContent.trim();
+		act.textContent = ( link.firstChild && link.firstChild.nodeType === 3 ? link.firstChild.textContent : link.textContent ).trim();
 		row.appendChild( act );
 		var x0 = 0, y0 = 0, dx = 0, mode = '', w = 0, limit = 0;
 		function set( d, anim ) {
@@ -1108,7 +1108,11 @@
 			mode = '';
 			set( 0, true );
 			if ( go ) {
-				window.open( link.href, '_blank', 'noopener' );
+				if ( link.hasAttribute( 'data-gobotd-tix-open' ) ) {
+					link.click();
+				} else {
+					window.open( link.href, '_blank', 'noopener' );
+				}
 			}
 		}
 		row.addEventListener( 'touchend', end );
@@ -1543,3 +1547,230 @@
 		boot();
 	}
 } )();
+
+/*
+ * Ticket outlets: the Tickets button grows into a menu of outlets (desktop), a centred
+ * pop-up, or a slide-up sheet (phones). One outlet never gets here: it is a plain link.
+ */
+( function () {
+	'use strict';
+	var open = null;
+
+	function reduce() {
+		return window.matchMedia && window.matchMedia( '(prefers-reduced-motion: reduce)' ).matches;
+	}
+
+	function phone() {
+		return window.matchMedia && window.matchMedia( '(max-width: 600px)' ).matches;
+	}
+
+	function rootOf( el ) {
+		var r = el.closest( '.gobotd' );
+		while ( r && r.parentElement && r.parentElement.closest( '.gobotd' ) ) {
+			r = r.parentElement.closest( '.gobotd' );
+		}
+		return r;
+	}
+
+	function place( o ) {
+		var b = o.btn.getBoundingClientRect(), p = o.panel, vw = window.innerWidth, vh = window.innerHeight;
+		var w = Math.min( Math.max( 300, b.width ), vw - 24, 380 );
+		p.style.width = w + 'px';
+		var h = p.offsetHeight;
+		var left = Math.max( 12, Math.min( b.right - w, vw - w - 12 ) );
+		var up = b.top + h > vh - 12 && b.bottom - h > 12;
+		var top = up ? b.bottom - h : Math.max( 12, Math.min( b.top, vh - h - 12 ) );
+		p.style.left = left + 'px';
+		p.style.top = top + 'px';
+		o.up = up;
+		return { b: b, left: left, top: top, w: w, h: h };
+	}
+
+	function startClip( o, g ) {
+		var r = getComputedStyle( o.btn ).borderTopLeftRadius || '999px';
+		var t = g.b.top - g.top, l = g.b.left - g.left, rt = g.left + g.w - g.b.right, bt = g.top + g.h - g.b.bottom;
+		return 'inset(' + Math.max( 0, t ) + 'px ' + Math.max( 0, rt ) + 'px ' + Math.max( 0, bt ) + 'px ' + Math.max( 0, l ) + 'px round ' + r + ')';
+	}
+
+	function close( now ) {
+		var o = open;
+		if ( ! o ) {
+			return;
+		}
+		open = null;
+		window.removeEventListener( 'scroll', o.onScroll, true );
+		window.removeEventListener( 'resize', o.onScroll );
+		document.removeEventListener( 'keydown', o.onKey );
+		o.btn.setAttribute( 'aria-expanded', 'false' );
+		var done = function () {
+			o.wrap.classList.remove( 'is-open' );
+			o.pop.remove();
+			document.documentElement.classList.remove( 'gobotd-tix-lock' );
+		};
+		o.pop.classList.remove( 'is-in' );
+		o.pop.classList.add( 'is-out' );
+		if ( now || reduce() || o.anim === 'off' ) {
+			done();
+			return;
+		}
+		if ( o.mode === 'reveal' && o.panel.animate ) {
+			var g = place( o );
+			o.panel.animate( [ { clipPath: 'inset(0 round 18px)', opacity: 1 }, { clipPath: startClip( o, g ), opacity: 0.4 } ], { duration: 320, easing: 'cubic-bezier(.4,0,.6,1)', fill: 'forwards' } );
+			setTimeout( function () {
+				o.wrap.classList.remove( 'is-open' );
+			}, 200 );
+			setTimeout( done, 320 );
+			return;
+		}
+		setTimeout( done, 340 );
+	}
+
+	function show( wrap ) {
+		var btn = wrap.querySelector( '[data-gobotd-tix-open]' );
+		var src = wrap.querySelector( '.gobotd-tix__panel' );
+		var mode = phone() ? wrap.getAttribute( 'data-phone' ) : wrap.getAttribute( 'data-look' );
+		if ( mode === 'off' ) {
+			window.open( wrap.getAttribute( 'data-first' ), '_blank', 'noopener' );
+			return;
+		}
+		if ( mode !== 'sheet' && mode !== 'popup' ) {
+			mode = 'reveal';
+		}
+		var root = rootOf( wrap );
+		var pop = document.createElement( 'div' );
+		var keep = root ? root.className.split( /\s+/ ).filter( function ( c ) {
+			return /^gobotd--|^gobotd-s-/.test( c );
+		} ) : [];
+		pop.className = 'gobotd gobotd-tixpop gobotd-tixpop--' + mode + ' ' + keep.join( ' ' );
+		if ( root && root.getAttribute( 'style' ) ) {
+			pop.setAttribute( 'style', root.getAttribute( 'style' ) );
+		}
+		pop.innerHTML = '<div class="gobotd-tixpop__bg"></div>';
+		var panel = src.cloneNode( true );
+		panel.hidden = false;
+		panel.classList.add( 'gobotd-tix__panel--' + mode );
+		panel.setAttribute( 'aria-modal', 'true' );
+		if ( mode === 'sheet' ) {
+			panel.insertAdjacentHTML( 'afterbegin', '<span class="gobotd-tix__grab" aria-hidden="true"></span>' );
+		}
+		pop.appendChild( panel );
+		document.body.appendChild( pop );
+		var o = { wrap: wrap, btn: btn, pop: pop, panel: panel, mode: mode, anim: wrap.getAttribute( 'data-anim' ) };
+		open = o;
+		btn.setAttribute( 'aria-expanded', 'true' );
+		var still = reduce() || o.anim === 'off';
+		if ( mode === 'reveal' ) {
+			var g = place( o );
+			panel.classList.toggle( 'is-up', o.up );
+			wrap.classList.add( 'is-open' );
+			if ( ! still && panel.animate ) {
+				panel.animate( [ { clipPath: startClip( o, g ), opacity: 0.6 }, { clipPath: 'inset(0 round 18px)', opacity: 1 } ], { duration: 560, easing: 'cubic-bezier(.16,1,.3,1)' } );
+			}
+			o.onScroll = function () {
+				var b = btn.getBoundingClientRect();
+				if ( b.bottom < 0 || b.top > window.innerHeight ) {
+					close( true );
+					return;
+				}
+				place( o );
+			};
+			window.addEventListener( 'scroll', o.onScroll, true );
+			window.addEventListener( 'resize', o.onScroll );
+		} else {
+			document.documentElement.classList.add( 'gobotd-tix-lock' );
+			if ( mode === 'sheet' ) {
+				drag( o );
+			}
+		}
+		if ( still ) {
+			pop.classList.add( 'is-still' );
+		}
+		// Next frame: play the slide/scale-in and the staggered outlet rows.
+		requestAnimationFrame( function () {
+			requestAnimationFrame( function () {
+				pop.classList.add( 'is-in' );
+			} );
+		} );
+		o.onKey = function ( e ) {
+			if ( e.key === 'Escape' ) {
+				close();
+				btn.focus();
+			} else if ( e.key === 'Tab' ) {
+				var f = panel.querySelectorAll( 'a, button' ), a = f[ 0 ], z = f[ f.length - 1 ];
+				if ( e.shiftKey && document.activeElement === a ) {
+					e.preventDefault();
+					z.focus();
+				} else if ( ! e.shiftKey && document.activeElement === z ) {
+					e.preventDefault();
+					a.focus();
+				}
+			}
+		};
+		document.addEventListener( 'keydown', o.onKey );
+		pop.querySelector( '.gobotd-tixpop__bg' ).addEventListener( 'click', function () {
+			close();
+		} );
+		panel.querySelector( '.gobotd-tix__x' ).addEventListener( 'click', function () {
+			close();
+			btn.focus();
+		} );
+		panel.addEventListener( 'click', function ( e ) {
+			if ( e.target.closest( 'a.gobotd-tix__o' ) ) {
+				setTimeout( close, 250 );
+			}
+		} );
+		var first = panel.querySelector( 'a.gobotd-tix__o' );
+		if ( first ) {
+			setTimeout( function () {
+				first.focus( { preventScroll: true } );
+			}, still ? 0 : 200 );
+		}
+	}
+
+	// Phones: drag the sheet down to close it.
+	function drag( o ) {
+		var y0 = 0, dy = 0, on = false, p = o.panel;
+		p.addEventListener( 'touchstart', function ( e ) {
+			if ( p.scrollTop > 0 ) {
+				return;
+			}
+			on = true;
+			y0 = e.touches[ 0 ].clientY;
+			dy = 0;
+			p.style.transition = 'none';
+		}, { passive: true } );
+		p.addEventListener( 'touchmove', function ( e ) {
+			if ( ! on ) {
+				return;
+			}
+			dy = Math.max( 0, e.touches[ 0 ].clientY - y0 );
+			p.style.transform = 'translateY(' + dy + 'px)';
+		}, { passive: true } );
+		p.addEventListener( 'touchend', function () {
+			if ( ! on ) {
+				return;
+			}
+			on = false;
+			p.style.transition = '';
+			p.style.transform = '';
+			if ( dy > 90 ) {
+				close();
+			}
+		} );
+	}
+
+	document.addEventListener( 'click', function ( e ) {
+		var b = e.target.closest( '[data-gobotd-tix-open]' );
+		if ( ! b || b.closest( '.gobotd-tixpop' ) ) {
+			return;
+		}
+		e.preventDefault();
+		var wrap = b.closest( '[data-gobotd-tix]' );
+		if ( open && open.wrap === wrap ) {
+			close();
+			return;
+		}
+		close( true );
+		show( wrap );
+	} );
+}() );

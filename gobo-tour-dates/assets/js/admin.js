@@ -245,3 +245,79 @@
 		} );
 	} );
 } )( jQuery );
+
+// Ticket outlets: add and remove rows (show edit screen and Settings), and pick a logo.
+( function () {
+	if ( window.jQuery && window.jQuery.fn.wpColorPicker ) {
+		window.jQuery( function ( $ ) {
+			$( 'input.gobotd-ocolor' ).wpColorPicker();
+		} );
+	}
+	function renumber( list ) {
+		Array.prototype.forEach.call( list.children, function ( li, i ) {
+			li.querySelectorAll( '[name]' ).forEach( function ( f ) {
+				f.name = f.name.replace( /\[(\d+)\](?=\[[a-z]+\]$)/, '[' + i + ']' );
+			} );
+		} );
+	}
+	document.addEventListener( 'click', function ( e ) {
+		var add = e.target.closest( '[data-gobotd-outlets-add]' );
+		if ( add ) {
+			var list = add.parentElement.querySelector( '[data-gobotd-outlets-rows]' );
+			var last = list.lastElementChild;
+			var row = last.cloneNode( true );
+			row.querySelectorAll( 'input, select' ).forEach( function ( f ) {
+				if ( f.type === 'checkbox' ) {
+					f.checked = false;
+				} else if ( f.type === 'hidden' ) {
+					f.remove();
+				} else {
+					f.value = '';
+				}
+			} );
+			row.querySelectorAll( '.wp-picker-container' ).forEach( function ( c ) {
+				var input = c.querySelector( 'input.gobotd-ocolor' );
+				if ( input ) {
+					input.className = 'gobotd-ocolor';
+					c.replaceWith( input );
+				}
+			} );
+			list.appendChild( row );
+			renumber( list );
+			if ( window.jQuery && window.jQuery.fn.wpColorPicker ) {
+				window.jQuery( row ).find( 'input.gobotd-ocolor' ).wpColorPicker();
+			}
+			var first = row.querySelector( 'select, input' );
+			if ( first ) {
+				first.focus();
+			}
+			return;
+		}
+		var del = e.target.closest( '[data-gobotd-outlets-del]' );
+		if ( del ) {
+			var li = del.closest( 'li' ), ul = li.parentElement;
+			if ( ul.children.length > 1 ) {
+				li.remove();
+			} else {
+				li.querySelectorAll( 'input, select' ).forEach( function ( f ) {
+					if ( f.type === 'checkbox' ) {
+						f.checked = false;
+					} else if ( f.type !== 'hidden' ) {
+						f.value = '';
+					}
+				} );
+			}
+			renumber( ul );
+			return;
+		}
+		var pick = e.target.closest( '[data-gobotd-logo-pick]' );
+		if ( pick && window.wp && window.wp.media ) {
+			var frame = window.wp.media( { title: pick.getAttribute( 'data-title' ), library: { type: 'image' }, multiple: false } );
+			frame.on( 'select', function () {
+				var a = frame.state().get( 'selection' ).first().toJSON();
+				pick.parentElement.querySelector( '[data-gobotd-logo]' ).value = a.url;
+			} );
+			frame.open();
+		}
+	} );
+}() );

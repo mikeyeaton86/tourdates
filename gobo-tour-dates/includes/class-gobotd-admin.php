@@ -234,6 +234,7 @@ class GOBOTD_Admin {
 			<label><span><?php esc_html_e( 'Tickets left (%)', 'gobo-tour-dates' ); ?> <em><?php esc_html_e( 'for "Nearly sold out"', 'gobo-tour-dates' ); ?></em></span><input type="number" min="0" max="100" name="gobotd[left]" value="<?php echo esc_attr( self::v( $id, 'left' ) ); ?>"></label>
 			<label><span><?php esc_html_e( 'On-sale date and time', 'gobo-tour-dates' ); ?> <em><?php esc_html_e( 'shows a countdown', 'gobo-tour-dates' ); ?></em></span><input type="datetime-local" name="gobotd[onsale]" value="<?php echo esc_attr( self::v( $id, 'onsale' ) ); ?>"></label>
 			<label class="gobotd-wide"><span><?php esc_html_e( 'Ticket link', 'gobo-tour-dates' ); ?> <em class="gobotd-fest"><?php esc_html_e( '(the festival\'s own ticket page)', 'gobo-tour-dates' ); ?></em></span><input type="url" name="gobotd[ticket_url]" value="<?php echo esc_attr( self::v( $id, 'ticket_url' ) ); ?>" placeholder="https://"></label>
+			<?php GOBOTD_Outlets::fields( $id ); ?>
 			<label class="gobotd-show"><span><?php esc_html_e( 'Price text', 'gobo-tour-dates' ); ?></span><input type="text" name="gobotd[price]" value="<?php echo esc_attr( self::v( $id, 'price' ) ); ?>" placeholder="From £45"></label>
 			<label><span><?php esc_html_e( 'Lowest price (number, for the price filter)', 'gobo-tour-dates' ); ?></span><input type="number" step="0.01" min="0" name="gobotd[price_from]" value="<?php echo esc_attr( self::v( $id, 'price_from' ) ); ?>"></label>
 			<label><span><?php esc_html_e( 'Venue size', 'gobo-tour-dates' ); ?></span>
@@ -609,6 +610,11 @@ class GOBOTD_Admin {
 				<h2><?php esc_html_e( 'Buttons, badges and headlines', 'gobo-tour-dates' ); ?></h2>
 				<table class="form-table" role="presentation">
 					<?php foreach ( GOBOTD_Settings::style_options() as $k => $opt ) : ?>
+						<?php
+						if ( 0 === strpos( $k, 'tix_' ) ) {
+							continue;
+						}
+						?>
 						<tr><th><label for="gobotd-st-<?php echo esc_attr( $k ); ?>"><?php echo esc_html( $opt[0] ); ?></label></th><td>
 							<select id="gobotd-st-<?php echo esc_attr( $k ); ?>" data-style="<?php echo esc_attr( $k ); ?>" name="<?php echo esc_attr( $name ); ?>[style][<?php echo esc_attr( $k ); ?>]">
 								<?php foreach ( $opt[1] as $v => $l ) : ?>
@@ -638,6 +644,8 @@ class GOBOTD_Admin {
 				</table>
 
 				<?php GOBOTD_Styles::section( $name ); ?>
+
+				<?php GOBOTD_Outlets::settings_section( $name, $s, $style ); ?>
 
 				<h2><?php esc_html_e( 'Fans', 'gobo-tour-dates' ); ?></h2>
 				<table class="form-table" role="presentation">
