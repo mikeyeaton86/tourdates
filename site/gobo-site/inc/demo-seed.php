@@ -382,6 +382,49 @@ function gobosite_seed_demo( $say ) {
 		}
 	}
 
+	// Ticket outlets: several on-sale shows sell through more than one company, so the Tickets
+	// button opens its outlet menu (a sheet on phones). Shows with one outlet still click straight through.
+	if ( class_exists( 'GOBOTD_Outlets' ) && empty( $seed['outlets'] ) ) {
+		$sets = array(
+			'GB' => array( 'seetickets', array( array( 'gigantic', 'https://www.gigantic.com/', '' ), array( 'ticketmaster', 'https://www.ticketmaster.co.uk/', 'VIP packages' ), array( 'twickets', 'https://www.twickets.live/', 'Fan resale at face value' ) ) ),
+			'US' => array( 'ticketmaster', array( array( 'axs', 'https://www.axs.com/', '' ), array( 'livenation', 'https://www.livenation.com/', 'VIP packages' ), array( 'boxoffice', 'https://example.com/box-office', 'No booking fee' ) ) ),
+			'CA' => array( 'ticketmaster', array( array( 'livenation', 'https://www.livenation.com/', 'VIP packages' ), array( 'boxoffice', 'https://example.com/box-office', 'No booking fee' ) ) ),
+			'*'  => array( 'ticketmaster', array( array( 'eventim', 'https://www.eventim.de/', '' ), array( 'dice', 'https://dice.fm/', 'No booking fee' ), array( 'twickets', 'https://www.twickets.live/', 'Fan resale' ) ) ),
+		);
+		$made = array();
+		$seen = 0;
+		foreach ( GOBOTD_Show::query( array( 'limit' => 40 ) ) as $s ) {
+			if ( count( $made ) >= 10 ) {
+				break;
+			}
+			if ( 'festival' === $s['type'] || empty( $s['ticket_url'] ) || ! in_array( $s['status'], array( 'on', 'pre', 'near' ), true ) || get_post_meta( $s['id'], GOBOTD_Outlets::META, true ) ) {
+				continue;
+			}
+			// Every fourth on-sale show keeps its single outlet, so the straight-through button shows too.
+			if ( 2 === $seen++ % 4 ) {
+				continue;
+			}
+			$cc   = strtoupper( (string) $s['country'] );
+			$set  = isset( $sets[ $cc ] ) ? $sets[ $cc ] : ( 'UK' === $cc ? $sets['GB'] : $sets['*'] );
+			$rows = array();
+			foreach ( $set[1] as $i => $r ) {
+				$rows[] = array(
+					'o'    => $r[0],
+					'url'  => $r[1],
+					'note' => $r[2],
+					'out'  => 'near' === $s['status'] && 0 === $i,
+				);
+			}
+			update_post_meta( $s['id'], '_gobotd_ticket_outlet', $set[0] );
+			update_post_meta( $s['id'], GOBOTD_Outlets::META, $rows );
+			$made[] = (int) $s['id'];
+		}
+		if ( $made ) {
+			$seed['outlets'] = array_values( $made );
+			$say( sprintf( 'Added ticket outlets to %d shows.', count( $made ) ) );
+		}
+	}
+
 	update_option( GOBOSITE_SEED, $seed, false );
 }
 
@@ -406,6 +449,10 @@ function gobosite_unseed_demo() {
 		$wpdb->delete( $wpdb->prefix . 'gobotdp_squad_msgs', array( 'squad_id' => $id ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
 		$wpdb->delete( $wpdb->prefix . 'gobotdp_squad_people', array( 'squad_id' => $id ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
 		$wpdb->delete( $wpdb->prefix . 'gobotdp_squads', array( 'id' => $id ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+	}
+	foreach ( isset( $seed['outlets'] ) ? (array) $seed['outlets'] : array() as $id ) {
+		delete_post_meta( (int) $id, '_gobotd_outlets' );
+		delete_post_meta( (int) $id, '_gobotd_ticket_outlet' );
 	}
 	unset( $seed['social'] );
 	// Keep the photos in the media library; they are reused on the next setup.
