@@ -320,3 +320,5 @@ a { color: inherit; }
 .gs-demonav a { display: inline-flex; align-items: center; gap: 6px; line-height: 1; }
 .gs-demonav a .gs-pro { vertical-align: 0; padding: 4px 7px; }
 @media (min-width: 1100px) { .gs-demonav__in { gap: 2px; } .gs-demonav a { padding: 9px 11px; } }
+/* Side map on the demo: stick below the site header and the demo menu. */
+.gs-demo-page .gobotdp-mapside__map { top: calc(148px + var(--wp-admin--admin-bar--height, 0px)); }
