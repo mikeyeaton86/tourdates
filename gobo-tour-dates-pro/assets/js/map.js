@@ -692,7 +692,15 @@
 			} );
 			var pr = clamp( 3.6 * Math.sqrt( view.k ), 3.6, 6 );
 			hoverMoving = false;
-			clusters = group( vis );
+			// While the tour plays there are no "N dates" bubbles: just the dots and the city in focus.
+			if ( playing ) {
+				vis.forEach( function ( p ) {
+					p.cl = null;
+				} );
+				clusters = [];
+			} else {
+				clusters = group( vis );
+			}
 			vis.forEach( function ( p ) {
 				if ( p.cl ) {
 					p.h = null;
