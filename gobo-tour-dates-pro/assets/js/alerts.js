@@ -77,12 +77,99 @@
 		} );
 	}
 
+	/* ------------------------------------------------------------ pop-up */
+
+	var reduce = window.matchMedia && window.matchMedia( '(prefers-reduced-motion: reduce)' ).matches;
+	function openPop( dlg, from ) {
+		if ( ! dlg || dlg.open ) {
+			return;
+		}
+		dlg.gobotdpFrom = from || document.activeElement;
+		if ( dlg.showModal ) {
+			dlg.showModal();
+		} else {
+			dlg.setAttribute( 'open', '' );
+		}
+		document.documentElement.classList.add( 'gobotdp-pop-lock' );
+		requestAnimationFrame( function () {
+			dlg.classList.add( 'is-in' );
+		} );
+		var first = dlg.querySelector( 'input[type="email"]' );
+		if ( first && ! dlg.querySelector( '.gobotdp-alerts.is-sent' ) ) {
+			setTimeout( function () {
+				first.focus( { preventScroll: true } );
+			}, reduce ? 0 : 260 );
+		}
+	}
+	function closePop( dlg ) {
+		if ( ! dlg || ! dlg.open || dlg.classList.contains( 'is-out' ) ) {
+			return;
+		}
+		dlg.classList.remove( 'is-in' );
+		dlg.classList.add( 'is-out' );
+		setTimeout( function () {
+			dlg.classList.remove( 'is-out' );
+			if ( dlg.close ) {
+				dlg.close();
+			} else {
+				dlg.removeAttribute( 'open' );
+			}
+			document.documentElement.classList.remove( 'gobotdp-pop-lock' );
+			if ( dlg.gobotdpFrom && dlg.gobotdpFrom.focus ) {
+				dlg.gobotdpFrom.focus( { preventScroll: true } );
+			}
+		}, reduce ? 0 : 280 );
+	}
+	function initPop( wrap ) {
+		var dlg = wrap.querySelector( '.gobotdp-alerts-dlg' );
+		wrap.querySelectorAll( '[data-gobotdp-alerts-open]' ).forEach( function ( b ) {
+			b.addEventListener( 'click', function () {
+				openPop( dlg, b );
+			} );
+		} );
+		dlg.addEventListener( 'click', function ( e ) {
+			// A tap on the dimmed backdrop (outside the panel) or the close button closes it.
+			if ( e.target === dlg || e.target.closest( '[data-gobotdp-alerts-close]' ) ) {
+				closePop( dlg );
+			}
+		} );
+		dlg.addEventListener( 'cancel', function ( e ) {
+			e.preventDefault();
+			closePop( dlg );
+		} );
+		// Back from the confirm email link: show the result in the pop-up.
+		if ( dlg.querySelector( '[data-gobotdp-msg]' ).textContent.trim() ) {
+			openPop( dlg );
+		}
+	}
+
 	function boot() {
 		document.querySelectorAll( '[data-gobotdp-alerts]' ).forEach( function ( f ) {
 			if ( ! f.gobotdp ) {
 				f.gobotdp = true;
 				init( f );
 			}
+		} );
+		document.querySelectorAll( '.gobotdp-alerts-wrap.is-pop' ).forEach( function ( w ) {
+			if ( ! w.gobotdp ) {
+				w.gobotdp = true;
+				initPop( w );
+			}
+		} );
+	}
+	// Menu links to #gobo-alerts (or #gobotdp-alerts) open the first pop-up on the page.
+	document.addEventListener( 'click', function ( e ) {
+		var a = e.target.closest && e.target.closest( 'a[href$="#gobo-alerts"], a[href$="#gobotdp-alerts"]' );
+		var dlg = document.querySelector( '.gobotdp-alerts-dlg' );
+		if ( ! a || ! dlg ) {
+			return;
+		}
+		e.preventDefault();
+		openPop( dlg, a );
+	} );
+	if ( /^#gobo-?(tdp-)?alerts$/.test( location.hash ) ) {
+		window.addEventListener( 'load', function () {
+			openPop( document.querySelector( '.gobotdp-alerts-dlg' ) );
 		} );
 	}
 	window.gobotdpAlertsBoot = boot;

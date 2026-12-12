@@ -4,7 +4,7 @@ Tags: tour dates, gigs, events, concerts, bands
 Requires at least: 6.2
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 0.1.2
+Stable tag: 0.1.3
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -102,6 +102,9 @@ Links you add yourself (tickets, playlists, merch shops, Instagram handles) open
 
 == Upgrade Notice ==
 
+= 0.1.3 =
+Gobo blocks now look like your site inside the block editor.
+
 = 0.1.2 =
 Cleaner list rows on phones: nothing overlaps the I'm going pills any more.
 
@@ -112,6 +115,9 @@ Tidier list rows on phones and smoother buttons as rows appear.
 First version.
 
 == Changelog ==
+
+= 0.1.3 =
+* Block editor: Gobo blocks use your Gobo style in the editor too (with a placeholder where the Pro map goes).
 
 = 0.1.2 =
 * Phones: the venue and tour tag wrap beside the I'm going and calendar pills, and the place, time and extras (waitlist, VIP) get the full width below them, so nothing overlaps.

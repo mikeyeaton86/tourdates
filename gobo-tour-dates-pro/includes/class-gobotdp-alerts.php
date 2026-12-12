@@ -68,6 +68,9 @@ class GOBOTDP_Alerts {
 			array(
 				'alerts'        => 1,
 				'alerts_list'   => 1,
+				'alerts_look'   => 'popup',
+				'votes_top'     => 30,
+				'votes_more'    => 70,
 				'votes'         => 1,
 				'sv'            => 1,
 				'f_near'        => 1,
@@ -209,19 +212,43 @@ class GOBOTDP_Alerts {
 			return $html;
 		}
 		$cls = preg_match( '/<div class="gobotd gobotd-list([^"]*)"/', $html, $m ) ? $m[1] : '';
-		return $html . self::box( 0, $cls );
+		return $html . ( 'popup' === $set['alerts_look'] ? self::popup( $cls ) : self::box( 0, $cls ) );
 	}
 
 	/**
-	 * [gobo_alerts] on any page.
+	 * [gobo_alerts] on any page. look="popup" (or "button") shows a button that opens the
+	 * sign-up as a pop-up; look="box" shows the form itself.
 	 *
+	 * @param array $atts Attributes.
 	 * @return string
 	 */
-	public static function shortcode() {
-		if ( ! self::settings()['alerts'] ) {
+	public static function shortcode( $atts = array() ) {
+		$set = self::settings();
+		if ( ! $set['alerts'] ) {
 			return '';
 		}
-		return self::box( 0, ' ' . GOBOTD_Settings::style_classes() );
+		$atts = shortcode_atts( array( 'look' => '' ), $atts, 'gobo_alerts' );
+		$look = in_array( $atts['look'], array( 'box', 'popup', 'button' ), true ) ? $atts['look'] : 'box';
+		return 'box' === $look ? self::box( 0, ' ' . GOBOTD_Settings::style_classes() ) : self::popup( ' ' . GOBOTD_Settings::style_classes(), 'button' === $look );
+	}
+
+	/**
+	 * Tour alerts as a pop-up: a button (or a slim strip under the list) that opens the
+	 * sign-up in a frosted overlay. Any link to #gobo-alerts on the page opens it too.
+	 *
+	 * @param string $cls  Style classes.
+	 * @param bool   $bare Only the button, no strip.
+	 * @return string
+	 */
+	public static function popup( $cls, $bare = false ) {
+		$id   = 'gobotdp-alpop' . wp_rand( 100, 99999 );
+		$out  = '<div class="gobotd gobotdp-alerts-wrap is-pop' . ( $bare ? ' is-bare' : '' ) . esc_attr( $cls ) . '">';
+		$cta  = '<button type="button" class="gobotdp-alerts-cta" data-gobotdp-alerts-open aria-haspopup="dialog" aria-controls="' . esc_attr( $id ) . '"><span class="gobotdp-alerts__bell" aria-hidden="true"></span><span>' . esc_html__( 'Get tour alerts', 'gobo-tour-dates-pro' ) . '</span></button>';
+		$out .= $bare ? $cta : '<div class="gobotdp-alerts-strip"><p><b>' . esc_html__( 'Never miss a show near you', 'gobo-tour-dates-pro' ) . '</b><span>' . esc_html__( 'One email when we announce a date nearby, and when tickets go on sale.', 'gobo-tour-dates-pro' ) . '</span></p>' . $cta . '</div>';
+		$out .= '<dialog class="gobotdp-alerts-dlg" id="' . esc_attr( $id ) . '" aria-label="' . esc_attr__( 'Get tour alerts', 'gobo-tour-dates-pro' ) . '"><div class="gobotdp-alerts-dlg__panel"><button type="button" class="gobotdp-alerts-dlg__x" data-gobotdp-alerts-close aria-label="' . esc_attr__( 'Close', 'gobo-tour-dates-pro' ) . '"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button>';
+		$out .= self::box( 0, '', true );
+		$out .= '</div></dialog></div>';
+		return $out;
 	}
 
 	/**
@@ -250,9 +277,10 @@ class GOBOTDP_Alerts {
 	 *
 	 * @param int    $show Show ID for an on-sale alert, or 0 for tour alerts.
 	 * @param string $cls  Style classes from the list.
+	 * @param bool   $bare Only the form (inside the pop-up).
 	 * @return string
 	 */
-	public static function box( $show, $cls ) {
+	public static function box( $show, $cls, $bare = false ) {
 		$artist = GOBOTD_Settings::value( 'artist' );
 		$artist = $artist ? $artist : get_bloginfo( 'name' );
 		$uid    = 'gobotdp-al' . wp_rand( 100, 99999 );
@@ -274,8 +302,8 @@ class GOBOTDP_Alerts {
 			$title = __( 'Get tour alerts', 'gobo-tour-dates-pro' );
 			$sub   = __( 'Be first to hear when we play near you, and when tickets go on sale.', 'gobo-tour-dates-pro' );
 		}
-		$out  = $show ? '' : '<div class="gobotd gobotdp-alerts-wrap' . esc_attr( $cls ) . '">';
-		$out .= '<form class="gobotdp-alerts' . ( $wait ? ' is-wait' : '' ) . '" id="gobotdp-alerts" data-gobotdp-alerts data-show="' . esc_attr( $show ) . '"' . ( $wait ? ' data-msgs="' . esc_attr( wp_json_encode( array( 'watching' => __( 'You\'re on the waitlist. If tickets come back, you\'ll hear first.', 'gobo-tour-dates-pro' ) ) ) ) . '"' : '' ) . ' novalidate>';
+		$out  = $show || $bare ? '' : '<div class="gobotd gobotdp-alerts-wrap' . esc_attr( $cls ) . '">';
+		$out .= '<form class="gobotdp-alerts' . ( $wait ? ' is-wait' : '' ) . ( $bare ? ' is-in-pop' : '' ) . '"' . ( $bare ? '' : ' id="gobotdp-alerts"' ) . '" data-gobotdp-alerts data-show="' . esc_attr( $show ) . '"' . ( $wait ? ' data-msgs="' . esc_attr( wp_json_encode( array( 'watching' => __( 'You\'re on the waitlist. If tickets come back, you\'ll hear first.', 'gobo-tour-dates-pro' ) ) ) ) . '"' : '' ) . ' novalidate>';
 		$out .= '<div class="gobotdp-alerts__text"><span class="gobotdp-alerts__bell" aria-hidden="true"></span><div><p class="gobotdp-alerts__t">' . esc_html( $title ) . '</p><p class="gobotdp-alerts__s">' . esc_html( $sub ) . '</p></div></div>';
 		$out .= '<div class="gobotdp-alerts__fields" data-gobotdp-fields>';
 		$out .= '<label class="screen-reader-text" for="' . esc_attr( $uid ) . '-e">' . esc_html__( 'Email', 'gobo-tour-dates-pro' ) . '</label><input id="' . esc_attr( $uid ) . '-e" class="gobotd-input" type="email" name="email" autocomplete="email" placeholder="' . esc_attr__( 'Your email', 'gobo-tour-dates-pro' ) . '" required>';
@@ -289,7 +317,7 @@ class GOBOTDP_Alerts {
 		$out .= '</div>';
 		$out .= '<p class="gobotdp-alerts__msg" data-gobotdp-msg role="status" aria-live="polite">' . ( ! $show && isset( $done[ $msg ] ) ? esc_html( $done[ $msg ] ) : '' ) . '</p>';
 		$out .= '</form>';
-		$out .= $show ? '' : '</div>';
+		$out .= $show || $bare ? '' : '</div>';
 
 		wp_enqueue_style( 'gobotdp-alerts' );
 		wp_enqueue_script( 'gobotdp-alerts' );
@@ -1284,8 +1312,10 @@ class GOBOTDP_Alerts {
 				<input type="hidden" name="do" value="settings">
 				<?php wp_nonce_field( 'gobotdp_alerts' ); ?>
 				<label><input type="checkbox" name="alerts" value="1" <?php checked( $set['alerts'] ); ?>> <?php esc_html_e( 'Turn on tour alerts', 'gobo-tour-dates-pro' ); ?></label>
-				<label><input type="checkbox" name="alerts_list" value="1" <?php checked( $set['alerts_list'] ); ?>> <?php esc_html_e( 'Show the sign-up box under the tour list (or place it anywhere with [gobo_alerts])', 'gobo-tour-dates-pro' ); ?></label>
+				<label><input type="checkbox" name="alerts_list" value="1" <?php checked( $set['alerts_list'] ); ?>> <?php esc_html_e( 'Offer tour alerts under the tour list (or anywhere with [gobo_alerts])', 'gobo-tour-dates-pro' ); ?></label>
+				<label class="gobotdp-fanset__sub"><?php esc_html_e( 'Look', 'gobo-tour-dates-pro' ); ?> <select name="alerts_look"><option value="popup" <?php selected( $set['alerts_look'], 'popup' ); ?>><?php esc_html_e( 'A slim strip with a button that opens the sign-up as a pop-up', 'gobo-tour-dates-pro' ); ?></option><option value="box" <?php selected( $set['alerts_look'], 'box' ); ?>><?php esc_html_e( 'The full sign-up box', 'gobo-tour-dates-pro' ); ?></option></select> <em><?php esc_html_e( 'A menu link to #gobo-alerts opens the pop-up from anywhere on the page. Button only: [gobo_alerts look="button"]', 'gobo-tour-dates-pro' ); ?></em></label>
 				<label><input type="checkbox" name="votes" value="1" <?php checked( $set['votes'] ); ?>> <?php esc_html_e( 'Let fans vote for their city under the tour list (or anywhere with [gobo_city_votes])', 'gobo-tour-dates-pro' ); ?></label>
+				<label class="gobotdp-fanset__sub"><?php esc_html_e( 'Show the top', 'gobo-tour-dates-pro' ); ?> <input type="number" name="votes_top" min="3" max="100" class="small-text" value="<?php echo esc_attr( $set['votes_top'] ); ?>"> <?php esc_html_e( 'cities, and a button for', 'gobo-tour-dates-pro' ); ?> <input type="number" name="votes_more" min="0" max="200" class="small-text" value="<?php echo esc_attr( $set['votes_more'] ); ?>"> <?php esc_html_e( 'more (0 for no button)', 'gobo-tour-dates-pro' ); ?></label>
 				<label><input type="checkbox" name="f_near" value="1" <?php checked( $set['f_near'] ); ?>> <?php esc_html_e( 'Add a "Near me" filter to the tour list', 'gobo-tour-dates-pro' ); ?></label>
 				<label><input type="checkbox" name="f_mine" value="1" <?php checked( $set['f_mine'] ); ?>> <?php esc_html_e( 'Add a "My shows" filter (the shows a fan said they\'re going to)', 'gobo-tour-dates-pro' ); ?></label>
 				<label><input type="checkbox" name="sv" value="1" <?php checked( $set['sv'] ); ?>> <?php esc_html_e( 'Let fans vote for songs on upcoming show pages', 'gobo-tour-dates-pro' ); ?></label>
@@ -1401,6 +1431,9 @@ class GOBOTDP_Alerts {
 			foreach ( array( 'alerts', 'alerts_list', 'votes', 'sv', 'sv_live', 'f_near', 'f_mine', 'alerts_new', 'alerts_onsale' ) as $k ) {
 				$all[ $k ] = empty( $_POST[ $k ] ) ? 0 : 1;
 			}
+			$all['votes_top']   = isset( $_POST['votes_top'] ) ? max( 3, min( 100, absint( $_POST['votes_top'] ) ) ) : 30;
+			$all['votes_more']  = isset( $_POST['votes_more'] ) ? min( 200, absint( $_POST['votes_more'] ) ) : 70;
+			$all['alerts_look'] = isset( $_POST['alerts_look'] ) && 'box' === $_POST['alerts_look'] ? 'box' : 'popup';
 			$all['alerts_km']   = isset( $_POST['alerts_km'] ) ? min( 2000, max( 5, absint( $_POST['alerts_km'] ) ) ) : 100;
 			$all['alerts_from'] = isset( $_POST['alerts_from'] ) ? sanitize_email( wp_unslash( $_POST['alerts_from'] ) ) : '';
 			$all['mail_reply']  = isset( $_POST['mail_reply'] ) ? sanitize_email( wp_unslash( $_POST['mail_reply'] ) ) : '';

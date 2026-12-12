@@ -51,6 +51,7 @@ class GOBOTDP_Map {
 				'map_area' => 'world',
 				'map_rows' => 1,
 				'map_top'  => 1,
+				'map_pos'  => 'above',
 				'map_unit' => 'km',
 				'map_look' => array(),
 				'tiles'    => array(),
@@ -383,6 +384,7 @@ class GOBOTDP_Map {
 	public static function shortcode_atts( $out, $pairs, $atts ) {
 		$out['map']      = isset( $atts['map'] ) ? sanitize_key( $atts['map'] ) : '';
 		$out['map_area'] = isset( $atts['map_area'] ) ? sanitize_text_field( $atts['map_area'] ) : '';
+		$out['map_pos']  = isset( $atts['map_pos'] ) ? sanitize_key( $atts['map_pos'] ) : '';
 		return $out;
 	}
 
@@ -631,7 +633,23 @@ class GOBOTDP_Map {
 			$area = $atts['mapArea'];
 		}
 		$map = self::markup( isset( $atts['tour'] ) ? sanitize_title( $atts['tour'] ) : '', $area, isset( $m[1] ) ? $m[1] : '' );
-		return '' === $map ? $html : substr( $html, 0, $pos ) . $map . substr( $html, $pos );
+		if ( '' === $map ) {
+			return $html;
+		}
+		$where = self::settings()['map_pos'];
+		if ( ! empty( $atts['map_pos'] ) ) {
+			$where = $atts['map_pos'];
+		} elseif ( ! empty( $atts['mapPos'] ) ) {
+			$where = $atts['mapPos'];
+		}
+		if ( 'below' === $where ) {
+			return $html . $map;
+		}
+		if ( 'side' === $where ) {
+			// Wide screens: the list on the left, the map stays in view on the right. Narrow screens: map on top.
+			return substr( $html, 0, $pos ) . '<div class="gobotdp-mapside"><div class="gobotdp-mapside__map">' . $map . '</div><div class="gobotdp-mapside__list">' . substr( $html, $pos ) . '</div></div>';
+		}
+		return substr( $html, 0, $pos ) . $map . substr( $html, $pos );
 	}
 
 	/**
@@ -800,6 +818,7 @@ class GOBOTDP_Map {
 		$all['map']      = empty( $_POST['map'] ) ? 0 : 1;
 		$all['map_rows'] = empty( $_POST['map_rows'] ) ? 0 : 1;
 		$all['map_top']  = empty( $_POST['map_top'] ) ? 0 : 1;
+		$all['map_pos']  = isset( $_POST['map_pos'] ) && in_array( $_POST['map_pos'], array( 'above', 'below', 'side' ), true ) ? sanitize_key( $_POST['map_pos'] ) : 'above';
 		$all['map_unit'] = isset( $_POST['map_unit'] ) && 'mi' === $_POST['map_unit'] ? 'mi' : 'km';
 		$all['map_area'] = self::clean_area( isset( $_POST['map_area'] ) ? sanitize_text_field( wp_unslash( $_POST['map_area'] ) ) : 'world' );
 		$raw             = isset( $_POST['look'] ) && is_array( $_POST['look'] ) ? map_deep( wp_unslash( $_POST['look'] ), 'sanitize_text_field' ) : array(); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- sanitized by map_deep and look().
@@ -913,7 +932,13 @@ class GOBOTDP_Map {
 				<input type="hidden" name="action" value="gobotdp_map_save">
 				<?php wp_nonce_field( 'gobotdp_map_save' ); ?>
 				<table class="form-table" role="presentation">
-					<tr><th><?php esc_html_e( 'Show the map', 'gobo-tour-dates-pro' ); ?></th><td><label><input type="checkbox" name="map" value="1" <?php checked( $set['map'] ); ?>> <?php esc_html_e( 'Above upcoming tour lists', 'gobo-tour-dates-pro' ); ?></label><br>
+					<tr><th><?php esc_html_e( 'Show the map', 'gobo-tour-dates-pro' ); ?></th><td><label><input type="checkbox" name="map" value="1" <?php checked( $set['map'] ); ?>> <?php esc_html_e( 'With upcoming tour lists', 'gobo-tour-dates-pro' ); ?></label>
+						<select name="map_pos" aria-label="<?php esc_attr_e( 'Where the map sits', 'gobo-tour-dates-pro' ); ?>">
+							<option value="above" <?php selected( $set['map_pos'], 'above' ); ?>><?php esc_html_e( 'Above the list', 'gobo-tour-dates-pro' ); ?></option>
+							<option value="side" <?php selected( $set['map_pos'], 'side' ); ?>><?php esc_html_e( 'Beside the list on wide screens (stays in view as fans scroll)', 'gobo-tour-dates-pro' ); ?></option>
+							<option value="below" <?php selected( $set['map_pos'], 'below' ); ?>><?php esc_html_e( 'Below the list', 'gobo-tour-dates-pro' ); ?></option>
+						</select>
+						<em><?php esc_html_e( 'One list: [gobo_tour_dates map_pos="side"]', 'gobo-tour-dates-pro' ); ?></em><br>
 						<label><input type="checkbox" name="map_rows" value="1" <?php checked( $set['map_rows'] ); ?>> <?php esc_html_e( 'Fans can open a date in the list to see its own map underneath', 'gobo-tour-dates-pro' ); ?></label><br>
 						<label><input type="checkbox" name="map_top" value="1" <?php checked( $set['map_top'] ); ?>> <?php esc_html_e( 'Back to top button: glides up to the map, lighting up each date on the way', 'gobo-tour-dates-pro' ); ?></label>
 						<p class="description"><?php esc_html_e( 'On computers, pointing at a date in the list also turns the map to it.', 'gobo-tour-dates-pro' ); ?></p></td></tr>
