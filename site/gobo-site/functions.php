@@ -7,7 +7,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'GOBOSITE_VER', '1.0.9' );
+define( 'GOBOSITE_VER', '1.0.10' );
 define( 'GOBOSITE_DIR', get_template_directory() );
 define( 'GOBOSITE_URL', get_template_directory_uri() );
 
