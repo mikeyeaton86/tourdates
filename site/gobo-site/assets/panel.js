@@ -39,10 +39,12 @@
 	};
 	var DEF = { btn_shape: 'pill', btn_fill: 'solid', btn_line: 'gradient', btn_size: 'm', btn_case: 'none', badge_fill: 'outline', radius: 'round', head_case: 'none', tracking: 'tight', head_weight: 700, size_date: 34, size_venue: 22, grad_angle: 120, grad_count: 4, font_head: '', font_body: '', font_btn: '', map_style: '', map_grid: '' };
 	// Pro tour map terrain styles (GOBOTDP_Map::terrains()). Empty = the site's own Tour map setting.
+	// Map colours: key => [label, design colour it follows until changed].
+	var MAPCOL = [['land', 'Land', 'muted'], ['lit', 'Lit land', 'accent'], ['globe', 'Globe', 'bg'], ['glow', 'City glow', 'accent'], ['label', 'City names', 'text']];
 	var TERRAINS = [['dots', 'Dots'], ['round', 'Round dots'], ['lines', 'Scan lines'], ['cross', 'Crosses'], ['solid', 'Solid land'], ['real', 'Realistic']];
 
 	function blank(preset) {
-		var s = { preset: preset, colors: {} };
+		var s = { preset: preset, colors: {}, mapc: {} };
 		Object.keys(DEF).forEach(function (k) { s[k] = DEF[k]; });
 		return s;
 	}
@@ -107,6 +109,8 @@
 		var p = pal(), v = '';
 		Object.keys(p).forEach(function (k) { v += '--gobotd-' + k.replace(/_/g, '-') + ':' + p[k] + ';'; });
 		v += '--gobotd-grad:' + grad(p) + ';';
+		var mc = look.mapc || {};
+		MAPCOL.forEach(function (c) { if (mc[c[0]]) { v += '--gobotdp-' + c[0] + ':' + mc[c[0]] + ';'; } });
 		v += '--gobotd-btn-radius:' + MAPS.btn_shape[look.btn_shape] + ';';
 		v += '--gobotd-btn-h:' + MAPS.btn_size[look.btn_size] + ';';
 		v += '--gobotd-btn-case:' + (look.btn_case === 'upper' ? 'uppercase' : 'none') + ';';
@@ -266,7 +270,17 @@
 	var mapSel = h('select', { 'aria-label': 'Map style' });
 	TERRAINS.forEach(function (t) { mapSel.appendChild(h('option', { value: t[0], text: t[1] })); });
 	mapSel.addEventListener('change', function () { look.map_style = mapSel.value; apply(true); });
-	var gMap = group('Tour map', [h('label', { 'class': 'gs-field' }, [h('span', { 'class': 'gs-field__l', text: 'Map style' }), mapSel]), seg('map_grid', 'Grid lines'), h('p', { 'class': 'gs-panel__note', text: 'The globe on the Tour dates page. Pro.' })]);
+	var mapInputs = {};
+	var mapGrid = h('div', { 'class': 'gs-colours' });
+	MAPCOL.forEach(function (c) {
+		var inp = h('input', { type: 'color', 'aria-label': c[1] });
+		inp.addEventListener('input', function () { look.mapc = look.mapc || {}; look.mapc[c[0]] = inp.value; apply(true); });
+		mapInputs[c[0]] = inp;
+		mapGrid.appendChild(h('label', {}, [inp, h('span', { text: c[1] })]));
+	});
+	var mapReset = h('button', { type: 'button', 'class': 'gs-btn gs-btn--line gs-btn--sm', text: 'Match my colours' });
+	mapReset.addEventListener('click', function () { look.mapc = {}; apply(true); });
+	var gMap = group('Tour map', [h('label', { 'class': 'gs-field' }, [h('span', { 'class': 'gs-field__l', text: 'Map style' }), mapSel]), seg('map_grid', 'Grid lines'), h('p', { 'class': 'gs-field__l', text: 'Map colours' }), mapGrid, mapReset, h('p', { 'class': 'gs-panel__note', text: 'The globe on the Tour dates page. Pro.' })]);
 	gMap.classList.add('gs-pg--map');
 	body.appendChild(gMap);
 	body.appendChild(h('p', { 'class': 'gs-panel__foot' }, [reset]));
@@ -281,6 +295,7 @@
 		Object.keys(selects).forEach(function (k) { selects[k].value = look[k] || ''; });
 		var m0 = document.querySelector('[data-gobotdp-map]'), eff = m0 ? mapWant(m0) : { style: look.map_style || 'dots', grid: +look.map_grid || 0 };
 		mapSel.value = eff.style;
+		MAPCOL.forEach(function (c) { var v = (look.mapc || {})[c[0]] || p[c[2]]; if (v) { mapInputs[c[0]].value = v.slice(0, 7); } });
 		segs.map_grid.querySelectorAll('button').forEach(function (b) { b.setAttribute('aria-checked', b.getAttribute('data-v') === String(eff.grid) ? 'true' : 'false'); });
 		presetRow.querySelectorAll('button').forEach(function (b) { b.setAttribute('aria-checked', b.getAttribute('data-preset') === look.preset ? 'true' : 'false'); });
 	}
