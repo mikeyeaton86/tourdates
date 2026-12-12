@@ -117,13 +117,16 @@
 	display: grid; grid-template-columns: 76px minmax(0,1fr) auto; gap: 18px; align-items: center;
 	padding: 18px 12px; border-top: 1px solid var(--gobotd-line); border-radius: 12px; transition: background .15s, box-shadow .15s;
 }
-.gobotd-row:hover { background: color-mix(in srgb, var(--gobotd-text) 4%, transparent); box-shadow: inset 3px 0 0 var(--gobotd-accent); }
+/* Hover highlight only where there is a real pointer: on phones a tap would leave it stuck on the row. */
+@media (hover: hover) { .gobotd-row:hover { background: color-mix(in srgb, var(--gobotd-text) 4%, transparent); box-shadow: inset 3px 0 0 var(--gobotd-accent); } }
 .gobotd-row[hidden] { display: none; }
 .gobotd-date { display: flex; flex-direction: column; align-items: flex-start; text-decoration: none; line-height: 1; }
 .gobotd-mon { font-size: 12px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--gobotd-accent); }
 .gobotd-dnum { font-weight: var(--gobotd-head-weight); font-size: var(--gobotd-size-date); line-height: 1.05; font-family: var(--gobotd-font-head); letter-spacing: var(--gobotd-tracking); }
 .gobotd-dnum--to { position: relative; white-space: nowrap; }
-.gobotd-dnum--to i { position: absolute; right: 100%; padding-right: .06em; font-style: normal; font-weight: 400; font-size: .55em; line-height: 1.9; color: var(--gobotd-muted); }
+/* Festival ranges: both numbers start on the same line as every other date; the dash trails the first number. */
+.gobotd-dnum--to i { display: none; }
+.gobotd-dnum:has(+ .gobotd-dnum--to)::after { content: "\2013"; margin-left: .08em; font-weight: 400; color: var(--gobotd-muted); }
 .gobotd-dow { font-size: 12px; color: var(--gobotd-muted); margin-top: 3px; }
 .gobotd-venue { margin: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; font-weight: var(--gobotd-head-weight); font-size: var(--gobotd-size-venue); line-height: 1.2; font-family: var(--gobotd-font-head); letter-spacing: var(--gobotd-tracking); text-transform: var(--gobotd-head-case); color: var(--gobotd-text); }
 .gobotd-venue a { text-decoration: none; }
@@ -573,8 +576,23 @@ a.gobotd-merch__card:hover .gobotd-merch__img { transform: scale(1.05); }
 .gobotd-row .gobotd-acts > .gobotd-tix { padding-left: 0; padding-right: 0; }
 .gobotd-tix > .gobotd-btn { flex: 1 1 auto; transition: transform .18s ease, box-shadow .18s ease, filter .18s ease, opacity .2s ease; }
 .gobotd-tix.is-open > .gobotd-btn { opacity: 0; }
-.gobotd-tix__n { display: inline-grid; place-items: center; min-width: 20px; height: 20px; padding: 0 6px; border-radius: 999px; font-size: 11px; font-weight: 800; line-height: 1; background: color-mix(in srgb, currentColor 16%, transparent); }
-.gobotd--tixn-off .gobotd-tix__n { display: none; }
+.gobotd-tix__n { display: none; place-items: center; min-width: 20px; height: 20px; padding: 0 6px; border-radius: 999px; font-size: 11px; font-weight: 800; line-height: 1; background: color-mix(in srgb, currentColor 16%, transparent); }
+.gobotd--tixhint-count .gobotd-tix__n { display: inline-grid; }
+.gobotd-tix__chev { display: none; flex: none; width: 16px; height: 16px; margin-right: -4px; transition: transform .35s cubic-bezier(.2,.9,.2,1); }
+.gobotd--tixhint-stack .gobotd-tix__chev, .gobotd--tixhint-chevron .gobotd-tix__chev { display: block; }
+.gobotd-tix:hover .gobotd-tix__chev { transform: translateY(2px); }
+/* Stacked: two softer copies of the button peek out underneath, like a fan of tickets. */
+.gobotd--tixhint-stack .gobotd-tix { isolation: isolate; }
+.gobotd--tixhint-stack .gobotd-tix::before, .gobotd--tixhint-stack .gobotd-tix::after {
+	content: ""; position: absolute; z-index: -1; left: 0; right: 0; top: 0; bottom: 0; border-radius: var(--gobotd-btn-radius);
+	background: var(--gobotd-btn-bg); transition: transform .3s cubic-bezier(.2,.9,.2,1), opacity .3s ease;
+}
+.gobotd--fill-gradient.gobotd--tixhint-stack .gobotd-tix::before, .gobotd--fill-gradient.gobotd--tixhint-stack .gobotd-tix::after { background: var(--gobotd-grad); }
+.gobotd--tixhint-stack .gobotd-tix::before { transform: translateY(5px) scaleX(.93); opacity: .55; }
+.gobotd--tixhint-stack .gobotd-tix::after { transform: translateY(10px) scaleX(.85); opacity: .28; z-index: -2; }
+.gobotd--tixhint-stack .gobotd-tix:hover::before { transform: translateY(7px) scaleX(.93); }
+.gobotd--tixhint-stack .gobotd-tix:hover::after { transform: translateY(13px) scaleX(.85); }
+.gobotd--tixhint-stack .gobotd-tix.is-open::before, .gobotd--tixhint-stack .gobotd-tix.is-open::after { opacity: 0; }
 .gobotd-tix > .gobotd-tix__panel { display: none; }
 .gobotd.gobotd-tixpop { position: fixed; inset: 0; z-index: 100000; padding: 0; margin: 0; border-radius: 0; background: none; container-type: normal; pointer-events: none; }
 .gobotd-tixpop__bg { position: absolute; inset: 0; pointer-events: auto; }

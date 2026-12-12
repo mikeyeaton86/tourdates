@@ -462,11 +462,13 @@ class GOBOTD_Settings {
 					'off' => __( 'Hide', 'gobo-tour-dates' ),
 				),
 			),
-			'tix_count'    => array(
-				__( 'Number of outlets on the Tickets button', 'gobo-tour-dates' ),
+			'tix_hint'     => array(
+				__( 'How the Tickets button shows there are several outlets', 'gobo-tour-dates' ),
 				array(
-					'on'  => __( 'Show', 'gobo-tour-dates' ),
-					'off' => __( 'Hide', 'gobo-tour-dates' ),
+					'stack'   => __( 'Stacked button with a little arrow', 'gobo-tour-dates' ),
+					'chevron' => __( 'Little arrow only', 'gobo-tour-dates' ),
+					'count'   => __( 'Number of outlets', 'gobo-tour-dates' ),
+					'off'     => __( 'Off: looks like a normal button', 'gobo-tour-dates' ),
 				),
 			),
 			'tix_anim'     => array(
@@ -664,7 +666,7 @@ class GOBOTD_Settings {
 			'tix_logos'    => 'brand',
 			'tix_head'     => 'on',
 			'tix_notes'    => 'on',
-			'tix_count'    => 'on',
+			'tix_hint'     => 'stack',
 			'tix_anim'     => 'on',
 			'grad_count'   => '4',
 			'grad_angle'   => 120,
@@ -821,7 +823,7 @@ class GOBOTD_Settings {
 	 */
 	public static function style_classes() {
 		$st = wp_parse_args( (array) self::value( 'style' ), self::style_defaults() );
-		return 'gobotd--line-' . $st['btn_line'] . ' gobotd--hover-' . $st['btn_hover'] . ' gobotd--badge-' . $st['badge_fill'] . ' gobotd--fill-' . $st['btn_fill'] . ' gobotd--fade-' . $st['scroll_fade'] . ' gobotd--leftline-' . $st['left_line'] . ' gobotd--leftanim-' . $st['left_anim'] . ' gobotd--gallery-' . $st['gallery'] . ' gobotd--ig-' . $st['ig_look'] . ' gobotd--playin-' . $st['play_in'] . ' gobotd--tixn-' . $st['tix_count'] . ( self::$use ? ' gobotd-s-' . self::$use[0] : '' );
+		return 'gobotd--line-' . $st['btn_line'] . ' gobotd--hover-' . $st['btn_hover'] . ' gobotd--badge-' . $st['badge_fill'] . ' gobotd--fill-' . $st['btn_fill'] . ' gobotd--fade-' . $st['scroll_fade'] . ' gobotd--leftline-' . $st['left_line'] . ' gobotd--leftanim-' . $st['left_anim'] . ' gobotd--gallery-' . $st['gallery'] . ' gobotd--ig-' . $st['ig_look'] . ' gobotd--playin-' . $st['play_in'] . ' gobotd--tixhint-' . $st['tix_hint'] . ( self::$use ? ' gobotd-s-' . self::$use[0] : '' );
 	}
 
 	/**
