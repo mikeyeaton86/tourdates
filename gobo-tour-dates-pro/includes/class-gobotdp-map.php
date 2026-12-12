@@ -677,6 +677,12 @@ class GOBOTDP_Map {
 		if ( ! $pins ) {
 			return '';
 		}
+		if ( self::in_editor_preview() ) {
+			$n = count( $pins );
+			/* translators: %d: number of dates on the map */
+			$note = sprintf( _n( 'Tour map with %d date. It comes to life on your live page.', 'Tour map with %d dates. It comes to life on your live page.', $n, 'gobo-tour-dates-pro' ), $n );
+			return '<div class="gobotd gobotdp-map gobotdp-map--editor ' . esc_attr( $classes ) . '" style="display:flex;align-items:center;justify-content:center;gap:12px;min-height:150px;border-radius:var(--gobotd-radius,16px);background:radial-gradient(120% 140% at 50% 120%,var(--gobotd-surface),var(--gobotd-bg));color:var(--gobotd-muted);font:600 15px/1.4 var(--gobotd-font-body,inherit)"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M2.5 12h19M12 2.5c2.6 2.8 3.9 6 3.9 9.5S14.6 18.7 12 21.5M12 2.5C9.4 5.3 8.1 8.5 8.1 12s1.3 6.7 3.9 9.5"/></svg>' . esc_html( $note ) . '</div>';
+		}
 		wp_enqueue_style( 'gobotdp-map' );
 		wp_enqueue_script( 'gobotdp-map' );
 		$labels = array(
@@ -714,6 +720,19 @@ class GOBOTDP_Map {
 			'globe'     => __( 'Zoom out', 'gobo-tour-dates-pro' ),
 		);
 		return '<div class="gobotd gobotdp-map ' . esc_attr( $classes ) . '" data-gobotdp-map' . ( self::settings()['map_rows'] ? ' data-rowmap' : '' ) . ( self::settings()['map_top'] ? ' data-backtop' : '' ) . ' data-regions="' . esc_url( GOBOTDP_URL . 'assets/data/regions/' ) . '%s.json?v=' . esc_attr( GOBOTDP_VERSION ) . '" data-area="' . esc_attr( self::clean_area( $area ) ) . '" data-area-name="' . esc_attr( self::area_name( $area ) ) . '" data-unit="' . esc_attr( self::settings()['map_unit'] ) . '" data-continents="' . esc_attr( wp_json_encode( self::continent_codes() ) ) . '" data-world="' . esc_url( self::area_url( $area ) ) . '" data-pins="' . esc_attr( wp_json_encode( $pins ) ) . '"' . self::look_attrs( self::look() ) . self::tiles_attr() . ' data-land="' . esc_url( GOBOTDP_URL . 'assets/data/land.json?v=' . GOBOTDP_VERSION ) . '" data-labels="' . esc_attr( wp_json_encode( $labels ) ) . '" role="region" aria-label="' . esc_attr( $labels['map'] ) . '"><div class="gobotdp-map__stage" data-stage></div></div>';
+	}
+
+	/**
+	 * True while the block editor asks for a server-side preview of a block.
+	 *
+	 * @return bool
+	 */
+	public static function in_editor_preview() {
+		if ( ! defined( 'REST_REQUEST' ) || ! REST_REQUEST ) {
+			return false;
+		}
+		$uri = isset( $_SERVER['REQUEST_URI'] ) ? sanitize_text_field( wp_unslash( $_SERVER['REQUEST_URI'] ) ) : '';
+		return false !== strpos( $uri, 'block-renderer' );
 	}
 
 	/**
