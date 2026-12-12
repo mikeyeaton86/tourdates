@@ -332,6 +332,8 @@ class GOBOTD_Settings {
 			'sections'       => array(),
 			'sections_off'   => array(),
 			'list_page'      => 0,
+			'tix_title'      => '',
+			'tix_custom'     => array(),
 		);
 	}
 
@@ -404,6 +406,14 @@ class GOBOTD_Settings {
 				'sale'      => __( 'Merch discount tag', 'gobo-tour-dates' ),
 				'sale_text' => __( 'Merch discount tag text', 'gobo-tour-dates' ),
 			),
+			__( 'Ticket outlets menu', 'gobo-tour-dates' ) => array(
+				'tix_bg'    => __( 'Menu background', 'gobo-tour-dates' ),
+				'tix_text'  => __( 'Menu text', 'gobo-tour-dates' ),
+				'tix_row'   => __( 'Outlet row', 'gobo-tour-dates' ),
+				'tix_hover' => __( 'Outlet row on hover', 'gobo-tour-dates' ),
+				'tix_mark'  => __( 'Outlet badges (Match my style)', 'gobo-tour-dates' ),
+				'tix_buy'   => __( '"Buy" label', 'gobo-tour-dates' ),
+			),
 		);
 	}
 
@@ -414,6 +424,58 @@ class GOBOTD_Settings {
 	 */
 	public static function style_options() {
 		return array(
+			'tix_look'     => array(
+				__( 'Tickets button with several outlets', 'gobo-tour-dates' ),
+				array(
+					'reveal' => __( 'Opens out into a menu of outlets', 'gobo-tour-dates' ),
+					'popup'  => __( 'Opens a pop-up in the middle of the screen', 'gobo-tour-dates' ),
+					'off'    => __( 'Off: go straight to the main ticket link', 'gobo-tour-dates' ),
+				),
+			),
+			'tix_phone'    => array(
+				__( 'On phones', 'gobo-tour-dates' ),
+				array(
+					'sheet' => __( 'Slide-up sheet from the bottom', 'gobo-tour-dates' ),
+					'popup' => __( 'Pop-up in the middle of the screen', 'gobo-tour-dates' ),
+					'off'   => __( 'Off: go straight to the main ticket link', 'gobo-tour-dates' ),
+				),
+			),
+			'tix_logos'    => array(
+				__( 'Outlet badges', 'gobo-tour-dates' ),
+				array(
+					'brand' => __( 'Each outlet\'s colour', 'gobo-tour-dates' ),
+					'theme' => __( 'Match my style', 'gobo-tour-dates' ),
+					'off'   => __( 'Off: names only', 'gobo-tour-dates' ),
+				),
+			),
+			'tix_head'     => array(
+				__( 'Menu heading', 'gobo-tour-dates' ),
+				array(
+					'on'  => __( 'Show', 'gobo-tour-dates' ),
+					'off' => __( 'Hide', 'gobo-tour-dates' ),
+				),
+			),
+			'tix_notes'    => array(
+				__( 'Outlet notes (e.g. "Resale", "VIP")', 'gobo-tour-dates' ),
+				array(
+					'on'  => __( 'Show', 'gobo-tour-dates' ),
+					'off' => __( 'Hide', 'gobo-tour-dates' ),
+				),
+			),
+			'tix_count'    => array(
+				__( 'Number of outlets on the Tickets button', 'gobo-tour-dates' ),
+				array(
+					'on'  => __( 'Show', 'gobo-tour-dates' ),
+					'off' => __( 'Hide', 'gobo-tour-dates' ),
+				),
+			),
+			'tix_anim'     => array(
+				__( 'Outlet menu animation', 'gobo-tour-dates' ),
+				array(
+					'on'  => __( 'Button grows into the menu', 'gobo-tour-dates' ),
+					'off' => __( 'Off: just appear', 'gobo-tour-dates' ),
+				),
+			),
 			'btn_shape'    => array(
 				__( 'Button shape', 'gobo-tour-dates' ),
 				array(
@@ -597,6 +659,13 @@ class GOBOTD_Settings {
 		return array(
 			'btn_shape'    => 'pill',
 			'btn_fill'     => 'solid',
+			'tix_look'     => 'reveal',
+			'tix_phone'    => 'sheet',
+			'tix_logos'    => 'brand',
+			'tix_head'     => 'on',
+			'tix_notes'    => 'on',
+			'tix_count'    => 'on',
+			'tix_anim'     => 'on',
 			'grad_count'   => '4',
 			'grad_angle'   => 120,
 			'scroll_fade'  => 'mobile',
@@ -669,6 +738,12 @@ class GOBOTD_Settings {
 			'merch_bg'     => $p['surface'],
 			'sale'         => '#FF6B6B',
 			'sale_text'    => '#FFFFFF',
+			'tix_bg'       => $p['surface'],
+			'tix_text'     => $p['text'],
+			'tix_row'      => $p['bg'],
+			'tix_hover'    => $p['line'],
+			'tix_mark'     => $p['accent'],
+			'tix_buy'      => $p['accent'],
 		);
 		if ( ! empty( $p['extra'] ) ) {
 			$base = array_merge( $base, array_intersect_key( $p['extra'], $base ) );
@@ -746,7 +821,7 @@ class GOBOTD_Settings {
 	 */
 	public static function style_classes() {
 		$st = wp_parse_args( (array) self::value( 'style' ), self::style_defaults() );
-		return 'gobotd--line-' . $st['btn_line'] . ' gobotd--hover-' . $st['btn_hover'] . ' gobotd--badge-' . $st['badge_fill'] . ' gobotd--fill-' . $st['btn_fill'] . ' gobotd--fade-' . $st['scroll_fade'] . ' gobotd--leftline-' . $st['left_line'] . ' gobotd--leftanim-' . $st['left_anim'] . ' gobotd--gallery-' . $st['gallery'] . ' gobotd--ig-' . $st['ig_look'] . ' gobotd--playin-' . $st['play_in'] . ( self::$use ? ' gobotd-s-' . self::$use[0] : '' );
+		return 'gobotd--line-' . $st['btn_line'] . ' gobotd--hover-' . $st['btn_hover'] . ' gobotd--badge-' . $st['badge_fill'] . ' gobotd--fill-' . $st['btn_fill'] . ' gobotd--fade-' . $st['scroll_fade'] . ' gobotd--leftline-' . $st['left_line'] . ' gobotd--leftanim-' . $st['left_anim'] . ' gobotd--gallery-' . $st['gallery'] . ' gobotd--ig-' . $st['ig_look'] . ' gobotd--playin-' . $st['play_in'] . ' gobotd--tixn-' . $st['tix_count'] . ( self::$use ? ' gobotd-s-' . self::$use[0] : '' );
 	}
 
 	/**
@@ -841,6 +916,7 @@ class GOBOTD_Settings {
 		$out['sections_off'] = isset( $in['sections'] ) ? array_values( array_diff( $known, isset( $in['sections_on'] ) ? array_map( 'sanitize_key', (array) $in['sections_on'] ) : array() ) ) : array();
 
 		$out['list_page'] = isset( $in['list_page'] ) ? absint( $in['list_page'] ) : 0;
+		$out              = GOBOTD_Outlets::sanitize( $in, $out );
 		delete_transient( 'gobotd_list_page' );
 		if ( ! empty( $in['elements_form'] ) ) {
 			GOBOTD_Elements::save( isset( $in['elements_on'] ) ? (array) $in['elements_on'] : array() );

@@ -105,3 +105,18 @@
 .gobotd-switch input:checked + .gobotd-switch__ui { background: #2271b1; }
 .gobotd-switch input:checked + .gobotd-switch__ui::after { transform: translateX(14px); }
 .gobotd-switch input:focus-visible + .gobotd-switch__ui { outline: 2px solid #2271b1; outline-offset: 2px; }
+
+/* Ticket outlets rows */
+.gobotd-outlets { display: grid; gap: 10px; padding: 14px; border: 1px solid #dcdcde; border-radius: 8px; background: #f9f9fb; }
+.gobotd-outlets__main { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.gobotd-outlets__main label { display: grid; gap: 4px; }
+.gobotd-outlets__lead { margin: 4px 0 0; color: #50575e; }
+.gobotd-outlets__rows { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.gobotd-outlets__row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0; }
+.gobotd-outlets__row select { flex: 0 0 190px; }
+.gobotd-outlets__row input[type="url"] { flex: 2 1 240px; }
+.gobotd-outlets__row input[type="text"]:not(.gobotd-ocolor) { flex: 1 1 140px; }
+.gobotd-outlets__row .gobotd-check { white-space: nowrap; }
+.gobotd-outlets__del { font-size: 22px; line-height: 1; color: #b32d2e; text-decoration: none; padding: 0 6px; }
+.gobotd-outlets__rows--set .gobotd-outlets__row { padding: 8px; background: #fff; border: 1px solid #e2e4e7; border-radius: 6px; }
+@media (max-width: 782px) { .gobotd-outlets__main { grid-template-columns: 1fr; } .gobotd-outlets__row select { flex-basis: 100%; } }

@@ -4,7 +4,7 @@ Tags: tour dates, gigs, events, concerts, bands
 Requires at least: 6.2
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 0.1.3
+Stable tag: 0.1.4
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -102,6 +102,9 @@ Links you add yourself (tickets, playlists, merch shops, Instagram handles) open
 
 == Upgrade Notice ==
 
+= 0.1.4 =
+Sell through more than one ticket company: the Tickets button opens into a menu of outlets.
+
 = 0.1.3 =
 Gobo blocks now look like your site inside the block editor.
 
@@ -115,6 +118,11 @@ Tidier list rows on phones and smoother buttons as rows appear.
 First version.
 
 == Changelog ==
+
+= 0.1.4 =
+* Ticket outlets: add every ticket company a show sells through (Ticketmaster, AXS, See Tickets, DICE, Eventbrite, Twickets and 25 more, or your own). The Tickets button grows into a menu of them on desktop, or opens a slide-up sheet on phones. With one outlet, Tickets goes straight there.
+* Outlets are spotted from the link, can be marked sold out, and can carry a note such as "Resale" or "VIP".
+* Settings > Ticket outlets: menu or pop-up, phone sheet or pop-up, badge colours, heading, notes, count and animation, each with an off switch. Upload an outlet's own logo or add your own outlet. Six new colours under Colours > Ticket outlets menu.
 
 = 0.1.3 =
 * Block editor: Gobo blocks use your Gobo style in the editor too (with a placeholder where the Pro map goes).

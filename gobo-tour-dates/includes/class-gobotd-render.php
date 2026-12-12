@@ -187,6 +187,10 @@ class GOBOTD_Render {
 		} else {
 			$label = $big ? __( 'Buy tickets', 'gobo-tour-dates' ) : __( 'Tickets', 'gobo-tour-dates' );
 		}
+		$multi = GOBOTD_Outlets::button( $s, $label );
+		if ( null !== $multi ) {
+			return $multi;
+		}
 		return '<a class="gobotd-btn" href="' . esc_url( $s['ticket_url'] ) . '" target="_blank" rel="noopener" data-gobotd-ticket="' . (int) $s['id'] . '">' . esc_html( $label ) . '</a>';
 	}
 
