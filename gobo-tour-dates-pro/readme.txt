@@ -55,7 +55,7 @@ More Pro features (map, alerts, fan features, merch shop sync, fan insights) are
 
 = 0.1.6 =
 * Tour map: Play the tour no longer gets slower with every stop (each stop was starting an extra animation loop), and zoomed-in land dots only draw what is on screen.
-* Tour map position: above the list, beside it on wide screens (the map stays in view as fans scroll), or below. Setting in Tour map, or map_pos="side" on one list.
+* Tour map position: above the list, beside it on wide screens (the map stays in view as fans scroll), or below. Setting in Tour map, or map_pos="side" on one list. Themes with a fixed header can set the CSS variable --gobotdp-sticky-top (default 16px) so the side map clears it.
 * Tour alerts: new pop-up look (default): a slim strip under the list opens the sign-up in a frosted pop-up (a bottom sheet on phones). Menu links to #gobo-alerts open it from anywhere; [gobo_alerts look="button"] for a button on its own. The full box is still an option.
 * City votes: the board shows the top 30 cities with a "Show 70 more" button (both numbers are settings).
 * Social wall: even rows by default (every card the same size, lined up; masonry is an option), 24 posts per page, more space around See more posts, and new posts rise in smoothly while the wall grows.
