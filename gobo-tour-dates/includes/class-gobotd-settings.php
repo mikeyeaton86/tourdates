@@ -252,9 +252,9 @@ class GOBOTD_Settings {
 			'tickets'  => __( 'Tickets and on-sale countdown', 'gobo-tour-dates' ),
 			'buttons'  => __( 'I\'m going, calendar and share buttons', 'gobo-tour-dates' ),
 			'facts'    => __( 'Accessibility and age', 'gobo-tour-dates' ),
+			'photos'   => __( 'Photos from the band (past shows)', 'gobo-tour-dates' ),
 			'setlist'  => __( 'Set list (past shows)', 'gobo-tour-dates' ),
 			'playlist' => __( 'Playlist link (past shows)', 'gobo-tour-dates' ),
-			'photos'   => __( 'Photos (past shows)', 'gobo-tour-dates' ),
 		);
 		/**
 		 * Filters the sections an artist can order and switch off on show pages.
@@ -328,6 +328,7 @@ class GOBOTD_Settings {
 			'badge'          => 0,
 			'merch_discount' => 'percent',
 			'play_label'     => '',
+			'photos_title'   => '',
 			'play_pos'       => 'before',
 			'sections'       => array(),
 			'sections_off'   => array(),
@@ -527,10 +528,41 @@ class GOBOTD_Settings {
 			'gallery'      => array(
 				__( 'Past show photos', 'gobo-tour-dates' ),
 				array(
-					'flow'   => __( 'Natural rows, every photo keeps its shape', 'gobo-tour-dates' ),
-					'mosaic' => __( 'Mosaic, first photo large', 'gobo-tour-dates' ),
-					'grid'   => __( 'Even grid', 'gobo-tour-dates' ),
-					'slider' => __( 'Swipeable strip', 'gobo-tour-dates' ),
+					'showcase' => __( 'Showcase: a big cinematic slideshow with thumbnails', 'gobo-tour-dates' ),
+					'flow'     => __( 'Natural rows, every photo keeps its shape', 'gobo-tour-dates' ),
+					'mosaic'   => __( 'Mosaic, first photo large', 'gobo-tour-dates' ),
+					'grid'     => __( 'Even grid', 'gobo-tour-dates' ),
+					'slider'   => __( 'Swipeable strip', 'gobo-tour-dates' ),
+				),
+			),
+			'sc_auto'      => array(
+				__( 'Showcase: plays by itself', 'gobo-tour-dates' ),
+				array(
+					'on'   => __( 'On, a new photo every 6 seconds', 'gobo-tour-dates' ),
+					'slow' => __( 'Slow, every 10 seconds', 'gobo-tour-dates' ),
+					'off'  => __( 'Off: fans move through the photos', 'gobo-tour-dates' ),
+				),
+			),
+			'sc_fx'        => array(
+				__( 'Showcase: change between photos', 'gobo-tour-dates' ),
+				array(
+					'wipe'  => __( 'Wipe: the next photo sweeps across', 'gobo-tour-dates' ),
+					'slide' => __( 'Slide: photos glide past', 'gobo-tour-dates' ),
+					'fade'  => __( 'Dissolve', 'gobo-tour-dates' ),
+				),
+			),
+			'sc_zoom'      => array(
+				__( 'Showcase: slow zoom on each photo', 'gobo-tour-dates' ),
+				array(
+					'on'  => __( 'On', 'gobo-tour-dates' ),
+					'off' => __( 'Off', 'gobo-tour-dates' ),
+				),
+			),
+			'sc_fit'       => array(
+				__( 'Showcase: upright photos', 'gobo-tour-dates' ),
+				array(
+					'blur' => __( 'Whole photo over a soft blur of itself', 'gobo-tour-dates' ),
+					'fill' => __( 'Fill the frame (crops the top and bottom)', 'gobo-tour-dates' ),
 				),
 			),
 			'play_in'      => array(
@@ -673,7 +705,11 @@ class GOBOTD_Settings {
 			'scroll_fade'  => 'mobile',
 			'left_line'    => 'rainbow',
 			'left_anim'    => 'view',
-			'gallery'      => 'flow',
+			'gallery'      => 'showcase',
+			'sc_auto'      => 'on',
+			'sc_fx'        => 'wipe',
+			'sc_zoom'      => 'on',
+			'sc_fit'       => 'blur',
 			'ig_look'      => 'theme',
 			'play_in'      => 'on',
 			'merch_buy'    => 'photo',
@@ -823,7 +859,7 @@ class GOBOTD_Settings {
 	 */
 	public static function style_classes() {
 		$st = wp_parse_args( (array) self::value( 'style' ), self::style_defaults() );
-		return 'gobotd--line-' . $st['btn_line'] . ' gobotd--hover-' . $st['btn_hover'] . ' gobotd--badge-' . $st['badge_fill'] . ' gobotd--fill-' . $st['btn_fill'] . ' gobotd--fade-' . $st['scroll_fade'] . ' gobotd--leftline-' . $st['left_line'] . ' gobotd--leftanim-' . $st['left_anim'] . ' gobotd--gallery-' . $st['gallery'] . ' gobotd--ig-' . $st['ig_look'] . ' gobotd--playin-' . $st['play_in'] . ' gobotd--tixhint-' . $st['tix_hint'] . ( self::$use ? ' gobotd-s-' . self::$use[0] : '' );
+		return 'gobotd--line-' . $st['btn_line'] . ' gobotd--hover-' . $st['btn_hover'] . ' gobotd--badge-' . $st['badge_fill'] . ' gobotd--fill-' . $st['btn_fill'] . ' gobotd--fade-' . $st['scroll_fade'] . ' gobotd--leftline-' . $st['left_line'] . ' gobotd--leftanim-' . $st['left_anim'] . ' gobotd--gallery-' . $st['gallery'] . ' gobotd--sc-' . $st['sc_fx'] . ' gobotd--sczoom-' . $st['sc_zoom'] . ' gobotd--scfit-' . $st['sc_fit'] . ' gobotd--ig-' . $st['ig_look'] . ' gobotd--playin-' . $st['play_in'] . ' gobotd--tixhint-' . $st['tix_hint'] . ( self::$use ? ' gobotd-s-' . self::$use[0] : '' );
 	}
 
 	/**
@@ -910,6 +946,7 @@ class GOBOTD_Settings {
 		$out['badge']          = empty( $in['badge'] ) ? 0 : 1;
 		$out['merch_discount'] = isset( $in['merch_discount'] ) && in_array( $in['merch_discount'], array( 'percent', 'amount', 'off' ), true ) ? $in['merch_discount'] : 'percent';
 		$out['play_label']     = isset( $in['play_label'] ) ? mb_substr( sanitize_text_field( $in['play_label'] ), 0, 40 ) : '';
+		$out['photos_title']   = isset( $in['photos_title'] ) ? mb_substr( sanitize_text_field( $in['photos_title'] ), 0, 60 ) : '';
 		$out['play_pos']       = isset( $in['play_pos'] ) && 'after' === $in['play_pos'] ? 'after' : 'before';
 		$out['filters']        = isset( $in['filters'] ) ? array_values( array_intersect( array_keys( self::filter_list() ), (array) $in['filters'] ) ) : array();
 
