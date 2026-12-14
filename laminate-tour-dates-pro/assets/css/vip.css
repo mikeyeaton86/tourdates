@@ -1,0 +1,29 @@
+/* Laminate Pro: VIP packages. Colours come from the style settings. */
+.lamtdp-vip { margin: 1.6em 0; }
+.lamtdp-vip__h { color: var(--lamtd-text); margin: 0 0 .7em; font: 700 clamp(20px, 2.4vw, 26px)/1.15 var(--lamtd-font-head, inherit); letter-spacing: -.02em; }
+.lamtdp-vip__grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; align-items: stretch; }
+.lamtdp-vip__tier { position: relative; display: flex; flex-direction: column; gap: 10px; padding: 20px; border-radius: var(--lamtd-radius, 16px); background: var(--lamtd-surface, color-mix(in srgb, var(--lamtd-text) 5%, transparent)); border: 1px solid var(--lamtd-line); transition: transform .25s cubic-bezier(.2, .8, .2, 1), box-shadow .25s, border-color .25s; animation: lamtdp-vip-in .6s cubic-bezier(.2, .8, .2, 1) both; animation-delay: calc(var(--i, 0) * 70ms); }
+.lamtdp-vip__tier:hover { transform: translateY(-3px); border-color: color-mix(in srgb, var(--lamtd-accent) 60%, var(--lamtd-line)); box-shadow: 0 14px 40px -18px color-mix(in srgb, var(--lamtd-accent) 50%, transparent); }
+.lamtdp-vip__tier.is-featured { border: 0; background: linear-gradient(var(--lamtd-surface, var(--lamtd-bg)), var(--lamtd-surface, var(--lamtd-bg))) padding-box, var(--lamtd-grad) border-box; border: 2px solid transparent; }
+.lamtdp-vip__badge { position: absolute; top: -11px; left: 18px; margin: 0; padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; color: var(--lamtd-bg); background: var(--lamtd-grad, var(--lamtd-accent)); }
+.lamtdp-vip__name { color: var(--lamtd-text); margin: 0; font: 700 19px/1.2 var(--lamtd-font-head, inherit); letter-spacing: -.01em; }
+.lamtdp-vip__price { margin: 0; font: 800 28px/1 var(--lamtd-font-head, inherit); letter-spacing: -.02em; color: var(--lamtd-text); }
+.lamtdp-vip__perks { list-style: none; margin: 4px 0 0; padding: 0; display: grid; gap: 7px; flex: 1; align-content: start; }
+.lamtdp-vip__perks li { position: relative; padding-left: 24px; line-height: 1.4; color: var(--lamtd-muted); }
+.lamtdp-vip__perks li::before { content: ""; position: absolute; left: 0; top: .2em; width: 16px; height: 16px; border-radius: 50%; background: color-mix(in srgb, var(--lamtd-accent) 18%, transparent); }
+.lamtdp-vip__perks li::after { content: ""; position: absolute; left: 5px; top: calc(.2em + 4px); width: 6px; height: 3.5px; border-left: 2px solid var(--lamtd-accent); border-bottom: 2px solid var(--lamtd-accent); transform: rotate(-45deg); }
+.lamtdp-vip__low { margin: 0; font-size: 13px; font-weight: 700; color: var(--lamtd-st-near, var(--lamtd-accent)); }
+.lamtdp-vip__tier .lamtd-btn { flex: none; justify-content: center; margin-top: 4px; }
+.lamtdp-vip__tier .lamtd-btn.is-off { opacity: .5; cursor: default; pointer-events: none; }
+.lamtdp-vip__tier.is-out { opacity: .7; }
+/* "VIP packages" in a list row's details line, styled like the Map button. */
+.lamtdp-vip-link { display: inline-flex; align-items: center; gap: 4px; margin-left: 8px; padding: 2px 9px 2px 7px; border-radius: 999px; font: 600 12px/1.4 var(--lamtd-font-body); vertical-align: 1px; white-space: nowrap; text-decoration: none !important; color: var(--lamtd-text); border: 1px solid transparent; background: linear-gradient(var(--lamtd-bg), var(--lamtd-bg)) padding-box, var(--lamtd-grad, var(--lamtd-accent)) border-box; transition: transform .15s, box-shadow .15s; }
+.lamtdp-vip-link svg { color: var(--lamtd-accent); }
+.lamtdp-vip-link:hover { transform: translateY(-1px); box-shadow: 0 6px 16px -8px color-mix(in srgb, var(--lamtd-accent) 70%, transparent); }
+.lamtdp-vip-link:focus-visible { outline: 2px solid var(--lamtd-accent); outline-offset: 2px; }
+/* Arriving from the list: the packages light up once. */
+.lamtdp-vip { scroll-margin-top: 90px; }
+.lamtdp-vip:target .lamtdp-vip__tier { animation: lamtdp-vip-in .6s cubic-bezier(.2, .8, .2, 1) both, lamtdp-vip-flash 1.6s ease .5s; animation-delay: calc(var(--i, 0) * 70ms), calc(.5s + var(--i, 0) * 70ms); }
+@keyframes lamtdp-vip-flash { 30% { box-shadow: 0 0 0 2px var(--lamtd-accent), 0 0 34px -6px color-mix(in srgb, var(--lamtd-accent) 60%, transparent); } }
+@keyframes lamtdp-vip-in { from { opacity: 0; transform: translateY(12px); } }
+@media (prefers-reduced-motion: reduce) { .lamtdp-vip__tier { animation: none; transition: none; } }
