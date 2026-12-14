@@ -2,12 +2,11 @@
 /**
  * Plugin Name:       Laminate Tour Dates
  * Description:       Beautiful tour dates for bands, comedians and theatre companies: named tours, festivals, ticket badges, filters, show pages and past shows.
- * Version:           0.1.9
+ * Version:           0.1.10
  * Requires at least: 6.5
  * Requires PHP:      7.4
  * Plugin URI:        https://laminatetourdates.com/
  * Author:            Laminate
- * Author URI:        https://laminatetourdates.com/
  * License:           GPL-2.0-or-later
  * License URI:       https://www.gnu.org/licenses/gpl-2.0.html
  * Text Domain:       laminate-tour-dates
@@ -18,7 +17,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'LAMTD_VERSION', '0.1.9' );
+define( 'LAMTD_VERSION', '0.1.10' );
 define( 'LAMTD_FILE', __FILE__ );
 define( 'LAMTD_DIR', plugin_dir_path( __FILE__ ) );
 define( 'LAMTD_URL', plugin_dir_url( __FILE__ ) );
