@@ -3,7 +3,7 @@ Requires at least: 6.5
 Tested up to: 7.2
 Requires PHP: 7.4
 Requires Plugins: laminate-tour-dates
-Stable tag: 0.1.9
+Stable tag: 0.1.10
 License: GPLv2 or later
 
 Pro add-on for Laminate Tour Dates. Needs the free Laminate Tour Dates plugin.
@@ -52,6 +52,9 @@ With Pro active, the "Made with Laminate" badge, the mark on share cards and the
 More Pro features (map, alerts, fan features, merch shop sync, fan insights) are on the way.
 
 == Changelog ==
+
+= 0.1.10 =
+* Freemius paid slug renamed to laminate-tour-dates-pro-premium.
 
 = 0.1.9 =
 * A/B test CSS now loads through WordPress's style queue. Fixed a stray quote on the alerts form.

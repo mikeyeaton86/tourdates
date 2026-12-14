@@ -2,7 +2,7 @@
 /**
  * Plugin Name:       Laminate Tour Dates Pro
  * Description:       Pro add-on for Laminate Tour Dates: 3D tour map, tour alerts and email list, fan profiles and fan club, fan photos and memories, Songbook, giveaways, squads, social wall, fan insights, import and merch sync.
- * Version:           0.1.9
+ * Version:           0.1.10
  * Requires at least: 6.5
  * Requires PHP:      7.4
  * Requires Plugins:  laminate-tour-dates
@@ -17,7 +17,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'LAMTDP_VERSION', '0.1.9' );
+define( 'LAMTDP_VERSION', '0.1.10' );
 define( 'LAMTDP_FILE', __FILE__ );
 define( 'LAMTDP_DIR', plugin_dir_path( __FILE__ ) );
 define( 'LAMTDP_URL', plugin_dir_url( __FILE__ ) );

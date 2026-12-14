@@ -39,7 +39,7 @@ if ( ! function_exists( 'lamtdp_fs' ) ) {
 				array(
 					'id'               => LAMTDP_FS_ID,
 					'slug'             => 'laminate-tour-dates-pro',
-					'premium_slug'     => 'laminate-tour-dates-pro',
+					'premium_slug'     => 'laminate-tour-dates-pro-premium',
 					'type'             => 'plugin',
 					'public_key'       => LAMTDP_FS_KEY,
 					'is_premium'       => true,

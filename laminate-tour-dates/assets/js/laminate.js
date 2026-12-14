@@ -462,26 +462,31 @@
 		return y + lines.length * lh;
 	}
 	function drawMark( ctx, x, y, s ) {
-		var g = ctx.createLinearGradient( x, y, x + s, y + s );
+		var k = s / 100, g;
+		ctx.save();
+		ctx.translate( x, y );
+		ctx.scale( k, k );
+		rr( ctx, 0, 0, 100, 100, 26 );
+		ctx.save();
+		ctx.clip();
+		g = ctx.createLinearGradient( 0, 0, 100, 100 );
 		g.addColorStop( 0, '#FF6B6B' );
 		g.addColorStop( 0.35, '#FFC93C' );
 		g.addColorStop( 0.65, '#7AE582' );
 		g.addColorStop( 1, '#4CC9F0' );
-		var k = s / 24;
-		rr( ctx, x, y, s, s, 7 * k );
 		ctx.fillStyle = g;
-		ctx.fill();
-		ctx.fillStyle = '#0A1033';
-		rr( ctx, x + 6.5 * k, y + 4 * k, 11 * k, 16 * k, 2.6 * k );
-		ctx.fill();
+		ctx.fillRect( 0, 0, 100, 100 );
+		[ [ 15, 10, '255,94,126', 0.9 ], [ 95, 95, '123,140,255', 0.85 ] ].forEach( function ( r ) {
+			var rg = ctx.createRadialGradient( r[0], r[1], 0, r[0], r[1], 70 );
+			rg.addColorStop( 0, 'rgba(' + r[2] + ',' + r[3] + ')' );
+			rg.addColorStop( 1, 'rgba(' + r[2] + ',0)' );
+			ctx.fillStyle = rg;
+			ctx.fillRect( 0, 0, 100, 100 );
+		} );
+		ctx.restore();
 		ctx.fillStyle = '#fff';
-		rr( ctx, x + 10 * k, y + 6 * k, 4 * k, 1.4 * k, 0.7 * k );
-		ctx.fill();
-		ctx.beginPath();
-		ctx.arc( x + 12 * k, y + 11.6 * k, 2.4 * k, 0, Math.PI * 2 );
-		ctx.fill();
-		rr( ctx, x + 8.8 * k, y + 15.6 * k, 6.4 * k, 1.5 * k, 0.75 * k );
-		ctx.fill();
+		ctx.fill( new Path2D( 'M37.35 13.2H62.65A11.5 11.5 0 0 1 74.15 24.7V75.3A11.5 11.5 0 0 1 62.65 86.8H37.35A11.5 11.5 0 0 1 25.85 75.3V24.7A11.5 11.5 0 0 1 37.35 13.2ZM44.6 21.25H55.4A2.65 2.65 0 0 1 55.4 26.54H44.6A2.65 2.65 0 0 1 44.6 21.25ZM37.35 36.2H45.4V67.25H62.65V75.3H37.35Z' ), 'evenodd' );
+		ctx.restore();
 	}
 	function drawCard( d, font, photo ) {
 		var W = 1080, H = 1920, P = 90;
