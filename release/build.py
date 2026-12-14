@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build the release files for Gobo Tour Dates.
+"""Build the release files for Laminate Tour Dates.
 
 Run from the repository root:
 
@@ -7,9 +7,9 @@ Run from the repository root:
 
 It makes, in dist/:
 
-  gobo-tour-dates-<version>.zip          Lite, for WordPress.org (upload to SVN trunk, or test-install)
-  gobo-tour-dates-pro-<version>.zip      Pro, the installable plugin: upload this to Freemius as a new version
-  gobo-tour-dates-pro-<version>-bundle.zip
+  laminate-tour-dates-<version>.zip          Lite, for WordPress.org (upload to SVN trunk, or test-install)
+  laminate-tour-dates-pro-<version>.zip      Pro, the installable plugin: upload this to Freemius as a new version
+  laminate-tour-dates-pro-<version>-bundle.zip
                                          For buyers who want everything in one download: Pro zip, a copy of Lite,
                                          documentation, licensing
 
@@ -109,20 +109,20 @@ def zip_folder(folder, slug, dest, swap=None):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument('--lite', default=os.path.join(ROOT, 'gobo-tour-dates'))
-    ap.add_argument('--pro', default=os.path.join(ROOT, 'gobo-tour-dates-pro'))
+    ap.add_argument('--lite', default=os.path.join(ROOT, 'laminate-tour-dates'))
+    ap.add_argument('--pro', default=os.path.join(ROOT, 'laminate-tour-dates-pro'))
     ap.add_argument('--out', default=os.path.join(ROOT, 'dist'))
     ap.add_argument('--skip-php', action='store_true')
-    ap.add_argument('--fs-id', default=os.environ.get('GOBO_FS_ID', '48523'),
-                    help='Freemius product ID for Gobo Pro, built into the Pro zip')
-    ap.add_argument('--fs-key', default=os.environ.get('GOBO_FS_KEY', 'pk_7ebb4a715203a3711d7b81c10c4a9'),
+    ap.add_argument('--fs-id', default=os.environ.get('LAMINATE_FS_ID', '48523'),
+                    help='Freemius product ID for Laminate Pro, built into the Pro zip')
+    ap.add_argument('--fs-key', default=os.environ.get('LAMINATE_FS_KEY', 'pk_7ebb4a715203a3711d7b81c10c4a9'),
                     help='Freemius public key (pk_...). Never the secret key.')
-    ap.add_argument('--pro-url', default=os.environ.get('GOBO_PRO_URL', 'https://gobotourdates.com/pricing/'),
-                    help='Your Pro sales page, used by the Lite "Get Gobo Pro" button')
+    ap.add_argument('--pro-url', default=os.environ.get('LAMINATE_PRO_URL', 'https://laminatetourdates.com/pricing/'),
+                    help='Your Pro sales page, used by the Lite "Get Laminate Pro" button')
     a = ap.parse_args()
 
-    lv = check(a.lite, 'gobo-tour-dates.php', 'GOBOTD_VERSION')
-    pv = check(a.pro, 'gobo-tour-dates-pro.php', 'GOBOTDP_VERSION')
+    lv = check(a.lite, 'laminate-tour-dates.php', 'LAMTD_VERSION')
+    pv = check(a.pro, 'laminate-tour-dates-pro.php', 'LAMTDP_VERSION')
     print('Lite %s, Pro %s' % (lv, pv))
     if not a.skip_php:
         lint(a.lite)
@@ -133,27 +133,27 @@ def main():
     if a.pro_url:
         if not re.match(r'^https://[^\s\'"]+$', a.pro_url):
             fail('--pro-url must be an https:// URL')
-        lswap['includes/class-gobotd-admin.php'] = ("'gobotd_pro_url', ''", "'gobotd_pro_url', '%s'" % a.pro_url)
+        lswap['includes/class-lamtd-admin.php'] = ("'lamtd_pro_url', ''", "'lamtd_pro_url', '%s'" % a.pro_url)
     else:
-        print('  WARNING: no --pro-url, so the free plugin hides its "Get Gobo Pro" button.')
-    lite_zip = zip_folder(a.lite, 'gobo-tour-dates', os.path.join(a.out, 'gobo-tour-dates-%s.zip' % lv), lswap)
+        print('  WARNING: no --pro-url, so the free plugin hides its "Get Laminate Pro" button.')
+    lite_zip = zip_folder(a.lite, 'laminate-tour-dates', os.path.join(a.out, 'laminate-tour-dates-%s.zip' % lv), lswap)
     swap = {}
     if a.fs_id or a.fs_key:
         if not re.match(r'^\d+$', a.fs_id) or not re.match(r'^pk_[A-Za-z0-9]+$', a.fs_key):
             fail('--fs-id must be the numeric product ID and --fs-key the public key (pk_...)')
-        swap['includes/gobotdp-freemius.php'] = (
-            "define( 'GOBOTDP_FS_ID', '' );\n}\nif ( ! defined( 'GOBOTDP_FS_KEY' ) ) {\n\tdefine( 'GOBOTDP_FS_KEY', '' );",
-            "define( 'GOBOTDP_FS_ID', '%s' );\n}\nif ( ! defined( 'GOBOTDP_FS_KEY' ) ) {\n\tdefine( 'GOBOTDP_FS_KEY', '%s' );" % (a.fs_id, a.fs_key))
+        swap['includes/lamtdp-freemius.php'] = (
+            "define( 'LAMTDP_FS_ID', '' );\n}\nif ( ! defined( 'LAMTDP_FS_KEY' ) ) {\n\tdefine( 'LAMTDP_FS_KEY', '' );",
+            "define( 'LAMTDP_FS_ID', '%s' );\n}\nif ( ! defined( 'LAMTDP_FS_KEY' ) ) {\n\tdefine( 'LAMTDP_FS_KEY', '%s' );" % (a.fs_id, a.fs_key))
     else:
         print('  WARNING: no --fs-id/--fs-key, so this Pro build has licences and updates switched off (fine for testing).')
-    pro_zip = zip_folder(a.pro, 'gobo-tour-dates-pro', os.path.join(a.out, 'gobo-tour-dates-pro-%s.zip' % pv), swap)
+    pro_zip = zip_folder(a.pro, 'laminate-tour-dates-pro', os.path.join(a.out, 'laminate-tour-dates-pro-%s.zip' % pv), swap)
 
     # Everything in one download (documentation and the free plugin alongside Pro).
-    top = 'gobo-tour-dates-pro-%s' % pv
+    top = 'laminate-tour-dates-pro-%s' % pv
     cc = os.path.join(a.out, '%s-bundle.zip' % top)
     with zipfile.ZipFile(cc, 'w', zipfile.ZIP_DEFLATED) as z:
-        z.write(pro_zip, top + '/gobo-tour-dates-pro.zip')
-        z.write(lite_zip, top + '/gobo-tour-dates.zip')
+        z.write(pro_zip, top + '/laminate-tour-dates-pro.zip')
+        z.write(lite_zip, top + '/laminate-tour-dates.zip')
         for sub in ('documentation', 'licensing'):
             src = os.path.join(HERE, sub)
             for p in files_of(src):

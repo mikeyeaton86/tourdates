@@ -1,21 +1,21 @@
 #!/usr/bin/env bash
-# Sets up the Gobo marketing site on a WordPress install that has WP-CLI.
+# Sets up the Laminate marketing site on a WordPress install that has WP-CLI.
 #
 #   ./site/setup.sh /path/to/wordpress            build or update the site
 #   ./site/setup.sh /path/to/wordpress --reset    also wipe and reload the demo's sample tour
 #                                                  (run nightly from cron to clear visitors' RSVPs and votes)
 #
 # Optional, as environment variables:
-#   GOBO_LITE_ZIP, GOBO_PRO_ZIP   install these release zips instead of the repo folders (recommended)
-#   GOBO_REPO                     another checkout of the plugins
-# Site settings (also editable later in Appearance > Customize > Gobo site):
-#   GOBOSITE_SUPPORT_EMAIL, GOBOSITE_FS_PRODUCT_ID, GOBOSITE_FS_PUBLIC_KEY, GOBOSITE_FS_PLAN_ID, GOBOSITE_WPORG_URL
+#   LAMINATE_LITE_ZIP, LAMINATE_PRO_ZIP   install these release zips instead of the repo folders (recommended)
+#   LAMINATE_REPO                     another checkout of the plugins
+# Site settings (also editable later in Appearance > Customize > Laminate site):
+#   LAMSITE_SUPPORT_EMAIL, LAMSITE_FS_PRODUCT_ID, LAMSITE_FS_PUBLIC_KEY, LAMSITE_FS_PLAN_ID, LAMSITE_WPORG_URL
 set -euo pipefail
 
 WP_PATH="${1:?Give the WordPress folder, e.g. ./site/setup.sh ~/public_html}"
 RESET="${2:-}"
 HERE="$(cd "$(dirname "$0")" && pwd)"
-REPO="${GOBO_REPO:-$(dirname "$HERE")}"
+REPO="${LAMINATE_REPO:-$(dirname "$HERE")}"
 WP="${WP_BIN:-wp} --path=$WP_PATH"
 [ "$(id -u)" = "0" ] && WP="$WP --allow-root"
 
@@ -31,26 +31,26 @@ copy() {
 	fi
 }
 
-copy "$HERE/gobo-site" "$CONTENT/themes/gobo-site"
+copy "$HERE/laminate-site" "$CONTENT/themes/laminate-site"
 
 # Plugins: the release zips if given (best for the live site), otherwise this repo's folders.
-if [ -n "${GOBO_LITE_ZIP:-}" ]; then
-	$WP plugin install "$GOBO_LITE_ZIP" --force
+if [ -n "${LAMINATE_LITE_ZIP:-}" ]; then
+	$WP plugin install "$LAMINATE_LITE_ZIP" --force
 else
-	copy "$REPO/gobo-tour-dates" "$CONTENT/plugins/gobo-tour-dates"
+	copy "$REPO/laminate-tour-dates" "$CONTENT/plugins/laminate-tour-dates"
 fi
-if [ -n "${GOBO_PRO_ZIP:-}" ]; then
-	$WP plugin install "$GOBO_PRO_ZIP" --force
-elif [ -d "$REPO/gobo-tour-dates-pro" ]; then
-	copy "$REPO/gobo-tour-dates-pro" "$CONTENT/plugins/gobo-tour-dates-pro"
+if [ -n "${LAMINATE_PRO_ZIP:-}" ]; then
+	$WP plugin install "$LAMINATE_PRO_ZIP" --force
+elif [ -d "$REPO/laminate-tour-dates-pro" ]; then
+	copy "$REPO/laminate-tour-dates-pro" "$CONTENT/plugins/laminate-tour-dates-pro"
 fi
 
-$WP theme activate gobo-site
-$WP plugin activate gobo-tour-dates
-[ -d "$CONTENT/plugins/gobo-tour-dates-pro" ] && $WP plugin activate gobo-tour-dates-pro
+$WP theme activate laminate-site
+$WP plugin activate laminate-tour-dates
+[ -d "$CONTENT/plugins/laminate-tour-dates-pro" ] && $WP plugin activate laminate-tour-dates-pro
 
 if [ "$RESET" = "--reset" ]; then
-	$WP gobo-site reset
+	$WP laminate-site reset
 else
-	$WP gobo-site setup
+	$WP laminate-site setup
 fi

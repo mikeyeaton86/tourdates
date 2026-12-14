@@ -1,6 +1,6 @@
-# Gobo website
+# Laminate website
 
-The marketing site for Gobo Tour Dates, built as a WordPress theme (`gobo-site/`) that runs the Gobo plugins themselves, so the site doubles as the live demo.
+The marketing site for Laminate Tour Dates, built as a WordPress theme (`laminate-site/`) that runs the Laminate plugins themselves, so the site doubles as the live demo.
 
 ## What's in it
 
@@ -12,24 +12,24 @@ The marketing site for Gobo Tour Dates, built as a WordPress theme (`gobo-site/`
 | Docs | 14 guides with a sidebar and next/previous links (child pages of Docs) |
 | Support, Changelog, Privacy, Licence terms, Thanks | Plain pages. Privacy and Licence terms are drafts to check before launch. |
 
-All page words live in `gobo-site/content/*.html`. Each file starts with a comment holding its title, parent, order and so on.
+All page words live in `laminate-site/content/*.html`. Each file starts with a comment holding its title, parent, order and so on.
 
 ## Set it up (no terminal needed)
 
-1. On a fresh WordPress site, install **Gobo Tour Dates** (Lite) and **Gobo Tour Dates Pro** from their zips (Plugins > Add New > Upload Plugin) and activate both.
-2. Upload `gobo-site.zip` under Appearance > Themes > Add New > Upload Theme, and activate it.
-3. Go to **Appearance > Gobo site setup** and press **Set up the site**. It builds every page, the menus and the demo band's tour (about a minute, while shows are placed on the map).
-4. In **Appearance > Customize > Gobo site**, add the support email and the Freemius **plan ID**. The product ID (48523) and public key are already filled in. Check the prices and licence names.
+1. On a fresh WordPress site, install **Laminate Tour Dates** (Lite) and **Laminate Tour Dates Pro** from their zips (Plugins > Add New > Upload Plugin) and activate both.
+2. Upload `laminate-site.zip` under Appearance > Themes > Add New > Upload Theme, and activate it.
+3. Go to **Appearance > Laminate site setup** and press **Set up the site**. It builds every page, the menus and the demo band's tour (about a minute, while shows are placed on the map).
+4. In **Appearance > Customize > Laminate site**, add the support email and the Freemius **plan ID**. The product ID (48523) and public key are already filled in. Check the prices and licence names.
 
 Press **Update the site** after installing a newer theme to refresh the page words. **Reset the demo tour** reloads the demo shows, clearing visitors' RSVPs and votes.
 
 ## Set it up with WP-CLI
 
 ```
-GOBO_LITE_ZIP=gobo-tour-dates.zip GOBO_PRO_ZIP=gobo-tour-dates-pro.zip ./site/setup.sh /path/to/wordpress
+LAMINATE_LITE_ZIP=laminate-tour-dates.zip LAMINATE_PRO_ZIP=laminate-tour-dates-pro.zip ./site/setup.sh /path/to/wordpress
 ```
 
-`wp gobo-site setup` and `wp gobo-site reset` do the same as the two buttons. A nightly `./site/setup.sh /path/to/wordpress --reset` from cron keeps the demo fresh.
+`wp laminate-site setup` and `wp laminate-site reset` do the same as the two buttons. A nightly `./site/setup.sh /path/to/wordpress --reset` from cron keeps the demo fresh.
 
 ## Notes
 
@@ -40,10 +40,10 @@ GOBO_LITE_ZIP=gobo-tour-dates.zip GOBO_PRO_ZIP=gobo-tour-dates-pro.zip ./site/se
 
 ### Demo content
 
-Setup also fills the Pro demo pages so none open empty: four giveaways (with entry counts), a busy social wall for the next three shows (40 posts each: photos, carousels and short muted reels, with likes and comments), city votes, a sample squad with a chat (linked from the Squads page) and three photos on each past show. The photos and clips in `gobo-site/assets/demo/` are Adobe Stock free-tier assets; the fan names and handles are made up. "Reset the demo tour" removes all of it and loads it fresh.
+Setup also fills the Pro demo pages so none open empty: four giveaways (with entry counts), a busy social wall for the next three shows (40 posts each: photos, carousels and short muted reels, with likes and comments), city votes, a sample squad with a chat (linked from the Squads page) and three photos on each past show. The photos and clips in `laminate-site/assets/demo/` are Adobe Stock free-tier assets; the fan names and handles are made up. "Reset the demo tour" removes all of it and loads it fresh.
 
-### Launch tools (Customize > Gobo site)
+### Launch tools (Customize > Laminate site)
 
-- **Coming soon page** (on by default): visitors who aren't logged in see a teaser, sent with `noindex`. You see the real site while logged in. The preview link on Appearance > Gobo site setup lets friends see it too. Untick it to launch.
+- **Coming soon page** (on by default): visitors who aren't logged in see a teaser, sent with `noindex`. You see the real site while logged in. The preview link on Appearance > Laminate site setup lets friends see it too. Untick it to launch.
 - **Search:** titles, meta descriptions, Open Graph and Twitter cards (default share image `assets/og-card.png`, 1200x630), and SoftwareApplication structured data with the prices. The WordPress sitemap is at `/wp-sitemap.xml`, with users, Thanks, Privacy and Terms left out. These tags switch off automatically if Yoast, Rank Math, SEOPress or AIOSEO is installed.
 - **Analytics:** paste the Cloudflare Web Analytics token. It sets no cookies, so you don't need a consent banner, and logged-in editors aren't counted.

@@ -1,0 +1,22 @@
+/* Laminate Pro: Near me and My shows. */
+.lamtdp-near__btn.is-on, .lamtdp-mine.is-on { border-color: transparent; background: linear-gradient(var(--lamtd-surface), var(--lamtd-surface)) padding-box, var(--lamtd-grad) border-box; border: 1.5px solid transparent; }
+.lamtdp-near__btn svg, .lamtdp-mine svg { flex: none; color: var(--lamtd-accent); }
+.lamtdp-near__btn.is-busy svg { animation: lamtdp-near-ping 1s ease-in-out infinite; }
+.lamtdp-mine b[data-n] { background: var(--lamtd-btn-bg); color: var(--lamtd-btn-text); border-radius: 999px; padding: 0 7px; font-size: 12px; }
+.lamtdp-near__menu { min-width: 300px; max-height: none; }
+.lamtdp-near__from { margin: 4px 8px 8px; font-size: 13px; font-weight: 600; color: var(--lamtd-text); }
+.lamtdp-near__form { display: flex; gap: 6px; padding: 0 4px; }
+.lamtdp-near__form .lamtd-input { flex: 1; min-width: 0; min-height: 38px; font-size: 14px; }
+.lamtdp-near__form .lamtd-btn { flex: none; width: auto; min-height: 38px; padding: 0 14px; font-size: 14px; }
+.lamtdp-near__msg { margin: 6px 8px 0; font-size: 13px; color: var(--lamtd-st-cancelled, #e55); }
+.lamtdp-near__msg:empty { display: none; }
+.lamtdp-near__me { margin-top: 4px; color: var(--lamtd-accent); font-weight: 600; }
+.lamtdp-near__r .lamtd-opt.is-on { background: color-mix(in srgb, var(--lamtd-accent) 16%, transparent); color: var(--lamtd-text); font-weight: 700; }
+.lamtdp-near__r .lamtd-opt.is-on span { color: var(--lamtd-text); }
+.lamtdp-near__off { display: block; margin: 6px 10px 2px; }
+.lamtdp-dist { display: inline-flex; align-items: center; padding: 2px 9px; border-radius: 999px; font-size: 12px; font-weight: 700; color: var(--lamtd-text); background: color-mix(in srgb, var(--lamtd-accent) 18%, transparent); animation: lamtdp-near-in .35s cubic-bezier(.2, .8, .2, 1); }
+.lamtdp-mine__hint[hidden] { display: none; }
+@keyframes lamtdp-near-ping { 50% { transform: translateY(-3px); } }
+@keyframes lamtdp-near-in { from { opacity: 0; transform: scale(.9); } }
+@media (max-width: 600px) { .lamtdp-near__menu { min-width: 0; width: 300px; } }
+@media (prefers-reduced-motion: reduce) { .lamtdp-dist, .lamtdp-near__btn.is-busy svg { animation: none; } }
