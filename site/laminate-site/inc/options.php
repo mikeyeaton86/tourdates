@@ -39,6 +39,7 @@ function lamsite_defaults() {
 		'cf_beacon'      => '',
 		'video_url'      => '',
 		'video_file'     => '',
+		'video_phone'    => '',
 		'video_poster'   => '',
 		'video_title'    => 'See Laminate in action',
 		'video_length'   => '',
@@ -162,9 +163,22 @@ add_action(
 				$wp,
 				'lamsite_video_file',
 				array(
-					'label'     => __( 'Promo video: or an MP4 from your Media Library', 'laminate-site' ),
+					'label'     => __( 'Promo video: MP4 from your Media Library (the big one, for computers)', 'laminate-site' ),
 					'section'   => 'lamsite',
 					'mime_type' => 'video',
+				)
+			)
+		);
+		$wp->add_setting( 'lamsite_video_phone', array( 'default' => '', 'sanitize_callback' => 'absint' ) );
+		$wp->add_control(
+			new WP_Customize_Media_Control(
+				$wp,
+				'lamsite_video_phone',
+				array(
+					'label'       => __( 'Promo video: lighter MP4 for phones and tablets (optional)', 'laminate-site' ),
+					'description' => __( 'Phones and slow connections get this one, so they don\'t download the big file.', 'laminate-site' ),
+					'section'     => 'lamsite',
+					'mime_type'   => 'video',
 				)
 			)
 		);
@@ -211,7 +225,13 @@ function lamsite_video() {
 		}
 	}
 	if ( $file && wp_get_attachment_url( $file ) ) {
-		return array( 'type' => 'file', 'src' => wp_get_attachment_url( $file ), 'poster' => $poster );
+		$phone = (int) lamsite_opt( 'video_phone' );
+		return array(
+			'type'   => 'file',
+			'src'    => wp_get_attachment_url( $file ),
+			'phone'  => $phone ? (string) wp_get_attachment_url( $phone ) : '',
+			'poster' => $poster,
+		);
 	}
 	return null;
 }

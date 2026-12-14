@@ -102,7 +102,10 @@
 			var el;
 			if (v.type === 'file') {
 				el = document.createElement('video');
-				el.src = v.src;
+				// Phones, small tablets and data-saver connections get the light file when there is one.
+				var conn = navigator.connection || {};
+				var small = Math.max(screen.width, screen.height) <= 1024 || conn.saveData || /(^|-)2g$|^3g$/.test(conn.effectiveType || '');
+				el.src = v.phone && small ? v.phone : v.src;
 				el.controls = true;
 				el.autoplay = true;
 				el.playsInline = true;
