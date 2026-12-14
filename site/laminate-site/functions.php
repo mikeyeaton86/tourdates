@@ -7,7 +7,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'LAMSITE_VER', '1.0.15' );
+define( 'LAMSITE_VER', '1.0.16' );
 define( 'LAMSITE_DIR', get_template_directory() );
 define( 'LAMSITE_URL', get_template_directory_uri() );
 
