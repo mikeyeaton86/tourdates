@@ -117,6 +117,15 @@ add_action(
 			ms.forEach(function (m) {
 				m.addedNodes.forEach(function (n) {
 					if (n.nodeType === 1 && n.classList.contains('gobotd')) { fix(n); }
+					// The visitor's map style, set before the Pro map starts so it never flashes the default.
+					if (n.nodeType === 1 && d.map && (d.map.style || d.map.grid !== '') && n.hasAttribute('data-gobotdp-map')) {
+						var raw = n.getAttribute('data-look') || '{}', lk = {};
+						try { lk = JSON.parse(raw) || {}; } catch (e2) {}
+						n.setAttribute('data-gs-base', raw);
+						if (d.map.style) { lk.style = d.map.style; }
+						if (d.map.grid !== '' && d.map.grid !== undefined) { lk.grid = +d.map.grid; }
+						n.setAttribute('data-look', JSON.stringify(lk));
+					}
 				});
 			});
 		});
@@ -150,6 +159,10 @@ function gobosite_demo_nav() {
 	foreach ( $kids as $k ) {
 		$pro = get_post_meta( $k->ID, '_gobosite_pro', true );
 		echo '<a href="' . esc_url( get_permalink( $k ) ) . '"' . ( $cur === $k->ID ? ' aria-current="page"' : '' ) . '>' . esc_html( $k->post_title ) . ( $pro ? ' <i class="gs-pro">Pro</i>' : '' ) . '</a>';
+	}
+	if ( defined( 'GOBOTDP_VERSION' ) ) {
+		// Pro opens the tour alerts pop-up from any link ending in #gobo-alerts (and on load with that hash).
+		echo '<a class="gs-demonav__alerts" href="' . esc_url( get_permalink( $demo ) . '#gobo-alerts' ) . '"><svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15L6 16Zm4 3.5a2 2 0 0 0 4 0" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></svg>' . esc_html__( 'Tour alerts', 'gobo-site' ) . ' <i class="gs-pro">Pro</i></a>';
 	}
 	echo '</div>';
 	$arrow = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 6 8.5 12l6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';

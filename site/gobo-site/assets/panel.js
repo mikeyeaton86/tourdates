@@ -28,7 +28,8 @@
 		badge_fill: [['outline', 'Outline'], ['filled', 'Filled']],
 		radius: [['round', 'Round'], ['soft', 'Soft'], ['sharp', 'Sharp']],
 		head_case: [['none', 'Sentence'], ['upper', 'Capitals']],
-		tracking: [['tight', 'Tight'], ['normal', 'Normal'], ['wide', 'Wide']]
+		tracking: [['tight', 'Tight'], ['normal', 'Normal'], ['wide', 'Wide']],
+		map_grid: [['0', 'Off'], ['1', 'On']]
 	};
 	var MAPS = {
 		btn_shape: { pill: '999px', rounded: '12px', square: '0px' },
@@ -36,10 +37,14 @@
 		radius: { round: '20px', soft: '10px', sharp: '0px' },
 		tracking: { tight: '-.035em', normal: '0', wide: '.04em' }
 	};
-	var DEF = { btn_shape: 'pill', btn_fill: 'solid', btn_line: 'gradient', btn_size: 'm', btn_case: 'none', badge_fill: 'outline', radius: 'round', head_case: 'none', tracking: 'tight', head_weight: 700, size_date: 34, size_venue: 22, grad_angle: 120, grad_count: 4, font_head: '', font_body: '', font_btn: '' };
+	var DEF = { btn_shape: 'pill', btn_fill: 'solid', btn_line: 'gradient', btn_size: 'm', btn_case: 'none', badge_fill: 'outline', radius: 'round', head_case: 'none', tracking: 'tight', head_weight: 700, size_date: 34, size_venue: 22, grad_angle: 120, grad_count: 4, font_head: '', font_body: '', font_btn: '', map_style: '', map_grid: '' };
+	// Pro tour map terrain styles (GOBOTDP_Map::terrains()). Empty = the site's own Tour map setting.
+	// Map colours: key => [label, design colour it follows until changed].
+	var MAPCOL = [['land', 'Land', 'muted'], ['lit', 'Lit land', 'accent'], ['globe', 'Globe', 'bg'], ['glow', 'City glow', 'accent'], ['label', 'City names', 'text']];
+	var TERRAINS = [['dots', 'Dots'], ['round', 'Round dots'], ['lines', 'Scan lines'], ['cross', 'Crosses'], ['solid', 'Solid land'], ['real', 'Realistic']];
 
 	function blank(preset) {
-		var s = { preset: preset, colors: {} };
+		var s = { preset: preset, colors: {}, mapc: {} };
 		Object.keys(DEF).forEach(function (k) { s[k] = DEF[k]; });
 		return s;
 	}
@@ -104,6 +109,8 @@
 		var p = pal(), v = '';
 		Object.keys(p).forEach(function (k) { v += '--gobotd-' + k.replace(/_/g, '-') + ':' + p[k] + ';'; });
 		v += '--gobotd-grad:' + grad(p) + ';';
+		var mc = look.mapc || {};
+		MAPCOL.forEach(function (c) { if (mc[c[0]]) { v += '--gobotdp-' + c[0] + ':' + mc[c[0]] + ';'; } });
 		v += '--gobotd-btn-radius:' + MAPS.btn_shape[look.btn_shape] + ';';
 		v += '--gobotd-btn-h:' + MAPS.btn_size[look.btn_size] + ';';
 		v += '--gobotd-btn-case:' + (look.btn_case === 'upper' ? 'uppercase' : 'none') + ';';
@@ -128,9 +135,10 @@
 				// Ready-made CSS for the next page, so it paints in the visitor's colours straight away.
 				var fonts = {};
 				['head', 'body', 'btn'].forEach(function (k) { var f = look['font_' + k]; if (f && !SELF[f]) { fonts[f] = 'https://fonts.googleapis.com/css2?family=' + encodeURIComponent(f).replace(/%20/g, '+') + ':wght@' + (WEIGHTS[f] || '400..900') + '&display=swap'; } });
-				localStorage.setItem(KEY + '-css', JSON.stringify({ css: styleEl.textContent, cls: ['gobotd--line-' + look.btn_line, 'gobotd--fill-' + look.btn_fill, 'gobotd--badge-' + look.badge_fill], fonts: fonts }));
+				localStorage.setItem(KEY + '-css', JSON.stringify({ css: styleEl.textContent, cls: ['gobotd--line-' + look.btn_line, 'gobotd--fill-' + look.btn_fill, 'gobotd--badge-' + look.badge_fill], fonts: fonts, map: { style: look.map_style, grid: look.map_grid } }));
 			} catch (e) { /* private mode */ }
 		}
+		mapLook();
 		sync();
 	}
 
@@ -145,6 +153,32 @@
 			});
 		});
 	}).observe(document.body, { childList: true, subtree: true });
+
+	/* ---------- Tour map (Pro) ---------- */
+	function mapBase(m) {
+		try { return JSON.parse(m.getAttribute('data-gs-base') || m.getAttribute('data-look') || '{}') || {}; } catch (e) { return {}; }
+	}
+	function mapWant(m) {
+		var b = mapBase(m);
+		return { style: look.map_style || b.style || 'dots', grid: look.map_grid === '' ? (+b.grid ? 1 : 0) : +look.map_grid };
+	}
+	function mapLook() {
+		document.querySelectorAll('[data-gobotdp-map]').forEach(function (m) {
+			if (!m.hasAttribute('data-gs-base')) { m.setAttribute('data-gs-base', m.getAttribute('data-look') || '{}'); }
+			var o = mapWant(m), sig = o.style + o.grid;
+			if (m._gsSig === sig) { return; }
+			if (typeof m.gobotdpLook === 'function') {
+				m._gsSig = sig;
+				m.gobotdpLook(o);
+			} else {
+				// Not started yet: it reads data-look when it starts.
+				var cur = mapBase(m);
+				cur.style = o.style; cur.grid = o.grid;
+				m.setAttribute('data-look', JSON.stringify(cur));
+			}
+		});
+	}
+	window.addEventListener('load', function () { mapLook(); setTimeout(mapLook, 1500); });
 
 	/* ---------- Panel UI ---------- */
 	function h(tag, attrs, kids) {
@@ -178,7 +212,7 @@
 		b.addEventListener('click', function () {
 			var keep = look;
 			look = blank(k);
-			['font_head', 'font_body', 'font_btn'].forEach(function (f) { look[f] = keep[f]; });
+			['font_head', 'font_body', 'font_btn', 'map_style', 'map_grid'].forEach(function (f) { look[f] = keep[f] === undefined ? '' : keep[f]; });
 			apply(true);
 		});
 		presetRow.appendChild(b);
@@ -233,6 +267,22 @@
 	body.appendChild(g1);
 	body.appendChild(group('Fonts', [fontSel('font_head', 'Headlines'), fontSel('font_body', 'Body'), fontSel('font_btn', 'Buttons'), seg('head_case', 'Headline case'), range('head_weight', 'Headline weight', 400, 900, ''), seg('tracking', 'Letter spacing'), range('size_date', 'Date size', 22, 56, 'px'), range('size_venue', 'Venue size', 15, 34, 'px')]));
 	body.appendChild(group('Buttons and badges', [seg('btn_shape', 'Button shape'), seg('btn_fill', 'Tickets button'), seg('btn_line', 'Other buttons'), seg('btn_size', 'Button size'), seg('btn_case', 'Button text'), seg('badge_fill', 'Badges'), seg('radius', 'Card corners')]));
+	var mapSel = h('select', { 'aria-label': 'Map style' });
+	TERRAINS.forEach(function (t) { mapSel.appendChild(h('option', { value: t[0], text: t[1] })); });
+	mapSel.addEventListener('change', function () { look.map_style = mapSel.value; apply(true); });
+	var mapInputs = {};
+	var mapGrid = h('div', { 'class': 'gs-colours' });
+	MAPCOL.forEach(function (c) {
+		var inp = h('input', { type: 'color', 'aria-label': c[1] });
+		inp.addEventListener('input', function () { look.mapc = look.mapc || {}; look.mapc[c[0]] = inp.value; apply(true); });
+		mapInputs[c[0]] = inp;
+		mapGrid.appendChild(h('label', {}, [inp, h('span', { text: c[1] })]));
+	});
+	var mapReset = h('button', { type: 'button', 'class': 'gs-btn gs-btn--line gs-btn--sm', text: 'Match my colours' });
+	mapReset.addEventListener('click', function () { look.mapc = {}; apply(true); });
+	var gMap = group('Tour map', [h('label', { 'class': 'gs-field' }, [h('span', { 'class': 'gs-field__l', text: 'Map style' }), mapSel]), seg('map_grid', 'Grid lines'), h('p', { 'class': 'gs-field__l', text: 'Map colours' }), mapGrid, mapReset, h('p', { 'class': 'gs-panel__note', text: 'The globe on the Tour dates page. Pro.' })]);
+	gMap.classList.add('gs-pg--map');
+	body.appendChild(gMap);
 	body.appendChild(h('p', { 'class': 'gs-panel__foot' }, [reset]));
 
 	function sync() {
@@ -243,6 +293,10 @@
 			segs[k].querySelectorAll('button').forEach(function (b) { b.setAttribute('aria-checked', b.getAttribute('data-v') === String(look[k]) ? 'true' : 'false'); });
 		});
 		Object.keys(selects).forEach(function (k) { selects[k].value = look[k] || ''; });
+		var m0 = document.querySelector('[data-gobotdp-map]'), eff = m0 ? mapWant(m0) : { style: look.map_style || 'dots', grid: +look.map_grid || 0 };
+		mapSel.value = eff.style;
+		MAPCOL.forEach(function (c) { var v = (look.mapc || {})[c[0]] || p[c[2]]; if (v) { mapInputs[c[0]].value = v.slice(0, 7); } });
+		segs.map_grid.querySelectorAll('button').forEach(function (b) { b.setAttribute('aria-checked', b.getAttribute('data-v') === String(eff.grid) ? 'true' : 'false'); });
 		presetRow.querySelectorAll('button').forEach(function (b) { b.setAttribute('aria-checked', b.getAttribute('data-preset') === look.preset ? 'true' : 'false'); });
 	}
 
