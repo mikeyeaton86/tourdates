@@ -84,7 +84,7 @@ class LAMTD_Post_Types {
 				),
 				'public'       => true,
 				'show_in_rest' => true,
-				'menu_icon'    => 'data:image/svg+xml;base64,' . base64_encode( '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><rect x="5.5" y="2.5" width="13" height="19" rx="3" fill="#a7aaad"/><rect x="10" y="5" width="4" height="1.6" rx=".8" fill="#1d2327"/><circle cx="12" cy="11.5" r="2.8" fill="#1d2327"/><rect x="8.5" y="16" width="7" height="1.8" rx=".9" fill="#1d2327"/></svg>' ), // phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.obfuscation_base64_encode
+				'menu_icon'    => 'data:image/svg+xml;base64,' . base64_encode( '<svg xmlns="http://www.w3.org/2000/svg" viewBox="20 8 60 84"><path fill="#a7aaad" fill-rule="evenodd" d="M37.35 13.2H62.65A11.5 11.5 0 0 1 74.15 24.7V75.3A11.5 11.5 0 0 1 62.65 86.8H37.35A11.5 11.5 0 0 1 25.85 75.3V24.7A11.5 11.5 0 0 1 37.35 13.2ZM44.6 21.25H55.4A2.65 2.65 0 0 1 55.4 26.54H44.6A2.65 2.65 0 0 1 44.6 21.25ZM37.35 36.2H45.4V67.25H62.65V75.3H37.35Z"/></svg>' ), // phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.obfuscation_base64_encode
 				'supports'     => array( 'title', 'editor', 'thumbnail' ),
 				'rewrite'      => array( 'slug' => 'shows' ),
 				'has_archive'  => false,
