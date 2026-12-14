@@ -499,16 +499,19 @@
 						}
 					}
 					var lv = best > c1 ? 2 : ( best > c2 ? 1 : 0 ), b = Math.min( B - 1, Math.floor( z * B ) ), zk = 0.55 + 0.45 * z;
-					mark( paths[ b + B * lv ], px, py, clamp( step * 0.52, 0.8, 9 ) * dotSize * zk, 'solid' === terrain || 'lines' === terrain ? Math.max( zk, z ) : zk, step );
+					mark( paths[ b + B * lv ], px, py, clamp( step * 0.52, 0.8, dotCap ) * dotSize * zk, 'solid' === terrain || 'lines' === terrain ? Math.max( zk, z ) : zk, step );
 				}
 			}
 		}
 
 		var picked = null, hover = null, playing = false, runner = null, t0 = performance.now();
+		var dotCap = 9;
 		function draw( now ) {
 			camera();
+			// On the way down to the street map the dots stay fine instead of swelling into blocks.
+			dotCap = TILES && pins[ 0 ] ? 9 - 6.5 * clamp( ( zoomNow() - 4.6 ) / 2.6, 0, 1 ) : 9;
 			if ( TILES ) {
-				tA = pins[ 0 ] ? clamp( ( zoomNow() - 8.6 ) / 2.2, 0, 1 ) : 0;
+				tA = pins[ 0 ] ? streetA( zoomNow() ) : 0;
 			}
 			ctx.setTransform( dpr, 0, 0, dpr, 0, 0 );
 			ctx.clearRect( 0, 0, W, H );
@@ -561,7 +564,7 @@
 				for ( b = 0; b < B * 3 + 1; b++ ) {
 					paths.push( new Path2D() );
 				}
-				var stepW = Rk * gridStep * D2R, size = clamp( stepW * 0.52, 0.8, 9 ) * dotK, back = view.k < 1.4 && ! region;
+				var stepW = Rk * gridStep * D2R, size = clamp( stepW * 0.52, 0.8, dotCap ) * dotK, back = view.k < 1.4 && ! region;
 				// Fine dots take over from the globe's dots as you zoom in (world map only).
 				var dA = 0;
 				if ( ! region && view.k > 2.6 ) {
@@ -805,7 +808,48 @@
 		try {
 			TILES = mini ? JSON.parse( box.getAttribute( 'data-tiles' ) || 'null' ) : null;
 		} catch ( e ) {}
-		var tiles = {}, tileN = 0, tc = null, tA = 0, ZS = 16.4;
+		var tiles = {}, tileN = 0, tc = null, tA = 0, ZS = 16.4, tReady = 0;
+		// How far the street map has faded in at a zoom level. It starts while the land dots are still
+		// fine and only goes as far as the tiles in view have arrived, so the dots melt into the streets
+		// with no blank or blocky moment in between.
+		function streetA( zf ) {
+			var a = clamp( ( zf - 5 ) / 2.8, 0, 1 );
+			return a * a * ( 3 - 2 * a ) * tReady;
+		}
+		// Start loading the tiles around a place for the zoom levels a street zoom passes through, and
+		// call back once the middle tiles of every level have arrived (or after a short wait at most),
+		// so the flight shows sharp streets all the way down instead of stretched blur.
+		function preloadStreets( lat, lng, done ) {
+			var top = Math.min( TILES.max || 19, Math.round( ZS + Math.log( dpr ) / Math.LN2 ) ), mid = [];
+			// The middle tile of each level first (the browser fetches in order), then the ring around it.
+			for ( var ring = 0; ring <= 1; ring++ ) {
+				for ( var z = 6; z <= top; z++ ) {
+					var n = Math.pow( 2, z ), X = Math.floor( ( lng + Math.PI ) / ( 2 * Math.PI ) * n ), Y = Math.floor( ( 1 - Math.log( Math.tan( lat ) + 1 / Math.cos( lat ) ) / Math.PI ) / 2 * n );
+					for ( var dy = -ring; dy <= ring; dy++ ) {
+						for ( var dx = -ring; dx <= ring; dx++ ) {
+							if ( ( ring && ! dx && ! dy ) || Y + dy < 0 || Y + dy >= n ) {
+								continue;
+							}
+							tile( z, ( ( X + dx ) % n + n ) % n, Y + dy, true );
+						}
+					}
+					if ( ! ring ) {
+						mid.push( z + '/' + ( ( X % n + n ) % n ) + '/' + Y );
+					}
+				}
+			}
+			var t0 = performance.now();
+			( function wait() {
+				var left = mid.filter( function ( id ) {
+					return tiles[ id ] && ! tiles[ id ].ok && ! tiles[ id ].bad;
+				} );
+				if ( ! left.length || performance.now() - t0 > 2500 ) {
+					done();
+				} else {
+					setTimeout( wait, 60 );
+				}
+			} )();
+		}
 		var attrEl = null, streetBtn = null;
 		if ( TILES && TILES.url ) {
 			attrEl = document.createElement( 'div' );
@@ -905,7 +949,10 @@
 		}
 		function streets() {
 			var zf = zoomNow();
-			tA = TILES && pins[ 0 ] ? clamp( ( zf - 8.6 ) / 2.2, 0, 1 ) : 0;
+			if ( ! ( TILES && pins[ 0 ] ) || zf <= 5 ) {
+				tReady = 0;
+			}
+			tA = TILES && pins[ 0 ] ? streetA( zf ) : 0;
 			if ( attrEl ) {
 				attrEl.style.opacity = tA;
 				attrEl.style.visibility = tA > 0.02 ? 'visible' : 'hidden';
@@ -916,10 +963,11 @@
 					streetBtn.setAttribute( 'aria-label', lab );
 				}
 			}
-			if ( tA <= 0 ) {
+			if ( ! TILES || ! pins[ 0 ] || zf <= 5 ) {
 				return;
 			}
 			tileN++;
+			var want = 0, have = 0;
 			var z = clamp( Math.round( zf + Math.log( dpr ) / Math.LN2 - 0.2 ), 0, TILES.max || 19 ), n = Math.pow( 2, z );
 			// The screen centre in tile units, and how many tiles reach the edges.
 			var X = ( view.l + Math.PI ) / ( 2 * Math.PI ) * n, Y = ( 1 - Math.log( Math.tan( view.p ) + 1 / Math.cos( view.p ) ) / Math.PI ) / 2 * n;
@@ -948,20 +996,35 @@
 						continue;
 					}
 					var img = tile( z, tx, ty, true );
+					want++;
 					if ( img ) {
+						have++;
 						quad( g, img, z, x0 + dx, ty, 0, 0, 256 );
 						continue;
 					}
-					// Not loaded yet: stretch a coarser tile that is, so zooming never shows holes.
-					for ( var up = 1; up <= 5 && z - up >= 0; up++ ) {
+					// Not loaded yet: stretch the nearest coarser tile that is, so a fast zoom never shows holes.
+					for ( var up = 1; up <= 12 && z - up >= 0; up++ ) {
 						var f = Math.pow( 2, up ), px = Math.floor( tx / f ), py = Math.floor( ty / f ), pi = tile( z - up, px, py, false );
 						if ( pi ) {
 							var sw = 256 / f;
 							quad( g, pi, z, x0 + dx, ty, ( tx - px * f ) * sw, ( ty - py * f ) * sw, sw );
+							have++;
 							break;
 						}
 					}
 				}
+			}
+			// Ease towards how much of the view has tiles, and keep drawing until it settles.
+			var cov = want ? have / want : 0;
+			if ( Math.abs( cov - tReady ) > 0.004 ) {
+				tReady += ( cov - tReady ) * 0.18;
+				request();
+			} else {
+				tReady = cov;
+			}
+			tA = streetA( zf );
+			if ( tA <= 0 ) {
+				return;
 			}
 			g.setTransform( 1, 0, 0, 1, 0, 0 );
 			if ( TILES.tint ) {
@@ -1763,10 +1826,16 @@
 			raf = null;
 			var busy = false;
 			if ( tween ) {
-				var k = ease( clamp( ( now - tween.t ) / tween.ms, 0, 1 ) );
-				view.l = tween.a.l + tween.dl * k;
-				view.p = tween.a.p + ( tween.b.p - tween.a.p ) * k;
+				var k = ease( clamp( ( now - tween.t ) / tween.ms, 0, 1 ) ), m = k;
 				view.k = ( tween.geo ? tween.a.k * Math.pow( tween.b.k / tween.a.k, k ) : tween.a.k + ( tween.b.k - tween.a.k ) * k ) - ( tween.hop || 0 ) * Math.sin( Math.PI * k );
+				if ( tween.geo ) {
+					// A deep zoom: the gap to the target shrinks with the zoom, so the target glides
+					// steadily to the middle of the screen and stays in view the whole way down.
+					var r = tween.a.k / tween.b.k;
+					m = clamp( 1 - ( tween.a.k / view.k - r ) / ( 1 - r ), 0, 1 );
+				}
+				view.l = tween.a.l + tween.dl * m;
+				view.p = tween.a.p + ( tween.b.p - tween.a.p ) * m;
 				base.l = view.l;
 				base.p = view.p;
 				if ( k >= 1 ) {
@@ -2981,7 +3050,11 @@
 					return;
 				}
 				var ks = kForZoom( Math.min( TILES.max || 19, ZS ), p.lat * D2R );
-				flyTo( p.lat * D2R + H * 0.1 / ( R0 * ks ), p.lng * D2R, ks, 2600 );
+				streetBtn.classList.add( 'is-busy' );
+				preloadStreets( p.lat * D2R, p.lng * D2R, function () {
+					streetBtn.classList.remove( 'is-busy' );
+					flyTo( p.lat * D2R + H * 0.1 / ( R0 * ks ), p.lng * D2R, ks, 2600 );
+				} );
 			} );
 		}
 		if ( mini ) {
