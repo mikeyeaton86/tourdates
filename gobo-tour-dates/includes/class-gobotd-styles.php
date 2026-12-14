@@ -138,8 +138,10 @@ class GOBOTD_Styles {
 	 * @return string Stylesheet URL, or '' when not hosted.
 	 */
 	private static function fetch_fonts( $data ) {
-		$s = array_merge( GOBOTD_Settings::get(), $data );
-		if ( GOBOTD_Fonts::LOCAL !== (int) $s['google_fonts'] ) {
+		// Always the site's current font setting, never a value stored with the style.
+		$s                 = array_merge( GOBOTD_Settings::get(), $data );
+		$s['google_fonts'] = (int) GOBOTD_Settings::value( 'google_fonts' );
+		if ( GOBOTD_Fonts::LOCAL !== $s['google_fonts'] ) {
 			return '';
 		}
 		$fams = GOBOTD_Fonts::families( $s );
@@ -309,7 +311,13 @@ class GOBOTD_Styles {
 		self::enqueue_fonts( $st );
 		$html = call_user_func( $render );
 		GOBOTD_Settings::use_style( null, null );
-		return '<style>' . wp_strip_all_tags( $css ) . '</style>' . $html;
+		$handle = 'gobotd-s-' . $st['id'];
+		if ( ! wp_style_is( $handle, 'registered' ) ) {
+			wp_register_style( $handle, false, array( 'gobotd' ), GOBOTD_VERSION );
+			wp_add_inline_style( $handle, wp_strip_all_tags( $css ) );
+		}
+		wp_enqueue_style( $handle );
+		return $html;
 	}
 
 	/**

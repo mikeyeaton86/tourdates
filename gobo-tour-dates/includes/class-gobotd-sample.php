@@ -75,7 +75,7 @@ class GOBOTD_Sample {
 		if ( (int) $count->publish + (int) $count->draft + (int) $count->future > 0 ) {
 			return;
 		}
-		echo '<div class="notice notice-info"><p><strong>' . esc_html__( 'New to Gobo?', 'gobo-tour-dates' ) . '</strong> ' . esc_html__( 'Load a sample tour to see how everything looks, then remove it in one click when you add your own dates.', 'gobo-tour-dates' ) . '</p><p>' . self::buttons() . '</p></div>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in buttons().
+		GOBOTD_Kses::out( '<div class="notice notice-info"><p><strong>' . esc_html__( 'New to Gobo?', 'gobo-tour-dates' ) . '</strong> ' . esc_html__( 'Load a sample tour to see how everything looks, then remove it in one click when you add your own dates.', 'gobo-tour-dates' ) . '</p><p>' . self::buttons() . '</p></div>' );
 	}
 
 	/**
@@ -322,8 +322,9 @@ class GOBOTD_Sample {
 		if ( ! $att || is_wp_error( $att ) ) {
 			return 0;
 		}
-		require_once ABSPATH . 'wp-admin/includes/image.php';
-		wp_update_attachment_metadata( $att, wp_generate_attachment_metadata( $att, $up['file'] ) );
+		if ( function_exists( 'wp_generate_attachment_metadata' ) ) { // Loaded by admin-post.php, where the sample is added.
+			wp_update_attachment_metadata( $att, wp_generate_attachment_metadata( $att, $up['file'] ) );
+		}
 		update_post_meta( $att, self::MARK, 1 );
 		return (int) $att;
 	}

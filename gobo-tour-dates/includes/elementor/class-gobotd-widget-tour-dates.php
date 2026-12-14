@@ -164,6 +164,6 @@ class GOBOTD_Widget_Tour_Dates extends \Elementor\Widget_Base {
 				);
 			}
 		);
-		echo $html; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped while building.
+		GOBOTD_Kses::out( $html );
 	}
 }

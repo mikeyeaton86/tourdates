@@ -303,7 +303,7 @@ class GOBOTDP_Alerts {
 			$sub   = __( 'Be first to hear when we play near you, and when tickets go on sale.', 'gobo-tour-dates-pro' );
 		}
 		$out  = $show || $bare ? '' : '<div class="gobotd gobotdp-alerts-wrap' . esc_attr( $cls ) . '">';
-		$out .= '<form class="gobotdp-alerts' . ( $wait ? ' is-wait' : '' ) . ( $bare ? ' is-in-pop' : '' ) . '"' . ( $bare ? '' : ' id="gobotdp-alerts"' ) . '" data-gobotdp-alerts data-show="' . esc_attr( $show ) . '"' . ( $wait ? ' data-msgs="' . esc_attr( wp_json_encode( array( 'watching' => __( 'You\'re on the waitlist. If tickets come back, you\'ll hear first.', 'gobo-tour-dates-pro' ) ) ) ) . '"' : '' ) . ' novalidate>';
+		$out .= '<form class="gobotdp-alerts' . ( $wait ? ' is-wait' : '' ) . ( $bare ? ' is-in-pop' : '' ) . '"' . ( $bare ? '' : ' id="gobotdp-alerts"' ) . ' data-gobotdp-alerts data-show="' . esc_attr( $show ) . '"' . ( $wait ? ' data-msgs="' . esc_attr( wp_json_encode( array( 'watching' => __( 'You\'re on the waitlist. If tickets come back, you\'ll hear first.', 'gobo-tour-dates-pro' ) ) ) ) . '"' : '' ) . ' novalidate>';
 		$out .= '<div class="gobotdp-alerts__text"><span class="gobotdp-alerts__bell" aria-hidden="true"></span><div><p class="gobotdp-alerts__t">' . esc_html( $title ) . '</p><p class="gobotdp-alerts__s">' . esc_html( $sub ) . '</p></div></div>';
 		$out .= '<div class="gobotdp-alerts__fields" data-gobotdp-fields>';
 		$out .= '<label class="screen-reader-text" for="' . esc_attr( $uid ) . '-e">' . esc_html__( 'Email', 'gobo-tour-dates-pro' ) . '</label><input id="' . esc_attr( $uid ) . '-e" class="gobotd-input" type="email" name="email" autocomplete="email" placeholder="' . esc_attr__( 'Your email', 'gobo-tour-dates-pro' ) . '" required>';

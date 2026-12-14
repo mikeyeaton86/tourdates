@@ -222,9 +222,14 @@ class GOBOTDP_AB {
 		GOBOTD_Settings::use_style( null, null );
 
 		wp_enqueue_script( 'gobotdp-ab' );
-		return '<style>' . wp_strip_all_tags( $css ) . '.gobotdp-ab:not(.is-ready){opacity:0;animation:gobotdp-show 0s 1.5s forwards}@keyframes gobotdp-show{to{opacity:1}}</style>'
-			. '<div class="gobotdp-ab" data-gobotdp-ab="' . esc_attr( $test['slug'] ) . '" data-gobotdp-run="' . esc_attr( (string) $test['started'] ) . '" data-gobotdp-variants="' . esc_attr( wp_json_encode( $vars ) ) . '"' . ( is_user_logged_in() ? ' data-gobotdp-nocount' : '' ) . '>'
-			. $list . '</div><noscript><style>.gobotdp-ab{opacity:1!important}</style></noscript>';
+		$handle = 'gobotdp-ab-' . sanitize_key( $test['slug'] );
+		if ( ! wp_style_is( $handle, 'registered' ) ) {
+			wp_register_style( $handle, false, array( 'gobotd' ), GOBOTDP_VERSION );
+			wp_add_inline_style( $handle, wp_strip_all_tags( $css ) . '.gobotdp-ab:not(.is-ready){opacity:0;animation:gobotdp-show 0s 1.5s forwards}@keyframes gobotdp-show{to{opacity:1}}' );
+		}
+		wp_enqueue_style( $handle );
+		return '<div class="gobotdp-ab" data-gobotdp-ab="' . esc_attr( $test['slug'] ) . '" data-gobotdp-run="' . esc_attr( (string) $test['started'] ) . '" data-gobotdp-variants="' . esc_attr( wp_json_encode( $vars ) ) . '"' . ( is_user_logged_in() ? ' data-gobotdp-nocount' : '' ) . '>'
+			. $list . '</div>';
 	}
 
 	/**

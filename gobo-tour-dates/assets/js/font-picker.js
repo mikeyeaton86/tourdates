@@ -27,8 +27,17 @@
 		document.head.appendChild( s );
 	}
 
+	// Google is only contacted once the artist has chosen to use Google fonts in Settings.
+	function googleOn() {
+		var r = document.querySelector( '[data-fontsrc]:checked' );
+		return !! r && r.value !== '0';
+	}
+
 	// Load just the letters of each name, so the list shows real fonts without downloading whole families.
 	function preview( fams ) {
+		if ( ! googleOn() ) {
+			return;
+		}
 		var need = fams.filter( function ( f ) {
 			return ! loaded[ f ];
 		} );
@@ -261,7 +270,7 @@
 				break;
 			}
 		}
-		if ( ! f || loaded[ 'full:' + family ] ) {
+		if ( ! f || loaded[ 'full:' + family ] || ! googleOn() ) {
 			return !! f;
 		}
 		loaded[ 'full:' + family ] = 1;

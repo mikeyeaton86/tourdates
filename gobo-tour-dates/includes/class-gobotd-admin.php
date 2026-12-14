@@ -120,6 +120,7 @@ class GOBOTD_Admin {
 			}
 			if ( $is_settings ) {
 				wp_enqueue_style( 'gobotd', GOBOTD_URL . 'assets/css/gobo.css', array(), GOBOTD_VERSION );
+				wp_add_inline_style( 'gobotd', wp_strip_all_tags( GOBOTD_Settings::font_face_css() ) );
 				$palettes = array();
 				foreach ( array_keys( GOBOTD_Settings::presets() ) as $key ) {
 					$palettes[ $key ] = GOBOTD_Settings::palette( $key, array() );
@@ -591,9 +592,9 @@ class GOBOTD_Admin {
 					<tr><th></th><td>
 						<p class="description"><?php esc_html_e( 'Pick from every Google font, type a font your theme already loads, or give your own font a name and upload its file. Empty uses your theme\'s fonts.', 'gobo-tour-dates' ); ?></p>
 						<fieldset class="gobotd-fontsrc"><legend class="screen-reader-text"><?php esc_html_e( 'Where Google fonts load from', 'gobo-tour-dates' ); ?></legend>
-							<label><input type="radio" data-fontsrc name="<?php echo esc_attr( $name ); ?>[google_fonts]" value="2" <?php checked( (int) $s['google_fonts'], 2 ); ?>> <?php esc_html_e( 'Host Google fonts on my site (recommended: fast, and no visitor data goes to Google)', 'gobo-tour-dates' ); ?></label><br>
-							<label><input type="radio" data-fontsrc name="<?php echo esc_attr( $name ); ?>[google_fonts]" value="1" <?php checked( (int) $s['google_fonts'], 1 ); ?>> <?php esc_html_e( 'Load Google fonts from Google (sends visitors\' IP addresses to Google; mention it in your privacy policy)', 'gobo-tour-dates' ); ?></label><br>
-							<label><input type="radio" data-fontsrc name="<?php echo esc_attr( $name ); ?>[google_fonts]" value="0" <?php checked( (int) $s['google_fonts'], 0 ); ?>> <?php esc_html_e( 'Don\'t load Google fonts (use theme or uploaded fonts only)', 'gobo-tour-dates' ); ?></label>
+							<label><input type="radio" data-fontsrc name="<?php echo esc_attr( $name ); ?>[google_fonts]" value="0" <?php checked( (int) $s['google_fonts'], 0 ); ?>> <?php esc_html_e( 'Don\'t load Google fonts (the default: use theme or uploaded fonts only)', 'gobo-tour-dates' ); ?></label><br>
+							<label><input type="radio" data-fontsrc name="<?php echo esc_attr( $name ); ?>[google_fonts]" value="2" <?php checked( (int) $s['google_fonts'], 2 ); ?>> <?php esc_html_e( 'Download Google fonts once and host them on my site (your server contacts Google when you save; visitors\' data never goes to Google)', 'gobo-tour-dates' ); ?></label><br>
+							<label><input type="radio" data-fontsrc name="<?php echo esc_attr( $name ); ?>[google_fonts]" value="1" <?php checked( (int) $s['google_fonts'], 1 ); ?>> <?php esc_html_e( 'Load Google fonts from Google (sends visitors\' IP addresses to Google; mention it in your privacy policy)', 'gobo-tour-dates' ); ?></label>
 						</fieldset>
 						<?php
 						$local = get_option( GOBOTD_Fonts::OPTION );
@@ -725,7 +726,7 @@ class GOBOTD_Admin {
 				<h2><?php esc_html_e( 'Sample tour', 'gobo-tour-dates' ); ?></h2>
 				<table class="form-table" role="presentation">
 					<tr><th><?php esc_html_e( 'Try it with sample dates', 'gobo-tour-dates' ); ?></th><td>
-						<?php echo GOBOTD_Sample::buttons(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in buttons(). ?>
+						<?php GOBOTD_Kses::out( GOBOTD_Sample::buttons() ); ?>
 						<p class="description"><?php esc_html_e( 'Adds shows, a festival, merch and a sample tour page for a made-up band, so you can see your design on real-looking dates. Removing it only deletes the sample content.', 'gobo-tour-dates' ); ?></p>
 					</td></tr>
 				</table>
@@ -750,6 +751,7 @@ class GOBOTD_Admin {
 				<h2><?php esc_html_e( 'Branding', 'gobo-tour-dates' ); ?></h2>
 				<table class="form-table" role="presentation">
 					<tr><th><?php esc_html_e( '"Made with Gobo" badge', 'gobo-tour-dates' ); ?></th><td><label><input type="checkbox" name="<?php echo esc_attr( $name ); ?>[badge]" value="1" <?php checked( $s['badge'] ); ?>> <?php esc_html_e( 'Show a small "Made with Gobo" badge under the tour list', 'gobo-tour-dates' ); ?></label><p class="description"><?php esc_html_e( 'Off unless you switch it on. It helps other artists find Gobo. Thank you!', 'gobo-tour-dates' ); ?></p></td></tr>
+					<tr><th><?php esc_html_e( 'Gobo mark on share cards', 'gobo-tour-dates' ); ?></th><td><label><input type="checkbox" name="<?php echo esc_attr( $name ); ?>[share_mark]" value="1" <?php checked( $s['share_mark'] ); ?>> <?php esc_html_e( 'Add a small Gobo mark to the share cards fans download', 'gobo-tour-dates' ); ?></label><p class="description"><?php esc_html_e( 'Off unless you switch it on.', 'gobo-tour-dates' ); ?></p></td></tr>
 				</table>
 				<?php submit_button(); ?>
 				</div>
@@ -776,7 +778,6 @@ class GOBOTD_Admin {
 			array( 'JUN', '26', 'Fri', 'Glastonbury', 'Pilton, UK · Pyramid Stage', 'pre', __( 'Pre-sale', 'gobo-tour-dates' ), 'fest' ),
 		);
 		?>
-		<style data-gobotd-preview-fonts><?php echo GOBOTD_Settings::font_face_css(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- built from sanitized URLs and names. ?></style>
 		<div class="gobotd gobotd-preview <?php echo esc_attr( GOBOTD_Settings::style_classes() ); ?>" data-gobotd-preview style="<?php echo esc_attr( GOBOTD_Settings::css_vars() ); ?>">
 			<div class="gobotd-chips"><button type="button" class="gobotd-chip is-on"><?php esc_html_e( 'Everything', 'gobo-tour-dates' ); ?></button><button type="button" class="gobotd-chip"><?php esc_html_e( 'World tour', 'gobo-tour-dates' ); ?></button><button type="button" class="gobotd-chip"><?php esc_html_e( 'Festivals', 'gobo-tour-dates' ); ?></button></div>
 			<ul class="gobotd-list">
@@ -791,7 +792,7 @@ class GOBOTD_Admin {
 						<?php endif; ?>
 						</h3><p class="gobotd-meta"><?php echo esc_html( $r[4] ); ?></p>
 						<?php if ( $r[7] ) : ?>
-							<div class="gobotd-days"><?php echo GOBOTD_Render::play_chip( array( gmmktime( 12, 0, 0, 6, 26, 2026 ) ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped inside. ?></div>
+							<div class="gobotd-days"><?php GOBOTD_Kses::out( GOBOTD_Render::play_chip( array( gmmktime( 12, 0, 0, 6, 26, 2026 ) ) ) ); ?></div>
 						<?php endif; ?>
 						</div>
 						<div class="gobotd-acts">
@@ -828,7 +829,7 @@ class GOBOTD_Admin {
 			__( 'I was there and memories', 'gobo-tour-dates' ) => __( 'Gig history and shareable fan memories.', 'gobo-tour-dates' ),
 			__( 'Fan photo uploads', 'gobo-tour-dates' ) => __( 'Per-show uploads with an approval queue.', 'gobo-tour-dates' ),
 			__( 'Merch shop', 'gobo-tour-dates' )        => __( 'Shopify and WooCommerce sync, with discounts.', 'gobo-tour-dates' ),
-			__( 'Photo share cards', 'gobo-tour-dates' ) => __( 'Your live photos and logo, with no Gobo mark.', 'gobo-tour-dates' ),
+			__( 'Photo share cards', 'gobo-tour-dates' ) => __( 'Your live photos and logo on share cards.', 'gobo-tour-dates' ),
 			__( 'Fan insights', 'gobo-tour-dates' )      => __( 'Where fans are, where to add a date, smart emails and promoter reports.', 'gobo-tour-dates' ),
 			__( 'One-click import', 'gobo-tour-dates' )  => __( 'From Bandsintown, Songkick, Ticketmaster or Eventbrite.', 'gobo-tour-dates' ),
 			__( 'Roster mode', 'gobo-tour-dates' )       => __( 'Many artists on one site.', 'gobo-tour-dates' ),
@@ -836,7 +837,7 @@ class GOBOTD_Admin {
 		?>
 		<div class="wrap gobotd-wrap">
 			<h1><?php esc_html_e( 'Gobo Pro', 'gobo-tour-dates' ); ?></h1>
-			<p class="gobotd-lead"><?php esc_html_e( 'Pro is an add-on that sits on top of Gobo. It removes all Gobo branding and adds these features.', 'gobo-tour-dates' ); ?></p>
+			<p class="gobotd-lead"><?php esc_html_e( 'Pro is an add-on that sits on top of Gobo. It is a separate plugin that adds these features. Everything in this plugin stays free and fully working without it.', 'gobo-tour-dates' ); ?></p>
 			<div class="gobotd-pro-grid">
 				<?php foreach ( $features as $t => $d ) : ?>
 					<div class="gobotd-pro-card"><strong><?php echo esc_html( $t ); ?></strong><span><?php echo esc_html( $d ); ?></span></div>
@@ -858,7 +859,7 @@ class GOBOTD_Admin {
 		if ( ! $screen || GOBOTD_Post_Types::SHOW !== $screen->post_type || ! current_user_can( 'manage_options' ) ) {
 			return;
 		}
-		if ( get_option( 'gobotd_notice_dismissed' ) || GOBOTD_Settings::value( 'badge' ) || has_action( 'gobotd_pro_loaded' ) ) {
+		if ( get_option( 'gobotd_notice_dismissed' ) || GOBOTD_Settings::value( 'badge' ) ) {
 			return;
 		}
 		$count = wp_count_posts( GOBOTD_Post_Types::SHOW );

@@ -3,7 +3,7 @@ Requires at least: 6.5
 Tested up to: 7.2
 Requires PHP: 7.4
 Requires Plugins: gobo-tour-dates
-Stable tag: 0.1.8
+Stable tag: 0.1.9
 License: GPLv2 or later
 
 Pro add-on for Gobo Tour Dates. Needs the free Gobo Tour Dates plugin.
@@ -52,6 +52,10 @@ With Pro active, the "Made with Gobo" badge, the mark on share cards and the upg
 More Pro features (map, alerts, fan features, merch shop sync, fan insights) are on the way.
 
 == Changelog ==
+
+= 0.1.9 =
+* A/B test CSS now loads through WordPress's style queue. Fixed a stray quote on the alerts form.
+* Pro no longer hides the share-card mark itself: it's a Lite setting, off by default.
 
 = 0.1.8 =
 * Past shows: the social wall becomes the show's own page of fan posts. The show hashtag is the headline (big, in your gradient, tap to copy), with how many photos and videos came from how many fans, and Instagram / TikTok buttons. The first post shows large.

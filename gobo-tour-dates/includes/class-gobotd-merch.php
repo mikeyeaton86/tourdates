@@ -219,7 +219,7 @@ class GOBOTD_Merch {
 			}
 			$html .= '</' . ( $url ? 'a' : 'div' ) . '></li>';
 		}
-		$html .= '</ul>' . ( GOBOTD_Settings::value( 'badge' ) && ! has_action( 'gobotd_pro_loaded' ) ? GOBOTD_Render::made_with() : '' ) . '</div>';
+		$html .= '</ul>' . ( GOBOTD_Settings::value( 'badge' ) ? GOBOTD_Render::made_with() : '' ) . '</div>';
 		return $html;
 	}
 

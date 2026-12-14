@@ -78,7 +78,7 @@ class GOBOTD_Render {
 		wp_enqueue_style( 'gobotd' );
 		$css = GOBOTD_Settings::font_face_css() . '.gobotd{' . GOBOTD_Settings::css_vars() . '}' . GOBOTD_Elements::css()
 			. '.gobotd .gobotd-rv{opacity:1;transform:none;filter:none}';
-		wp_add_inline_style( 'gobotd', $css );
+		wp_add_inline_style( 'gobotd', wp_strip_all_tags( $css ) );
 		GOBOTD_Fonts::enqueue();
 	}
 
@@ -97,7 +97,7 @@ class GOBOTD_Render {
 		}
 		$done = true;
 		$css  = GOBOTD_Settings::font_face_css() . '.gobotd{' . GOBOTD_Settings::css_vars() . '}' . GOBOTD_Elements::css();
-		wp_add_inline_style( 'gobotd', $css );
+		wp_add_inline_style( 'gobotd', wp_strip_all_tags( $css ) );
 		GOBOTD_Fonts::enqueue();
 	}
 
@@ -341,10 +341,10 @@ class GOBOTD_Render {
 		echo '<div class="gobotd gobotd-list ' . esc_attr( GOBOTD_Settings::style_classes() ) . '" data-gobotd-list' . ( $going ? ' data-gobotd-card-base="' . esc_attr( wp_json_encode( self::card_base() ) ) . '"' : '' ) . '>';
 
 		if ( $args['chips'] && ! $args['tour'] && ! $past ) {
-			echo self::chips( $shows ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in method.
+			GOBOTD_Kses::out( self::chips( $shows ) );
 		}
 		if ( $args['filters'] && ! $past && count( $shows ) > 1 ) {
-			echo self::filters( $shows, (array) $s['filters'] ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in method.
+			GOBOTD_Kses::out( self::filters( $shows, (array) $s['filters'] ) );
 		}
 
 		if ( ! $shows ) {
@@ -355,7 +355,7 @@ class GOBOTD_Render {
 			}
 			echo '<ol class="gobotd-rows">';
 			foreach ( $shows as $show ) {
-				echo self::row( $show ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in method.
+				GOBOTD_Kses::out( self::row( $show ) );
 			}
 			echo '</ol>';
 			echo '<p class="gobotd-empty" data-gobotd-none hidden>' . esc_html__( 'No shows match these filters.', 'gobo-tour-dates' ) . ' <button type="button" class="gobotd-link" data-gobotd-clear>' . esc_html__( 'Clear filters', 'gobo-tour-dates' ) . '</button></p>';
@@ -363,12 +363,12 @@ class GOBOTD_Render {
 
 		$hidden = $past ? 0 : GOBOTD_Show::hidden_count();
 		if ( $hidden ) {
-			echo self::passcode_form( $hidden ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in method.
+			GOBOTD_Kses::out( self::passcode_form( $hidden ) );
 		}
-		if ( $s['badge'] && ! has_action( 'gobotd_pro_loaded' ) ) {
-			echo self::made_with();// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- static markup.
+		if ( $s['badge'] ) {
+			GOBOTD_Kses::out( self::made_with() );
 		}
-		echo GOBOTD_Schema::list_json( $shows ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- JSON encoded.
+		GOBOTD_Schema::queue_list( $shows );
 		echo '</div>';
 		return ob_get_clean();
 	}
@@ -536,7 +536,7 @@ class GOBOTD_Render {
 		 * @param string $extra HTML (escaped by the add-on).
 		 * @param array  $shows Shows in the list.
 		 */
-		$html .= apply_filters( 'gobotd_filter_bar', '', $shows );
+		$html .= GOBOTD_Kses::clean( apply_filters( 'gobotd_filter_bar', '', $shows ) );
 		$html .= '<span class="gobotd-count" data-gobotd-count aria-live="polite"></span>';
 		$html .= '<button type="button" class="gobotd-link" data-gobotd-clear hidden>' . esc_html__( 'Clear all', 'gobo-tour-dates' ) . '</button>';
 		$html .= '</div>';
@@ -576,11 +576,11 @@ class GOBOTD_Render {
 		$attr = (array) apply_filters( 'gobotd_row_attr', $attr, $s );
 		$data = '';
 		foreach ( $attr as $k => $v ) {
-			$data .= ' data-' . $k . '="' . esc_attr( $v ) . '"';
+			$data .= ' data-' . sanitize_key( $k ) . '="' . esc_attr( $v ) . '"';
 		}
 		$html  = '<li class="gobotd-row' . ( 'festival' === $s['type'] ? ' is-fest' : '' ) . ( $s['past'] ? ' is-past' : '' ) . ( 'cancelled' === $s['status'] ? ' is-cancelled' : '' ) . '"' . $data . '>';
 		$html .= '<a class="gobotd-date" href="' . esc_url( $s['url'] ) . '" aria-hidden="true" tabindex="-1"><span class="gobotd-mon">' . esc_html( $d['mon'] ) . '</span><span class="gobotd-dnum">' . esc_html( $d['day'] ) . '</span>' . ( empty( $d['to'] ) ? '' : '<span class="gobotd-dnum gobotd-dnum--to"><i>–</i>' . esc_html( $d['to'] ) . '</span>' ) . '<span class="gobotd-dow">' . esc_html( $d['dow'] ) . '</span></a>';
-		$html .= '<div class="gobotd-main"><h3 class="gobotd-venue"><a href="' . esc_url( $s['url'] ) . '">' . esc_html( $s['title'] ) . '</a>' . self::tag( $s ) . ( $s['secret'] ? '<span class="gobotd-tag gobotd-tag--secret">' . esc_html__( 'Secret show', 'gobo-tour-dates' ) . '</span>' : '' ) . apply_filters( 'gobotd_row_tags', '', $s ) . '</h3>';
+		$html .= '<div class="gobotd-main"><h3 class="gobotd-venue"><a href="' . esc_url( $s['url'] ) . '">' . esc_html( $s['title'] ) . '</a>' . self::tag( $s ) . ( $s['secret'] ? '<span class="gobotd-tag gobotd-tag--secret">' . esc_html__( 'Secret show', 'gobo-tour-dates' ) . '</span>' : '' ) . GOBOTD_Kses::clean( apply_filters( 'gobotd_row_tags', '', $s ) ) . '</h3>';
 		/**
 		 * Extra links at the end of a row's details line (used by add-ons). Return escaped HTML.
 		 *
@@ -601,7 +601,7 @@ class GOBOTD_Render {
 			// In narrow lists the time (and price) take their own line, in the same place on every row.
 			$txt .= ( '' !== $where ? '<span class="gobotd-meta__sep"> · </span>' : '' ) . '<span class="gobotd-meta__when">' . $when . '</span>';
 		}
-		$html .= '<p class="gobotd-meta"><span class="gobotd-meta__txt">' . $txt . '</span>' . apply_filters( 'gobotd_row_meta', '', $s ) . '</p>';
+		$html .= '<p class="gobotd-meta"><span class="gobotd-meta__txt">' . $txt . '</span>' . GOBOTD_Kses::clean( apply_filters( 'gobotd_row_meta', '', $s ) ) . '</p>';
 		$html .= self::day_strip( $s );
 		$html .= self::row_actions( $s );
 		$html .= '</div>';
@@ -965,7 +965,7 @@ class GOBOTD_Render {
 			'place'  => trim( $s['city'] . ( $s['country'] ? ', ' . $s['country'] : '' ), ', ' ),
 			'date'   => date_i18n( 'D j M Y', GOBOTD_Show::ts( $day ) ),
 			'photo'  => self::card_photo( $s['id'] ),
-			'mark'   => (bool) apply_filters( 'gobotd_share_mark', true, $s ),
+			'mark'   => (bool) GOBOTD_Settings::value( 'share_mark' ),
 			'file'   => sanitize_file_name( $s['title'] ) . '.png',
 		);
 	}
@@ -1062,14 +1062,14 @@ class GOBOTD_Render {
 		ob_start();
 		?>
 		<div class="gobotd gobotd-single<?php echo $s['past'] ? ' gobotd-single--past' : ''; ?> <?php echo esc_attr( GOBOTD_Settings::style_classes() ); ?>">
-			<?php echo self::crumbs( $s ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in crumbs(). ?>
-			<p class="gobotd-kicker"><?php echo self::tag( $s ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?><span><?php echo esc_html( $when ); ?></span></p>
+			<?php GOBOTD_Kses::out( self::crumbs( $s ) ); ?>
+			<p class="gobotd-kicker"><?php GOBOTD_Kses::out( self::tag( $s ) ); ?><span><?php echo esc_html( $when ); ?></span></p>
 			<p class="gobotd-place"><?php echo esc_html( trim( $s['city'] . ( $s['country'] ? ', ' . $s['country'] : '' ), ', ' ) ); ?></p>
 			<?php
 			if ( $times ) :
 				?>
 				<p class="gobotd-times"><?php echo esc_html( trim( $times, ' ·' ) ); ?></p><?php endif; ?>
-			<?php echo self::day_strip( $s, 'gobotd-days--big' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
+			<?php GOBOTD_Kses::out( self::day_strip( $s, 'gobotd-days--big' ) ); ?>
 
 			<?php
 			/**
@@ -1078,12 +1078,12 @@ class GOBOTD_Render {
 			 * @param string $html Extra HTML.
 			 * @param array  $s    Show.
 			 */
-			echo apply_filters( 'gobotd_single_top', '', $s ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- add-ons escape their own output.
+			GOBOTD_Kses::out( apply_filters( 'gobotd_single_top', '', $s ) );
 			?>
 			<?php $parts = array(); ?>
 			<?php if ( ! $s['past'] ) : ?>
 				<?php ob_start(); ?>
-				<div class="gobotd-acts gobotd-acts--big"><?php echo self::badge( $s ) . self::cta( $s, true ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></div>
+				<div class="gobotd-acts gobotd-acts--big"><?php GOBOTD_Kses::out( self::badge( $s ) . self::cta( $s, true ) ); ?></div>
 				<?php if ( $s['onsale'] && ( 'soon' === $s['status'] || 'pre' === $s['status'] ) ) : ?>
 					<?php $on = date_create_immutable( str_replace( 'T', ' ', $s['onsale'] ), wp_timezone() ); ?>
 					<?php if ( $on && $on->getTimestamp() > time() ) : ?>
@@ -1126,7 +1126,7 @@ class GOBOTD_Render {
 			<?php endif; ?>
 			<?php if ( $s['past'] ) : ?>
 				<?php ob_start(); ?>
-				<?php echo self::setlist_html( $s ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in method. ?>
+				<?php GOBOTD_Kses::out( self::setlist_html( $s ) ); ?>
 				<?php $parts['setlist'] = ob_get_clean(); ?>
 			<?php endif; ?>
 			<?php if ( $s['past'] ) : ?>
@@ -1138,7 +1138,7 @@ class GOBOTD_Render {
 			<?php endif; ?>
 			<?php if ( $s['past'] ) : ?>
 				<?php ob_start(); ?>
-				<?php echo self::gallery( $s ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in method. ?>
+				<?php GOBOTD_Kses::out( self::gallery( $s ) ); ?>
 				<?php $parts['photos'] = ob_get_clean(); ?>
 			<?php endif; ?>
 			<?php
@@ -1152,7 +1152,7 @@ class GOBOTD_Render {
 			$parts = apply_filters( 'gobotd_single_sections', $parts, $s );
 			foreach ( GOBOTD_Settings::section_order() as $gobotd_part ) {
 				if ( ! empty( $parts[ $gobotd_part ] ) ) {
-					echo $parts[ $gobotd_part ]; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where each part is built.
+					GOBOTD_Kses::out( $parts[ $gobotd_part ] );
 				}
 			}
 			?>
@@ -1163,10 +1163,10 @@ class GOBOTD_Render {
 			 * @param string $html Extra HTML.
 			 * @param array  $s    Show.
 			 */
-			echo apply_filters( 'gobotd_single_extra', '', $s ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- add-ons escape their own output.
+			GOBOTD_Kses::out( apply_filters( 'gobotd_single_extra', '', $s ) );
 			?>
-			<?php if ( $set['badge'] && ! has_action( 'gobotd_pro_loaded' ) ) : ?>
-				<?php echo self::made_with(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
+			<?php if ( $set['badge'] ) : ?>
+				<?php GOBOTD_Kses::out( self::made_with() ); ?>
 			<?php endif; ?>
 		</div>
 		<?php

@@ -94,6 +94,6 @@ class GOBOTD_Widget_Merch extends \Elementor\Widget_Base {
 				'title' => sanitize_text_field( $s['title'] ),
 			)
 		);
-		echo $html; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped while building.
+		GOBOTD_Kses::out( $html );
 	}
 }

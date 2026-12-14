@@ -1,10 +1,10 @@
 === Gobo Tour Dates ===
 Contributors: goboapp
 Tags: tour dates, gigs, events, concerts, bands
-Requires at least: 6.2
+Requires at least: 6.5
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 0.1.6
+Stable tag: 0.1.7
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -33,7 +33,7 @@ Gobo lists your tour beautifully, for free.
 
 = Gobo Pro =
 
-Gobo Pro is a separate add-on, sold on the Gobo website. It adds an animated 3D tour map with Play the tour, fan alerts and your own email list, fan profiles and a fan club, super-fan tiers and perks, waitlists, presale codes, VIP packages, city votes, set list voting, the Songbook, giveaways, squads, fan photos and memories, a social wall, Shopify and WooCommerce merch sync, imports from CSV, Bandsintown and Songkick, fan insights and A/B tests. It also removes all Gobo branding. Everything in this free plugin stays free.
+Gobo Pro is a separate add-on, sold on the Gobo website. It adds an animated 3D tour map with Play the tour, fan alerts and your own email list, fan profiles and a fan club, super-fan tiers and perks, waitlists, presale codes, VIP packages, city votes, set list voting, the Songbook, giveaways, squads, fan photos and memories, a social wall, Shopify and WooCommerce merch sync, imports from CSV, Bandsintown and Songkick, fan insights and A/B tests. Everything in this free plugin stays free and fully working without it.
 
 == Installation ==
 
@@ -77,7 +77,7 @@ Only if you switch on the "Made with Gobo" badge in Gobo → Settings. It is off
 
 = Does Gobo contact other services? =
 
-Only for fonts, and only if you pick a Google font. By default Gobo downloads the font files to your own site once, when you save the settings, so visitors never contact Google. If you choose "Load Google fonts from Google" instead, visitors' browsers load them from fonts.googleapis.com ([Google privacy policy](https://policies.google.com/privacy)). The font picker in the admin shows font names from Google so you can see them. The "Google Calendar" button only opens Google Calendar when a fan clicks it.
+Not by default. Google fonts are off until you choose how to load them in Gobo → Settings. If you choose "Download Google fonts once and host them on my site", your server fetches the font files from Google when you save, and visitors never contact Google. If you choose "Load Google fonts from Google", visitors' browsers load them from fonts.googleapis.com ([Google privacy policy](https://policies.google.com/privacy)). Once either is on, the font picker in the admin also previews font names from Google. The "Google Calendar" button only opens Google Calendar when a fan clicks it.
 
 = What does Gobo store about fans? =
 
@@ -87,7 +87,7 @@ Only for fonts, and only if you pick a Google font. By default Gobo downloads th
 
 Gobo works without any outside service. It only connects to these when you choose to use them:
 
-* **Google Fonts** (fonts.googleapis.com and fonts.gstatic.com), when you pick a Google font. By default the font files are downloaded once, to your own site, when you save your settings, and visitors never contact Google. If you choose "Load Google fonts from Google", visitors' browsers load the fonts from Google, which receives their IP address and browser details. [Terms](https://developers.google.com/fonts/terms), [privacy policy](https://policies.google.com/privacy).
+* **Google Fonts** (fonts.googleapis.com and fonts.gstatic.com), only after you switch Google fonts on in Gobo → Settings (off by default). With "Download Google fonts once and host them on my site", the files are downloaded to your own site when you save your settings, and visitors never contact Google. If you choose "Load Google fonts from Google", visitors' browsers load the fonts from Google, which receives their IP address and browser details. [Terms](https://developers.google.com/fonts/terms), [privacy policy](https://policies.google.com/privacy).
 * **Google Calendar** (calendar.google.com), only when a fan clicks a "Google Calendar" button. The show's name, date, time and venue are sent in the link so Google Calendar can fill in the event. [Terms](https://policies.google.com/terms), [privacy policy](https://policies.google.com/privacy).
 
 Links you add yourself (tickets, playlists, merch shops, Instagram handles) open those sites only when a fan clicks them.
@@ -124,6 +124,14 @@ Tidier list rows on phones and smoother buttons as rows appear.
 First version.
 
 == Changelog ==
+
+= 0.1.7 =
+* Share cards: the Gobo mark is now off by default, with a switch in Settings > Branding.
+* Google fonts are off until you choose how to load them in Settings, and the font picker only previews from Google once they're on.
+* Saved-style and settings-preview CSS now loads through WordPress's style queue, with values escaped for CSS.
+* HTML from add-ons is sanitized before it's printed. Event data (JSON-LD) for tour lists now prints once in the footer.
+* "I'm going" only works on shows the visitor can see, and its cookie is signed.
+* Requires WordPress 6.5 or later.
 
 = 0.1.6 =
 * Past show photos: new Showcase layout (now the default). One photo fills a wide stage and the next sweeps in while it slowly zooms, with story-style progress bars, the photo number, a pause button, arrows, swipe, arrow keys and a strip of thumbnails. Upright photos sit whole over a soft blur of themselves. Tap a photo for the full-screen viewer.

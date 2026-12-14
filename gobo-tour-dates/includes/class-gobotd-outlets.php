@@ -272,7 +272,7 @@ class GOBOTD_Outlets {
 		?>
 		<div class="gobotd-wide gobotd-outlets" data-gobotd-outlets>
 			<div class="gobotd-outlets__main">
-				<label><span><?php esc_html_e( 'Main link sells through', 'gobo-tour-dates' ); ?></span><select name="gobotd_tix_main[o]"><?php echo $opts( $main ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped above. ?></select></label>
+				<label><span><?php esc_html_e( 'Main link sells through', 'gobo-tour-dates' ); ?></span><select name="gobotd_tix_main[o]"><?php GOBOTD_Kses::out( $opts( $main ) ); ?></select></label>
 				<label><span><?php esc_html_e( 'Note', 'gobo-tour-dates' ); ?> <em><?php esc_html_e( 'optional, e.g. "Official" or "VIP"', 'gobo-tour-dates' ); ?></em></span><input type="text" maxlength="40" name="gobotd_tix_main[note]" value="<?php echo esc_attr( get_post_meta( $id, '_gobotd_ticket_note', true ) ); ?>"></label>
 			</div>
 			<p class="gobotd-outlets__lead"><b><?php esc_html_e( 'More ticket outlets', 'gobo-tour-dates' ); ?></b> <?php esc_html_e( 'Selling through more than one company? Add each one. Fans then tap Tickets and pick where to buy. With only the main link, Tickets goes straight there.', 'gobo-tour-dates' ); ?></p>
@@ -291,7 +291,7 @@ class GOBOTD_Outlets {
 					);
 					?>
 					<li class="gobotd-outlets__row"<?php echo $r['url'] ? '' : ' data-blank'; ?>>
-						<select name="gobotd_tix[<?php echo (int) $i; ?>][o]" aria-label="<?php esc_attr_e( 'Outlet', 'gobo-tour-dates' ); ?>"><?php echo $opts( $r['o'] ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></select>
+						<select name="gobotd_tix[<?php echo (int) $i; ?>][o]" aria-label="<?php esc_attr_e( 'Outlet', 'gobo-tour-dates' ); ?>"><?php GOBOTD_Kses::out( $opts( $r['o'] ) ); ?></select>
 						<input type="url" name="gobotd_tix[<?php echo (int) $i; ?>][url]" value="<?php echo esc_attr( $r['url'] ); ?>" placeholder="https://" aria-label="<?php esc_attr_e( 'Ticket link', 'gobo-tour-dates' ); ?>">
 						<input type="text" maxlength="40" name="gobotd_tix[<?php echo (int) $i; ?>][note]" value="<?php echo esc_attr( $r['note'] ); ?>" placeholder="<?php esc_attr_e( 'Note (optional)', 'gobo-tour-dates' ); ?>" aria-label="<?php esc_attr_e( 'Note', 'gobo-tour-dates' ); ?>">
 						<label class="gobotd-check"><input type="checkbox" name="gobotd_tix[<?php echo (int) $i; ?>][out]" value="1" <?php checked( $r['out'] ); ?>> <?php esc_html_e( 'Sold out', 'gobo-tour-dates' ); ?></label>

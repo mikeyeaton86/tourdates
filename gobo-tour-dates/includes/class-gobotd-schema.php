@@ -17,7 +17,15 @@ class GOBOTD_Schema {
 	 */
 	public static function init() {
 		add_action( 'wp_head', array( __CLASS__, 'single_json' ) );
+		add_action( 'wp_footer', array( __CLASS__, 'print_list_json' ) );
 	}
+
+	/**
+	 * Events from tour lists on this page, printed once in the footer.
+	 *
+	 * @var array
+	 */
+	private static $queue = array();
 
 	/**
 	 * Event data for one show.
@@ -86,12 +94,11 @@ class GOBOTD_Schema {
 	}
 
 	/**
-	 * JSON-LD script for a list of shows.
+	 * Queue a list of shows for the page's JSON-LD (printed in the footer).
 	 *
 	 * @param array $shows Shows.
-	 * @return string
 	 */
-	public static function list_json( $shows ) {
+	public static function queue_list( $shows ) {
 		$events = array();
 		foreach ( $shows as $s ) {
 			if ( $s['past'] ) {
@@ -103,9 +110,21 @@ class GOBOTD_Schema {
 			}
 		}
 		if ( ! $events || is_singular( GOBOTD_Post_Types::SHOW ) ) {
-			return '';
+			return;
 		}
-		return '<script type="application/ld+json">' . wp_json_encode( $events, JSON_UNESCAPED_SLASHES | JSON_HEX_TAG ) . '</script>';
+		foreach ( $events as $e ) {
+			$key                 = md5( wp_json_encode( $e ) );
+			self::$queue[ $key ] = $e;
+		}
+	}
+
+	/**
+	 * Print the queued list events.
+	 */
+	public static function print_list_json() {
+		if ( self::$queue ) {
+			wp_print_inline_script_tag( wp_json_encode( array_values( self::$queue ) ), array( 'type' => 'application/ld+json' ) );
+		}
 	}
 
 	/**
@@ -117,7 +136,7 @@ class GOBOTD_Schema {
 		}
 		$e = self::event( GOBOTD_Show::get( get_queried_object_id() ) );
 		if ( $e ) {
-			echo '<script type="application/ld+json">' . wp_json_encode( array( '@context' => 'https://schema.org' ) + $e, JSON_UNESCAPED_SLASHES | JSON_HEX_TAG ) . "</script>\n";
+			wp_print_inline_script_tag( wp_json_encode( array( '@context' => 'https://schema.org' ) + $e ), array( 'type' => 'application/ld+json' ) );
 		}
 	}
 }

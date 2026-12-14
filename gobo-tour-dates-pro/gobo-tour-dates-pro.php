@@ -1,8 +1,8 @@
 <?php
 /**
  * Plugin Name:       Gobo Tour Dates Pro
- * Description:       Pro add-on for Gobo Tour Dates: 3D tour map, tour alerts and email list, fan profiles and fan club, fan photos and memories, Songbook, giveaways, squads, social wall, fan insights, import and merch sync. Removes all Gobo branding.
- * Version:           0.1.8
+ * Description:       Pro add-on for Gobo Tour Dates: 3D tour map, tour alerts and email list, fan profiles and fan club, fan photos and memories, Songbook, giveaways, squads, social wall, fan insights, import and merch sync.
+ * Version:           0.1.9
  * Requires at least: 6.5
  * Requires PHP:      7.4
  * Requires Plugins:  gobo-tour-dates
@@ -17,7 +17,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'GOBOTDP_VERSION', '0.1.8' );
+define( 'GOBOTDP_VERSION', '0.1.9' );
 define( 'GOBOTDP_FILE', __FILE__ );
 define( 'GOBOTDP_DIR', plugin_dir_path( __FILE__ ) );
 define( 'GOBOTDP_URL', plugin_dir_url( __FILE__ ) );
@@ -59,9 +59,8 @@ function gobotdp_boot() {
 		add_action( 'admin_notices', 'gobotdp_needs_lite' );
 		return;
 	}
-	// Tells Lite that Pro is here: Lite then hides its upgrade prompts and Gobo branding.
+	// Tells Lite that Pro is here: Lite then hides its upgrade page.
 	add_action( 'gobotd_pro_loaded', '__return_true' );
-	add_filter( 'gobotd_share_mark', '__return_false' );
 	GOBOTDP_Sections::init();
 	GOBOTDP_AB::init();
 	GOBOTDP_Map::init();

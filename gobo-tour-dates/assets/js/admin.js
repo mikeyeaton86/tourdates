@@ -4,6 +4,9 @@
 		CORNER = { round: '20px', soft: '10px', sharp: '0px' },
 		TRACK = { tight: '-.035em', normal: '0', wide: '.04em' };
 
+	function cssStr( v ) {
+		return String( v ).replace( /['"\\(){};<>\u0000-\u001f]/g, '' );
+	}
 	function fmt( url ) {
 		if ( /\.woff2(\?|$)/i.test( url ) ) { return 'woff2'; }
 		if ( /\.woff(\?|$)/i.test( url ) ) { return 'woff'; }
@@ -70,13 +73,17 @@
 				if ( name ) {
 					css += '--gobotd-font-' + k + ":'" + name + "',sans-serif;";
 					if ( /^https?:\/\/[^'"()\s]+\.(woff2?|ttf|otf)(\?[^'"()\s]*)?$/i.test( url ) ) {
-						faces += "@font-face{font-family:'" + name + "';src:url('" + url + "') format('" + fmt( url ) + "');font-weight:100 900;font-display:swap;}";
+						faces += "@font-face{font-family:'" + cssStr( name ) + "';src:url('" + cssStr( url ) + "') format('" + fmt( url ) + "');font-weight:100 900;font-display:swap;}";
 					}
 				}
 			} );
 			$pv.attr( 'style', css );
 			$pv.attr( 'class', 'gobotd gobotd-preview gobotd--line-' + st.btn_line + ' gobotd--hover-' + st.btn_hover + ' gobotd--badge-' + st.badge_fill + ' gobotd--fill-' + st.btn_fill + ' gobotd--leftline-' + ( st.left_line || 'rainbow' ) + ' gobotd--leftanim-' + ( st.left_anim || 'view' ) );
-			$( 'style[data-gobotd-preview-fonts]' ).text( faces );
+			var $faces = $( 'style[data-gobotd-preview-fonts]' );
+			if ( ! $faces.length ) {
+				$faces = $( '<style data-gobotd-preview-fonts></style>' ).appendTo( 'head' );
+			}
+			$faces.text( faces );
 			$pv.find( '.gobotd-day.is-play' ).each( function () {
 				var lab = $( this ).find( '[data-gobotd-playlabel]' ), dt = $( this ).find( '[data-gobotd-playdate]' ), txt = $.trim( val( '[data-playlabel]' ) );
 				lab.text( txt || $form.find( '[data-playlabel]' ).attr( 'placeholder' ) );

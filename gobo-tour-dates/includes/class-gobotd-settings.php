@@ -314,7 +314,7 @@ class GOBOTD_Settings {
 			'font_btn'       => '',
 			'font_files'     => array(),
 			'style'          => array(),
-			'google_fonts'   => 2,
+			'google_fonts'   => 0,
 			'soldout'        => 'stamp',
 			'passcode'       => '',
 			'going'          => 1,
@@ -326,6 +326,7 @@ class GOBOTD_Settings {
 			'filters'        => array_keys( self::filter_list() ),
 			'currency'       => '£',
 			'badge'          => 0,
+			'share_mark'     => 0,
 			'merch_discount' => 'percent',
 			'play_label'     => '',
 			'photos_title'   => '',
@@ -805,9 +806,9 @@ class GOBOTD_Settings {
 		$st  = wp_parse_args( (array) $s['style'], self::style_defaults() );
 		$css = '';
 		foreach ( $pal as $k => $v ) {
-			$css .= '--gobotd-' . str_replace( '_', '-', $k ) . ':' . $v . ';';
+			$css .= '--gobotd-' . sanitize_key( str_replace( '_', '-', $k ) ) . ':' . self::css_value( $v ) . ';';
 		}
-		$css   .= '--gobotd-grad:' . self::gradient( $pal, $st ) . ';';
+		$css   .= '--gobotd-grad:' . self::css_value( self::gradient( $pal, $st ) ) . ';';
 		$radius = array(
 			'pill'    => '999px',
 			'rounded' => '12px',
@@ -846,7 +847,7 @@ class GOBOTD_Settings {
 			'btn'  => 'font_btn',
 		) as $var => $key ) {
 			if ( $s[ $key ] ) {
-				$css .= '--gobotd-font-' . $var . ":'" . $s[ $key ] . "',sans-serif;";
+				$css .= '--gobotd-font-' . $var . ":'" . self::css_string( $s[ $key ] ) . "',sans-serif;";
 			}
 		}
 		return $css;
@@ -891,10 +892,31 @@ class GOBOTD_Settings {
 			$name = $s[ 'font_' . $k ];
 			if ( $url && $name ) {
 				$fmt  = preg_match( '/\.woff2$/i', $url ) ? 'woff2' : ( preg_match( '/\.woff$/i', $url ) ? 'woff' : ( preg_match( '/\.otf$/i', $url ) ? 'opentype' : 'truetype' ) );
-				$css .= "@font-face{font-family:'" . $name . "';src:url('" . esc_url_raw( $url ) . "') format('" . $fmt . "');font-weight:100 900;font-display:swap;}";
+				$css .= "@font-face{font-family:'" . self::css_string( $name ) . "';src:url('" . self::css_string( esc_url_raw( $url ) ) . "') format('" . $fmt . "');font-weight:100 900;font-display:swap;}";
 			}
 		}
 		return $css;
+	}
+
+	/**
+	 * Make a CSS value safe to print: drops semicolons, braces, angle brackets, backslashes
+	 * and control characters, so it cannot end the declaration or the rule.
+	 *
+	 * @param string $value Raw value.
+	 * @return string
+	 */
+	public static function css_value( $value ) {
+		return (string) preg_replace( '/[;{}<>\\\\\x00-\x1f\x7f]/', '', wp_strip_all_tags( (string) $value ) );
+	}
+
+	/**
+	 * Make a value safe inside a quoted CSS string: also drops quotes and brackets.
+	 *
+	 * @param string $value Raw value.
+	 * @return string
+	 */
+	public static function css_string( $value ) {
+		return (string) preg_replace( '/[\'"\\\\(){};<>\x00-\x1f\x7f]/', '', wp_strip_all_tags( (string) $value ) );
 	}
 
 	/**
@@ -944,6 +966,7 @@ class GOBOTD_Settings {
 		$out['going_text']     = isset( $in['going_text'] ) ? mb_substr( sanitize_text_field( $in['going_text'] ), 0, 160 ) : '';
 		$out['currency']       = isset( $in['currency'] ) ? mb_substr( sanitize_text_field( $in['currency'] ), 0, 3 ) : '£';
 		$out['badge']          = empty( $in['badge'] ) ? 0 : 1;
+		$out['share_mark']     = empty( $in['share_mark'] ) ? 0 : 1;
 		$out['merch_discount'] = isset( $in['merch_discount'] ) && in_array( $in['merch_discount'], array( 'percent', 'amount', 'off' ), true ) ? $in['merch_discount'] : 'percent';
 		$out['play_label']     = isset( $in['play_label'] ) ? mb_substr( sanitize_text_field( $in['play_label'] ), 0, 40 ) : '';
 		$out['photos_title']   = isset( $in['photos_title'] ) ? mb_substr( sanitize_text_field( $in['photos_title'] ), 0, 60 ) : '';

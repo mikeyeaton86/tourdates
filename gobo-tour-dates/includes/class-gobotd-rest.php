@@ -44,7 +44,7 @@ class GOBOTD_REST {
 			array(
 				'methods'             => 'POST',
 				'callback'            => array( __CLASS__, 'going' ),
-				'permission_callback' => '__return_true',
+				'permission_callback' => array( __CLASS__, 'can_see_show' ),
 				'args'                => array(
 					'undo' => array(
 						'type'    => 'boolean',
@@ -53,6 +53,36 @@ class GOBOTD_REST {
 				),
 			)
 		);
+	}
+
+	/**
+	 * "I'm going" is public, but only for shows the visitor can see: a published show with
+	 * "I'm going" switched on, and for a secret show, a valid unlock cookie.
+	 *
+	 * @param WP_REST_Request $req Request.
+	 * @return bool|WP_Error
+	 */
+	public static function can_see_show( $req ) {
+		$id   = (int) $req['id'];
+		$post = get_post( $id );
+		if ( ! $post || GOBOTD_Post_Types::SHOW !== $post->post_type || 'publish' !== $post->post_status || ! GOBOTD_Settings::value( 'going' ) ) {
+			return new WP_Error( 'gobotd_not_found', __( 'Show not found.', 'gobo-tour-dates' ), array( 'status' => 404 ) );
+		}
+		$show = GOBOTD_Show::get( $id );
+		if ( ! $show || ( $show['secret'] && ! $show['past'] && ! GOBOTD_Show::unlocked() ) ) {
+			return new WP_Error( 'gobotd_not_found', __( 'Show not found.', 'gobo-tour-dates' ), array( 'status' => 404 ) );
+		}
+		return true;
+	}
+
+	/**
+	 * The signed value of a visitor's "I'm going" cookie for one show.
+	 *
+	 * @param int $id Show ID.
+	 * @return string
+	 */
+	private static function going_token( $id ) {
+		return wp_hash( 'gobotd-going|' . (int) $id );
 	}
 
 	/**
@@ -110,16 +140,12 @@ class GOBOTD_REST {
 	 * @return WP_REST_Response|WP_Error
 	 */
 	public static function going( $req ) {
-		$id   = (int) $req['id'];
-		$post = get_post( $id );
-		if ( ! $post || GOBOTD_Post_Types::SHOW !== $post->post_type || 'publish' !== $post->post_status || ! GOBOTD_Settings::value( 'going' ) ) {
-			return new WP_Error( 'gobotd_not_found', __( 'Show not found.', 'gobo-tour-dates' ), array( 'status' => 404 ) );
-		}
+		$id = (int) $req['id'];
 		if ( ! self::allow( 'going', 30 ) ) {
 			return new WP_Error( 'gobotd_slow_down', __( 'Please wait a few minutes.', 'gobo-tour-dates' ), array( 'status' => 429 ) );
 		}
 		$cookie = 'gobotd_going_' . $id;
-		$has    = ! empty( $_COOKIE[ $cookie ] );
+		$has    = isset( $_COOKIE[ $cookie ] ) && hash_equals( self::going_token( $id ), sanitize_text_field( wp_unslash( $_COOKIE[ $cookie ] ) ) );
 		$n      = (int) get_post_meta( $id, '_gobotd_going', true );
 		if ( $req->get_param( 'undo' ) ) {
 			if ( $has ) {
@@ -137,7 +163,7 @@ class GOBOTD_REST {
 		if ( ! $has ) {
 			++$n;
 			update_post_meta( $id, '_gobotd_going', $n );
-			setcookie( $cookie, '1', time() + YEAR_IN_SECONDS, COOKIEPATH ? COOKIEPATH : '/', COOKIE_DOMAIN, is_ssl(), true );
+			setcookie( $cookie, self::going_token( $id ), time() + YEAR_IN_SECONDS, COOKIEPATH ? COOKIEPATH : '/', COOKIE_DOMAIN, is_ssl(), true );
 		}
 		return rest_ensure_response(
 			array(
