@@ -74,7 +74,6 @@ function gobosite_seed_demo( $say ) {
 	global $wpdb;
 	$seed  = get_option( GOBOSITE_SEED, array() );
 	$media = gobosite_demo_media();
-	$pics  = array_values( array_intersect_key( $media, array_flip( preg_grep( '/^fan-\d+$/', array_keys( $media ) ) ) ) );
 	$next  = gobosite_next_shows( 3 );
 
 	// The sample band's name, so hashtags and sign-up text say Paper Satellites and not the site title.
@@ -112,8 +111,10 @@ function gobosite_seed_demo( $say ) {
 		update_option( 'blogdescription', 'Tour dates for bands, comedians and theatre companies' );
 	}
 
-	// Past shows: three photos each, with made-up photographer handles.
-	$past = get_posts(
+	// Past shows: a showcase of 10 band photos each (the slideshow on past show pages), with photographer handles.
+	$photos = array_values( array_intersect_key( $media, array_flip( preg_grep( '/^(fan|wall)-\d+$/', array_keys( $media ) ) ) ) );
+	$past   = array();
+	foreach ( get_posts(
 		array(
 			'post_type'      => 'gobotd_show',
 			'post_status'    => 'publish',
@@ -123,84 +124,96 @@ function gobosite_seed_demo( $say ) {
 			'orderby'        => 'ID',
 			'order'          => 'ASC',
 		)
-	);
-	if ( $pics && $past ) {
-		$handles = array( 'lenswithlou', 'nightshift.photo', 'pitlightsjo' );
-		$n       = 0;
-		foreach ( $past as $i => $sid ) {
-			if ( get_post_meta( $sid, '_gobotd_gallery', true ) ) {
-				continue;
-			}
-			$ids = array();
-			for ( $k = 0; $k < 3; $k++ ) {
-				$ids[] = $pics[ ( $i * 3 + $k ) % count( $pics ) ];
-			}
-			update_post_meta( $sid, '_gobotd_gallery', implode( ',', $ids ) );
-			++$n;
-		}
-		foreach ( $pics as $j => $att ) {
-			update_post_meta( $att, '_gobotd_ig', $handles[ $j % 3 ] );
-		}
-		if ( $n ) {
-			$say( "Added photos to $n past shows." );
+	) as $sid ) {
+		$d = (string) get_post_meta( $sid, '_gobotd_date', true );
+		if ( $d && $d < wp_date( 'Y-m-d' ) ) {
+			$past[ $sid ] = $d;
 		}
 	}
-
-	// Giveaways: three open, one already drawn.
-	if ( class_exists( 'GOBOTDP_Giveaways' ) && empty( $seed['give'] ) ) {
-		GOBOTDP_Giveaways::maybe_install();
-		$first = isset( $next[0] ) ? $next[0] : null;
-		$third = isset( $next[2] ) ? $next[2] : $first;
-		$list  = array(
-			array( 'Two tickets and a meet and greet', 'Win a pair of tickets, then come backstage after the show to meet the band and get your tour programme signed.', $first, 9, 1, 'fan-3', 'Which song do you want to hear live?', 214 ),
-			array( 'Signed vinyl LP', 'The new album on heavyweight vinyl, signed by all four of us. Three winners, posted anywhere in the world.', null, 16, 3, 'fan-6', '', 486 ),
-			array( 'Watch soundcheck from the side of the stage', 'Come in early, watch soundcheck from the wings and pick one song for the encore.', $third, 21, 1, 'fan-5', '', 97 ),
-			array( 'Tour poster bundle', 'All three screen-printed tour posters, numbered and signed.', null, -6, 2, 'fan-7', '', 352 ),
-		);
-		$made = array();
-		foreach ( $list as $g ) {
-			$id = wp_insert_post(
-				array(
-					'post_type'    => GOBOTDP_Giveaways::CPT,
-					'post_status'  => 'publish',
-					'post_title'   => $g[0],
-					'post_content' => $g[1],
-				)
-			);
-			if ( ! $id || is_wp_error( $id ) ) {
-				continue;
+	if ( $photos && $past && ( empty( $seed['gallery'] ) || (int) $seed['gallery'] < 2 ) ) {
+		$handles = array( 'lenswithlou', 'nightshift.photo', 'pitlightsjo', 'flashfreemaya', 'stagelight.sam' );
+		$i       = 0;
+		foreach ( array_keys( $past ) as $sid ) {
+			$ids = array();
+			for ( $k = 0; $k < 10; $k++ ) {
+				$ids[] = $photos[ ( $i * 7 + $k * 5 ) % count( $photos ) ];
 			}
-			update_post_meta( $id, '_gobotdp_show', $g[2] ? (int) $g[2]['id'] : 0 );
-			update_post_meta( $id, '_gobotdp_closes', wp_date( 'Y-m-d 20:00', time() + $g[3] * DAY_IN_SECONDS ) );
-			update_post_meta( $id, '_gobotdp_winners', $g[4] );
-			if ( $g[6] ) {
-				update_post_meta( $id, '_gobotdp_question', $g[6] );
-			}
-			if ( $g[3] < 0 ) {
-				update_post_meta( $id, '_gobotdp_drawn', gmdate( 'Y-m-d H:i:s', time() + $g[3] * DAY_IN_SECONDS ) );
-			}
-			if ( ! empty( $media[ $g[5] ] ) ) {
-				set_post_thumbnail( $id, $media[ $g[5] ] );
-			}
-			update_post_meta( $id, '_gobosite_demo', 1 );
-			// Entry counts. The addresses use the reserved .invalid domain, so no email can ever reach them.
-			$t = $wpdb->prefix . 'gobotdp_entries';
-			for ( $e = 1; $e <= $g[7]; $e++ ) {
-				$wpdb->insert( // phpcs:ignore WordPress.DB.DirectDatabaseQuery
-					$t,
-					array(
-						'give_id' => $id,
-						'name'    => 'Demo fan',
-						'email'   => "demo-$id-$e@example.invalid",
-						'status'  => 'demo',
-						'created' => gmdate( 'Y-m-d H:i:s', time() - $e * 600 ),
-					)
-				);
-			}
-			$made[] = (int) $id;
+			update_post_meta( $sid, '_gobotd_gallery', implode( ',', array_unique( $ids ) ) );
+			++$i;
 		}
-		$seed['give'] = $made;
-		$say( 'Added ' . count( $made ) . ' giveaways.' );
+		foreach ( $photos as $j => $att ) {
+			update_post_meta( $att, '_gobotd_ig', $handles[ $j % count( $handles ) ] );
+		}
+		$seed['gallery'] = 2;
+		$say( 'Added 10 photos to each of ' . count( $past ) . ' past shows.' );
+	}
+
+	// Past shows' social walls: fan posts from the night, posted just after the show.
+	if ( class_exists( 'GOBOTDP_Social' ) && $past && $photos && empty( $seed['past_social'] ) ) {
+		GOBOTDP_Social::install();
+		$t = $wpdb->prefix . 'gobotdp_social';
+		$wpdb->query( "DELETE FROM {$t} WHERE ext_id LIKE 'gobo-demo-past-%'" ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery,WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+		$cols   = $wpdb->get_col( "SHOW COLUMNS FROM {$t}" ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery,WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+		$counts = in_array( 'likes', (array) $cols, true ) && in_array( 'comments', (array) $cols, true );
+		$reels  = array();
+		foreach ( preg_grep( '/^reel-\d+$/', array_keys( $media ) ) as $r ) {
+			if ( ! empty( $media[ $r . '-mp4' ] ) ) {
+				$reels[] = array( $media[ $r ], (string) wp_get_attachment_url( $media[ $r . '-mp4' ] ) );
+			}
+		}
+		$fans = gobosite_demo_handles();
+		$caps = gobosite_demo_captions();
+		$n    = 0;
+		$si   = 0;
+		foreach ( $past as $sid => $day ) {
+			$many = 8 + ( $si * 5 ) % 9;
+			$end  = strtotime( $day . ' 23:15:00' );
+			for ( $i = 0; $i < $many; $i++ ) {
+				$k     = $i + $si * 11;
+				$att   = 0;
+				$mjson = array();
+				if ( $reels && 1 === $i % 5 ) {
+					$r     = $reels[ ( $k ) % count( $reels ) ];
+					$kind  = 'video';
+					$att   = $r[0];
+					$mjson = array( array( 'video', $r[1] ) );
+				} elseif ( 3 === $i % 4 ) {
+					$kind = 'carousel';
+					for ( $c = 0; $c < 2 + $k % 3; $c++ ) {
+						$pid     = $photos[ ( $k * 3 + $c * 7 ) % count( $photos ) ];
+						$att     = $att ? $att : $pid;
+						$mjson[] = array( 'photo', (string) wp_get_attachment_image_url( $pid, 'large' ) );
+					}
+				} else {
+					$kind    = 'photo';
+					$att     = $photos[ ( $k * 7 + 3 ) % count( $photos ) ];
+					$mjson[] = array( 'photo', (string) wp_get_attachment_image_url( $att, 'large' ) );
+				}
+				$row = array(
+					'show_id' => (int) $sid,
+					'network' => 'instagram',
+					'ext_id'  => 'gobo-demo-past-' . (int) $sid . '-' . $i,
+					'kind'    => $kind,
+					'media'   => wp_json_encode( $mjson ),
+					'thumb'   => 'video' === $kind ? (string) wp_get_attachment_image_url( $att, 'large' ) : '',
+					'link'    => 'https://www.instagram.com/',
+					'author'  => $fans[ ( $k * 13 ) % count( $fans ) ],
+					'caption' => $caps[ ( $k * 3 ) % count( $caps ) ],
+					'posted'  => gmdate( 'Y-m-d H:i:s', $end + $i * 2700 + ( $k * 900 ) % 1500 ),
+					'status'  => 'approved',
+					'att'     => $att,
+					'created' => gmdate( 'Y-m-d H:i:s' ),
+				);
+				if ( $counts ) {
+					$row['likes']    = 60 + ( $k * 173 ) % 3100 + ( 'video' === $kind ? 1500 : 0 );
+					$row['comments'] = 3 + ( $k * 29 ) % 160;
+				}
+				$n += (int) $wpdb->insert( $t, $row ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+			}
+			++$si;
+		}
+		$seed['past_social'] = 1;
+		$say( "Added $n fan posts to past show walls." );
 	}
 
 	// Social wall: a busy feed for the next three shows (the page shows the next one): photos,
@@ -218,37 +231,8 @@ function gobosite_seed_demo( $say ) {
 				$reels[] = array( $media[ $r ], (string) wp_get_attachment_url( $media[ $r . '-mp4' ] ) );
 			}
 		}
-		$handles = array( 'mara.sees.bands', 'jonnyonthebarrier', 'sofia.loud', 'thatgiglife_', 'ellie.frontrow', 'gigdiaries.tom', 'kai.and.the.crowd', 'nora.goes.out', 'livewithlena', 'barrierbaby', 'sam_in_the_pit', 'priya.plays.loud', 'encore.emma', 'theo.on.tour', 'soundcheck.sara', 'ravi.records', 'jules.at.the.gig', 'noisy.neighbour', 'hannahfrontrow', 'setlist.sid', 'clara.crowdsurfs', 'mo.and.the.music', 'lucy.lights', 'benji.bootleg', 'tessa.tunes', 'dan.goes.deaf', 'iris.in.the.crowd', 'olly.on.the.rail', 'gemma.gigs', 'finn.feels.it', 'zara.sings.along', 'leo.loudest', 'amelie.amped', 'callum.claps', 'rosie.rocks.on', 'nico.night.out', 'freya.firstrow', 'jas.and.the.band', 'mila.makes.noise', 'eddie.encores' );
-		$caps    = array(
-			'Phones up for Half Light. Every single one of us.',
-			'Confetti in my hair until next week and I am not complaining',
-			'Three hours early and worth every minute',
-			'Best crowd of the whole tour, no contest',
-			'When the lights hit during the encore',
-			'Filmed the whole of Runaway Signal, sorry to the person behind me',
-			'Hands up if you lost your voice',
-			'Still buzzing. Same time next year?',
-			'First gig with my sister and she cried at the opener',
-			'Front row. Barrier. Bruises. Worth it.',
-			'They played the deep cut!!! I screamed',
-			'Matching tour tees, obviously',
-			'POV: the whole room sings the bridge back to them',
-			'Drove 4 hours for this and would do it again tomorrow',
-			'Ten years of this band and they just keep getting better',
-			'That drum solo though',
-			'My ears are ringing and my heart is full',
-			'Caught the setlist at the end. Framing it.',
-			'Rain outside, magic inside',
-			'Proposed during Satellites. She said yes!!',
-			'Squad photo before doors',
-			'The pre-show queue was a party on its own',
-			'Can we talk about the light show',
-			'Still can\'t believe they did the acoustic one',
-			'Best night of the year, easily',
-			'Lost my friends, found the front',
-			'Someone tell the sound guy he\'s a genius',
-			'Sang every word, have no voice, no regrets',
-		);
+		$handles = gobosite_demo_handles();
+		$caps    = gobosite_demo_captions();
 		$n = 0;
 		foreach ( $next as $s => $show ) {
 			for ( $i = 0; $i < 40; $i++ ) {
@@ -473,3 +457,50 @@ add_shortcode(
 		return '<p class="gs-sample-squad"><a class="gs-btn gs-btn--line" href="' . esc_url( $url ) . '">' . esc_html__( 'Peek inside a sample squad', 'gobo-site' ) . '</a></p>';
 	}
 );
+
+/**
+ * Made-up fan handles for the demo social walls.
+ *
+ * @return string[]
+ */
+function gobosite_demo_handles() {
+	return array( 'mara.sees.bands', 'jonnyonthebarrier', 'sofia.loud', 'thatgiglife_', 'ellie.frontrow', 'gigdiaries.tom', 'kai.and.the.crowd', 'nora.goes.out', 'livewithlena', 'barrierbaby', 'sam_in_the_pit', 'priya.plays.loud', 'encore.emma', 'theo.on.tour', 'soundcheck.sara', 'ravi.records', 'jules.at.the.gig', 'noisy.neighbour', 'hannahfrontrow', 'setlist.sid', 'clara.crowdsurfs', 'mo.and.the.music', 'lucy.lights', 'benji.bootleg', 'tessa.tunes', 'dan.goes.deaf', 'iris.in.the.crowd', 'olly.on.the.rail', 'gemma.gigs', 'finn.feels.it', 'zara.sings.along', 'leo.loudest', 'amelie.amped', 'callum.claps', 'rosie.rocks.on', 'nico.night.out', 'freya.firstrow', 'jas.and.the.band', 'mila.makes.noise', 'eddie.encores' );
+}
+
+/**
+ * Captions for the demo social walls.
+ *
+ * @return string[]
+ */
+function gobosite_demo_captions() {
+	return array(
+		'Phones up for Half Light. Every single one of us.',
+		'Confetti in my hair until next week and I am not complaining',
+		'Three hours early and worth every minute',
+		'Best crowd of the whole tour, no contest',
+		'When the lights hit during the encore',
+		'Filmed the whole of Runaway Signal, sorry to the person behind me',
+		'Hands up if you lost your voice',
+		'Still buzzing. Same time next year?',
+		'First gig with my sister and she cried at the opener',
+		'Front row. Barrier. Bruises. Worth it.',
+		'They played the deep cut!!! I screamed',
+		'Matching tour tees, obviously',
+		'POV: the whole room sings the bridge back to them',
+		'Drove 4 hours for this and would do it again tomorrow',
+		'Ten years of this band and they just keep getting better',
+		'That drum solo though',
+		'My ears are ringing and my heart is full',
+		'Caught the setlist at the end. Framing it.',
+		'Rain outside, magic inside',
+		'Proposed during Satellites. She said yes!!',
+		'Squad photo before doors',
+		'The pre-show queue was a party on its own',
+		'Can we talk about the light show',
+		'Still can\'t believe they did the acoustic one',
+		'Best night of the year, easily',
+		'Lost my friends, found the front',
+		'Someone tell the sound guy he\'s a genius',
+		'Sang every word, have no voice, no regrets',
+	);
+}
