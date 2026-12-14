@@ -44,6 +44,7 @@ Setup also fills the Pro demo pages so none open empty: four giveaways (with ent
 
 ### Launch tools (Customize > Laminate site)
 
+- **Promo video:** paste a YouTube or Vimeo link (best, since it streams and saves hosting) or pick an MP4 from the Media Library. The home page then shows a cover with a play button under the hero, and the video plays in a lightbox. Nothing loads from YouTube or Vimeo until someone presses play. You can set the cover image, heading and length shown. Leave both empty to hide it.
 - **Coming soon page** (on by default): visitors who aren't logged in see a teaser, sent with `noindex`. You see the real site while logged in. The preview link on Appearance > Laminate site setup lets friends see it too. Untick it to launch.
 - **Search:** titles, meta descriptions, Open Graph and Twitter cards (default share image `assets/og-card.png`, 1200x630), and SoftwareApplication structured data with the prices. The WordPress sitemap is at `/wp-sitemap.xml`, with users, Thanks, Privacy and Terms left out. These tags switch off automatically if Yoast, Rank Math, SEOPress or AIOSEO is installed.
 - **Analytics:** paste the Cloudflare Web Analytics token. It sets no cookies, so you don't need a consent banner, and logged-in editors aren't counted.

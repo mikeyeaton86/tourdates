@@ -35,6 +35,24 @@ $tiers   = lamsite_tiers();
 	<div class="gs-strip gs-strip--big" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
 </section>
 
+<?php $lamsite_vid = lamsite_video(); ?>
+<?php if ( $lamsite_vid ) : ?>
+<section class="gs-film" id="video">
+	<div class="gs-wrap">
+		<button type="button" class="gs-film__card gs-reveal" data-gs-video="<?php echo esc_attr( wp_json_encode( array( 'type' => $lamsite_vid['type'], 'src' => $lamsite_vid['src'] ) ) ); ?>" aria-haspopup="dialog">
+			<img src="<?php echo esc_url( $lamsite_vid['poster'] ); ?>" alt="" loading="lazy" decoding="async">
+			<span class="gs-film__play" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span>
+			<span class="gs-film__txt">
+				<b><?php echo esc_html( lamsite_opt( 'video_title' ) ); ?></b>
+				<?php if ( lamsite_opt( 'video_length' ) ) : ?>
+					<em><?php echo esc_html( lamsite_opt( 'video_length' ) ); ?></em>
+				<?php endif; ?>
+			</span>
+		</button>
+	</div>
+</section>
+<?php endif; ?>
+
 <?php if ( lamsite_has( 'lite' ) ) : ?>
 <section class="gs-live">
 	<div class="gs-wrap">

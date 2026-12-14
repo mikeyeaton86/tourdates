@@ -37,6 +37,11 @@ function lamsite_defaults() {
 		'seo_desc'       => 'Laminate Tour Dates is a WordPress plugin for bands, comedians and theatre companies: a beautiful tour list, show pages, ticket badges, a tour map and fan features. Free Lite version, one-time Pro licence.',
 		'gsc_verify'     => '',
 		'cf_beacon'      => '',
+		'video_url'      => '',
+		'video_file'     => '',
+		'video_poster'   => '',
+		'video_title'    => 'See Laminate in action',
+		'video_length'   => '',
 	);
 }
 
@@ -139,5 +144,74 @@ add_action(
 				)
 			);
 		}
+
+		// Promo video on the home page. A YouTube or Vimeo link wins over an uploaded file.
+		$wp->add_setting( 'lamsite_video_url', array( 'default' => '', 'sanitize_callback' => 'esc_url_raw' ) );
+		$wp->add_control(
+			'lamsite_video_url',
+			array(
+				'label'       => __( 'Promo video: YouTube or Vimeo link', 'laminate-site' ),
+				'description' => __( 'Best for long videos: they stream fast and don\'t use your hosting. Leave empty to use an uploaded file instead.', 'laminate-site' ),
+				'section'     => 'lamsite',
+				'type'        => 'url',
+			)
+		);
+		$wp->add_setting( 'lamsite_video_file', array( 'default' => '', 'sanitize_callback' => 'absint' ) );
+		$wp->add_control(
+			new WP_Customize_Media_Control(
+				$wp,
+				'lamsite_video_file',
+				array(
+					'label'     => __( 'Promo video: or an MP4 from your Media Library', 'laminate-site' ),
+					'section'   => 'lamsite',
+					'mime_type' => 'video',
+				)
+			)
+		);
+		$wp->add_setting( 'lamsite_video_poster', array( 'default' => '', 'sanitize_callback' => 'absint' ) );
+		$wp->add_control(
+			new WP_Customize_Media_Control(
+				$wp,
+				'lamsite_video_poster',
+				array(
+					'label'       => __( 'Promo video: cover image', 'laminate-site' ),
+					'description' => __( 'Shown with a play button. Leave empty for the built-in cover.', 'laminate-site' ),
+					'section'     => 'lamsite',
+					'mime_type'   => 'image',
+				)
+			)
+		);
+		$wp->add_setting( 'lamsite_video_title', array( 'default' => $d['video_title'], 'sanitize_callback' => 'sanitize_text_field' ) );
+		$wp->add_control( 'lamsite_video_title', array( 'label' => __( 'Promo video: heading', 'laminate-site' ), 'section' => 'lamsite', 'type' => 'text' ) );
+		$wp->add_setting( 'lamsite_video_length', array( 'default' => '', 'sanitize_callback' => 'sanitize_text_field' ) );
+		$wp->add_control( 'lamsite_video_length', array( 'label' => __( 'Promo video: length shown on the button (e.g. 3:08)', 'laminate-site' ), 'section' => 'lamsite', 'type' => 'text' ) );
 	}
 );
+
+/**
+ * The promo video, ready to embed, or null when none is set.
+ *
+ * @return array|null [ type => youtube|vimeo|file, src, poster ].
+ */
+function lamsite_video() {
+	$url    = trim( lamsite_opt( 'video_url' ) );
+	$file   = (int) lamsite_opt( 'video_file' );
+	$poster = (int) lamsite_opt( 'video_poster' );
+	$poster = $poster ? wp_get_attachment_image_url( $poster, 'full' ) : '';
+	$poster = $poster ? $poster : LAMSITE_URL . '/assets/video-poster.jpg';
+	if ( $url ) {
+		if ( preg_match( '~(?:youtube\.com/(?:watch\?(?:.*&)?v=|embed/|shorts/|live/)|youtu\.be/)([A-Za-z0-9_-]{11})~', $url, $m ) ) {
+			return array( 'type' => 'youtube', 'src' => 'https://www.youtube-nocookie.com/embed/' . $m[1] . '?autoplay=1&rel=0&playsinline=1&modestbranding=1', 'poster' => $poster );
+		}
+		if ( preg_match( '~vimeo\.com/(?:video/)?(\d+)(?:/([a-f0-9]+))?~', $url, $m ) ) {
+			return array( 'type' => 'vimeo', 'src' => 'https://player.vimeo.com/video/' . $m[1] . '?autoplay=1&dnt=1' . ( ! empty( $m[2] ) ? '&h=' . $m[2] : '' ), 'poster' => $poster );
+		}
+		if ( preg_match( '~\.(mp4|webm|mov)(\?|$)~i', $url ) ) {
+			return array( 'type' => 'file', 'src' => $url, 'poster' => $poster );
+		}
+	}
+	if ( $file && wp_get_attachment_url( $file ) ) {
+		return array( 'type' => 'file', 'src' => wp_get_attachment_url( $file ), 'poster' => $poster );
+	}
+	return null;
+}
