@@ -149,7 +149,7 @@ function lamsite_seed_demo( $say ) {
 	}
 
 	// Past shows' social walls: fan posts from the night, posted just after the show.
-	if ( class_exists( 'LAMTDP_Social' ) && $past && $photos && empty( $seed['past_social'] ) ) {
+	if ( class_exists( 'LAMTDP_Social' ) && $past && $photos && (int) ( $seed['past_social'] ?? 0 ) < 2 ) {
 		LAMTDP_Social::install();
 		$t = $wpdb->prefix . 'lamtdp_social';
 		$wpdb->query( "DELETE FROM {$t} WHERE ext_id LIKE 'laminate-demo-past-%'" ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery,WordPress.DB.PreparedSQL.InterpolatedNotPrepared
@@ -212,8 +212,67 @@ function lamsite_seed_demo( $say ) {
 			}
 			++$si;
 		}
-		$seed['past_social'] = 1;
+		// 2: version 1 was wiped straight away by the upcoming wall's clean-up, so sites that have 1 get it again.
+		$seed['past_social'] = 2;
 		$say( "Added $n fan posts to past show walls." );
+	}
+
+
+	// Giveaways: three open, one already drawn.
+	if ( class_exists( 'LAMTDP_Giveaways' ) && empty( $seed['give'] ) ) {
+		LAMTDP_Giveaways::maybe_install();
+		$first = isset( $next[0] ) ? $next[0] : null;
+		$third = isset( $next[2] ) ? $next[2] : $first;
+		$list  = array(
+			array( 'Two tickets and a meet and greet', 'Win a pair of tickets, then come backstage after the show to meet the band and get your tour programme signed.', $first, 9, 1, 'fan-3', 'Which song do you want to hear live?', 214 ),
+			array( 'Signed vinyl LP', 'The new album on heavyweight vinyl, signed by all four of us. Three winners, posted anywhere in the world.', null, 16, 3, 'fan-6', '', 486 ),
+			array( 'Watch soundcheck from the side of the stage', 'Come in early, watch soundcheck from the wings and pick one song for the encore.', $third, 21, 1, 'fan-5', '', 97 ),
+			array( 'Tour poster bundle', 'All three screen-printed tour posters, numbered and signed.', null, -6, 2, 'fan-7', '', 352 ),
+		);
+		$made = array();
+		foreach ( $list as $g ) {
+			$id = wp_insert_post(
+				array(
+					'post_type'    => LAMTDP_Giveaways::CPT,
+					'post_status'  => 'publish',
+					'post_title'   => $g[0],
+					'post_content' => $g[1],
+				)
+			);
+			if ( ! $id || is_wp_error( $id ) ) {
+				continue;
+			}
+			update_post_meta( $id, '_lamtdp_show', $g[2] ? (int) $g[2]['id'] : 0 );
+			update_post_meta( $id, '_lamtdp_closes', wp_date( 'Y-m-d 20:00', time() + $g[3] * DAY_IN_SECONDS ) );
+			update_post_meta( $id, '_lamtdp_winners', $g[4] );
+			if ( $g[6] ) {
+				update_post_meta( $id, '_lamtdp_question', $g[6] );
+			}
+			if ( $g[3] < 0 ) {
+				update_post_meta( $id, '_lamtdp_drawn', gmdate( 'Y-m-d H:i:s', time() + $g[3] * DAY_IN_SECONDS ) );
+			}
+			if ( ! empty( $media[ $g[5] ] ) ) {
+				set_post_thumbnail( $id, $media[ $g[5] ] );
+			}
+			update_post_meta( $id, '_lamsite_demo', 1 );
+			// Entry counts. The addresses use the reserved .invalid domain, so no email can ever reach them.
+			$t = $wpdb->prefix . 'lamtdp_entries';
+			for ( $e = 1; $e <= $g[7]; $e++ ) {
+				$wpdb->insert( // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+					$t,
+					array(
+						'give_id' => $id,
+						'name'    => 'Demo fan',
+						'email'   => "demo-$id-$e@example.invalid",
+						'status'  => 'demo',
+						'created' => gmdate( 'Y-m-d H:i:s', time() - $e * 600 ),
+					)
+				);
+			}
+			$made[] = (int) $id;
+		}
+		$seed['give'] = $made;
+		$say( 'Added ' . count( $made ) . ' giveaways.' );
 	}
 
 	// Social wall: a busy feed for the next three shows (the page shows the next one): photos,
@@ -221,7 +280,7 @@ function lamsite_seed_demo( $say ) {
 	if ( class_exists( 'LAMTDP_Social' ) && $next && ( empty( $seed['social'] ) || (int) $seed['social'] < 2 ) ) {
 		LAMTDP_Social::install();
 		$t = $wpdb->prefix . 'lamtdp_social';
-		$wpdb->query( "DELETE FROM {$t} WHERE ext_id LIKE 'laminate-demo-%'" ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery,WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+		$wpdb->query( "DELETE FROM {$t} WHERE ext_id LIKE 'laminate-demo-%' AND ext_id NOT LIKE 'laminate-demo-past-%'" ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery,WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 		$cols   = $wpdb->get_col( "SHOW COLUMNS FROM {$t}" ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery,WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 		$counts = in_array( 'likes', (array) $cols, true ) && in_array( 'comments', (array) $cols, true );
 		$photos = array_values( array_intersect_key( $media, array_flip( preg_grep( '/^(fan|wall)-\d+$/', array_keys( $media ) ) ) ) );
@@ -306,11 +365,19 @@ function lamsite_seed_demo( $say ) {
 	}
 
 	// A sample squad with people and a chat, opened from a link on the Squads page.
+	// Codes must fit the squad REST route ([a-z0-9]{6,12}). An older, longer code always said "This squad has closed": make it again.
+	if ( ! empty( $seed['squad']['code'] ) && ! preg_match( '/^[a-z0-9]{6,12}$/', $seed['squad']['code'] ) ) {
+		$old = (int) $seed['squad']['id'];
+		$wpdb->delete( $wpdb->prefix . 'lamtdp_squad_msgs', array( 'squad_id' => $old ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+		$wpdb->delete( $wpdb->prefix . 'lamtdp_squad_people', array( 'squad_id' => $old ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+		$wpdb->delete( $wpdb->prefix . 'lamtdp_squads', array( 'id' => $old ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+		unset( $seed['squad'] );
+	}
 	if ( class_exists( 'LAMTDP_Squads' ) && empty( $seed['squad'] ) && $next ) {
 		$sq = $wpdb->prefix . 'lamtdp_squads';
 		if ( $wpdb->get_var( $wpdb->prepare( 'SHOW TABLES LIKE %s', $sq ) ) === $sq ) { // phpcs:ignore WordPress.DB.DirectDatabaseQuery
 			$now  = gmdate( 'Y-m-d H:i:s' );
-			$code = 'laminatedemo' . strtolower( wp_generate_password( 4, false ) );
+			$code = 'demo' . strtolower( wp_generate_password( 8, false ) );
 			$wpdb->insert( // phpcs:ignore WordPress.DB.DirectDatabaseQuery
 				$sq,
 				array(
