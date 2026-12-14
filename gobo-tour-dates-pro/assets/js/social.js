@@ -5,7 +5,7 @@
 ( function () {
 	'use strict';
 	// Fill in like the rest of the page (Gobo Lite plays these in as they come into view).
-	( window.gobotdPlayInMore = window.gobotdPlayInMore || [] ).push( [ '.gobotdp-sw__head, .gobotdp-wl__live, .gobotdp-sw__rail .gobotdp-sw__tile, .gobotdp-wl__item:not(.is-later)', { step: 45 } ] );
+	( window.gobotdPlayInMore = window.gobotdPlayInMore || [] ).push( [ '.gobotdp-sw__head, .gobotdp-wl__hero > *, .gobotdp-wl__live, .gobotdp-sw__rail .gobotdp-sw__tile, .gobotdp-wl__item:not(.is-later)', { step: 45 } ] );
 
 	var CFG = window.GOBOTDP_SOCIAL || { i18n: {} };
 	var T = CFG.i18n || {};

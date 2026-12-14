@@ -3,7 +3,7 @@ Requires at least: 6.5
 Tested up to: 7.2
 Requires PHP: 7.4
 Requires Plugins: gobo-tour-dates
-Stable tag: 0.1.7
+Stable tag: 0.1.8
 License: GPLv2 or later
 
 Pro add-on for Gobo Tour Dates. Needs the free Gobo Tour Dates plugin.
@@ -52,6 +52,11 @@ With Pro active, the "Made with Gobo" badge, the mark on share cards and the upg
 More Pro features (map, alerts, fan features, merch shop sync, fan insights) are on the way.
 
 == Changelog ==
+
+= 0.1.8 =
+* Past shows: the social wall becomes the show's own page of fan posts. The show hashtag is the headline (big, in your gradient, tap to copy), with how many photos and videos came from how many fans, and Instagram / TikTok buttons. The first post shows large.
+* On past shows the wall sits straight after the band's photos, and approved fan uploads go in the wall instead of being mixed into the band's photos, so the Showcase stays the band's own.
+* Social wall > Settings > Past shows: big hashtag headline on/off, first post large on/off, and where the wall goes (after your photos, or your Show pages order).
 
 = 0.1.7 =
 * Phones: in list rows the show time starts where the place name starts, after the map pin.

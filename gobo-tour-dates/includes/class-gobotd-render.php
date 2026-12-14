@@ -55,6 +55,10 @@ class GOBOTD_Render {
 					'close'     => __( 'Close', 'gobo-tour-dates' ),
 					'prev'      => __( 'Previous photo', 'gobo-tour-dates' ),
 					'next'      => __( 'Next photo', 'gobo-tour-dates' ),
+					'pause'     => __( 'Pause the slideshow', 'gobo-tour-dates' ),
+					'play'      => __( 'Play the slideshow', 'gobo-tour-dates' ),
+					/* translators: 1: photo number, 2: number of photos */
+					'photoN'    => __( 'Photo %1$s of %2$s', 'gobo-tour-dates' ),
 				),
 			)
 		);
@@ -728,16 +732,28 @@ class GOBOTD_Render {
 			'fan'  => __( 'Fan', 'gobo-tour-dates' ),
 		);
 		$look   = wp_parse_args( (array) GOBOTD_Settings::value( 'style' ), GOBOTD_Settings::style_defaults() );
-		$limit  = in_array( $look['gallery'], array( 'slider', 'mosaic' ), true ) ? 0 : 10;
+		$sc     = 'showcase' === $look['gallery'];
+		$limit  = in_array( $look['gallery'], array( 'slider', 'mosaic', 'showcase' ), true ) ? 0 : 10;
 		$total  = count( $items );
 		$out    = '';
 		foreach ( array_values( $items ) as $n => $it ) {
 			$ratio = $it['w'] && $it['h'] ? round( $it['w'] / $it['h'], 3 ) : 1.5;
 			$ig    = $it['ig'] ? '@' . $it['ig'] : '';
 			$cap   = trim( $it['credit'] . ( $ig ? ' · ' . $ig : '' ), ' ·' );
-			$cls   = $limit && $n >= $limit ? ' class="is-more"' : '';
-			$out  .= '<li' . $cls . ' data-tag="' . esc_attr( $it['tag'] ) . '" style="--r:' . esc_attr( $ratio ) . '">';
-			$out  .= '<a href="' . esc_url( $it['full'] ) . '" data-credit="' . esc_attr( $cap ) . '"' . ( $it['ig'] ? ' data-ig="' . esc_attr( $it['ig'] ) . '"' : '' ) . '>' . wp_get_attachment_image( $it['id'], 0 === $n ? 'large' : 'medium_large', false, array( 'loading' => $n < 4 ? 'eager' : 'lazy' ) ) . '</a>';
+			$cls   = trim( ( $limit && $n >= $limit ? 'is-more ' : '' ) . ( $ratio < 1.25 ? 'is-tall' : '' ) );
+			$img   = $sc
+				? wp_get_attachment_image(
+					$it['id'],
+					'large',
+					false,
+					array(
+						'loading' => $n < 2 ? 'eager' : 'lazy',
+						'sizes'   => '(max-width: 1200px) 100vw, 1200px',
+					)
+				)
+				: wp_get_attachment_image( $it['id'], 0 === $n ? 'large' : 'medium_large', false, array( 'loading' => $n < 4 ? 'eager' : 'lazy' ) );
+			$out  .= '<li' . ( $cls ? ' class="' . esc_attr( $cls ) . '"' : '' ) . ' data-tag="' . esc_attr( $it['tag'] ) . '" style="--r:' . esc_attr( $ratio ) . '">';
+			$out  .= '<a href="' . esc_url( $it['full'] ) . '" data-credit="' . esc_attr( $cap ) . '"' . ( $it['ig'] ? ' data-ig="' . esc_attr( $it['ig'] ) . '"' : '' ) . '>' . $img . '</a>';
 			if ( count( $tags ) > 1 && isset( $labels[ $it['tag'] ] ) ) {
 				$out .= '<span class="gobotd-ph-tag is-' . esc_attr( $it['tag'] ) . '">' . esc_html( $labels[ $it['tag'] ] ) . '</span>';
 			}
@@ -752,7 +768,9 @@ class GOBOTD_Render {
 		$arrow = '<svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M6 3l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 		/* translators: %d: number of photos */
 		$count = sprintf( _n( '%d photo', '%d photos', $total, 'gobo-tour-dates' ), $total );
-		$head  = '<div class="gobotd-gallery__head"><h2>' . esc_html__( 'Photos', 'gobo-tour-dates' ) . '</h2><span class="gobotd-gallery__n">' . esc_html( $count ) . '</span>';
+		$title = trim( (string) GOBOTD_Settings::value( 'photos_title' ) );
+		$title = '' !== $title ? $title : ( $sc ? __( 'From the stage', 'gobo-tour-dates' ) : __( 'Photos', 'gobo-tour-dates' ) );
+		$head  = '<div class="gobotd-gallery__head"><h2>' . esc_html( $title ) . '</h2><span class="gobotd-gallery__n">' . esc_html( $count ) . '</span>';
 		$head .= '<span class="gobotd-gallery__nav"><button type="button" data-dir="-1" aria-label="' . esc_attr__( 'Previous photos', 'gobo-tour-dates' ) . '">' . $arrow . '</button><button type="button" data-dir="1" aria-label="' . esc_attr__( 'More photos', 'gobo-tour-dates' ) . '">' . $arrow . '</button></span></div>';
 		if ( count( $tags ) > 1 ) {
 			$head .= '<div class="gobotd-gallery__tabs" role="group" aria-label="' . esc_attr__( 'Show photos from', 'gobo-tour-dates' ) . '">';
@@ -771,6 +789,19 @@ class GOBOTD_Render {
 		if ( $limit && $total > $limit ) {
 			/* translators: %d: number of photos */
 			$more = '<button type="button" class="gobotd-btn gobotd-btn--line gobotd-gallery__all" data-gobotd-photos-all>' . esc_html( sprintf( __( 'Show all %d photos', 'gobo-tour-dates' ), $total ) ) . '</button>';
+		}
+		if ( $sc ) {
+			$chev = '<svg viewBox="0 0 16 16" width="18" height="18" aria-hidden="true"><path d="M6 3l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+			$pp   = '<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path class="gobotd-sc__ps" d="M5 3.5v9M11 3.5v9" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><path class="gobotd-sc__pl" d="M5 3.2v9.6L13 8z" fill="currentColor"/></svg>';
+			$st   = '<div class="gobotd-sc__stage" tabindex="0" role="group" aria-roledescription="' . esc_attr__( 'slideshow', 'gobo-tour-dates' ) . '" aria-label="' . esc_attr( $title ) . '">';
+			$st  .= '<ul class="gobotd-photos" data-gobotd-photos>' . $out . '</ul>';
+			$st  .= '<div class="gobotd-sc__bars" aria-hidden="true"></div>';
+			$st  .= '<button type="button" class="gobotd-sc__arrow is-prev" data-sc="-1" aria-label="' . esc_attr__( 'Previous photo', 'gobo-tour-dates' ) . '">' . $chev . '</button>';
+			$st  .= '<button type="button" class="gobotd-sc__arrow is-next" data-sc="1" aria-label="' . esc_attr__( 'Next photo', 'gobo-tour-dates' ) . '">' . $chev . '</button>';
+			$st  .= '<div class="gobotd-sc__hud"><button type="button" class="gobotd-sc__pause" aria-label="' . esc_attr__( 'Pause the slideshow', 'gobo-tour-dates' ) . '">' . $pp . '</button>';
+			$st  .= '<span class="gobotd-sc__count" aria-live="polite"><b>01</b><i>/</i><span>' . esc_html( str_pad( (string) $total, 2, '0', STR_PAD_LEFT ) ) . '</span></span></div>';
+			$st  .= '</div><div class="gobotd-sc__strip" aria-hidden="true"></div>';
+			return '<section class="gobotd-gallery gobotd-sc" data-gobotd-showcase data-auto="' . esc_attr( $look['sc_auto'] ) . '">' . $head . $st . '</section>';
 		}
 		return '<section class="gobotd-gallery">' . $head . '<ul class="gobotd-photos" data-gobotd-photos>' . $out . '</ul>' . $more . '</section>';
 	}

@@ -123,7 +123,14 @@ class GOBOTDP_Fans {
 	 * @return array
 	 */
 	public static function gallery_items( $items, $s ) {
-		if ( ! self::settings()['fans_upload'] || ! self::started( $s ) ) {
+		/**
+		 * Whether fan photos join the band's photos on a past show. The social wall
+		 * turns this off when it shows fan photos itself.
+		 *
+		 * @param bool  $mix Mix them in.
+		 * @param array $s   Show.
+		 */
+		if ( ! self::settings()['fans_upload'] || ! self::started( $s ) || ! apply_filters( 'gobotdp_fans_in_gallery', true, $s ) ) {
 			return $items;
 		}
 		$fans = array();

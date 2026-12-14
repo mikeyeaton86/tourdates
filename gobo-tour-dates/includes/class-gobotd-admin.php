@@ -678,6 +678,10 @@ class GOBOTD_Admin {
 
 				<h2><?php esc_html_e( 'Show pages', 'gobo-tour-dates' ); ?></h2>
 				<table class="form-table" role="presentation">
+					<tr><th><label for="gobotd-photos-title"><?php esc_html_e( 'Heading above the band\'s photos', 'gobo-tour-dates' ); ?></label></th><td>
+						<input id="gobotd-photos-title" class="regular-text" maxlength="60" name="<?php echo esc_attr( $name ); ?>[photos_title]" value="<?php echo esc_attr( $s['photos_title'] ); ?>" placeholder="<?php esc_attr_e( 'From the stage', 'gobo-tour-dates' ); ?>">
+						<p class="description"><?php esc_html_e( 'Past shows. Leave empty for "From the stage" (or "Photos" when the photos are not in the Showcase layout).', 'gobo-tour-dates' ); ?></p>
+					</td></tr>
 					<tr><th><?php esc_html_e( 'Sections and their order', 'gobo-tour-dates' ); ?></th><td>
 						<?php
 						$gobotd_on  = GOBOTD_Settings::section_order();

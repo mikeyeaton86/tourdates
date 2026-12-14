@@ -178,3 +178,32 @@ html.gobotdp-story-open, html.gobotdp-story-open body { overflow: hidden; }
 	.gobotdp-wl__cap { font-size: 12px; -webkit-line-clamp: 2; }
 }
 @media (prefers-reduced-motion: reduce) { .gobotdp-wl__dot::after, .gobotdp-wl__faces .gobotdp-wl__av, .gobotdp-wl__item.is-fresh { animation: none; } }
+
+/* ---------- Past shows: the hashtag is the headline ---------- */
+.gobotdp-wl--past { position: relative; margin-top: 18px; padding-top: 30px; border-top: 1px solid var(--gobotd-line); }
+.gobotdp-wl__hero { margin-bottom: 22px; }
+.gobotdp-wl__eyebrow { display: flex; align-items: center; gap: 10px; margin: 0 0 10px; font: 600 13px/1.2 var(--gobotd-font-btn); letter-spacing: .06em; text-transform: uppercase; color: var(--gobotd-muted); }
+.gobotdp-wl--past:not(:has(.gobotdp-wl__grid)) .gobotdp-wl__eyebrow .gobotdp-wl__dot { display: none; }
+.gobotdp-wl__big { margin: 0 0 16px; font-size: inherit; line-height: 1; }
+.gobotdp-sw__tag.gobotdp-wl__bigtag { position: relative; max-width: 100%; padding: 0; gap: 14px; border: 0; border-radius: 0; background: none; text-align: left; }
+.gobotdp-wl__bigtag b { display: block; min-width: 0; overflow-wrap: anywhere; font-family: var(--gobotd-font-head); font-weight: var(--gobotd-head-weight); text-transform: none; letter-spacing: -.045em; font-size: clamp(34px, 8.4cqi, 92px); line-height: .98; padding-bottom: .06em; background: var(--gobotd-grad); background-size: 200% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; animation: gobotdp-wl-sheen 9s ease-in-out infinite alternate; }
+.gobotdp-wl__bigtag > span[aria-hidden] { flex: none; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; border: 1.5px solid transparent; background: linear-gradient(var(--gobotd-surface), var(--gobotd-surface)) padding-box, var(--gobotd-grad) border-box; }
+.gobotdp-wl__bigtag svg { width: 18px; height: 18px; }
+.gobotdp-sw__tag.gobotdp-wl__bigtag:hover { transform: none; box-shadow: none; }
+.gobotdp-wl__bigtag:hover > span[aria-hidden] { transform: translateY(-2px); box-shadow: 0 10px 26px -12px var(--gobotd-accent); }
+.gobotdp-wl__bigtag > span[aria-hidden] { transition: transform .25s cubic-bezier(.2,1.3,.4,1), box-shadow .25s; }
+.gobotdp-wl__bigtag:focus-visible { outline: 2px solid var(--gobotd-accent); outline-offset: 6px; border-radius: 8px; }
+@keyframes gobotdp-wl-sheen { from { background-position: 0 0; } to { background-position: 100% 0; } }
+.gobotdp-wl__herorow { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 20px; }
+.gobotdp-wl__herorow .gobotdp-wl__faces { flex: none; }
+.gobotdp-wl__lede { flex: 1 1 260px; margin: 0; font-size: 16px; line-height: 1.45; color: var(--gobotd-muted); }
+.gobotdp-wl__lede b { color: var(--gobotd-text); font-weight: 700; }
+.gobotdp-wl--past .gobotdp-sw__post { margin-left: auto; }
+.gobotdp-wl--past.is-empty .gobotdp-wl__hero { padding: clamp(22px, 4cqi, 40px); border-radius: min(var(--gobotd-radius), 22px); border: 1.5px dashed color-mix(in srgb, var(--gobotd-accent) 45%, var(--gobotd-line)); background: color-mix(in srgb, var(--gobotd-accent) 6%, transparent); }
+@container gobotd (max-width: 520px) { .gobotdp-wl--past .gobotdp-sw__post { margin-left: 0; width: 100%; } .gobotdp-wl--past .gobotdp-sw__post .gobotdp-sw__go { flex: 1; justify-content: center; } .gobotdp-wl__bigtag > span[aria-hidden] { width: 36px; height: 36px; } }
+@media (prefers-reduced-motion: reduce) { .gobotdp-wl__bigtag b { animation: none; } }
+/* The first post large (two columns by two rows), still lined up with the rest. */
+.gobotdp-wl.has-big:not(.gobotdp-wl--masonry) .gobotdp-wl__item.is-big { grid-column: span 2; grid-row: span 2; }
+.gobotdp-wl.has-big:not(.gobotdp-wl--masonry) .gobotdp-wl__item.is-big .gobotdp-wl__media { flex: 1; aspect-ratio: auto; min-height: 0; }
+.gobotdp-wl.has-big:not(.gobotdp-wl--masonry) .gobotdp-wl__item.is-big .gobotdp-wl__foot { flex: none; }
+.gobotdp-wl.has-big .gobotdp-wl__item.is-big .gobotdp-wl__cap { -webkit-line-clamp: 3; min-height: 0; font-size: 15px; }

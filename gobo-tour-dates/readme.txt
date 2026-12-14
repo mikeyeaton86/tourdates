@@ -4,7 +4,7 @@ Tags: tour dates, gigs, events, concerts, bands
 Requires at least: 6.2
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 0.1.5
+Stable tag: 0.1.6
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -102,6 +102,9 @@ Links you add yourself (tickets, playlists, merch shops, Instagram handles) open
 
 == Upgrade Notice ==
 
+= 0.1.6 =
+Past shows get a Showcase: the band's photos as a big cinematic slideshow.
+
 = 0.1.5 =
 Tidier festival dates and a clearer Tickets button for several outlets.
 
@@ -121,6 +124,12 @@ Tidier list rows on phones and smoother buttons as rows appear.
 First version.
 
 == Changelog ==
+
+= 0.1.6 =
+* Past show photos: new Showcase layout (now the default). One photo fills a wide stage and the next sweeps in while it slowly zooms, with story-style progress bars, the photo number, a pause button, arrows, swipe, arrow keys and a strip of thumbnails. Upright photos sit whole over a soft blur of themselves. Tap a photo for the full-screen viewer.
+* Settings > Style: Showcase plays by itself (on, slow or off), how photos change (wipe, slide or dissolve), slow zoom on or off, and how upright photos fit. Settings > Elements: switch off the bars, photo number, arrows, pause button or thumbnails.
+* Settings > Show pages: your own heading above the photos (default "From the stage"). Photos now come before the set list by default.
+* The slideshow pauses on hover, while it is off screen, in a background tab and while the viewer is open, and stays still for visitors who ask for less motion.
 
 = 0.1.5 =
 * Festival date ranges line up with every other date: both numbers start on the same line, with the dash after the first.
