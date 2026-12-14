@@ -62,43 +62,15 @@
 	});
 })();
 
-// Promo video: plays in a lightbox. Nothing loads from YouTube or Vimeo until the visitor presses play.
+// Promo video: plays in place, inside the cover, so visitors can keep scrolling and using the site.
+// Nothing loads from YouTube or Vimeo until the visitor presses play.
 (function () {
 	'use strict';
-	var cards = document.querySelectorAll('[data-gs-video]');
-	if (!cards.length) {
-		return;
-	}
-	var dlg = document.createElement('dialog');
-	dlg.className = 'gs-film__dlg';
-	dlg.setAttribute('aria-label', 'Video');
-	dlg.innerHTML = '<button type="button" class="gs-film__x" aria-label="Close">×</button><div class="gs-film__box"></div>';
-	document.body.appendChild(dlg);
-	var box = dlg.querySelector('.gs-film__box');
-	var from = null;
-	function close() {
-		if (dlg.open) {
-			dlg.close();
-		}
-	}
-	dlg.addEventListener('close', function () {
-		box.innerHTML = '';
-		document.documentElement.classList.remove('gs-film-open');
-		if (from) {
-			from.focus();
-		}
-	});
-	dlg.querySelector('.gs-film__x').addEventListener('click', close);
-	dlg.addEventListener('click', function (e) {
-		if (e.target === dlg) {
-			close();
-		}
-	});
-	cards.forEach(function (c) {
-		c.addEventListener('click', function () {
+	document.querySelectorAll('[data-gs-video]').forEach(function (btn) {
+		btn.addEventListener('click', function () {
 			var v;
-			try { v = JSON.parse(c.getAttribute('data-gs-video')); } catch (e) { return; }
-			from = c;
+			try { v = JSON.parse(btn.getAttribute('data-gs-video')); } catch (e) { return; }
+			var card = btn.parentNode;
 			var el;
 			if (v.type === 'file') {
 				el = document.createElement('video');
@@ -109,16 +81,38 @@
 				el.controls = true;
 				el.autoplay = true;
 				el.playsInline = true;
+				var img = btn.querySelector('img');
+				if (img) {
+					el.poster = img.currentSrc || img.src;
+				}
+				// Pause when it scrolls out of view; the visitor presses play to carry on.
+				if ('IntersectionObserver' in window) {
+					new IntersectionObserver(function (es) {
+						es.forEach(function (x) {
+							if (!x.isIntersecting && !el.paused) {
+								el.pause();
+							}
+						});
+					}, { threshold: 0.15 }).observe(el);
+				}
 			} else {
 				el = document.createElement('iframe');
 				el.src = v.src;
 				el.allow = 'autoplay; fullscreen; picture-in-picture; encrypted-media';
 				el.allowFullscreen = true;
-				el.title = 'Video';
+				el.title = btn.getAttribute('aria-label') || 'Video';
 			}
-			box.appendChild(el);
-			document.documentElement.classList.add('gs-film-open');
-			dlg.showModal();
+			el.className = 'gs-film__media';
+			card.appendChild(el);
+			card.classList.add('is-playing');
+			btn.hidden = true;
+			el.focus({ preventScroll: true });
+			if (el.play) {
+				var pr = el.play();
+				if (pr && pr.catch) {
+					pr.catch(function () {});
+				}
+			}
 		});
 	});
 })();
