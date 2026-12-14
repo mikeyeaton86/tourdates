@@ -194,6 +194,9 @@
 .lamtdp-map__street { position: absolute; z-index: 2; left: 10px; bottom: 10px; display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 13px 0 10px; border-radius: 999px; font: 700 13px/1 var(--lamtd-font-btn, inherit); color: var(--lamtd-text); background: color-mix(in srgb, var(--lamtd-bg) 82%, transparent); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); border: 1px solid var(--lamtd-line); cursor: pointer; transition: transform .2s cubic-bezier(.2,1.4,.4,1), background .2s; }
 .lamtdp-map__street:hover { transform: translateY(-1px); background: var(--lamtd-bg); }
 .lamtdp-map__street:active { transform: scale(.95); }
+.lamtdp-map__street.is-busy svg { animation: lamtdp-busy .7s ease-in-out infinite alternate; }
+@keyframes lamtdp-busy { to { opacity: .35; transform: translateY(-2px); } }
+@media (prefers-reduced-motion: reduce) { .lamtdp-map__street.is-busy svg { animation: none; } }
 .lamtdp-map__street:focus-visible { outline: 2px solid var(--lamtd-accent); outline-offset: 2px; }
 .lamtdp-map__street svg { color: var(--lamtd-accent); transition: transform .4s cubic-bezier(.2,1.4,.4,1); }
 .lamtdp-map__street.is-in svg { transform: scale(.85) translateY(1px); }
