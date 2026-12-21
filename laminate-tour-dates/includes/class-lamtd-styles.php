@@ -14,7 +14,6 @@ defined( 'ABSPATH' ) || exit;
 class LAMTD_Styles {
 
 	const OPTION = 'lamtd_styles';
-	const LIMIT  = 20;
 
 	/**
 	 * Hooks.
@@ -99,7 +98,7 @@ class LAMTD_Styles {
 	 *
 	 * @param string $name     Name (empty picks the next free "Style A/B/...").
 	 * @param array  $settings Sanitized settings.
-	 * @return string|false The style's id, or false when the list is full.
+	 * @return string The style's id.
 	 */
 	public static function store( $name, $settings ) {
 		$name = mb_substr( sanitize_text_field( $name ), 0, 40 );
@@ -108,9 +107,6 @@ class LAMTD_Styles {
 		$have = self::find( $name );
 		$id   = $have ? $have['id'] : sanitize_title( $name );
 		if ( ! $have ) {
-			if ( count( $all ) >= self::LIMIT ) {
-				return false;
-			}
 			$id   = '' === $id ? 'style' : $id;
 			$base = $id;
 			$n    = 2;

@@ -239,16 +239,18 @@ class LAMTD_Merch {
 			$atts,
 			'laminate_merch'
 		);
-		return LAMTD_Styles::wrap(
-			$atts['style'],
-			function () use ( $atts ) {
-				return self::grid(
-					array(
-						'limit' => absint( $atts['limit'] ),
-						'title' => sanitize_text_field( $atts['title'] ),
-					)
-				);
-			}
+		return LAMTD_Kses::clean(
+			LAMTD_Styles::wrap(
+				$atts['style'],
+				function () use ( $atts ) {
+					return self::grid(
+						array(
+							'limit' => absint( $atts['limit'] ),
+							'title' => sanitize_text_field( $atts['title'] ),
+						)
+					);
+				}
+			)
 		);
 	}
 
