@@ -140,7 +140,7 @@ class LAMTD_Render {
 		 * @param string $html Output.
 		 * @param array  $atts Shortcode attributes.
 		 */
-		return apply_filters( 'lamtd_tour_list_output', $html, $atts );
+		return LAMTD_Kses::clean( apply_filters( 'lamtd_tour_list_output', $html, $atts ) );
 	}
 
 	/**

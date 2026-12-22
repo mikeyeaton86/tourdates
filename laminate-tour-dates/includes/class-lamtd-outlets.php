@@ -327,7 +327,7 @@ class LAMTD_Outlets {
 		$rows = array();
 		foreach ( $in as $r ) {
 			$url = isset( $r['url'] ) ? esc_url_raw( trim( (string) $r['url'] ) ) : '';
-			if ( ! $url || count( $rows ) >= 12 ) {
+			if ( ! $url ) {
 				continue;
 			}
 			$o      = isset( $r['o'] ) ? sanitize_key( $r['o'] ) : '';
@@ -443,7 +443,7 @@ class LAMTD_Outlets {
 				}
 				$key = ! empty( $c['id'] ) && 0 === strpos( sanitize_key( $c['id'] ), 'my-' ) ? sanitize_key( $c['id'] ) : 'my-' . sanitize_title( $name );
 			}
-			if ( '' === $key || isset( $seen[ $key ] ) || count( $out['tix_custom'] ) >= 30 ) {
+			if ( '' === $key || isset( $seen[ $key ] ) ) {
 				continue;
 			}
 			$seen[ $key ]        = 1;

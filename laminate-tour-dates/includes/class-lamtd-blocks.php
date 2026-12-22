@@ -73,6 +73,6 @@ class LAMTD_Blocks {
 			}
 		);
 		/** This filter is documented in includes/class-lamtd-render.php */
-		return apply_filters( 'lamtd_tour_list_output', $html, $attrs );
+		return LAMTD_Kses::clean( apply_filters( 'lamtd_tour_list_output', $html, $attrs ) );
 	}
 }

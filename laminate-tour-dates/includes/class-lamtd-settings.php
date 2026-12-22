@@ -1030,13 +1030,9 @@ class LAMTD_Settings {
 			$stored = true;
 			$name   = isset( $in['_style_name'] ) ? (string) $in['_style_name'] : '';
 			$id     = LAMTD_Styles::store( $name, $out );
-			if ( false === $id ) {
-				add_settings_error( self::OPTION, 'lamtd-style', __( 'Settings saved, but you already have 20 saved styles. Delete one to save another.', 'laminate-tour-dates' ), 'warning' );
-			} else {
-				$all = LAMTD_Styles::all();
-				/* translators: %s: style name */
-				add_settings_error( self::OPTION, 'lamtd-style', sprintf( __( 'Settings saved, and saved as "%s".', 'laminate-tour-dates' ), $all[ $id ]['name'] ), 'success' );
-			}
+			$all    = LAMTD_Styles::all();
+			/* translators: %s: style name */
+			add_settings_error( self::OPTION, 'lamtd-style', sprintf( __( 'Settings saved, and saved as "%s".', 'laminate-tour-dates' ), $all[ $id ]['name'] ), 'success' );
 		}
 		return $out;
 	}
