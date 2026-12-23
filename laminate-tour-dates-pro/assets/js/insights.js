@@ -373,6 +373,85 @@
 			.catch( function () {} );
 	}
 
+	// The page comes alive: stats rise in and count up, bars grow, the growth line draws itself.
+	function intro() {
+		var wrap = document.querySelector( '.lamtdp-wrap.lamtdp-in' );
+		if ( ! wrap || wrap.lamtdpIntro ) {
+			return;
+		}
+		wrap.lamtdpIntro = true;
+		var still = window.matchMedia && window.matchMedia( '(prefers-reduced-motion: reduce)' ).matches;
+		if ( still ) {
+			return;
+		}
+		wrap.classList.add( 'is-intro' );
+		wrap.querySelectorAll( '.lamtdp-stat' ).forEach( function ( st, k ) {
+			st.style.setProperty( '--k', k );
+			var b = st.querySelector( 'b' ), node = b && b.firstChild;
+			if ( ! node || 3 !== node.nodeType ) {
+				return;
+			}
+			var m = node.nodeValue.match( /^(\s*[+]?)([\d.,\s]+)(.*)$/ );
+			if ( ! m ) {
+				return;
+			}
+			var digits = m[ 2 ].replace( /[^\d]/g, '' ), to = parseInt( digits, 10 ), sep = ( m[ 2 ].match( /[^\d\s]/ ) || [ '' ] )[ 0 ];
+			if ( ! to ) {
+				return;
+			}
+			var fmt = function ( n ) {
+				var t = String( n );
+				return sep ? t.replace( /\B(?=(\d{3})+(?!\d))/g, sep ) : t;
+			};
+			var t0 = null, delay = 150 + k * 90, dur = 1100;
+			node.nodeValue = m[ 1 ] + fmt( 0 ) + m[ 3 ];
+			( function step( now ) {
+				t0 = t0 || now;
+				var x = Math.max( 0, Math.min( 1, ( now - t0 - delay ) / dur ) );
+				node.nodeValue = m[ 1 ] + fmt( Math.round( to * ( 1 - Math.pow( 1 - x, 4 ) ) ) ) + m[ 3 ];
+				if ( x < 1 ) {
+					window.requestAnimationFrame( step );
+				}
+			} )( performance.now() );
+		} );
+		wrap.querySelectorAll( '.lamtdp-cities li, .lamtdp-in__gaps > li' ).forEach( function ( li, k ) {
+			li.style.setProperty( '--k', k % 10 );
+		} );
+		var pl = wrap.querySelector( '.lamtdp-in__spark polyline' ), len = 0;
+		if ( pl && pl.getTotalLength ) {
+			len = pl.getTotalLength() || 1000;
+			pl.style.strokeDasharray = len;
+			pl.style.strokeDashoffset = len;
+		}
+		// Each card plays its part when it scrolls into view.
+		var seen = function ( card ) {
+			card.classList.add( 'is-seen' );
+			var line = card.querySelector( '.lamtdp-in__spark polyline' );
+			if ( line && len ) {
+				line.getBoundingClientRect();
+				line.style.transition = 'stroke-dashoffset 1.6s cubic-bezier(.22,1,.36,1) .3s';
+				line.style.strokeDashoffset = 0;
+			}
+		};
+		var cards = wrap.querySelectorAll( '.lamtdp-card' );
+		if ( 'IntersectionObserver' in window ) {
+			var io = new IntersectionObserver( function ( en ) {
+				en.forEach( function ( e ) {
+					if ( e.isIntersecting ) {
+						seen( e.target );
+						io.unobserve( e.target );
+					}
+				} );
+			}, { threshold: 0.25 } );
+			cards.forEach( function ( c ) {
+				io.observe( c );
+			} );
+		} else {
+			cards.forEach( seen );
+		}
+	}
+
 	window.lamtdpInsights = boot;
 	boot();
+	intro();
 }() );

@@ -56,6 +56,7 @@ More Pro features (map, alerts, fan features, merch shop sync, fan insights) are
 = 0.1.12 =
 * Play the tour: city names fade in letter by letter in place, with no sliding or scaling, so they never wobble.
 * Songbook: the play percentages count up as their bars fill, and the rings count up when a song is opened.
+* Fan insights: the stats count up when the page opens, and the city bars, gap meters and growth line play in as each card scrolls into view.
 
 = 0.1.11 =
 * Street map zoom is seamless: the street tiles load before the flight, the venue stays centred all the way down, and the land dots melt into the streets with no blank or blocky frames.
