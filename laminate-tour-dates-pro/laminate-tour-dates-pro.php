@@ -2,7 +2,7 @@
 /**
  * Plugin Name:       Laminate Tour Dates Pro
  * Description:       Pro add-on for Laminate Tour Dates: 3D tour map, tour alerts and email list, fan profiles and fan club, fan photos and memories, Songbook, giveaways, squads, social wall, fan insights, import and merch sync.
- * Version:           0.1.11
+ * Version:           0.1.13
  * Requires at least: 6.5
  * Requires PHP:      7.4
  * Requires Plugins:  laminate-tour-dates
@@ -17,7 +17,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'LAMTDP_VERSION', '0.1.11' );
+define( 'LAMTDP_VERSION', '0.1.13' );
 define( 'LAMTDP_FILE', __FILE__ );
 define( 'LAMTDP_DIR', plugin_dir_path( __FILE__ ) );
 define( 'LAMTDP_URL', plugin_dir_url( __FILE__ ) );
@@ -50,6 +50,18 @@ require_once LAMTDP_DIR . 'includes/class-lamtdp-elements.php';
 register_activation_hook( __FILE__, array( 'LAMTDP_AB', 'install' ) );
 register_activation_hook( __FILE__, array( 'LAMTDP_Alerts', 'install' ) );
 register_deactivation_hook( __FILE__, 'lamtdp_deactivate' );
+
+/**
+ * A show date for fans, in the date format the artist picked in Laminate settings (Lite 0.1.13 and later).
+ *
+ * @param string|int $date Y-m-d, or a timestamp.
+ * @param string     $std  Standard PHP date format here, e.g. "D j M Y".
+ * @return string
+ */
+function lamtdp_date( $date, $std ) {
+	$ts = is_int( $date ) ? $date : LAMTD_Show::ts( $date );
+	return class_exists( 'LAMTD_Dates' ) ? LAMTD_Dates::text( $ts, $std ) : wp_date( $std, $ts );
+}
 
 /**
  * Start once Laminate Tour Dates (Lite) has loaded. Pro builds on it and does nothing without it.

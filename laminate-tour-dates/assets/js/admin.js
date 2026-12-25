@@ -77,6 +77,8 @@
 					}
 				}
 			} );
+			// The size follows the slider straight away; the server's column width catches up.
+			css += dates.vars + '--lamtd-size-dtext:' + ( parseInt( st.size_dtext, 10 ) || 17 ) + 'px;';
 			$pv.attr( 'style', css );
 			$pv.attr( 'class', 'lamtd lamtd-preview lamtd--line-' + st.btn_line + ' lamtd--hover-' + st.btn_hover + ' lamtd--badge-' + st.badge_fill + ' lamtd--fill-' + st.btn_fill + ' lamtd--leftline-' + ( st.left_line || 'rainbow' ) + ' lamtd--leftanim-' + ( st.left_anim || 'view' ) );
 			var $faces = $( 'style[data-lamtd-preview-fonts]' );
@@ -107,6 +109,48 @@
 				}
 			} );
 		}
+		// Dates are written by the server, so the preview matches the site's language exactly.
+		var dates = { vars: '', key: '' }, $dates = $form.find( '[data-lamtd-dates]' );
+		function dateStyle() {
+			var st = {};
+			$dates.find( '[data-style]' ).each( function () { st[ $( this ).data( 'style' ) ] = $( this ).val(); } );
+			return st;
+		}
+		function dateRows( st ) {
+			var written = st.date_layout === 'line' || st.date_layout === 'col' || ( st.date_layout === 'auto' && st.date_fmt !== 'std' );
+			$dates.find( '[data-lamtd-datecustom]' ).prop( 'hidden', st.date_fmt !== 'custom' );
+			$dates.find( '[data-daterow="date_sep"]' ).toggle( st.date_fmt.indexOf( '_num' ) > 0 );
+			$dates.find( '[data-daterow="size_dtext"]' ).toggle( written );
+			$dates.find( '[data-daterow="size_date"]' ).toggle( ! written );
+		}
+		function updateDates() {
+			var st = dateStyle(), key = JSON.stringify( st );
+			dateRows( st );
+			if ( key === dates.key || ! window.ajaxurl ) {
+				return;
+			}
+			dates.key = key;
+			$.post( window.ajaxurl, { action: 'lamtd_date_preview', nonce: $dates.data( 'nonce' ), style: st } ).done( function ( r ) {
+				if ( ! r || ! r.success || key !== dates.key ) {
+					return;
+				}
+				dates.vars = r.data.vars;
+				$pv.find( '[data-lamtd-pvrow]' ).removeClass( 'lamtd-row--dline lamtd-row--dcol' ).addClass( r.data.row );
+				$pv.find( '[data-lamtd-pvdate]' ).each( function ( i ) {
+					$( this ).attr( 'class', r.data.rows[ i ][ 0 ] ).html( r.data.rows[ i ][ 1 ] );
+				} );
+				$pv.find( '[data-lamtd-playdate]' ).html( r.data.play );
+				update();
+			} );
+		}
+		$dates.on( 'input', '.lamtd-range', function () {
+			$( this ).siblings( 'output' ).text( this.value + 'px' );
+		} );
+		var dateTimer;
+		$dates.on( 'input change', 'input, select', function () {
+			clearTimeout( dateTimer );
+			dateTimer = setTimeout( updateDates, 150 );
+		} );
 		function schedule() {
 			clearTimeout( timer );
 			timer = setTimeout( update, 30 );
@@ -141,6 +185,7 @@
 			} );
 			frame.open();
 		} );
+		updateDates();
 		update();
 	}
 

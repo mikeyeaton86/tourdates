@@ -3,7 +3,7 @@ Requires at least: 6.5
 Tested up to: 7.2
 Requires PHP: 7.4
 Requires Plugins: laminate-tour-dates
-Stable tag: 0.1.11
+Stable tag: 0.1.13
 License: GPLv2 or later
 
 Pro add-on for Laminate Tour Dates. Needs the free Laminate Tour Dates plugin.
@@ -52,6 +52,14 @@ With Pro active, the "Made with Laminate" badge, the mark on share cards and the
 More Pro features (map, alerts, fan features, merch shop sync, fan insights) are on the way.
 
 == Changelog ==
+
+= 0.1.13 =
+* The tour map, fan profiles, squads, giveaways, Songbook, social wall, presales and alert emails use the date format picked in Laminate > Settings > Dates (needs Laminate Tour Dates 0.1.13).
+
+= 0.1.12 =
+* Play the tour: city names fade in letter by letter in place, with no sliding or scaling, so they never wobble.
+* Songbook: the play percentages count up as their bars fill, and the rings count up when a song is opened.
+* Fan insights: the stats count up when the page opens, and the city bars, gap meters and growth line play in as each card scrolls into view.
 
 = 0.1.11 =
 * Street map zoom is seamless: the street tiles load before the flight, the venue stays centred all the way down, and the land dots melt into the streets with no blank or blocky frames.

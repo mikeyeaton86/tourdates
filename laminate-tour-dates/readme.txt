@@ -4,7 +4,7 @@ Tags: tour dates, gigs, events, concerts, bands
 Requires at least: 6.5
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 0.1.11
+Stable tag: 0.1.13
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -62,6 +62,10 @@ Use the block and choose "Past shows", or `[laminate_tour_dates when="past"]`.
 = Can I save more than one style, or compare two? =
 
 Yes. In Laminate > Settings > Saved styles, save your look under a name (Style A, Style B and so on). Switch your whole site to any saved style, or give one list its own style with the block's or Elementor widget's Style setting, or `[laminate_tour_dates style="Style B"]`.
+
+= Can I change how dates are written? =
+
+Yes. Laminate > Settings > Dates has 12 ready-made formats, such as September 29, 2026, 29.09.26, 09.29.26 and 29 Sept 26, or type your own. You also choose the separator, the weekday, the year, capitals or lower case, and whether the tour list stacks the date, writes it above the venue or gives it its own column.
 
 = Can the dates fade as fans scroll? =
 
@@ -124,6 +128,16 @@ Tidier list rows on phones and smoother buttons as rows appear.
 First version.
 
 == Changelog ==
+
+= 0.1.13 =
+* New Settings > Dates: 12 date formats or your own, used in the tour list, on show pages and on share cards. Choose dots, slashes, dashes or spaces, the weekday, the year, and capitals or lower case.
+* Date layouts for the tour list: stacked (month or day first), written out above the venue, or in its own column, with a size slider and their own colour. Festival runs are written as one range, such as 27–29 August 2027.
+* Date choices are part of saved styles, and the settings preview shows them as you pick.
+* Fix: show, doors and on-sale times (and, far east of London, some dates) were shifted on sites whose time zone isn't UTC.
+
+= 0.1.12 =
+* Past shows without a set list say "See the show" instead of "Set list".
+* Fix: turning on the badge from the admin notice, or applying a saved style, no longer switches off every show page section.
 
 = 0.1.11 =
 * Saved styles and ticket outlets have no maximum.

@@ -96,7 +96,7 @@ class LAMTDP_Presale {
 	 * @return string
 	 */
 	private static function when( $ts ) {
-		return wp_date( 'D j M, ' . get_option( 'time_format' ), $ts );
+		return lamtdp_date( $ts, 'D j M' ) . ', ' . wp_date( get_option( 'time_format' ), $ts );
 	}
 
 	/* ---------------------------------------------------------------- Admin */

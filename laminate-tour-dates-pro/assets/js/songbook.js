@@ -27,6 +27,30 @@
 		requestAnimationFrame( step );
 	}
 
+	// A percentage counts up from 0 as its bar or ring fills. Only the number's text
+	// node changes, so the % sign and any markup around it stay put.
+	function countPct( el, delay ) {
+		var tn = el && el.firstChild;
+		if ( reduce || ! tn || 3 !== tn.nodeType ) {
+			return;
+		}
+		var m = /^(\d+)(.*)$/.exec( tn.nodeValue );
+		if ( ! m || +m[ 1 ] < 2 ) {
+			return;
+		}
+		var to = +m[ 1 ], rest = m[ 2 ], t0 = 0;
+		tn.nodeValue = '0' + rest;
+		var step = function ( now ) {
+			t0 = t0 || now;
+			var t = Math.min( 1, Math.max( 0, ( now - t0 - ( delay || 0 ) ) / 1000 ) ), e = 1 - Math.pow( 1 - t, 3 );
+			tn.nodeValue = Math.round( to * e ) + rest;
+			if ( t < 1 ) {
+				requestAnimationFrame( step );
+			}
+		};
+		requestAnimationFrame( step );
+	}
+
 	function boot( root ) {
 		if ( root.lamtdpSb ) {
 			return;
@@ -41,6 +65,7 @@
 		// Bars fill and stats count up the first time they are seen.
 		var seen = function ( el ) {
 			el.classList.add( 'is-seen' );
+			countPct( el.querySelector( '.lamtdp-sb__pct > b' ), ( Math.max( 0, items.indexOf( el ) ) % 8 ) * 45 );
 		};
 		if ( 'IntersectionObserver' in window && ! reduce ) {
 			var io = new IntersectionObserver( function ( es ) {
@@ -240,6 +265,11 @@
 			} );
 			li.classList.toggle( 'is-open', open );
 			row.setAttribute( 'aria-expanded', open ? 'true' : 'false' );
+			if ( open ) {
+				li.querySelectorAll( '.lamtdp-sb__ring > b' ).forEach( function ( b ) {
+					countPct( b, 250 );
+				} );
+			}
 			if ( open && ! reduce ) {
 				setTimeout( function () {
 					var r = li.getBoundingClientRect();

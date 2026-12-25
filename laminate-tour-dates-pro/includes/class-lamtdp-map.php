@@ -684,7 +684,7 @@ class LAMTDP_Map {
 				'country' => $s['country'],
 				'cc'      => self::country_code( $s['country'] ),
 				'venue'   => $s['title'],
-				'date'    => date_i18n( 'j M', LAMTD_Show::ts( $fest && $s['play_date'] ? $s['play_date'] : $s['date'] ) ),
+				'date'    => lamtdp_date( $fest && $s['play_date'] ? $s['play_date'] : $s['date'], 'j M' ),
 				'iso'     => $s['date'],
 				'status'  => $s['status'],
 				'fest'    => $fest,
