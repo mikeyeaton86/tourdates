@@ -126,6 +126,7 @@ First version.
 == Changelog ==
 
 = 0.1.12 =
+* Past shows without a set list say "See the show" instead of "Set list".
 * Fix: turning on the badge from the admin notice, or applying a saved style, no longer switches off every show page section.
 
 = 0.1.11 =
