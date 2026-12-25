@@ -608,7 +608,9 @@ class LAMTD_Render {
 		if ( ! $s['past'] ) {
 			$html .= '<div class="lamtd-acts">' . self::badge( $s ) . self::cta( $s ) . '</div>';
 		} else {
-			$html .= '<div class="lamtd-acts"><a class="lamtd-btn lamtd-btn--line" href="' . esc_url( $s['url'] ) . '">' . esc_html__( 'Set list', 'laminate-tour-dates' ) . '</a></div>';
+			// Only promise a set list when there is one.
+			$label = '' !== trim( (string) $s['setlist'] ) ? __( 'Set list', 'laminate-tour-dates' ) : __( 'See the show', 'laminate-tour-dates' );
+			$html .= '<div class="lamtd-acts"><a class="lamtd-btn lamtd-btn--line" href="' . esc_url( $s['url'] ) . '">' . esc_html( $label ) . '</a></div>';
 		}
 		return $html . '</li>';
 	}
