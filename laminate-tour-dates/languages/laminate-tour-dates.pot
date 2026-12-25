@@ -1165,6 +1165,10 @@ msgstr ""
 msgid "Show results"
 msgstr ""
 
+#: includes/class-lamtd-render.php:612
+msgid "See the show"
+msgstr ""
+
 #. translators: %d: number of songs
 #: includes/class-lamtd-render.php:578
 #: includes/class-lamtd-render.php:725

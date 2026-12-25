@@ -689,6 +689,7 @@ class LAMTD_Admin {
 						$lamtd_all = LAMTD_Settings::section_list();
 						$lamtd_ord = array_unique( array_merge( array_values( array_intersect( (array) $s['sections'], array_keys( $lamtd_all ) ) ), array_keys( $lamtd_all ) ) );
 						?>
+						<input type="hidden" name="<?php echo esc_attr( $name ); ?>[sections_form]" value="1">
 						<ul class="lamtd-sections" data-lamtd-sections>
 							<?php foreach ( $lamtd_ord as $lamtd_id ) : ?>
 								<li><span class="lamtd-sections__grip" aria-hidden="true"></span>

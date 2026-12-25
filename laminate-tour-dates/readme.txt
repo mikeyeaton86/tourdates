@@ -4,7 +4,7 @@ Tags: tour dates, gigs, events, concerts, bands
 Requires at least: 6.5
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 0.1.11
+Stable tag: 0.1.12
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -124,6 +124,10 @@ Tidier list rows on phones and smoother buttons as rows appear.
 First version.
 
 == Changelog ==
+
+= 0.1.12 =
+* Past shows without a set list say "See the show" instead of "Set list".
+* Fix: turning on the badge from the admin notice, or applying a saved style, no longer switches off every show page section.
 
 = 0.1.11 =
 * Saved styles and ticket outlets have no maximum.
