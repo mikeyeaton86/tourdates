@@ -549,7 +549,11 @@
 		ctx.font = '500 46px ' + font;
 		ctx.fillText( d.place, P, top + 20 );
 		ctx.fillStyle = d.accent;
-		ctx.font = '700 46px ' + font;
+		var ds = 46;
+		do {
+			ctx.font = '700 ' + ds + 'px ' + font;
+			ds -= 2;
+		} while ( ds > 24 && ctx.measureText( d.date ).width > W - 2 * P );
 		ctx.fillText( d.date, P, top + 90 );
 		ctx.fillStyle = d.text;
 		ctx.font = '700 44px ' + font;

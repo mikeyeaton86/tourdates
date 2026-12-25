@@ -377,6 +377,7 @@ class LAMTD_Settings {
 				'line'    => __( 'Lines and borders', 'laminate-tour-dates' ),
 				'accent'  => __( 'Highlights (months, links)', 'laminate-tour-dates' ),
 				'accent2' => __( 'Focus ring', 'laminate-tour-dates' ),
+				'date'    => __( 'Written-out dates', 'laminate-tour-dates' ),
 			),
 			__( 'Buttons', 'laminate-tour-dates' )       => array(
 				'btn_bg'       => __( 'Main button', 'laminate-tour-dates' ),
@@ -426,6 +427,54 @@ class LAMTD_Settings {
 	 */
 	public static function style_options() {
 		return array(
+			'date_fmt'     => array(
+				__( 'Date format', 'laminate-tour-dates' ),
+				LAMTD_Dates::choices(),
+			),
+			'date_sep'     => array(
+				__( 'Between the numbers', 'laminate-tour-dates' ),
+				array(
+					'dot'   => __( 'Dots: 29.09.26', 'laminate-tour-dates' ),
+					'slash' => __( 'Slashes: 29/09/26', 'laminate-tour-dates' ),
+					'dash'  => __( 'Dashes: 29-09-26', 'laminate-tour-dates' ),
+					'space' => __( 'Spaces: 29 09 26', 'laminate-tour-dates' ),
+				),
+			),
+			'date_layout'  => array(
+				__( 'Date layout in the tour list', 'laminate-tour-dates' ),
+				array(
+					'auto'     => __( 'Automatic: stacked for the standard format, written out for the others', 'laminate-tour-dates' ),
+					'stack'    => __( 'Stacked: month, big day, weekday', 'laminate-tour-dates' ),
+					'stack_dm' => __( 'Stacked: big day, month, weekday', 'laminate-tour-dates' ),
+					'line'     => __( 'Written out above the venue', 'laminate-tour-dates' ),
+					'col'      => __( 'Written out in its own column', 'laminate-tour-dates' ),
+				),
+			),
+			'date_dow'     => array(
+				__( 'Weekday', 'laminate-tour-dates' ),
+				array(
+					'auto'  => __( 'Automatic: short in the list, full on show pages', 'laminate-tour-dates' ),
+					'short' => __( 'Short: Tue', 'laminate-tour-dates' ),
+					'full'  => __( 'Full: Tuesday', 'laminate-tour-dates' ),
+					'off'   => __( 'Hide', 'laminate-tour-dates' ),
+				),
+			),
+			'date_year'    => array(
+				__( 'Year in the tour list', 'laminate-tour-dates' ),
+				array(
+					'auto' => __( 'Automatic: only when the date is written out', 'laminate-tour-dates' ),
+					'on'   => __( 'Show', 'laminate-tour-dates' ),
+					'off'  => __( 'Hide', 'laminate-tour-dates' ),
+				),
+			),
+			'date_case'    => array(
+				__( 'Date letters', 'laminate-tour-dates' ),
+				array(
+					'none'  => __( 'As written', 'laminate-tour-dates' ),
+					'upper' => __( 'CAPITALS', 'laminate-tour-dates' ),
+					'lower' => __( 'lower case', 'laminate-tour-dates' ),
+				),
+			),
 			'tix_look'     => array(
 				__( 'Tickets button with several outlets', 'laminate-tour-dates' ),
 				array(
@@ -693,6 +742,13 @@ class LAMTD_Settings {
 	public static function style_defaults() {
 		return array(
 			'btn_shape'    => 'pill',
+			'date_fmt'     => 'std',
+			'date_custom'  => '',
+			'date_sep'     => 'dot',
+			'date_layout'  => 'auto',
+			'date_dow'     => 'auto',
+			'date_year'    => 'auto',
+			'date_case'    => 'none',
 			'btn_fill'     => 'solid',
 			'tix_look'     => 'reveal',
 			'tix_phone'    => 'sheet',
@@ -728,6 +784,7 @@ class LAMTD_Settings {
 			'tracking'     => 'tight',
 			'size_venue'   => 22,
 			'size_date'    => 34,
+			'size_dtext'   => 17,
 			'size_body'    => 15,
 		);
 	}
@@ -753,6 +810,7 @@ class LAMTD_Settings {
 			'line'         => $p['line'],
 			'accent'       => $p['accent'],
 			'accent2'      => $p['accent2'],
+			'date'         => $p['accent'],
 			'btn_bg'       => $p['accent'],
 			'btn_text'     => $p['bg'],
 			'btn_line_bg'  => $p['bg'],
@@ -841,6 +899,7 @@ class LAMTD_Settings {
 		$css   .= '--lamtd-size-venue:' . (int) $st['size_venue'] . 'px;';
 		$css   .= '--lamtd-size-date:' . (int) $st['size_date'] . 'px;';
 		$css   .= '--lamtd-size-body:' . (int) $st['size_body'] . 'px;';
+		$css   .= LAMTD_Dates::css_vars();
 		foreach ( array(
 			'head' => 'font_head',
 			'body' => 'font_body',
@@ -973,8 +1032,8 @@ class LAMTD_Settings {
 		$out['play_pos']       = isset( $in['play_pos'] ) && 'after' === $in['play_pos'] ? 'after' : 'before';
 		$out['filters']        = isset( $in['filters'] ) ? array_values( array_intersect( array_keys( self::filter_list() ), (array) $in['filters'] ) ) : array();
 
-		$known               = array_keys( self::section_list() );
-		$out['sections']     = isset( $in['sections'] ) ? array_values( array_intersect( array_map( 'sanitize_key', (array) $in['sections'] ), $known ) ) : array();
+		$known           = array_keys( self::section_list() );
+		$out['sections'] = isset( $in['sections'] ) ? array_values( array_intersect( array_map( 'sanitize_key', (array) $in['sections'] ), $known ) ) : array();
 		if ( ! empty( $in['sections_form'] ) ) {
 			// Settings page: the ticked boxes are the sections that stay on.
 			$on                  = isset( $in['sections_on'] ) ? array_map( 'sanitize_key', (array) $in['sections_on'] ) : array();
@@ -1003,22 +1062,7 @@ class LAMTD_Settings {
 			}
 		}
 
-		$out['style'] = self::style_defaults();
-		foreach ( self::style_options() as $k => $opt ) {
-			if ( isset( $in['style'][ $k ] ) && array_key_exists( (string) $in['style'][ $k ], $opt[1] ) ) {
-				$out['style'][ $k ] = (string) $in['style'][ $k ];
-			}
-		}
-		foreach ( array(
-			'size_venue' => array( 14, 48 ),
-			'size_date'  => array( 20, 72 ),
-			'size_body'  => array( 12, 22 ),
-			'grad_angle' => array( 0, 360 ),
-		) as $k => $range ) {
-			if ( isset( $in['style'][ $k ] ) && '' !== $in['style'][ $k ] ) {
-				$out['style'][ $k ] = max( $range[0], min( $range[1], absint( $in['style'][ $k ] ) ) );
-			}
-		}
+		$out['style'] = self::sanitize_style( isset( $in['style'] ) ? (array) $in['style'] : array() );
 
 		$out['colors'] = array();
 		$keys          = array();
@@ -1040,6 +1084,36 @@ class LAMTD_Settings {
 			$all    = LAMTD_Styles::all();
 			/* translators: %s: style name */
 			add_settings_error( self::OPTION, 'lamtd-style', sprintf( __( 'Settings saved, and saved as "%s".', 'laminate-tour-dates' ), $all[ $id ]['name'] ), 'success' );
+		}
+		return $out;
+	}
+
+	/**
+	 * Sanitize style options.
+	 *
+	 * @param array $in Raw style options.
+	 * @return array
+	 */
+	public static function sanitize_style( $in ) {
+		$out = self::style_defaults();
+		foreach ( self::style_options() as $k => $opt ) {
+			if ( isset( $in[ $k ] ) && array_key_exists( (string) $in[ $k ], $opt[1] ) ) {
+				$out[ $k ] = (string) $in[ $k ];
+			}
+		}
+		foreach ( array(
+			'size_venue' => array( 14, 48 ),
+			'size_date'  => array( 20, 72 ),
+			'size_dtext' => array( 11, 48 ),
+			'size_body'  => array( 12, 22 ),
+			'grad_angle' => array( 0, 360 ),
+		) as $k => $range ) {
+			if ( isset( $in[ $k ] ) && '' !== $in[ $k ] ) {
+				$out[ $k ] = max( $range[0], min( $range[1], absint( $in[ $k ] ) ) );
+			}
+		}
+		if ( isset( $in['date_custom'] ) ) {
+			$out['date_custom'] = LAMTD_Dates::sanitize_custom( $in['date_custom'] );
 		}
 		return $out;
 	}

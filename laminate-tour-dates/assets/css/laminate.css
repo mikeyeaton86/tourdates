@@ -746,3 +746,30 @@ html.lamtd-tix-lock { overflow: hidden; }
 @media (prefers-reduced-motion: reduce) {
 	.lamtd-tixpop .lamtd-tix__panel, .lamtd-tixpop .lamtd-tix__list li, .lamtd-tixpop .lamtd-tix__head { transition: none !important; filter: none; }
 }
+
+/* Date layouts. Stacked dates use the rules under Rows; these are the case setting and the written-out dates. */
+.lamtd-date--lower .lamtd-mon { text-transform: none; }
+.lamtd-date--stack_dm .lamtd-mon { margin-top: 2px; }
+.lamtd-dyear { font-variant-numeric: tabular-nums; }
+.lamtd-dtext > span { display: inline-block; }
+.lamtd-dtext { font-family: var(--lamtd-font-head); font-weight: var(--lamtd-head-weight); font-size: var(--lamtd-size-dtext); line-height: 1.2; color: var(--lamtd-date); font-variant-numeric: tabular-nums; }
+.lamtd-row--dline { grid-template-columns: minmax(0,1fr) auto; gap: 6px 18px; }
+.lamtd-row--dline > .lamtd-date { grid-area: 1 / 1; }
+.lamtd-row--dline > .lamtd-main { grid-area: 2 / 1; }
+.lamtd-row--dline > .lamtd-acts { grid-area: 1 / 2 / span 2; }
+.lamtd-row--dcol { grid-template-columns: min(var(--lamtd-date-w, 150px), 34cqw) minmax(0,1fr) auto; }
+/* Narrow lists: a written-out date always sits above the venue, with the full width to itself. */
+@container lamtd (max-width: 760px) {
+	.lamtd-row--dline, .lamtd-row--dcol { grid-template-columns: minmax(0,1fr); gap: 6px; }
+	.lamtd-row--dline > .lamtd-date, .lamtd-row--dcol > .lamtd-date { grid-area: 1 / 1; }
+	.lamtd-row--dcol > .lamtd-date { flex-direction: row; align-items: baseline; flex-wrap: wrap; gap: 2px 8px; }
+	.lamtd-row--dcol > .lamtd-date .lamtd-dow { margin: 0; }
+	.lamtd-row--dline > .lamtd-main, .lamtd-row--dcol > .lamtd-main { grid-area: 2 / 1; }
+	.lamtd-row--dline > .lamtd-acts, .lamtd-row--dcol > .lamtd-acts { grid-area: 3 / 1; margin-top: 6px; }
+}
+@container lamtd (max-width: 480px) {
+	.lamtd-row:has(.lamtd-going) .lamtd-venue > a { margin-right: 8px; }
+	/* Keep clear of the I'm going and calendar pills in the corner, which now start beside the date. */
+	.lamtd-row--dline:has(.lamtd-going) > .lamtd-date, .lamtd-row--dcol:has(.lamtd-going) > .lamtd-date { padding-right: 76px; }
+	.lamtd-row--dline:has(.lamtd-going) > .lamtd-main::before, .lamtd-row--dcol:has(.lamtd-going) > .lamtd-main::before { height: max(0px, calc(60px - var(--lamtd-size-dtext) * 1.2)); }
+}

@@ -211,7 +211,7 @@ class LAMTDP_Squads {
 			$o .= '<label><span>' . esc_html__( 'Show', 'laminate-tour-dates-pro' ) . '</span><select name="show" required>';
 			foreach ( self::upcoming() as $x ) {
 				/* translators: %s: city */
-				$o .= '<option value="' . (int) $x['id'] . '" data-crew="' . esc_attr( sprintf( __( '%s crew', 'laminate-tour-dates-pro' ), $x['city'] ) ) . '">' . esc_html( wp_date( 'j M', strtotime( $x['date'] . ' 12:00' ) ) . ' · ' . $x['city'] . ' · ' . $x['title'] ) . '</option>';
+				$o .= '<option value="' . (int) $x['id'] . '" data-crew="' . esc_attr( sprintf( __( '%s crew', 'laminate-tour-dates-pro' ), $x['city'] ) ) . '">' . esc_html( lamtdp_date( $x['date'], 'j M' ) . ' · ' . $x['city'] . ' · ' . $x['title'] ) . '</option>';
 			}
 			$o .= '</select></label>';
 		} else {
@@ -520,7 +520,7 @@ class LAMTDP_Squads {
 			'url'   => self::link( $sq->show_id, $sq->code ),
 			'show'  => $s['title'],
 			'city'  => $s['city'],
-			'when'  => wp_date( 'D j M', strtotime( $s['date'] . ' 12:00' ) ),
+			'when'  => lamtdp_date( $s['date'], 'D j M' ),
 			'ts'    => LAMTD_Show::ts( $s['date'], $s['doors'] ? $s['doors'] : $s['time'] ),
 			'count' => $n,
 			'faces' => array_map(
@@ -589,7 +589,7 @@ class LAMTDP_Squads {
 				'id'    => (int) $s['id'],
 				'title' => $s['title'],
 				'city'  => $s['city'],
-				'date'  => wp_date( 'D j M Y', strtotime( $s['date'] . ' 12:00' ) ),
+				'date'  => lamtdp_date( $s['date'], 'D j M Y' ),
 				'url'   => $s['url'],
 				'ts'    => LAMTD_Show::ts( $s['date'], $s['doors'] ? $s['doors'] : $s['time'] ),
 			),
