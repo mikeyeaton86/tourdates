@@ -411,6 +411,19 @@ class LAMTD_Dates {
 	}
 
 	/**
+	 * The size sliders: one for stacked dates, one for written-out dates. The settings show the one in use.
+	 *
+	 * @return array[] smallest, largest, help text.
+	 */
+	private static function sizes() {
+		$help = __( 'Tour dates and festival dates are always the same size. Large sizes ease down on phones so they fit.', 'laminate-tour-dates' );
+		return array(
+			'size_date'  => array( 20, 72, $help ),
+			'size_dtext' => array( 11, 48, $help . ' ' . __( 'The colour is under Colours > Page.', 'laminate-tour-dates' ) ),
+		);
+	}
+
+	/**
 	 * The date settings.
 	 *
 	 * @param string $name  Option name.
@@ -444,10 +457,12 @@ class LAMTD_Dates {
 					<?php endif; ?>
 				</td></tr>
 			<?php endforeach; ?>
-			<tr data-daterow="size_dtext"><th><label for="lamtd-size_dtext"><?php esc_html_e( 'Written-out date size in the list', 'laminate-tour-dates' ); ?></label></th><td>
-				<input type="number" id="lamtd-size_dtext" class="small-text" data-style="size_dtext" min="11" max="48" name="<?php echo esc_attr( $name ); ?>[style][size_dtext]" value="<?php echo esc_attr( $style['size_dtext'] ); ?>"> px
-				<p class="description"><?php esc_html_e( 'Its colour is under Colours > Page. Stacked dates use "Date number size" under Fonts.', 'laminate-tour-dates' ); ?></p>
-			</td></tr>
+			<?php foreach ( self::sizes() as $k => $size ) : ?>
+				<tr data-daterow="<?php echo esc_attr( $k ); ?>"><th><label for="lamtd-<?php echo esc_attr( $k ); ?>"><?php esc_html_e( 'Date size', 'laminate-tour-dates' ); ?></label></th><td>
+					<input type="range" class="lamtd-range" id="lamtd-<?php echo esc_attr( $k ); ?>" data-style="<?php echo esc_attr( $k ); ?>" min="<?php echo esc_attr( $size[0] ); ?>" max="<?php echo esc_attr( $size[1] ); ?>" name="<?php echo esc_attr( $name ); ?>[style][<?php echo esc_attr( $k ); ?>]" value="<?php echo esc_attr( $style[ $k ] ); ?>"> <output for="lamtd-<?php echo esc_attr( $k ); ?>"><?php echo esc_html( $style[ $k ] ); ?>px</output>
+					<p class="description"><?php echo esc_html( $size[2] ); ?></p>
+				</td></tr>
+			<?php endforeach; ?>
 		</table>
 		<?php
 	}

@@ -114,7 +114,7 @@
 /* Rows */
 .lamtd-rows { list-style: none; margin: 0; padding: 0; }
 .lamtd-row {
-	display: grid; grid-template-columns: 76px minmax(0,1fr) auto; gap: 18px; align-items: center;
+	display: grid; grid-template-columns: max(76px, calc(var(--lamtd-size-date) * 1.75 - 6px)) minmax(0,1fr) auto; gap: 18px; align-items: center;
 	padding: 18px 12px; border-top: 1px solid var(--lamtd-line); border-radius: 12px; transition: background .15s, box-shadow .15s;
 }
 /* Hover highlight only where there is a real pointer: on phones a tap would leave it stuck on the row. */
@@ -122,7 +122,7 @@
 .lamtd-row[hidden] { display: none; }
 .lamtd-date { display: flex; flex-direction: column; align-items: flex-start; text-decoration: none; line-height: 1; }
 .lamtd-mon { font-size: 12px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--lamtd-accent); }
-.lamtd-dnum { font-weight: var(--lamtd-head-weight); font-size: var(--lamtd-size-date); line-height: 1.05; font-family: var(--lamtd-font-head); letter-spacing: var(--lamtd-tracking); }
+.lamtd-dnum { font-weight: var(--lamtd-head-weight); font-size: var(--lamtd-dn, var(--lamtd-size-date)); line-height: 1.05; font-family: var(--lamtd-font-head); letter-spacing: var(--lamtd-tracking); }
 .lamtd-dnum--to { position: relative; white-space: nowrap; }
 /* Festival ranges: both numbers start on the same line as every other date; the dash trails the first number. */
 .lamtd-dnum--to i { display: none; }
@@ -445,18 +445,20 @@
 .lamtd-modal__btns { display: grid; gap: 10px; }
 
 @container lamtd (max-width: 760px) {
-	.lamtd-row { grid-template-columns: 64px minmax(0,1fr); gap: 10px 16px; }
+	.lamtd-row { grid-template-columns: max(64px, calc(var(--lamtd-size-date) * 1.75 - 6px)) minmax(0,1fr); gap: 10px 16px; }
 	.lamtd-acts { grid-column: 2 / -1; justify-content: flex-start; }
 	.lamtd-row .lamtd-acts { flex-wrap: nowrap; }
 	.lamtd-row .lamtd-acts > * { flex: 1 1 0; min-width: 0; max-width: 200px; padding-left: 10px; padding-right: 10px; white-space: nowrap; }
 }
 @container lamtd (max-width: 480px) {
-	.lamtd-row { grid-template-columns: 54px minmax(0,1fr); }
+	/* Date sizes above the standard ones grow more slowly here, so the venue and the pills keep their room. */
+	.lamtd-row { --lamtd-dn: min(var(--lamtd-size-date), calc(34px + (var(--lamtd-size-date) - 34px) * .3)); --lamtd-dt: min(var(--lamtd-size-dtext, 17px), calc(20px + (var(--lamtd-size-dtext, 17px) - 20px) * .35)); grid-template-columns: max(54px, calc(var(--lamtd-dn) * 1.75 - 6px)) minmax(0,1fr); }
 	.lamtd-acts { grid-column: 1 / -1; }
 	.lamtd-btn, .lamtd-badge { min-width: 0; flex: 1 1 130px; }
 	.lamtd-row .lamtd-acts > * { flex: 1 1 0; max-width: none; }
 	.lamtd-chips { flex-wrap: nowrap; overflow-x: auto; padding-bottom: 4px; }
 }
+@container lamtd (max-width: 250px) { .lamtd-row { --lamtd-dn: min(var(--lamtd-size-date), 34px); } }
 @media (prefers-reduced-motion: reduce) {
 	.lamtd *, .lamtd *::before, .lamtd *::after { animation: none !important; transition: none !important; }
 	.lamtd-btn:hover, .lamtd-chip:hover, .lamtd-made a:hover { transform: none; }
@@ -752,7 +754,7 @@ html.lamtd-tix-lock { overflow: hidden; }
 .lamtd-date--stack_dm .lamtd-mon { margin-top: 2px; }
 .lamtd-dyear { font-variant-numeric: tabular-nums; }
 .lamtd-dtext > span { display: inline-block; }
-.lamtd-dtext { font-family: var(--lamtd-font-head); font-weight: var(--lamtd-head-weight); font-size: var(--lamtd-size-dtext); line-height: 1.2; color: var(--lamtd-date); font-variant-numeric: tabular-nums; }
+.lamtd-dtext { font-family: var(--lamtd-font-head); font-weight: var(--lamtd-head-weight); font-size: var(--lamtd-dt, var(--lamtd-size-dtext)); line-height: 1.2; color: var(--lamtd-date); font-variant-numeric: tabular-nums; }
 .lamtd-row--dline { grid-template-columns: minmax(0,1fr) auto; gap: 6px 18px; }
 .lamtd-row--dline > .lamtd-date { grid-area: 1 / 1; }
 .lamtd-row--dline > .lamtd-main { grid-area: 2 / 1; }
@@ -771,5 +773,5 @@ html.lamtd-tix-lock { overflow: hidden; }
 	.lamtd-row:has(.lamtd-going) .lamtd-venue > a { margin-right: 8px; }
 	/* Keep clear of the I'm going and calendar pills in the corner, which now start beside the date. */
 	.lamtd-row--dline:has(.lamtd-going) > .lamtd-date, .lamtd-row--dcol:has(.lamtd-going) > .lamtd-date { padding-right: 76px; }
-	.lamtd-row--dline:has(.lamtd-going) > .lamtd-main::before, .lamtd-row--dcol:has(.lamtd-going) > .lamtd-main::before { height: max(0px, calc(60px - var(--lamtd-size-dtext) * 1.2)); }
+	.lamtd-row--dline:has(.lamtd-going) > .lamtd-main::before, .lamtd-row--dcol:has(.lamtd-going) > .lamtd-main::before { height: max(0px, calc(60px - var(--lamtd-dt) * 1.2)); }
 }

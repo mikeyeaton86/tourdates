@@ -48,6 +48,8 @@
 .lamtd-fontfile { display: flex; gap: 6px; flex-wrap: wrap; margin: 6px 0 0; }
 .lamtd-preview .lamtd-list { margin: 0; padding: 0; }
 
+.lamtd-range { width: min(320px, 70%); vertical-align: middle; }
+.lamtd-range + output { display: inline-block; min-width: 3.5em; margin-left: 6px; font-weight: 600; font-variant-numeric: tabular-nums; }
 .lamtd-gradbar { display: block; height: 14px; max-width: 320px; border-radius: 99px; margin-top: 8px; background: var(--lamtd-grad, linear-gradient(90deg, #ccc, #eee)); }
 
 /* Saved styles */

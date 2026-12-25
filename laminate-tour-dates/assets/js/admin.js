@@ -77,7 +77,8 @@
 					}
 				}
 			} );
-			css += dates.vars;
+			// The size follows the slider straight away; the server's column width catches up.
+			css += dates.vars + '--lamtd-size-dtext:' + ( parseInt( st.size_dtext, 10 ) || 17 ) + 'px;';
 			$pv.attr( 'style', css );
 			$pv.attr( 'class', 'lamtd lamtd-preview lamtd--line-' + st.btn_line + ' lamtd--hover-' + st.btn_hover + ' lamtd--badge-' + st.badge_fill + ' lamtd--fill-' + st.btn_fill + ' lamtd--leftline-' + ( st.left_line || 'rainbow' ) + ' lamtd--leftanim-' + ( st.left_anim || 'view' ) );
 			var $faces = $( 'style[data-lamtd-preview-fonts]' );
@@ -120,6 +121,7 @@
 			$dates.find( '[data-lamtd-datecustom]' ).prop( 'hidden', st.date_fmt !== 'custom' );
 			$dates.find( '[data-daterow="date_sep"]' ).toggle( st.date_fmt.indexOf( '_num' ) > 0 );
 			$dates.find( '[data-daterow="size_dtext"]' ).toggle( written );
+			$dates.find( '[data-daterow="size_date"]' ).toggle( ! written );
 		}
 		function updateDates() {
 			var st = dateStyle(), key = JSON.stringify( st );
@@ -141,6 +143,9 @@
 				update();
 			} );
 		}
+		$dates.on( 'input', '.lamtd-range', function () {
+			$( this ).siblings( 'output' ).text( this.value + 'px' );
+		} );
 		var dateTimer;
 		$dates.on( 'input change', 'input, select', function () {
 			clearTimeout( dateTimer );

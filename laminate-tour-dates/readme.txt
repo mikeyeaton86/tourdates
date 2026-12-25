@@ -131,7 +131,7 @@ First version.
 
 = 0.1.13 =
 * New Settings > Dates: 12 date formats or your own, used in the tour list, on show pages and on share cards. Choose dots, slashes, dashes or spaces, the weekday, the year, and capitals or lower case.
-* Date layouts for the tour list: stacked (month or day first), written out above the venue, or in its own column, with their own size and colour. Festival runs are written as one range, such as 27–29 August 2027.
+* Date layouts for the tour list: stacked (month or day first), written out above the venue, or in its own column, with a size slider and their own colour. Festival runs are written as one range, such as 27–29 August 2027.
 * Date choices are part of saved styles, and the settings preview shows them as you pick.
 * Fix: show, doors and on-sale times (and, far east of London, some dates) were shifted on sites whose time zone isn't UTC.
 

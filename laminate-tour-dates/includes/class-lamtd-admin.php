@@ -532,7 +532,6 @@ class LAMTD_Admin {
 		);
 		$sizes   = array(
 			'size_venue' => array( __( 'Venue name size', 'laminate-tour-dates' ), 14, 48 ),
-			'size_date'  => array( __( 'Date number size', 'laminate-tour-dates' ), 20, 72 ),
 			'size_body'  => array( __( 'Text size', 'laminate-tour-dates' ), 12, 22 ),
 		);
 		?>
