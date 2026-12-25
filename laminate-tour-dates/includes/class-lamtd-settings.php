@@ -975,7 +975,14 @@ class LAMTD_Settings {
 
 		$known               = array_keys( self::section_list() );
 		$out['sections']     = isset( $in['sections'] ) ? array_values( array_intersect( array_map( 'sanitize_key', (array) $in['sections'] ), $known ) ) : array();
-		$out['sections_off'] = isset( $in['sections'] ) ? array_values( array_diff( $known, isset( $in['sections_on'] ) ? array_map( 'sanitize_key', (array) $in['sections_on'] ) : array() ) ) : array();
+		if ( ! empty( $in['sections_form'] ) ) {
+			// Settings page: the ticked boxes are the sections that stay on.
+			$on                  = isset( $in['sections_on'] ) ? array_map( 'sanitize_key', (array) $in['sections_on'] ) : array();
+			$out['sections_off'] = array_values( array_diff( $known, $on ) );
+		} else {
+			// Saved from code (badge answer, applying a style): keep the stored list.
+			$out['sections_off'] = isset( $in['sections_off'] ) ? array_values( array_intersect( array_map( 'sanitize_key', (array) $in['sections_off'] ), $known ) ) : array();
+		}
 
 		$out['list_page'] = isset( $in['list_page'] ) ? absint( $in['list_page'] ) : 0;
 		$out              = LAMTD_Outlets::sanitize( $in, $out );
