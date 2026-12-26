@@ -30,6 +30,7 @@ function lamsite_defaults() {
 		'tier3_sites'    => '10',
 		'tier3_price'    => '499',
 		'hot_tier'       => '1',
+		'hot_label'      => 'Best for one artist',
 		'label_on'       => 1,
 		'label_title'    => 'Label',
 		'label_text'     => 'Running sites for more than 10 artists? Label licences are priced per deal, with setup help and priority support.',
@@ -124,7 +125,8 @@ add_action(
 			/* translators: %d: 1, 2 or 3 */
 			$fields[ "tier{$i}_price" ] = array( sprintf( __( 'Licence %d: price (one-time)', 'laminate-site' ), $i ), 'text' );
 		}
-		$fields['hot_tier']     = array( __( 'Which licence gets the "Most popular" flag (1, 2 or 3; 0 for none)', 'laminate-site' ), 'text' );
+		$fields['hot_tier']     = array( __( 'Which licence gets the flag (1, 2 or 3; 0 for none)', 'laminate-site' ), 'text' );
+		$fields['hot_label']    = array( __( 'Flag text (keep it true: say "Most popular" only once it is)', 'laminate-site' ), 'text' );
 		$fields['label_on']     = array( __( 'Show the "Label: contact us" strip under the prices', 'laminate-site' ), 'checkbox' );
 		$fields['label_title']  = array( __( 'Label strip: title', 'laminate-site' ), 'text' );
 		$fields['label_text']   = array( __( 'Label strip: text', 'laminate-site' ), 'textarea' );

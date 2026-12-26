@@ -49,7 +49,7 @@ $hot   = (int) lamsite_opt( 'hot_tier' ) - 1;
 				?>
 				<article class="gs-plan<?php echo $hot === $i ? ' gs-plan--hot' : ''; ?>">
 					<?php if ( $hot === $i ) : ?>
-						<p class="gs-plan__flag"><?php esc_html_e( 'Most popular', 'laminate-site' ); ?></p>
+						<p class="gs-plan__flag"><?php echo esc_html( lamsite_opt( 'hot_label' ) ); ?></p>
 					<?php endif; ?>
 					<h2>Pro <span><?php echo esc_html( $t['name'] ); ?></span></h2>
 					<p class="gs-plan__price"><small><?php echo esc_html( $cur ); ?></small><b><?php echo esc_html( $t['price'] ); ?></b><small><?php esc_html_e( 'once', 'laminate-site' ); ?></small></p>
