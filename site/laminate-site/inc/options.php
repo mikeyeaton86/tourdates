@@ -20,15 +20,20 @@ function lamsite_defaults() {
 		'fs_public_key'  => 'pk_7ebb4a715203a3711d7b81c10c4a9',
 		'fs_plan_id'     => '85775',
 		'currency'       => '$',
-		'tier1_name'     => 'Solo',
+		'tier1_name'     => 'Artist',
 		'tier1_sites'    => '1',
 		'tier1_price'    => '49',
-		'tier2_name'     => 'Band',
+		'tier2_name'     => 'Studio',
 		'tier2_sites'    => '5',
-		'tier2_price'    => '99',
-		'tier3_name'     => 'Label',
-		'tier3_sites'    => 'unlimited',
-		'tier3_price'    => '199',
+		'tier2_price'    => '299',
+		'tier3_name'     => 'Roster',
+		'tier3_sites'    => '10',
+		'tier3_price'    => '499',
+		'hot_tier'       => '1',
+		'label_on'       => 1,
+		'label_title'    => 'Label',
+		'label_text'     => 'Running sites for more than 10 artists? Label licences are priced per deal, with setup help and priority support.',
+		'label_button'   => 'Contact us',
 		'refund_days'    => '14',
 		'updates_note'   => 'One payment. Yours for life, with lifetime updates.',
 		'demo_note'      => 'Everything here is the real plugin. Change the style and nothing is saved, so play as much as you like.',
@@ -119,6 +124,11 @@ add_action(
 			/* translators: %d: 1, 2 or 3 */
 			$fields[ "tier{$i}_price" ] = array( sprintf( __( 'Licence %d: price (one-time)', 'laminate-site' ), $i ), 'text' );
 		}
+		$fields['hot_tier']     = array( __( 'Which licence gets the "Most popular" flag (1, 2 or 3; 0 for none)', 'laminate-site' ), 'text' );
+		$fields['label_on']     = array( __( 'Show the "Label: contact us" strip under the prices', 'laminate-site' ), 'checkbox' );
+		$fields['label_title']  = array( __( 'Label strip: title', 'laminate-site' ), 'text' );
+		$fields['label_text']   = array( __( 'Label strip: text', 'laminate-site' ), 'textarea' );
+		$fields['label_button'] = array( __( 'Label strip: button (emails your support address)', 'laminate-site' ), 'text' );
 		$fields['refund_days']  = array( __( 'Refund window (days)', 'laminate-site' ), 'text' );
 		$fields['updates_note'] = array( __( 'Line under the prices', 'laminate-site' ), 'text' );
 		$fields['demo_note']    = array( __( 'Note on the live demo', 'laminate-site' ), 'textarea' );
