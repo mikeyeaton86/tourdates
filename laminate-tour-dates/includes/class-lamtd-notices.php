@@ -318,6 +318,7 @@ class LAMTD_Notices {
 				</select>
 			</td></tr>
 			<tr><th><label for="lamtd-size_notice"><?php esc_html_e( 'Notice text size', 'laminate-tour-dates' ); ?></label></th><td><input type="number" id="lamtd-size_notice" class="small-text" data-style="size_notice" min="11" max="24" name="<?php echo esc_attr( $name ); ?>[style][size_notice]" value="<?php echo esc_attr( $style['size_notice'] ); ?>"> px</td></tr>
+			<tr><th><label for="lamtd-lines_pct"><?php esc_html_e( 'Lines on cancelled shows', 'laminate-tour-dates' ); ?></label></th><td><input type="number" id="lamtd-lines_pct" class="small-text" data-style="lines_pct" min="5" max="100" name="<?php echo esc_attr( $name ); ?>[style][lines_pct]" value="<?php echo esc_attr( $style['lines_pct'] ); ?>"> % <span class="description"><?php esc_html_e( 'How strong the diagonal lines look. Switch them off under "Show or hide anything".', 'laminate-tour-dates' ); ?></span></td></tr>
 			<tr><th><?php esc_html_e( 'My usual wording', 'laminate-tour-dates' ); ?></th><td>
 				<details><summary><?php esc_html_e( 'Change the standard words', 'laminate-tour-dates' ); ?></summary>
 					<div class="lamtd-grid lamtd-ntwords">

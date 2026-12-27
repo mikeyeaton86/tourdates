@@ -50,6 +50,7 @@ class LAMTD_Elements {
 			'notice_icon'  => array( $g['row'], __( 'Notice: icon', 'laminate-tour-dates' ), '.lamtd-nt__ic' ),
 			'notice_was'   => array( $g['row'], __( 'Notice: old date and venue', 'laminate-tour-dates' ), '.lamtd-row .lamtd-nt__was' ),
 			'notice_note'  => array( $g['row'], __( 'Notice: extra line', 'laminate-tour-dates' ), '.lamtd-row .lamtd-nt__note' ),
+			'row_lines'    => array( $g['row'], __( 'Cancelled shows: diagonal lines', 'laminate-tour-dates' ), '.lamtd-row.is-cancelled::after' ),
 			'row_badge'    => array( $g['row'], __( 'Ticket badge', 'laminate-tour-dates' ), '.lamtd-row .lamtd-badge' ),
 			'row_tickets'  => array( $g['row'], __( 'Tickets button', 'laminate-tour-dates' ), '.lamtd-row .lamtd-acts .lamtd-btn' ),
 			'row_going'    => array( $g['row'], __( '"I\'m going" button', 'laminate-tour-dates' ), '.lamtd-row .lamtd-going' ),

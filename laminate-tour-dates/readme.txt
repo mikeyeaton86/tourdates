@@ -134,7 +134,7 @@ First version.
 = 0.1.15 =
 * New Notice box on every show: Just added, Extra show added, Extra show added due to phenomenal demand, Matinee added, Final tickets released, Postponed, Rescheduled, New venue, Moved to a bigger venue, Final show of the tour, Hometown show, Special guest announced, Free entry, or your own words. It sits above the venue in the tour list and at the top of the show page.
 * Rescheduled and moved shows can show the old date and venue crossed out. Add an extra line, such as "Original tickets are still valid", and a last day to show the notice.
-* Cancelled shows get the same treatment, with a Details button. Postponed shows hide their ticket link and calendar buttons until you set a new date.
+* Cancelled shows get the same treatment, with a Details button and diagonal lines across the row. The lines have their own colour, strength and on/off switch. Postponed shows hide their ticket link and calendar buttons until you set a new date.
 * The "Nearly sold out" badge can say anything you like, such as "Few tickets remain", with a slider for how full it looks.
 * In the tour list, the ticket badge ("On sale", "Sold out", your own words) now opens the show page.
 * Settings > Notices: three styles, text size and your usual wording. Colours are under Colours > Notices, and each part has its own on/off switch.

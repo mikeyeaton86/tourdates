@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-27T18:28:09+00:00\n"
+"POT-Creation-Date: 2026-12-27T18:30:01+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: laminate-tour-dates\n"
@@ -181,7 +181,7 @@ msgstr ""
 #: includes/class-lamtd-admin.php:168
 #: includes/class-lamtd-running.php:233
 #: includes/class-lamtd-running.php:366
-#: includes/class-lamtd-settings.php:434
+#: includes/class-lamtd-settings.php:435
 msgid "Running order"
 msgstr ""
 
@@ -205,9 +205,9 @@ msgstr ""
 #: includes/class-lamtd-admin.php:778
 #: includes/class-lamtd-post-types.php:90
 #: includes/class-lamtd-render.php:608
-#: includes/class-lamtd-settings.php:487
-#: includes/class-lamtd-settings.php:526
-#: includes/class-lamtd-settings.php:533
+#: includes/class-lamtd-settings.php:488
+#: includes/class-lamtd-settings.php:527
+#: includes/class-lamtd-settings.php:534
 #: includes/elementor/class-lamtd-widget-tour-dates.php:82
 #: blocks/tour-dates/editor.js:32
 msgid "Show"
@@ -284,7 +284,7 @@ msgstr ""
 
 #: includes/class-lamtd-admin.php:240
 #: includes/class-lamtd-admin.php:407
-#: includes/class-lamtd-admin.php:844
+#: includes/class-lamtd-admin.php:847
 #: includes/class-lamtd-render.php:219
 #: includes/class-lamtd-render.php:221
 #: includes/class-lamtd-render.php:521
@@ -392,7 +392,7 @@ msgid "Going"
 msgstr ""
 
 #: includes/class-lamtd-admin.php:426
-#: includes/class-lamtd-admin.php:826
+#: includes/class-lamtd-admin.php:827
 #: includes/class-lamtd-render.php:317
 #: includes/class-lamtd-render.php:976
 msgid "Festival"
@@ -422,7 +422,7 @@ msgid "Laminate settings"
 msgstr ""
 
 #: includes/class-lamtd-admin.php:529
-#: includes/class-lamtd-admin.php:876
+#: includes/class-lamtd-admin.php:879
 msgid "Laminate Pro"
 msgstr ""
 
@@ -431,7 +431,7 @@ msgid "Upgrade to Pro"
 msgstr ""
 
 #: includes/class-lamtd-admin.php:543
-#: includes/class-lamtd-settings.php:739
+#: includes/class-lamtd-settings.php:740
 msgid "Headlines"
 msgstr ""
 
@@ -801,10 +801,10 @@ msgid "Live preview"
 msgstr ""
 
 #: includes/class-lamtd-admin.php:778
-#: includes/class-lamtd-settings.php:480
-#: includes/class-lamtd-settings.php:488
-#: includes/class-lamtd-settings.php:527
-#: includes/class-lamtd-settings.php:534
+#: includes/class-lamtd-settings.php:481
+#: includes/class-lamtd-settings.php:489
+#: includes/class-lamtd-settings.php:528
+#: includes/class-lamtd-settings.php:535
 msgid "Hide"
 msgstr ""
 
@@ -833,28 +833,35 @@ msgstr ""
 msgid "Sold out"
 msgstr ""
 
-#: includes/class-lamtd-admin.php:815
+#: includes/class-lamtd-admin.php:812
+#: includes/class-lamtd-notices.php:39
+#: includes/class-lamtd-settings.php:408
+#: includes/class-lamtd-show.php:27
+msgid "Cancelled"
+msgstr ""
+
+#: includes/class-lamtd-admin.php:816
 #: includes/class-lamtd-render.php:433
 #: includes/elementor/class-lamtd-widget-tour-dates.php:64
 msgid "Everything"
 msgstr ""
 
-#: includes/class-lamtd-admin.php:815
+#: includes/class-lamtd-admin.php:816
 msgid "World tour"
 msgstr ""
 
-#: includes/class-lamtd-admin.php:815
+#: includes/class-lamtd-admin.php:816
 #: includes/class-lamtd-render.php:439
 #: includes/class-lamtd-render.php:481
 msgid "Festivals"
 msgstr ""
 
-#: includes/class-lamtd-admin.php:828
+#: includes/class-lamtd-admin.php:829
 #: includes/class-lamtd-render.php:594
 msgid "Secret show"
 msgstr ""
 
-#: includes/class-lamtd-admin.php:842
+#: includes/class-lamtd-admin.php:845
 #: includes/class-lamtd-render.php:207
 #: includes/class-lamtd-render.php:213
 #: includes/class-lamtd-render.php:216
@@ -862,143 +869,143 @@ msgstr ""
 msgid "Details"
 msgstr ""
 
-#: includes/class-lamtd-admin.php:859
+#: includes/class-lamtd-admin.php:862
 msgid "Animated tour map"
 msgstr ""
 
-#: includes/class-lamtd-admin.php:859
+#: includes/class-lamtd-admin.php:862
 msgid "Pins, routes and Play the tour."
 msgstr ""
 
-#: includes/class-lamtd-admin.php:860
+#: includes/class-lamtd-admin.php:863
 msgid "Near me and My shows filters"
 msgstr ""
 
-#: includes/class-lamtd-admin.php:860
+#: includes/class-lamtd-admin.php:863
 msgid "Fans find the closest show."
 msgstr ""
 
-#: includes/class-lamtd-admin.php:861
+#: includes/class-lamtd-admin.php:864
 msgid "Alerts and email list"
 msgstr ""
 
-#: includes/class-lamtd-admin.php:861
+#: includes/class-lamtd-admin.php:864
 msgid "On-sale and near-you emails, with Mailchimp and Klaviyo sync."
 msgstr ""
 
-#: includes/class-lamtd-admin.php:862
+#: includes/class-lamtd-admin.php:865
 msgid "Waitlist for sold-out shows"
 msgstr ""
 
-#: includes/class-lamtd-admin.php:862
+#: includes/class-lamtd-admin.php:865
 msgid "Returned tickets offered in order."
 msgstr ""
 
-#: includes/class-lamtd-admin.php:863
+#: includes/class-lamtd-admin.php:866
 msgid "Super-fan tiers"
 msgstr ""
 
-#: includes/class-lamtd-admin.php:863
+#: includes/class-lamtd-admin.php:866
 msgid "One-time codes, verified fans and Patreon members."
 msgstr ""
 
-#: includes/class-lamtd-admin.php:864
+#: includes/class-lamtd-admin.php:867
 msgid "Bring us to your city"
 msgstr ""
 
-#: includes/class-lamtd-admin.php:864
+#: includes/class-lamtd-admin.php:867
 msgid "Fan votes on a demand map."
 msgstr ""
 
-#: includes/class-lamtd-admin.php:865
+#: includes/class-lamtd-admin.php:868
 msgid "Set list voting"
 msgstr ""
 
-#: includes/class-lamtd-admin.php:865
+#: includes/class-lamtd-admin.php:868
 msgid "Fans pick songs for upcoming shows."
 msgstr ""
 
-#: includes/class-lamtd-admin.php:866
+#: includes/class-lamtd-admin.php:869
 msgid "I was there and memories"
 msgstr ""
 
-#: includes/class-lamtd-admin.php:866
+#: includes/class-lamtd-admin.php:869
 msgid "Gig history and shareable fan memories."
 msgstr ""
 
-#: includes/class-lamtd-admin.php:867
+#: includes/class-lamtd-admin.php:870
 msgid "Fan photo uploads"
 msgstr ""
 
-#: includes/class-lamtd-admin.php:867
+#: includes/class-lamtd-admin.php:870
 msgid "Per-show uploads with an approval queue."
 msgstr ""
 
-#: includes/class-lamtd-admin.php:868
+#: includes/class-lamtd-admin.php:871
 msgid "Merch shop"
 msgstr ""
 
-#: includes/class-lamtd-admin.php:868
+#: includes/class-lamtd-admin.php:871
 msgid "Shopify and WooCommerce sync, with discounts."
 msgstr ""
 
-#: includes/class-lamtd-admin.php:869
+#: includes/class-lamtd-admin.php:872
 msgid "Photo share cards"
 msgstr ""
 
-#: includes/class-lamtd-admin.php:869
+#: includes/class-lamtd-admin.php:872
 msgid "Your live photos and logo on share cards."
 msgstr ""
 
-#: includes/class-lamtd-admin.php:870
+#: includes/class-lamtd-admin.php:873
 msgid "Fan insights"
 msgstr ""
 
-#: includes/class-lamtd-admin.php:870
+#: includes/class-lamtd-admin.php:873
 msgid "Where fans are, where to add a date, smart emails and promoter reports."
 msgstr ""
 
-#: includes/class-lamtd-admin.php:871
+#: includes/class-lamtd-admin.php:874
 msgid "One-click import"
 msgstr ""
 
-#: includes/class-lamtd-admin.php:871
+#: includes/class-lamtd-admin.php:874
 msgid "From Bandsintown, Songkick, Ticketmaster or Eventbrite."
 msgstr ""
 
-#: includes/class-lamtd-admin.php:872
+#: includes/class-lamtd-admin.php:875
 msgid "Roster mode"
 msgstr ""
 
-#: includes/class-lamtd-admin.php:872
+#: includes/class-lamtd-admin.php:875
 msgid "Many artists on one site."
 msgstr ""
 
-#: includes/class-lamtd-admin.php:877
+#: includes/class-lamtd-admin.php:880
 msgid "Pro is an add-on that sits on top of Laminate. It is a separate plugin that adds these features. Everything in this plugin stays free and fully working without it."
 msgstr ""
 
-#: includes/class-lamtd-admin.php:885
+#: includes/class-lamtd-admin.php:888
 msgid "Get Laminate Pro"
 msgstr ""
 
-#: includes/class-lamtd-admin.php:909
+#: includes/class-lamtd-admin.php:912
 msgid "Thanks for using Laminate!"
 msgstr ""
 
-#: includes/class-lamtd-admin.php:909
+#: includes/class-lamtd-admin.php:912
 msgid "Would you like to show a small \"Made with Laminate\" badge under your tour list? It stays off unless you say yes, and it helps other artists find us."
 msgstr ""
 
-#: includes/class-lamtd-admin.php:910
+#: includes/class-lamtd-admin.php:913
 msgid "Show the badge"
 msgstr ""
 
-#: includes/class-lamtd-admin.php:910
+#: includes/class-lamtd-admin.php:913
 msgid "No thanks"
 msgstr ""
 
-#: includes/class-lamtd-admin.php:921
+#: includes/class-lamtd-admin.php:924
 #: includes/class-lamtd-sample.php:86
 #: includes/class-lamtd-sample.php:99
 msgid "Sorry, you are not allowed to do that."
@@ -1009,7 +1016,7 @@ msgid "Laminate standard"
 msgstr ""
 
 #: includes/class-lamtd-dates.php:364
-#: includes/class-lamtd-dates.php:452
+#: includes/class-lamtd-dates.php:453
 msgid "Custom format"
 msgstr ""
 
@@ -1027,27 +1034,27 @@ msgstr ""
 msgid "year first"
 msgstr ""
 
-#: includes/class-lamtd-dates.php:419
+#: includes/class-lamtd-dates.php:420
 msgid "Tour dates and festival dates are always the same size. Large sizes ease down on phones so they fit."
 msgstr ""
 
-#: includes/class-lamtd-dates.php:422
+#: includes/class-lamtd-dates.php:423
 msgid "The colour is under Colours > Page."
 msgstr ""
 
-#: includes/class-lamtd-dates.php:441
+#: includes/class-lamtd-dates.php:442
 msgid "Dates"
 msgstr ""
 
-#: includes/class-lamtd-dates.php:454
+#: includes/class-lamtd-dates.php:455
 msgid "Letters: j or d = day, S = st/nd/th, M or F = month name, m = month number, y or Y = year, D or l = weekday. For example \"j M y\" gives 29 Sept 26."
 msgstr ""
 
-#: includes/class-lamtd-dates.php:456
+#: includes/class-lamtd-dates.php:457
 msgid "Used in the tour list, on show pages and on share cards."
 msgstr ""
 
-#: includes/class-lamtd-dates.php:461
+#: includes/class-lamtd-dates.php:462
 msgid "Date size"
 msgstr ""
 
@@ -1105,12 +1112,12 @@ msgid "Tour or festival tag"
 msgstr ""
 
 #: includes/class-lamtd-elements.php:45
-#: includes/class-lamtd-elements.php:60
+#: includes/class-lamtd-elements.php:61
 msgid "City and country"
 msgstr ""
 
 #: includes/class-lamtd-elements.php:47
-#: includes/class-lamtd-elements.php:90
+#: includes/class-lamtd-elements.php:91
 #: includes/class-lamtd-merch.php:105
 #: includes/class-lamtd-render.php:526
 #: includes/class-lamtd-settings.php:240
@@ -1122,7 +1129,7 @@ msgid "Festival day"
 msgstr ""
 
 #: includes/class-lamtd-elements.php:49
-#: includes/class-lamtd-elements.php:58
+#: includes/class-lamtd-elements.php:59
 msgid "Notice (Just added, Rescheduled…)"
 msgstr ""
 
@@ -1139,140 +1146,144 @@ msgid "Notice: extra line"
 msgstr ""
 
 #: includes/class-lamtd-elements.php:53
-#: includes/class-lamtd-elements.php:63
-msgid "Ticket badge"
+msgid "Cancelled shows: diagonal lines"
 msgstr ""
 
 #: includes/class-lamtd-elements.php:54
-msgid "Tickets button"
+#: includes/class-lamtd-elements.php:64
+msgid "Ticket badge"
 msgstr ""
 
 #: includes/class-lamtd-elements.php:55
-#: includes/class-lamtd-elements.php:65
-msgid "\"I'm going\" button"
+msgid "Tickets button"
 msgstr ""
 
 #: includes/class-lamtd-elements.php:56
 #: includes/class-lamtd-elements.php:66
-msgid "Add to calendar button"
+msgid "\"I'm going\" button"
 msgstr ""
 
 #: includes/class-lamtd-elements.php:57
+#: includes/class-lamtd-elements.php:67
+msgid "Add to calendar button"
+msgstr ""
+
+#: includes/class-lamtd-elements.php:58
 msgid "Breadcrumbs (Tour dates › tour › show)"
 msgstr ""
 
-#: includes/class-lamtd-elements.php:59
+#: includes/class-lamtd-elements.php:60
 msgid "Tour tag and date line"
 msgstr ""
 
-#: includes/class-lamtd-elements.php:61
+#: includes/class-lamtd-elements.php:62
 msgid "Doors, show time and price"
 msgstr ""
 
-#: includes/class-lamtd-elements.php:62
+#: includes/class-lamtd-elements.php:63
 msgid "Festival days"
 msgstr ""
 
-#: includes/class-lamtd-elements.php:64
+#: includes/class-lamtd-elements.php:65
 msgid "On-sale countdown"
 msgstr ""
 
-#: includes/class-lamtd-elements.php:67
+#: includes/class-lamtd-elements.php:68
 msgid "Google Calendar button"
 msgstr ""
 
-#: includes/class-lamtd-elements.php:68
+#: includes/class-lamtd-elements.php:69
 msgid "Share button"
 msgstr ""
 
-#: includes/class-lamtd-elements.php:69
+#: includes/class-lamtd-elements.php:70
 msgid "Running order: heading"
 msgstr ""
 
-#: includes/class-lamtd-elements.php:70
+#: includes/class-lamtd-elements.php:71
 msgid "Running order: dots and line"
 msgstr ""
 
-#: includes/class-lamtd-elements.php:71
+#: includes/class-lamtd-elements.php:72
 msgid "Running order: doors and curfew"
 msgstr ""
 
-#: includes/class-lamtd-elements.php:72
+#: includes/class-lamtd-elements.php:73
 msgid "Running order: labels (Support, Special guest)"
 msgstr ""
 
-#: includes/class-lamtd-elements.php:73
+#: includes/class-lamtd-elements.php:74
 msgid "Running order: \"Stage times will be here…\" note"
 msgstr ""
 
-#: includes/class-lamtd-elements.php:74
+#: includes/class-lamtd-elements.php:75
 msgid "Song numbers"
 msgstr ""
 
-#: includes/class-lamtd-elements.php:75
+#: includes/class-lamtd-elements.php:76
 msgid "Song notes"
 msgstr ""
 
-#: includes/class-lamtd-elements.php:76
+#: includes/class-lamtd-elements.php:77
 msgid "Number of songs"
 msgstr ""
 
-#: includes/class-lamtd-elements.php:77
+#: includes/class-lamtd-elements.php:78
 msgid "Photo tabs (All, Band, Fans)"
 msgstr ""
 
-#: includes/class-lamtd-elements.php:78
+#: includes/class-lamtd-elements.php:79
 msgid "Showcase: progress bars"
 msgstr ""
 
-#: includes/class-lamtd-elements.php:79
+#: includes/class-lamtd-elements.php:80
 msgid "Showcase: photo number (03 / 12)"
 msgstr ""
 
-#: includes/class-lamtd-elements.php:80
+#: includes/class-lamtd-elements.php:81
 msgid "Showcase: previous / next arrows"
 msgstr ""
 
-#: includes/class-lamtd-elements.php:81
+#: includes/class-lamtd-elements.php:82
 msgid "Showcase: pause button"
 msgstr ""
 
-#: includes/class-lamtd-elements.php:82
+#: includes/class-lamtd-elements.php:83
 msgid "Showcase: thumbnails"
 msgstr ""
 
-#: includes/class-lamtd-elements.php:83
+#: includes/class-lamtd-elements.php:84
 msgid "Band / Fan tag on photos"
 msgstr ""
 
-#: includes/class-lamtd-elements.php:84
+#: includes/class-lamtd-elements.php:85
 msgid "Photo credits"
 msgstr ""
 
-#: includes/class-lamtd-elements.php:85
-#: includes/class-lamtd-settings.php:655
+#: includes/class-lamtd-elements.php:86
+#: includes/class-lamtd-settings.php:656
 msgid "Photographer Instagram tags"
 msgstr ""
 
-#: includes/class-lamtd-elements.php:86
+#: includes/class-lamtd-elements.php:87
 msgid "\"Set list\" button in the list"
 msgstr ""
 
-#: includes/class-lamtd-elements.php:87
+#: includes/class-lamtd-elements.php:88
 #: includes/elementor/class-lamtd-widget-merch.php:68
 #: blocks/merch/editor.js:25
 msgid "Heading"
 msgstr ""
 
-#: includes/class-lamtd-elements.php:88
+#: includes/class-lamtd-elements.php:89
 msgid "Labels (Tour exclusive, Limited)"
 msgstr ""
 
-#: includes/class-lamtd-elements.php:89
+#: includes/class-lamtd-elements.php:90
 msgid "Discount tag"
 msgstr ""
 
-#: includes/class-lamtd-elements.php:91
+#: includes/class-lamtd-elements.php:92
 msgid "Buy button"
 msgstr ""
 
@@ -1404,12 +1415,6 @@ msgstr ""
 msgid "Free entry"
 msgstr ""
 
-#: includes/class-lamtd-notices.php:39
-#: includes/class-lamtd-settings.php:408
-#: includes/class-lamtd-show.php:27
-msgid "Cancelled"
-msgstr ""
-
 #: includes/class-lamtd-notices.php:50
 #: includes/class-lamtd-notices.php:63
 #: includes/class-lamtd-settings.php:411
@@ -1447,7 +1452,7 @@ msgid "A short line above the venue in your tour list, and at the top of the sho
 msgstr ""
 
 #: includes/class-lamtd-notices.php:229
-#: includes/class-lamtd-settings.php:720
+#: includes/class-lamtd-settings.php:721
 msgid "None"
 msgstr ""
 
@@ -1578,14 +1583,22 @@ msgid "Notice text size"
 msgstr ""
 
 #: includes/class-lamtd-notices.php:321
-msgid "My usual wording"
+msgid "Lines on cancelled shows"
+msgstr ""
+
+#: includes/class-lamtd-notices.php:321
+msgid "How strong the diagonal lines look. Switch them off under \"Show or hide anything\"."
 msgstr ""
 
 #: includes/class-lamtd-notices.php:322
+msgid "My usual wording"
+msgstr ""
+
+#: includes/class-lamtd-notices.php:323
 msgid "Change the standard words"
 msgstr ""
 
-#: includes/class-lamtd-notices.php:334
+#: includes/class-lamtd-notices.php:335
 msgid "Used on every show with that notice. You can still write something different on one show."
 msgstr ""
 
@@ -2553,614 +2566,618 @@ msgstr ""
 msgid "Old date, old venue and extra line"
 msgstr ""
 
-#: includes/class-lamtd-settings.php:418
-msgid "Festivals, merch and extras"
+#: includes/class-lamtd-settings.php:417
+msgid "Diagonal lines on cancelled shows"
 msgstr ""
 
 #: includes/class-lamtd-settings.php:419
-msgid "Festival colour"
+msgid "Festivals, merch and extras"
 msgstr ""
 
 #: includes/class-lamtd-settings.php:420
-msgid "Text on \"We play\" day"
+msgid "Festival colour"
 msgstr ""
 
 #: includes/class-lamtd-settings.php:421
-msgid "Secret shows"
+msgid "Text on \"We play\" day"
 msgstr ""
 
 #: includes/class-lamtd-settings.php:422
-msgid "Merch photo background"
+msgid "Secret shows"
 msgstr ""
 
 #: includes/class-lamtd-settings.php:423
-msgid "Merch discount tag"
+msgid "Merch photo background"
 msgstr ""
 
 #: includes/class-lamtd-settings.php:424
+msgid "Merch discount tag"
+msgstr ""
+
+#: includes/class-lamtd-settings.php:425
 msgid "Merch discount tag text"
 msgstr ""
 
-#: includes/class-lamtd-settings.php:426
+#: includes/class-lamtd-settings.php:427
 msgid "Ticket outlets menu"
 msgstr ""
 
-#: includes/class-lamtd-settings.php:427
+#: includes/class-lamtd-settings.php:428
 msgid "Menu background"
 msgstr ""
 
-#: includes/class-lamtd-settings.php:428
+#: includes/class-lamtd-settings.php:429
 msgid "Menu text"
 msgstr ""
 
-#: includes/class-lamtd-settings.php:429
+#: includes/class-lamtd-settings.php:430
 msgid "Outlet row"
 msgstr ""
 
-#: includes/class-lamtd-settings.php:430
+#: includes/class-lamtd-settings.php:431
 msgid "Outlet row on hover"
 msgstr ""
 
-#: includes/class-lamtd-settings.php:431
+#: includes/class-lamtd-settings.php:432
 msgid "Outlet badges (Match my style)"
 msgstr ""
 
-#: includes/class-lamtd-settings.php:432
+#: includes/class-lamtd-settings.php:433
 msgid "\"Buy\" label"
 msgstr ""
 
-#: includes/class-lamtd-settings.php:435
+#: includes/class-lamtd-settings.php:436
 msgid "Dots and line"
 msgstr ""
 
-#: includes/class-lamtd-settings.php:436
+#: includes/class-lamtd-settings.php:437
 msgid "Times"
 msgstr ""
 
-#: includes/class-lamtd-settings.php:437
+#: includes/class-lamtd-settings.php:438
 msgid "Acts"
 msgstr ""
 
-#: includes/class-lamtd-settings.php:438
+#: includes/class-lamtd-settings.php:439
 msgid "Doors and curfew"
 msgstr ""
 
-#: includes/class-lamtd-settings.php:439
+#: includes/class-lamtd-settings.php:440
 msgid "Labels (Support, Special guest)"
 msgstr ""
 
-#: includes/class-lamtd-settings.php:452
+#: includes/class-lamtd-settings.php:453
 msgid "Date format"
 msgstr ""
 
-#: includes/class-lamtd-settings.php:456
+#: includes/class-lamtd-settings.php:457
 msgid "Between the numbers"
 msgstr ""
 
-#: includes/class-lamtd-settings.php:458
+#: includes/class-lamtd-settings.php:459
 msgid "Dots: 29.09.26"
 msgstr ""
 
-#: includes/class-lamtd-settings.php:459
+#: includes/class-lamtd-settings.php:460
 msgid "Slashes: 29/09/26"
 msgstr ""
 
-#: includes/class-lamtd-settings.php:460
+#: includes/class-lamtd-settings.php:461
 msgid "Dashes: 29-09-26"
 msgstr ""
 
-#: includes/class-lamtd-settings.php:461
+#: includes/class-lamtd-settings.php:462
 msgid "Spaces: 29 09 26"
 msgstr ""
 
-#: includes/class-lamtd-settings.php:465
+#: includes/class-lamtd-settings.php:466
 msgid "Date layout in the tour list"
 msgstr ""
 
-#: includes/class-lamtd-settings.php:467
+#: includes/class-lamtd-settings.php:468
 msgid "Automatic: stacked for the standard format, written out for the others"
 msgstr ""
 
-#: includes/class-lamtd-settings.php:468
+#: includes/class-lamtd-settings.php:469
 msgid "Stacked: month, big day, weekday"
 msgstr ""
 
-#: includes/class-lamtd-settings.php:469
+#: includes/class-lamtd-settings.php:470
 msgid "Stacked: big day, month, weekday"
 msgstr ""
 
-#: includes/class-lamtd-settings.php:470
+#: includes/class-lamtd-settings.php:471
 msgid "Written out above the venue"
 msgstr ""
 
-#: includes/class-lamtd-settings.php:471
+#: includes/class-lamtd-settings.php:472
 msgid "Written out in its own column"
 msgstr ""
 
-#: includes/class-lamtd-settings.php:475
+#: includes/class-lamtd-settings.php:476
 msgid "Weekday"
 msgstr ""
 
-#: includes/class-lamtd-settings.php:477
+#: includes/class-lamtd-settings.php:478
 msgid "Automatic: short in the list, full on show pages"
 msgstr ""
 
-#: includes/class-lamtd-settings.php:478
+#: includes/class-lamtd-settings.php:479
 msgid "Short: Tue"
 msgstr ""
 
-#: includes/class-lamtd-settings.php:479
+#: includes/class-lamtd-settings.php:480
 msgid "Full: Tuesday"
 msgstr ""
 
-#: includes/class-lamtd-settings.php:484
+#: includes/class-lamtd-settings.php:485
 msgid "Year in the tour list"
 msgstr ""
 
-#: includes/class-lamtd-settings.php:486
+#: includes/class-lamtd-settings.php:487
 msgid "Automatic: only when the date is written out"
 msgstr ""
 
-#: includes/class-lamtd-settings.php:492
+#: includes/class-lamtd-settings.php:493
 msgid "Date letters"
-msgstr ""
-
-#: includes/class-lamtd-settings.php:494
-#: includes/class-lamtd-settings.php:702
-#: includes/class-lamtd-settings.php:741
-msgid "As written"
 msgstr ""
 
 #: includes/class-lamtd-settings.php:495
 #: includes/class-lamtd-settings.php:703
 #: includes/class-lamtd-settings.php:742
-msgid "CAPITALS"
+msgid "As written"
 msgstr ""
 
 #: includes/class-lamtd-settings.php:496
+#: includes/class-lamtd-settings.php:704
+#: includes/class-lamtd-settings.php:743
+msgid "CAPITALS"
+msgstr ""
+
+#: includes/class-lamtd-settings.php:497
 msgid "lower case"
 msgstr ""
 
-#: includes/class-lamtd-settings.php:500
+#: includes/class-lamtd-settings.php:501
 msgid "Tickets button with several outlets"
 msgstr ""
 
-#: includes/class-lamtd-settings.php:502
+#: includes/class-lamtd-settings.php:503
 msgid "Opens out into a menu of outlets"
 msgstr ""
 
-#: includes/class-lamtd-settings.php:503
+#: includes/class-lamtd-settings.php:504
 msgid "Opens a pop-up in the middle of the screen"
 msgstr ""
 
-#: includes/class-lamtd-settings.php:504
-#: includes/class-lamtd-settings.php:512
+#: includes/class-lamtd-settings.php:505
+#: includes/class-lamtd-settings.php:513
 msgid "Off: go straight to the main ticket link"
 msgstr ""
 
-#: includes/class-lamtd-settings.php:508
+#: includes/class-lamtd-settings.php:509
 msgid "On phones"
 msgstr ""
 
-#: includes/class-lamtd-settings.php:510
+#: includes/class-lamtd-settings.php:511
 msgid "Slide-up sheet from the bottom"
 msgstr ""
 
-#: includes/class-lamtd-settings.php:511
+#: includes/class-lamtd-settings.php:512
 msgid "Pop-up in the middle of the screen"
 msgstr ""
 
-#: includes/class-lamtd-settings.php:516
+#: includes/class-lamtd-settings.php:517
 msgid "Outlet badges"
 msgstr ""
 
-#: includes/class-lamtd-settings.php:518
+#: includes/class-lamtd-settings.php:519
 msgid "Each outlet's colour"
 msgstr ""
 
-#: includes/class-lamtd-settings.php:519
+#: includes/class-lamtd-settings.php:520
 msgid "Match my style"
 msgstr ""
 
-#: includes/class-lamtd-settings.php:520
+#: includes/class-lamtd-settings.php:521
 msgid "Off: names only"
 msgstr ""
 
-#: includes/class-lamtd-settings.php:524
+#: includes/class-lamtd-settings.php:525
 msgid "Menu heading"
 msgstr ""
 
-#: includes/class-lamtd-settings.php:531
+#: includes/class-lamtd-settings.php:532
 msgid "Outlet notes (e.g. \"Resale\", \"VIP\")"
 msgstr ""
 
-#: includes/class-lamtd-settings.php:538
+#: includes/class-lamtd-settings.php:539
 msgid "How the Tickets button shows there are several outlets"
 msgstr ""
 
-#: includes/class-lamtd-settings.php:540
+#: includes/class-lamtd-settings.php:541
 msgid "Stacked button with a little arrow"
 msgstr ""
 
-#: includes/class-lamtd-settings.php:541
+#: includes/class-lamtd-settings.php:542
 msgid "Little arrow only"
 msgstr ""
 
-#: includes/class-lamtd-settings.php:542
+#: includes/class-lamtd-settings.php:543
 msgid "Number of outlets"
 msgstr ""
 
-#: includes/class-lamtd-settings.php:543
+#: includes/class-lamtd-settings.php:544
 msgid "Off: looks like a normal button"
 msgstr ""
 
-#: includes/class-lamtd-settings.php:547
+#: includes/class-lamtd-settings.php:548
 msgid "Outlet menu animation"
 msgstr ""
 
-#: includes/class-lamtd-settings.php:549
+#: includes/class-lamtd-settings.php:550
 msgid "Button grows into the menu"
 msgstr ""
 
-#: includes/class-lamtd-settings.php:550
+#: includes/class-lamtd-settings.php:551
 msgid "Off: just appear"
 msgstr ""
 
-#: includes/class-lamtd-settings.php:554
+#: includes/class-lamtd-settings.php:555
 msgid "Button shape"
 msgstr ""
 
-#: includes/class-lamtd-settings.php:556
+#: includes/class-lamtd-settings.php:557
 msgid "Pill"
 msgstr ""
 
-#: includes/class-lamtd-settings.php:557
+#: includes/class-lamtd-settings.php:558
 msgid "Rounded"
 msgstr ""
 
-#: includes/class-lamtd-settings.php:558
+#: includes/class-lamtd-settings.php:559
 msgid "Square"
 msgstr ""
 
-#: includes/class-lamtd-settings.php:562
+#: includes/class-lamtd-settings.php:563
 msgid "Main button fill"
 msgstr ""
 
-#: includes/class-lamtd-settings.php:564
+#: includes/class-lamtd-settings.php:565
 msgid "Solid colour"
 msgstr ""
 
-#: includes/class-lamtd-settings.php:565
+#: includes/class-lamtd-settings.php:566
 msgid "Gradient"
 msgstr ""
 
-#: includes/class-lamtd-settings.php:569
+#: includes/class-lamtd-settings.php:570
 msgid "Gradient colours"
 msgstr ""
 
-#: includes/class-lamtd-settings.php:571
+#: includes/class-lamtd-settings.php:572
 msgid "2 colours"
 msgstr ""
 
-#: includes/class-lamtd-settings.php:572
+#: includes/class-lamtd-settings.php:573
 msgid "3 colours"
 msgstr ""
 
-#: includes/class-lamtd-settings.php:573
+#: includes/class-lamtd-settings.php:574
 msgid "4 colours"
 msgstr ""
 
-#: includes/class-lamtd-settings.php:577
+#: includes/class-lamtd-settings.php:578
 msgid "Fade dates while scrolling"
 msgstr ""
 
-#: includes/class-lamtd-settings.php:579
+#: includes/class-lamtd-settings.php:580
 msgid "On phones and tablets"
 msgstr ""
 
-#: includes/class-lamtd-settings.php:580
+#: includes/class-lamtd-settings.php:581
 msgid "On all screens"
 msgstr ""
 
-#: includes/class-lamtd-settings.php:581
-#: includes/class-lamtd-settings.php:589
-#: includes/class-lamtd-settings.php:596
-#: includes/class-lamtd-settings.php:637
-#: includes/class-lamtd-settings.php:651
+#: includes/class-lamtd-settings.php:582
+#: includes/class-lamtd-settings.php:590
+#: includes/class-lamtd-settings.php:597
+#: includes/class-lamtd-settings.php:638
+#: includes/class-lamtd-settings.php:652
 msgid "Off"
 msgstr ""
 
-#: includes/class-lamtd-settings.php:585
+#: includes/class-lamtd-settings.php:586
 msgid "% left marker line"
 msgstr ""
 
-#: includes/class-lamtd-settings.php:587
+#: includes/class-lamtd-settings.php:588
 msgid "Animated gradient"
 msgstr ""
 
-#: includes/class-lamtd-settings.php:588
+#: includes/class-lamtd-settings.php:589
 msgid "Plain flicker"
 msgstr ""
 
-#: includes/class-lamtd-settings.php:593
+#: includes/class-lamtd-settings.php:594
 msgid "% left fill animation"
 msgstr ""
 
-#: includes/class-lamtd-settings.php:595
+#: includes/class-lamtd-settings.php:596
 msgid "Fill up when it comes into view"
 msgstr ""
 
-#: includes/class-lamtd-settings.php:600
+#: includes/class-lamtd-settings.php:601
 msgid "Notice style"
 msgstr ""
 
-#: includes/class-lamtd-settings.php:602
+#: includes/class-lamtd-settings.php:603
 msgid "Icon and words above the venue"
 msgstr ""
 
-#: includes/class-lamtd-settings.php:603
+#: includes/class-lamtd-settings.php:604
 msgid "The same, with a soft glow of colour across the date"
 msgstr ""
 
-#: includes/class-lamtd-settings.php:604
+#: includes/class-lamtd-settings.php:605
 msgid "Solid tag"
 msgstr ""
 
-#: includes/class-lamtd-settings.php:608
+#: includes/class-lamtd-settings.php:609
 msgid "Past show photos"
 msgstr ""
 
-#: includes/class-lamtd-settings.php:610
+#: includes/class-lamtd-settings.php:611
 msgid "Showcase: a big cinematic slideshow with thumbnails"
 msgstr ""
 
-#: includes/class-lamtd-settings.php:611
+#: includes/class-lamtd-settings.php:612
 msgid "Natural rows, every photo keeps its shape"
 msgstr ""
 
-#: includes/class-lamtd-settings.php:612
+#: includes/class-lamtd-settings.php:613
 msgid "Mosaic, first photo large"
 msgstr ""
 
-#: includes/class-lamtd-settings.php:613
+#: includes/class-lamtd-settings.php:614
 msgid "Even grid"
 msgstr ""
 
-#: includes/class-lamtd-settings.php:614
+#: includes/class-lamtd-settings.php:615
 msgid "Swipeable strip"
 msgstr ""
 
-#: includes/class-lamtd-settings.php:618
+#: includes/class-lamtd-settings.php:619
 msgid "Showcase: plays by itself"
 msgstr ""
 
-#: includes/class-lamtd-settings.php:620
+#: includes/class-lamtd-settings.php:621
 msgid "On, a new photo every 6 seconds"
 msgstr ""
 
-#: includes/class-lamtd-settings.php:621
+#: includes/class-lamtd-settings.php:622
 msgid "Slow, every 10 seconds"
 msgstr ""
 
-#: includes/class-lamtd-settings.php:622
+#: includes/class-lamtd-settings.php:623
 msgid "Off: fans move through the photos"
 msgstr ""
 
-#: includes/class-lamtd-settings.php:626
+#: includes/class-lamtd-settings.php:627
 msgid "Showcase: change between photos"
 msgstr ""
 
-#: includes/class-lamtd-settings.php:628
+#: includes/class-lamtd-settings.php:629
 msgid "Wipe: the next photo sweeps across"
 msgstr ""
 
-#: includes/class-lamtd-settings.php:629
+#: includes/class-lamtd-settings.php:630
 msgid "Slide: photos glide past"
 msgstr ""
 
-#: includes/class-lamtd-settings.php:630
+#: includes/class-lamtd-settings.php:631
 msgid "Dissolve"
 msgstr ""
 
-#: includes/class-lamtd-settings.php:634
+#: includes/class-lamtd-settings.php:635
 msgid "Showcase: slow zoom on each photo"
 msgstr ""
 
-#: includes/class-lamtd-settings.php:636
+#: includes/class-lamtd-settings.php:637
 msgid "On"
 msgstr ""
 
-#: includes/class-lamtd-settings.php:641
+#: includes/class-lamtd-settings.php:642
 msgid "Showcase: upright photos"
 msgstr ""
 
-#: includes/class-lamtd-settings.php:643
+#: includes/class-lamtd-settings.php:644
 msgid "Whole photo over a soft blur of itself"
 msgstr ""
 
-#: includes/class-lamtd-settings.php:644
+#: includes/class-lamtd-settings.php:645
 msgid "Fill the frame (crops the top and bottom)"
 msgstr ""
 
-#: includes/class-lamtd-settings.php:648
+#: includes/class-lamtd-settings.php:649
 msgid "Pages play in"
 msgstr ""
 
-#: includes/class-lamtd-settings.php:650
+#: includes/class-lamtd-settings.php:651
 msgid "On: dates, songs and photos fade up as they appear"
 msgstr ""
 
-#: includes/class-lamtd-settings.php:657
+#: includes/class-lamtd-settings.php:658
 msgid "Match my style (colours, font and button shape)"
 msgstr ""
 
-#: includes/class-lamtd-settings.php:658
+#: includes/class-lamtd-settings.php:659
 msgid "Frosted glass"
 msgstr ""
 
-#: includes/class-lamtd-settings.php:659
+#: includes/class-lamtd-settings.php:660
 msgid "Instagram colours"
 msgstr ""
 
-#: includes/class-lamtd-settings.php:663
+#: includes/class-lamtd-settings.php:664
 msgid "Merch Buy button"
 msgstr ""
 
-#: includes/class-lamtd-settings.php:665
+#: includes/class-lamtd-settings.php:666
 msgid "On the photo"
 msgstr ""
 
-#: includes/class-lamtd-settings.php:666
+#: includes/class-lamtd-settings.php:667
 msgid "Under the price"
 msgstr ""
 
-#: includes/class-lamtd-settings.php:670
+#: includes/class-lamtd-settings.php:671
 msgid "Merch photo backgrounds"
 msgstr ""
 
-#: includes/class-lamtd-settings.php:672
+#: includes/class-lamtd-settings.php:673
 msgid "Match them all to my merch colour"
 msgstr ""
 
-#: includes/class-lamtd-settings.php:673
+#: includes/class-lamtd-settings.php:674
 msgid "Show photos as they are"
 msgstr ""
 
-#: includes/class-lamtd-settings.php:677
+#: includes/class-lamtd-settings.php:678
 msgid "Second button style"
 msgstr ""
 
-#: includes/class-lamtd-settings.php:679
+#: includes/class-lamtd-settings.php:680
 msgid "Gradient outline"
 msgstr ""
 
-#: includes/class-lamtd-settings.php:680
+#: includes/class-lamtd-settings.php:681
 msgid "Plain outline"
 msgstr ""
 
-#: includes/class-lamtd-settings.php:681
-#: includes/class-lamtd-settings.php:727
+#: includes/class-lamtd-settings.php:682
+#: includes/class-lamtd-settings.php:728
 msgid "Filled"
 msgstr ""
 
-#: includes/class-lamtd-settings.php:685
+#: includes/class-lamtd-settings.php:686
 msgid "Button size"
 msgstr ""
 
-#: includes/class-lamtd-settings.php:687
+#: includes/class-lamtd-settings.php:688
 msgid "Small"
 msgstr ""
 
-#: includes/class-lamtd-settings.php:688
+#: includes/class-lamtd-settings.php:689
 msgid "Medium"
 msgstr ""
 
-#: includes/class-lamtd-settings.php:689
+#: includes/class-lamtd-settings.php:690
 msgid "Large"
 msgstr ""
 
-#: includes/class-lamtd-settings.php:693
+#: includes/class-lamtd-settings.php:694
 msgid "Button width"
 msgstr ""
 
-#: includes/class-lamtd-settings.php:695
+#: includes/class-lamtd-settings.php:696
 msgid "All the same width"
 msgstr ""
 
-#: includes/class-lamtd-settings.php:696
+#: includes/class-lamtd-settings.php:697
 msgid "Fit the text"
 msgstr ""
 
-#: includes/class-lamtd-settings.php:700
+#: includes/class-lamtd-settings.php:701
 msgid "Button text"
 msgstr ""
 
-#: includes/class-lamtd-settings.php:707
+#: includes/class-lamtd-settings.php:708
 msgid "Button text weight"
-msgstr ""
-
-#: includes/class-lamtd-settings.php:709
-#: includes/class-lamtd-settings.php:748
-msgid "Regular"
 msgstr ""
 
 #: includes/class-lamtd-settings.php:710
 #: includes/class-lamtd-settings.php:749
-msgid "Semibold"
+msgid "Regular"
 msgstr ""
 
 #: includes/class-lamtd-settings.php:711
 #: includes/class-lamtd-settings.php:750
-msgid "Bold"
+msgid "Semibold"
 msgstr ""
 
 #: includes/class-lamtd-settings.php:712
 #: includes/class-lamtd-settings.php:751
+msgid "Bold"
+msgstr ""
+
+#: includes/class-lamtd-settings.php:713
+#: includes/class-lamtd-settings.php:752
 msgid "Extra bold"
 msgstr ""
 
-#: includes/class-lamtd-settings.php:716
+#: includes/class-lamtd-settings.php:717
 msgid "Hover effect"
 msgstr ""
 
-#: includes/class-lamtd-settings.php:718
+#: includes/class-lamtd-settings.php:719
 msgid "Lift and shine"
 msgstr ""
 
-#: includes/class-lamtd-settings.php:719
+#: includes/class-lamtd-settings.php:720
 msgid "Glow"
 msgstr ""
 
-#: includes/class-lamtd-settings.php:724
+#: includes/class-lamtd-settings.php:725
 msgid "Badge style"
 msgstr ""
 
-#: includes/class-lamtd-settings.php:726
+#: includes/class-lamtd-settings.php:727
 msgid "Outline"
 msgstr ""
 
-#: includes/class-lamtd-settings.php:731
+#: includes/class-lamtd-settings.php:732
 msgid "Corners"
 msgstr ""
 
-#: includes/class-lamtd-settings.php:733
+#: includes/class-lamtd-settings.php:734
 msgid "Round"
 msgstr ""
 
-#: includes/class-lamtd-settings.php:734
+#: includes/class-lamtd-settings.php:735
 msgid "Soft"
 msgstr ""
 
-#: includes/class-lamtd-settings.php:735
+#: includes/class-lamtd-settings.php:736
 msgid "Sharp"
 msgstr ""
 
-#: includes/class-lamtd-settings.php:746
+#: includes/class-lamtd-settings.php:747
 msgid "Headline weight"
 msgstr ""
 
-#: includes/class-lamtd-settings.php:752
+#: includes/class-lamtd-settings.php:753
 msgid "Black"
 msgstr ""
 
-#: includes/class-lamtd-settings.php:756
+#: includes/class-lamtd-settings.php:757
 msgid "Headline spacing"
 msgstr ""
 
-#: includes/class-lamtd-settings.php:758
+#: includes/class-lamtd-settings.php:759
 msgid "Tight"
 msgstr ""
 
-#: includes/class-lamtd-settings.php:759
+#: includes/class-lamtd-settings.php:760
 msgid "Normal"
 msgstr ""
 
-#: includes/class-lamtd-settings.php:760
+#: includes/class-lamtd-settings.php:761
 msgid "Wide"
 msgstr ""
 
 #. translators: %s: style name
-#: includes/class-lamtd-settings.php:1142
+#: includes/class-lamtd-settings.php:1146
 #, php-format
 msgid "Settings saved, and saved as \"%s\"."
 msgstr ""

@@ -169,7 +169,7 @@
 			css += '--lamtd-btn-case:' + ( st.btn_case === 'upper' ? 'uppercase' : 'none' ) + ';--lamtd-btn-weight:' + st.btn_weight + ';';
 			css += '--lamtd-radius:' + CORNER[ st.radius ] + ';--lamtd-head-case:' + ( st.head_case === 'upper' ? 'uppercase' : 'none' ) + ';';
 			css += '--lamtd-head-weight:' + st.head_weight + ';--lamtd-tracking:' + TRACK[ st.tracking ] + ';';
-			css += '--lamtd-size-venue:' + ( parseInt( st.size_venue, 10 ) || 22 ) + 'px;--lamtd-size-date:' + ( parseInt( st.size_date, 10 ) || 34 ) + 'px;--lamtd-size-body:' + ( parseInt( st.size_body, 10 ) || 15 ) + 'px;--lamtd-size-notice:' + ( parseInt( st.size_notice, 10 ) || 14 ) + 'px;';
+			css += '--lamtd-size-venue:' + ( parseInt( st.size_venue, 10 ) || 22 ) + 'px;--lamtd-size-date:' + ( parseInt( st.size_date, 10 ) || 34 ) + 'px;--lamtd-size-body:' + ( parseInt( st.size_body, 10 ) || 15 ) + 'px;--lamtd-size-notice:' + ( parseInt( st.size_notice, 10 ) || 14 ) + 'px;--lamtd-lines:' + ( parseInt( st.lines_pct, 10 ) || 30 ) + '%;';
 			$form.find( '[data-font]' ).each( function () {
 				var k = $( this ).data( 'font' ), name = $( this ).val().replace( /[^A-Za-z0-9 \-]/g, '' ),
 					url = val( '[data-fontfile="' + k + '"]' );

@@ -407,6 +407,7 @@ class LAMTD_Dates {
 			array( LAMTD_Show::ts( '2026-04-02' ), 0 ),
 			array( LAMTD_Show::ts( '2026-06-26' ), LAMTD_Show::ts( '2026-06-28' ) ),
 			array( LAMTD_Show::ts( '2026-09-29' ), 0 ),
+			array( LAMTD_Show::ts( '2026-10-03' ), 0 ),
 		);
 	}
 

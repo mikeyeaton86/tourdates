@@ -414,6 +414,7 @@ class LAMTD_Settings {
 				'nt_text'   => __( 'Notice text', 'laminate-tour-dates' ),
 				'nt_on'     => __( 'Icon, and text on tags', 'laminate-tour-dates' ),
 				'nt_note'   => __( 'Old date, old venue and extra line', 'laminate-tour-dates' ),
+				'nt_lines'  => __( 'Diagonal lines on cancelled shows', 'laminate-tour-dates' ),
 			),
 			__( 'Festivals, merch and extras', 'laminate-tour-dates' ) => array(
 				'fest'      => __( 'Festival colour', 'laminate-tour-dates' ),
@@ -817,6 +818,7 @@ class LAMTD_Settings {
 			'size_dtext'   => 17,
 			'size_body'    => 15,
 			'size_notice'  => 14,
+			'lines_pct'    => 30,
 		);
 	}
 
@@ -866,6 +868,7 @@ class LAMTD_Settings {
 			'nt_text'      => $p['text'],
 			'nt_on'        => $p['bg'],
 			'nt_note'      => $p['muted'],
+			'nt_lines'     => '#FF6B6B',
 			'fest'         => '#7AE582',
 			'fest_text'    => '#0A1033',
 			'secret'       => '#C9A8FF',
@@ -953,6 +956,7 @@ class LAMTD_Settings {
 		$css   .= '--lamtd-size-date:' . (int) $st['size_date'] . 'px;';
 		$css   .= '--lamtd-size-body:' . (int) $st['size_body'] . 'px;';
 		$css   .= '--lamtd-size-notice:' . (int) $st['size_notice'] . 'px;';
+		$css   .= '--lamtd-lines:' . (int) $st['lines_pct'] . '%;';
 		$css   .= LAMTD_Dates::css_vars();
 		foreach ( array(
 			'head' => 'font_head',
@@ -1163,6 +1167,7 @@ class LAMTD_Settings {
 			'size_dtext' => array( 11, 48 ),
 			'size_body'  => array( 12, 22 ),
 			'size_notice' => array( 11, 24 ),
+			'lines_pct'  => array( 5, 100 ),
 			'grad_angle' => array( 0, 360 ),
 		) as $k => $range ) {
 			if ( isset( $in[ $k ] ) && '' !== $in[ $k ] ) {
