@@ -353,4 +353,6 @@ a { color: inherit; }
 @keyframes gs-film-pulse { from { transform: scale(.9); opacity: .9; } to { transform: scale(1.35); opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .gs-film__play::before { animation: none; } .gs-film__card img { transition: none; } }
 @keyframes gs-film-in { from { opacity: 0; } }
+.gs-film__card picture { display: contents; }
+@media (max-width: 640px) { .gs-film__card--tall { aspect-ratio: var(--gs-film-rp, 16 / 9); max-height: 82vh; max-height: 82svh; margin-inline: auto; } }
 @media (max-width: 640px) { .gs-film__card { border-radius: 14px; } .gs-film__txt { display: none; } 

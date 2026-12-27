@@ -47,6 +47,7 @@ function lamsite_defaults() {
 		'video_file'     => '',
 		'video_phone'    => '',
 		'video_poster'   => '',
+		'video_phone_poster' => '',
 		'video_title'    => 'See Laminate in action',
 		'video_length'   => '',
 	);
@@ -187,8 +188,8 @@ add_action(
 				$wp,
 				'lamsite_video_phone',
 				array(
-					'label'       => __( 'Promo video: lighter MP4 for phones and tablets (optional)', 'laminate-site' ),
-					'description' => __( 'Phones and slow connections get this one, so they don\'t download the big file.', 'laminate-site' ),
+					'label'       => __( 'Promo video: MP4 for phones (optional)', 'laminate-site' ),
+					'description' => __( 'Either a lighter copy of the main video, or a cut in a taller shape such as 3:4 or 4:5. A taller video plays on phones in its own shape. Leave empty and phones get the main video.', 'laminate-site' ),
 					'section'     => 'lamsite',
 					'mime_type'   => 'video',
 				)
@@ -202,6 +203,19 @@ add_action(
 				array(
 					'label'       => __( 'Promo video: cover image', 'laminate-site' ),
 					'description' => __( 'Shown with a play button. Leave empty for the built-in cover.', 'laminate-site' ),
+					'section'     => 'lamsite',
+					'mime_type'   => 'image',
+				)
+			)
+		);
+		$wp->add_setting( 'lamsite_video_phone_poster', array( 'default' => '', 'sanitize_callback' => 'absint' ) );
+		$wp->add_control(
+			new WP_Customize_Media_Control(
+				$wp,
+				'lamsite_video_phone_poster',
+				array(
+					'label'       => __( 'Promo video: cover image for phones (optional)', 'laminate-site' ),
+					'description' => __( 'Only used with a taller phone video. Use the same shape as that video. Leave empty for the built-in tall cover.', 'laminate-site' ),
 					'section'     => 'lamsite',
 					'mime_type'   => 'image',
 				)
@@ -238,12 +252,28 @@ function lamsite_video() {
 	}
 	if ( $file && wp_get_attachment_url( $file ) ) {
 		$phone = (int) lamsite_opt( 'video_phone' );
-		return array(
+		$out   = array(
 			'type'   => 'file',
 			'src'    => wp_get_attachment_url( $file ),
 			'phone'  => $phone ? (string) wp_get_attachment_url( $phone ) : '',
 			'poster' => $poster,
+			'ratio'  => '',
 		);
+		// A phone cut in its own shape (taller than the main video): phones show it in that shape.
+		if ( $out['phone'] ) {
+			$pm = wp_get_attachment_metadata( $phone );
+			$dm = wp_get_attachment_metadata( $file );
+			$pw = isset( $pm['width'] ) ? (int) $pm['width'] : 0;
+			$ph = isset( $pm['height'] ) ? (int) $pm['height'] : 0;
+			$dr = ( ! empty( $dm['width'] ) && ! empty( $dm['height'] ) ) ? $dm['width'] / $dm['height'] : 16 / 9;
+			if ( $pw && $ph && abs( $pw / $ph - $dr ) > 0.05 ) {
+				$pp                    = (int) lamsite_opt( 'video_phone_poster' );
+				$pp                    = $pp ? wp_get_attachment_image_url( $pp, 'full' ) : '';
+				$out['ratio']          = $pw . ' / ' . $ph;
+				$out['phone_poster']   = $pp ? $pp : LAMSITE_URL . '/assets/video-poster-tall.jpg';
+			}
+		}
+		return $out;
 	}
 	return null;
 }
