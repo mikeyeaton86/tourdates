@@ -575,6 +575,7 @@ class LAMTD_Render {
 			'access'  => implode( ' ', $s['access'] ),
 			'age'     => $s['age'] ? $s['age'] : 'all',
 			'price'   => '' === (string) $s['price_from'] ? '' : (string) (float) $s['price_from'],
+			'arrive'  => LAMTD_Notices::arrives( $s ),
 		);
 		/**
 		 * Data attributes on a tour list row (add-ons can add their own).

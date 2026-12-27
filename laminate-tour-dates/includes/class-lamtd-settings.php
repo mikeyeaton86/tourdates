@@ -415,6 +415,7 @@ class LAMTD_Settings {
 				'nt_on'     => __( 'Icon, and text on tags', 'laminate-tour-dates' ),
 				'nt_note'   => __( 'Old date, old venue and extra line', 'laminate-tour-dates' ),
 				'nt_lines'  => __( 'Diagonal lines on cancelled shows', 'laminate-tour-dates' ),
+				'nt_glow'   => __( 'Glow around a new date as it drops in', 'laminate-tour-dates' ),
 			),
 			__( 'Festivals, merch and extras', 'laminate-tour-dates' ) => array(
 				'fest'      => __( 'Festival colour', 'laminate-tour-dates' ),
@@ -605,6 +606,21 @@ class LAMTD_Settings {
 					'tag'  => __( 'Solid tag', 'laminate-tour-dates' ),
 				),
 			),
+			'arrive'       => array(
+				__( 'New dates drop into the list', 'laminate-tour-dates' ),
+				array(
+					'once'   => __( 'The first time each fan sees them', 'laminate-tour-dates' ),
+					'always' => __( 'On every visit', 'laminate-tour-dates' ),
+					'off'    => __( 'Off', 'laminate-tour-dates' ),
+				),
+			),
+			'notice_write' => array(
+				__( 'Notices write themselves on', 'laminate-tour-dates' ),
+				array(
+					'on'  => __( 'On, as each date comes into view', 'laminate-tour-dates' ),
+					'off' => __( 'Off', 'laminate-tour-dates' ),
+				),
+			),
 			'gallery'      => array(
 				__( 'Past show photos', 'laminate-tour-dates' ),
 				array(
@@ -793,6 +809,8 @@ class LAMTD_Settings {
 			'left_line'    => 'rainbow',
 			'left_anim'    => 'view',
 			'notice_look'  => 'line',
+			'arrive'       => 'once',
+			'notice_write' => 'on',
 			'gallery'      => 'showcase',
 			'sc_auto'      => 'on',
 			'sc_fx'        => 'wipe',
@@ -869,6 +887,7 @@ class LAMTD_Settings {
 			'nt_on'        => $p['bg'],
 			'nt_note'      => $p['muted'],
 			'nt_lines'     => '#FF6B6B',
+			'nt_glow'      => self::is_light( $p['bg'] ) ? '#1F9D55' : '#7AE582',
 			'fest'         => '#7AE582',
 			'fest_text'    => '#0A1033',
 			'secret'       => '#C9A8FF',
@@ -977,7 +996,7 @@ class LAMTD_Settings {
 	 */
 	public static function style_classes() {
 		$st = wp_parse_args( (array) self::value( 'style' ), self::style_defaults() );
-		return 'lamtd--line-' . $st['btn_line'] . ' lamtd--hover-' . $st['btn_hover'] . ' lamtd--badge-' . $st['badge_fill'] . ' lamtd--fill-' . $st['btn_fill'] . ' lamtd--fade-' . $st['scroll_fade'] . ' lamtd--leftline-' . $st['left_line'] . ' lamtd--leftanim-' . $st['left_anim'] . ' lamtd--nt-' . $st['notice_look'] . ' lamtd--gallery-' . $st['gallery'] . ' lamtd--sc-' . $st['sc_fx'] . ' lamtd--sczoom-' . $st['sc_zoom'] . ' lamtd--scfit-' . $st['sc_fit'] . ' lamtd--ig-' . $st['ig_look'] . ' lamtd--playin-' . $st['play_in'] . ' lamtd--tixhint-' . $st['tix_hint'] . ( self::$use ? ' lamtd-s-' . self::$use[0] : '' );
+		return 'lamtd--line-' . $st['btn_line'] . ' lamtd--hover-' . $st['btn_hover'] . ' lamtd--badge-' . $st['badge_fill'] . ' lamtd--fill-' . $st['btn_fill'] . ' lamtd--fade-' . $st['scroll_fade'] . ' lamtd--leftline-' . $st['left_line'] . ' lamtd--leftanim-' . $st['left_anim'] . ' lamtd--nt-' . $st['notice_look'] . ' lamtd--arrive-' . $st['arrive'] . ' lamtd--ntwrite-' . $st['notice_write'] . ' lamtd--gallery-' . $st['gallery'] . ' lamtd--sc-' . $st['sc_fx'] . ' lamtd--sczoom-' . $st['sc_zoom'] . ' lamtd--scfit-' . $st['sc_fit'] . ' lamtd--ig-' . $st['ig_look'] . ' lamtd--playin-' . $st['play_in'] . ' lamtd--tixhint-' . $st['tix_hint'] . ( self::$use ? ' lamtd-s-' . self::$use[0] : '' );
 	}
 
 	/**

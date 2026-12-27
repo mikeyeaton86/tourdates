@@ -1425,7 +1425,7 @@
 		rows.forEach( initSwipe );
 		// Once per visit, the first swipeable date peeks left so fans learn the gesture.
 		var first = rows.filter( function ( r ) {
-			return r.dataset.lamtdSwipe && r.offsetParent;
+			return r.dataset.lamtdSwipe && r.offsetParent && ! r.classList.contains( 'is-arriving' );
 		} )[ 0 ];
 		var seen = false;
 		try {
@@ -1444,7 +1444,7 @@
 					first.classList.remove( 'is-anim', 'is-swiping' );
 				}, 450 );
 			}, 1000 );
-		}, 1000 );
+		}, list.querySelector( '.is-arriving' ) ? 4500 : 1000 ); // One thing at a time: a new date lands first.
 	}
 
 	// Tour buttons that scroll sideways get a fade and an arrow at the edge, so fans know there are more.
@@ -1823,6 +1823,187 @@
 		} );
 	}
 
+	/* ---------- New dates drop into the list, and notices write themselves on ---------- */
+	var ARRIVED = 'lamtd_arrived', arriveAt = 0;
+	function arrivedKey( row ) {
+		return row.getAttribute( 'data-id' ) + ':' + row.getAttribute( 'data-arrive' );
+	}
+	function arrivedList() {
+		try {
+			return JSON.parse( window.localStorage.getItem( ARRIVED ) || '[]' ) || [];
+		} catch ( e ) {
+			return [];
+		}
+	}
+	function arrivedSave( row ) {
+		var all = arrivedList(), k = arrivedKey( row );
+		if ( all.indexOf( k ) < 0 ) {
+			all.push( k );
+			try {
+				window.localStorage.setItem( ARRIVED, JSON.stringify( all.slice( -300 ) ) );
+			} catch ( e ) {}
+		}
+	}
+	function canMove() {
+		return !! ( window.IntersectionObserver && Element.prototype.animate ) && ! ( window.matchMedia && window.matchMedia( '(prefers-reduced-motion: reduce)' ).matches );
+	}
+	// The icon pops, the words write on a letter at a time, then the rest of the line follows.
+	function writeNotice( row, delay ) {
+		var nt = row.querySelector( '.lamtd-nt' ), t = nt && nt.querySelector( '.lamtd-nt__t' ), ic = nt && nt.querySelector( '.lamtd-nt__ic' );
+		row.classList.remove( 'is-nt-wait' );
+		if ( ! t || t.lamtdBusy ) {
+			return;
+		}
+		t.lamtdBusy = true;
+		var words = t.textContent, chars = Array.from( words ), step = Math.min( 26, 900 / Math.max( 1, chars.length ) ), end = delay + 160 + chars.length * step;
+		t.textContent = '';
+		chars.forEach( function ( c, i ) {
+			var s = document.createElement( 'span' );
+			s.textContent = c;
+			t.appendChild( s );
+			s.animate( [ { opacity: 0 }, { opacity: 1 } ], { duration: 140, delay: delay + 160 + i * step, fill: 'backwards' } );
+		} );
+		nt.querySelector( '.lamtd-nt__in' ).animate( [ { opacity: 0 }, { opacity: 1 } ], { duration: 120, delay: delay, fill: 'backwards' } );
+		if ( ic ) {
+			ic.animate( [ { transform: 'scale(0) rotate(-90deg)' }, { transform: 'scale(1.25) rotate(8deg)', offset: 0.65 }, { transform: 'none' } ], { duration: 480, delay: delay, easing: 'cubic-bezier(.2,.8,.2,1)', fill: 'backwards' } );
+		}
+		$$( nt, '.lamtd-nt__was, .lamtd-nt__note' ).forEach( function ( x ) {
+			x.animate( [ { opacity: 0, transform: 'translateX(-6px)' }, { opacity: 1, transform: 'none' } ], { duration: 380, delay: end, easing: 'ease-out', fill: 'backwards' } );
+		} );
+		setTimeout( function () {
+			t.textContent = words;
+			t.lamtdBusy = false;
+		}, end + 220 );
+	}
+	// The dates part, the new one drops into the gap with a glow, and its notice writes on.
+	function arrive( row ) {
+		var h, cs, wait = row.classList.contains( 'is-nt-wait' );
+		row.classList.remove( 'is-arriving' );
+		h = row.offsetHeight;
+		if ( ! h ) {
+			row.classList.remove( 'is-nt-wait' );
+			return;
+		}
+		cs = window.getComputedStyle( row );
+		row.classList.add( 'is-landing' );
+		row.animate( [
+			{ height: 0, minHeight: 0, paddingTop: 0, paddingBottom: 0 },
+			{ height: h + 'px', minHeight: 0, paddingTop: cs.paddingTop, paddingBottom: cs.paddingBottom }
+		], { duration: 620, easing: 'cubic-bezier(.3,.7,.1,1)' } );
+		$$( row, ':scope > *:not(.lamtd-swipe-act)' ).forEach( function ( el ) {
+			el.animate( [
+				{ opacity: 0, transform: 'translateY(-54px) scale(.97)' },
+				{ opacity: 1, transform: 'translateY(5px)', offset: 0.7 },
+				{ opacity: 1, transform: 'none' }
+			], { duration: 720, delay: 120, easing: 'cubic-bezier(.2,.8,.2,1)', fill: 'backwards' } );
+		} );
+		var glow = document.createElement( 'span' );
+		glow.className = 'lamtd-row__glow';
+		glow.setAttribute( 'aria-hidden', 'true' );
+		row.appendChild( glow );
+		glow.animate( [ { opacity: 0 }, { opacity: 1, offset: 0.2 }, { opacity: 1, offset: 0.62 }, { opacity: 0 } ], { duration: 2600, delay: 420, easing: 'ease-in-out', fill: 'both' } );
+		setTimeout( function () {
+			glow.remove();
+			row.classList.remove( 'is-landing' );
+		}, 3060 );
+		if ( wait ) {
+			writeNotice( row, 760 );
+		}
+	}
+	function initArrive( list ) {
+		var host = list.closest( '.lamtd' ) || list, rows = $$( list, '.lamtd-row' );
+		// A page saved mid-animation (a cache or a snapshot) must never keep a date hidden.
+		rows.forEach( function ( r ) {
+			r.classList.remove( 'is-arriving', 'is-landing', 'is-nt-wait' );
+		} );
+		$$( list, '.lamtd-row__glow' ).forEach( function ( g ) {
+			g.remove();
+		} );
+		if ( ! canMove() ) {
+			return;
+		}
+		var always = host.classList.contains( 'lamtd--arrive-always' ), once = host.classList.contains( 'lamtd--arrive-once' ), seen = once ? arrivedList() : [];
+		var fresh = always || once ? rows.filter( function ( r ) {
+			return r.getAttribute( 'data-arrive' ) && ! r.classList.contains( 'is-past' ) && seen.indexOf( arrivedKey( r ) ) < 0;
+		} ) : [];
+		// When most of the tour is new there is no list to drop into.
+		if ( fresh.length > 1 && fresh.length > rows.length / 2 ) {
+			fresh = [];
+		}
+		var write = host.classList.contains( 'lamtd--ntwrite-on' ) ? rows.filter( function ( r ) {
+			return r.querySelector( '.lamtd-nt' );
+		} ) : [];
+		if ( ! fresh.length && ! write.length ) {
+			return;
+		}
+		var near, any;
+		function go( row, now ) {
+			var t = Date.now(), at;
+			if ( ! row.lamtdArrive ) {
+				return;
+			}
+			var kind = row.lamtdArrive;
+			row.lamtdArrive = '';
+			near.unobserve( row );
+			any.unobserve( row );
+			if ( 'write' === kind ) {
+				writeNotice( row, 250 );
+				return;
+			}
+			arrivedSave( row );
+			if ( now ) {
+				row.classList.remove( 'is-arriving', 'is-nt-wait' );
+				return;
+			}
+			// Two new dates together arrive one after the other.
+			at = Math.max( t + 250, arriveAt );
+			arriveAt = at + 480;
+			setTimeout( arrive, at - t, row );
+		}
+		near = new window.IntersectionObserver( function ( entries ) {
+			entries.forEach( function ( en ) {
+				if ( en.isIntersecting ) {
+					go( en.target );
+				}
+			} );
+		}, { rootMargin: '0px 0px -22% 0px' } );
+		// The last dates on a page can't scroll that far up, so being in view for a moment is enough.
+		any = new window.IntersectionObserver( function ( entries ) {
+			entries.forEach( function ( en ) {
+				var row = en.target;
+				clearTimeout( row.lamtdArriveT );
+				if ( en.isIntersecting ) {
+					row.lamtdArriveT = setTimeout( go, 900, row );
+				}
+			} );
+		} );
+		write.forEach( function ( r ) {
+			r.classList.add( 'is-nt-wait' );
+			r.lamtdArrive = 'write';
+		} );
+		fresh.forEach( function ( r ) {
+			r.classList.add( 'is-arriving' );
+			r.lamtdArrive = 'drop';
+			r.lamtdRv = {}; // It has its own entrance, so "pages play in" leaves it alone.
+		} );
+		rows.forEach( function ( r ) {
+			if ( r.lamtdArrive ) {
+				near.observe( r );
+				any.observe( r );
+			}
+		} );
+		// Tabbing to a date that hasn't arrived shows it straight away.
+		list.addEventListener( 'focusin', function ( e ) {
+			var row = e.target.closest( '.lamtd-row' );
+			if ( row && row.classList.contains( 'is-arriving' ) ) {
+				go( row, true );
+			}
+		} );
+	}
+
+	// Plays a list's new dates again, for previews: window.lamtdArrive( list ).
+	window.lamtdArrive = initArrive;
+
 	/* ---------- Venue names: whole words only ---------- */
 	// Names wrap between words. When one word is too long for its line, the name gets smaller until it fits.
 	function initNames( list ) {
@@ -1889,6 +2070,7 @@
 		$$( document, '[data-lamtd-showcase]' ).forEach( initShowcase );
 		$$( document, '[data-lamtd-list]' ).forEach( initList );
 		$$( document, '.lamtd-chips' ).forEach( initChips );
+		$$( document, '.lamtd-list' ).forEach( initArrive );
 		$$( document, '.lamtd-list' ).forEach( initSwipeList );
 		$$( document, '.lamtd-list' ).forEach( initFade );
 		$$( document, '.lamtd-list' ).forEach( initNames );

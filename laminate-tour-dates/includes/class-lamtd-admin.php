@@ -627,7 +627,7 @@ class LAMTD_Admin {
 				<table class="form-table" role="presentation">
 					<?php foreach ( LAMTD_Settings::style_options() as $k => $opt ) : ?>
 						<?php
-						if ( 0 === strpos( $k, 'tix_' ) || 0 === strpos( $k, 'date_' ) || 'notice_look' === $k ) {
+						if ( 0 === strpos( $k, 'tix_' ) || 0 === strpos( $k, 'date_' ) || in_array( $k, array( 'notice_look', 'arrive', 'notice_write' ), true ) ) {
 							continue;
 						}
 						?>

@@ -165,6 +165,12 @@
 .lamtd--nt-wash .lamtd-row.is-nt-off { --lamtd-n: var(--lamtd-st-cancelled); }
 .lamtd--nt-wash .lamtd-row.has-notice { background-image: linear-gradient(90deg, color-mix(in srgb, var(--lamtd-n) 20%, transparent), transparent 62%); }
 .lamtd-nt--big { margin: 0; font-size: calc(var(--lamtd-size-notice, 14px) + 3px); gap: 4px 12px; }
+/* A new date before it drops in: laminate.js opens the gap, and only it adds these classes. */
+.lamtd-row.is-arriving { height: 0; min-height: 0; padding-top: 0; padding-bottom: 0; border-top-width: 0; border-bottom-width: 0; overflow: hidden; }
+.lamtd-row.is-landing { position: relative; overflow: hidden; overflow: clip; }
+.lamtd-row.is-nt-wait .lamtd-nt { opacity: 0; }
+.lamtd-row__glow { position: absolute; inset: 0; z-index: 1; border-radius: inherit; pointer-events: none; box-shadow: inset 0 0 0 1.5px var(--lamtd-nt-glow), inset 0 0 22px color-mix(in srgb, var(--lamtd-nt-glow) 45%, transparent); background: linear-gradient(180deg, color-mix(in srgb, var(--lamtd-nt-glow) 9%, transparent), transparent 70%); }
+@media print { .lamtd-row.is-arriving { height: auto; padding-top: 18px; padding-bottom: 18px; } .lamtd-row.is-nt-wait .lamtd-nt { opacity: 1; } }
 /* Diagonal lines behind everything in a cancelled row. */
 .lamtd-row.is-cancelled { position: relative; isolation: isolate; }
 .lamtd-row.is-cancelled::after { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; pointer-events: none; opacity: var(--lamtd-lines, 30%); background: repeating-linear-gradient(135deg, transparent 0 8px, var(--lamtd-nt-lines) 9px 10px, transparent 11px 12px); }

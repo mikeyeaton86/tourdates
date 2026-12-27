@@ -160,6 +160,24 @@ class LAMTD_Notices {
 	}
 
 	/**
+	 * Does this date drop into the list as a new one? Gives its notice, so a later notice can drop in again.
+	 *
+	 * @param array $s Show.
+	 * @return string Notice key, or empty.
+	 */
+	public static function arrives( $s ) {
+		$n   = self::get( $s );
+		$key = $n && empty( $s['past'] ) && in_array( $n['key'], array( 'added', 'extra', 'demand', 'matinee' ), true ) ? $n['key'] : '';
+		/**
+		 * Filters whether a date drops into the tour list. Return an empty string for no, or any short key for yes.
+		 *
+		 * @param string $key Notice key, or empty.
+		 * @param array  $s   Show.
+		 */
+		return (string) apply_filters( 'lamtd_arrives', $key, $s );
+	}
+
+	/**
 	 * Row classes.
 	 *
 	 * @param array $s Show.
@@ -304,19 +322,24 @@ class LAMTD_Notices {
 	 * @param array  $style Style settings.
 	 */
 	public static function settings_section( $name, $s, $style ) {
-		$opt   = LAMTD_Settings::style_options()['notice_look'];
+		$all   = LAMTD_Settings::style_options();
 		$words = (array) $s['notice_words'];
 		?>
 		<h2><?php esc_html_e( 'Notices', 'laminate-tour-dates' ); ?></h2>
 		<p class="description"><?php esc_html_e( 'Lines such as "Just added", "Rescheduled" or "Cancelled" on your dates. Pick one for a show on its edit screen. Their colours are under Colours.', 'laminate-tour-dates' ); ?></p>
 		<table class="form-table" role="presentation">
-			<tr><th><label for="lamtd-st-notice_look"><?php echo esc_html( $opt[0] ); ?></label></th><td>
-				<select id="lamtd-st-notice_look" data-style="notice_look" name="<?php echo esc_attr( $name ); ?>[style][notice_look]">
-					<?php foreach ( $opt[1] as $v => $l ) : ?>
-						<option value="<?php echo esc_attr( $v ); ?>" <?php selected( $style['notice_look'], $v ); ?>><?php echo esc_html( $l ); ?></option>
+			<?php foreach ( array( 'notice_look', 'arrive', 'notice_write' ) as $k ) : ?>
+			<tr><th><label for="lamtd-st-<?php echo esc_attr( $k ); ?>"><?php echo esc_html( $all[ $k ][0] ); ?></label></th><td>
+				<select id="lamtd-st-<?php echo esc_attr( $k ); ?>" data-style="<?php echo esc_attr( $k ); ?>" name="<?php echo esc_attr( $name ); ?>[style][<?php echo esc_attr( $k ); ?>]">
+					<?php foreach ( $all[ $k ][1] as $v => $l ) : ?>
+						<option value="<?php echo esc_attr( $v ); ?>" <?php selected( $style[ $k ], $v ); ?>><?php echo esc_html( $l ); ?></option>
 					<?php endforeach; ?>
 				</select>
+				<?php if ( 'arrive' === $k ) : ?>
+					<p class="description"><?php esc_html_e( 'The other dates part, and the new show drops into the gap with a glow. It works on shows with the notice Just added, Extra show added or Matinee added. Fans who ask their device for less motion see the list as normal.', 'laminate-tour-dates' ); ?></p>
+				<?php endif; ?>
 			</td></tr>
+			<?php endforeach; ?>
 			<tr><th><label for="lamtd-size_notice"><?php esc_html_e( 'Notice text size', 'laminate-tour-dates' ); ?></label></th><td><input type="number" id="lamtd-size_notice" class="small-text" data-style="size_notice" min="11" max="24" name="<?php echo esc_attr( $name ); ?>[style][size_notice]" value="<?php echo esc_attr( $style['size_notice'] ); ?>"> px</td></tr>
 			<tr><th><label for="lamtd-lines_pct"><?php esc_html_e( 'Lines on cancelled shows', 'laminate-tour-dates' ); ?></label></th><td><input type="number" id="lamtd-lines_pct" class="small-text" data-style="lines_pct" min="5" max="100" name="<?php echo esc_attr( $name ); ?>[style][lines_pct]" value="<?php echo esc_attr( $style['lines_pct'] ); ?>"> % <span class="description"><?php esc_html_e( 'How strong the diagonal lines look. Switch them off under "Show or hide anything".', 'laminate-tour-dates' ); ?></span></td></tr>
 			<tr><th><?php esc_html_e( 'My usual wording', 'laminate-tour-dates' ); ?></th><td>
