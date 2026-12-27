@@ -16,6 +16,7 @@
 	--lamtd-chip-bg: var(--lamtd-text); --lamtd-chip-text: var(--lamtd-bg);
 	--lamtd-st-on: var(--lamtd-accent); --lamtd-st-pre: #9D6BF0; --lamtd-st-soon: var(--lamtd-muted); --lamtd-st-near: #FF6B6B; --lamtd-st-fill: #FF6B6B;
 	--lamtd-st-out: var(--lamtd-muted); --lamtd-st-stamp: #FF6B6B; --lamtd-st-cancelled: #FF6B6B;
+	--lamtd-nt-new: var(--lamtd-accent); --lamtd-nt-change: #FF9F43; --lamtd-nt-moment: var(--lamtd-accent2); --lamtd-nt-text: var(--lamtd-text); --lamtd-nt-on: var(--lamtd-bg); --lamtd-nt-note: var(--lamtd-muted); --lamtd-size-notice: 14px; --lamtd-nt-lines: #FF6B6B; --lamtd-lines: 30%;
 	--lamtd-fest: #7AE582; --lamtd-fest-text: #0A1033; --lamtd-secret: #C9A8FF;
 	--lamtd-btn-radius: 999px; --lamtd-btn-h: 44px; --lamtd-btn-minw: 150px; --lamtd-btn-case: none; --lamtd-btn-weight: 700;
 	--lamtd-radius: 20px; --lamtd-head-case: none; --lamtd-head-weight: 700; --lamtd-tracking: -.035em;
@@ -114,7 +115,7 @@
 /* Rows */
 .lamtd-rows { list-style: none; margin: 0; padding: 0; }
 .lamtd-row {
-	display: grid; grid-template-columns: 76px minmax(0,1fr) auto; gap: 18px; align-items: center;
+	display: grid; grid-template-columns: max(76px, calc(var(--lamtd-size-date) * 1.75 - 6px)) minmax(0,1fr) auto; gap: 18px; align-items: center;
 	padding: 18px 12px; border-top: 1px solid var(--lamtd-line); border-radius: 12px; transition: background .15s, box-shadow .15s;
 }
 /* Hover highlight only where there is a real pointer: on phones a tap would leave it stuck on the row. */
@@ -122,14 +123,14 @@
 .lamtd-row[hidden] { display: none; }
 .lamtd-date { display: flex; flex-direction: column; align-items: flex-start; text-decoration: none; line-height: 1; }
 .lamtd-mon { font-size: 12px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--lamtd-accent); }
-.lamtd-dnum { font-weight: var(--lamtd-head-weight); font-size: var(--lamtd-size-date); line-height: 1.05; font-family: var(--lamtd-font-head); letter-spacing: var(--lamtd-tracking); }
+.lamtd-dnum { font-weight: var(--lamtd-head-weight); font-size: var(--lamtd-dn, var(--lamtd-size-date)); line-height: 1.05; font-family: var(--lamtd-font-head); letter-spacing: var(--lamtd-tracking); }
 .lamtd-dnum--to { position: relative; white-space: nowrap; }
 /* Festival ranges: both numbers start on the same line as every other date; the dash trails the first number. */
 .lamtd-dnum--to i { display: none; }
 .lamtd-dnum:has(+ .lamtd-dnum--to)::after { content: "\2013"; margin-left: .08em; font-weight: 400; color: var(--lamtd-muted); }
 .lamtd-dow { font-size: 12px; color: var(--lamtd-muted); margin-top: 3px; }
 .lamtd-venue { margin: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; font-weight: var(--lamtd-head-weight); font-size: var(--lamtd-size-venue); line-height: 1.2; font-family: var(--lamtd-font-head); letter-spacing: var(--lamtd-tracking); text-transform: var(--lamtd-head-case); color: var(--lamtd-text); }
-.lamtd-venue a { text-decoration: none; }
+.lamtd-venue a { text-decoration: none; -webkit-hyphens: none; hyphens: none; }
 .lamtd-venue a:hover { text-decoration: underline; text-underline-offset: 3px; }
 .lamtd-tag { white-space: nowrap; display: inline-flex; align-items: center; gap: 6px; padding: 3px 9px; border-radius: 999px; border: 1px solid var(--lamtd-line); font-weight: 600; font-size: 12px; line-height: 1.3; font-family: var(--lamtd-font-body); letter-spacing: 0; text-transform: none; color: var(--lamtd-muted); }
 .lamtd-tag--fest { border-color: color-mix(in srgb, var(--lamtd-fest) 50%, transparent); color: var(--lamtd-fest); }
@@ -142,6 +143,39 @@
 .lamtd-acts { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: flex-end; }
 .is-cancelled .lamtd-venue a { text-decoration: line-through; }
 .is-past { opacity: .85; }
+
+/* Notices: "Just added", "Rescheduled", "Cancelled". One line above the venue. */
+.lamtd-nt { --lamtd-n: var(--lamtd-nt-new); margin: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 2px 9px; font-family: var(--lamtd-font-body); font-size: var(--lamtd-size-notice, 14px); line-height: 1.3; color: var(--lamtd-nt-text); }
+.lamtd-nt--change { --lamtd-n: var(--lamtd-nt-change); }
+.lamtd-nt--moment { --lamtd-n: var(--lamtd-nt-moment); }
+.lamtd-nt--off { --lamtd-n: var(--lamtd-st-cancelled); }
+.lamtd-nt__in { display: inline-flex; align-items: flex-start; gap: 7px; min-width: 0; font-weight: 700; letter-spacing: -.01em; }
+.lamtd-nt__ic { flex: none; display: grid; place-items: center; width: 1.3em; height: 1.3em; border-radius: 50%; background: var(--lamtd-n); color: var(--lamtd-nt-on); }
+.lamtd-nt__ic svg { display: block; width: .86em; height: .86em; }
+.lamtd-nt__t { min-width: 0; overflow-wrap: anywhere; text-wrap: balance; }
+.lamtd-nt__was, .lamtd-nt__note { color: var(--lamtd-nt-note); }
+.lamtd-nt__was del { text-decoration: line-through; text-decoration-thickness: 1.5px; }
+.lamtd-nt__was b { margin-left: .25em; font-weight: 700; color: var(--lamtd-nt-text); white-space: nowrap; }
+.lamtd--nt-tag .lamtd-nt__in { padding: .22em .7em .22em .5em; border-radius: min(var(--lamtd-btn-radius), 1em); background: var(--lamtd-n); color: var(--lamtd-nt-on); }
+.lamtd--nt-tag .lamtd-nt__t { text-wrap: wrap; }
+.lamtd--nt-tag .lamtd-nt__ic { background: none; color: inherit; width: 1.1em; }
+.lamtd--nt-wash .lamtd-row.is-nt-new { --lamtd-n: var(--lamtd-nt-new); }
+.lamtd--nt-wash .lamtd-row.is-nt-change { --lamtd-n: var(--lamtd-nt-change); }
+.lamtd--nt-wash .lamtd-row.is-nt-moment { --lamtd-n: var(--lamtd-nt-moment); }
+.lamtd--nt-wash .lamtd-row.is-nt-off { --lamtd-n: var(--lamtd-st-cancelled); }
+.lamtd--nt-wash .lamtd-row.has-notice { background-image: linear-gradient(90deg, color-mix(in srgb, var(--lamtd-n) 20%, transparent), transparent 62%); }
+.lamtd-nt--big { margin: 0; font-size: calc(var(--lamtd-size-notice, 14px) + 3px); gap: 4px 12px; }
+/* A new date before it drops in: laminate.js opens the gap, and only it adds these classes. */
+.lamtd-row.is-arriving { height: 0; min-height: 0; padding-top: 0; padding-bottom: 0; border-top-width: 0; border-bottom-width: 0; overflow: hidden; }
+.lamtd-row.is-landing { position: relative; overflow: hidden; overflow: clip; }
+.lamtd-row.is-nt-wait .lamtd-nt { opacity: 0; }
+.lamtd-row__glow { position: absolute; inset: 0; z-index: 1; border-radius: inherit; pointer-events: none; box-shadow: inset 0 0 0 1.5px var(--lamtd-nt-glow), inset 0 0 22px color-mix(in srgb, var(--lamtd-nt-glow) 45%, transparent); background: linear-gradient(180deg, color-mix(in srgb, var(--lamtd-nt-glow) 9%, transparent), transparent 70%); }
+@media print { .lamtd-row.is-arriving { height: auto; padding-top: 18px; padding-bottom: 18px; } .lamtd-row.is-nt-wait .lamtd-nt { opacity: 1; } }
+/* Diagonal lines behind everything in a cancelled row. */
+.lamtd-row.is-cancelled { position: relative; isolation: isolate; }
+.lamtd-row.is-cancelled::after { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; pointer-events: none; opacity: var(--lamtd-lines, 30%); background: repeating-linear-gradient(135deg, transparent 0 8px, var(--lamtd-nt-lines) 9px 10px, transparent 11px 12px); }
+/* A show that is off keeps its place, with its date stepped back. */
+.is-cancelled .lamtd-date, .is-postponed .lamtd-date { opacity: .55; }
 
 /* Festival days */
 .lamtd-days { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 8px; }
@@ -163,8 +197,15 @@
 .lamtd-badge--soon { --lamtd-b: var(--lamtd-st-soon); border-style: dashed; }
 .lamtd-badge--out { --lamtd-b: var(--lamtd-st-out); }
 .lamtd-badge--cancelled { --lamtd-b: var(--lamtd-st-cancelled); }
-.lamtd-badge--near { --lamtd-b: var(--lamtd-st-near); color: var(--lamtd-text); }
-.lamtd--badge-filled .lamtd-badge:not(.lamtd-stamp):not(.lamtd-fill) { background: var(--lamtd-b); color: var(--lamtd-bg); border-style: solid; }
+.lamtd-badge--near { --lamtd-b: var(--lamtd-st-near); --lamtd-bt: var(--lamtd-text); color: var(--lamtd-text); }
+.lamtd--badge-filled .lamtd-badge:not(.lamtd-stamp):not(.lamtd-fill) { --lamtd-bt: var(--lamtd-bg); background: var(--lamtd-b); color: var(--lamtd-bg); border-style: solid; }
+/* In the tour list a badge opens the show page, so it moves like the buttons beside it. */
+.lamtd a.lamtd-badge { color: var(--lamtd-bt, var(--lamtd-b)) !important; text-decoration: none; box-sizing: border-box; cursor: pointer; transition: transform .18s ease, box-shadow .18s ease, filter .18s ease; }
+.lamtd a.lamtd-badge:hover { transform: translateY(-2px); box-shadow: 0 10px 24px rgba(0,0,0,.3), inset 0 0 0 99px color-mix(in srgb, var(--lamtd-b) 14%, transparent); }
+.lamtd--hover-glow a.lamtd-badge:hover { transform: none; box-shadow: 0 0 0 4px color-mix(in srgb, var(--lamtd-b) 30%, transparent), 0 0 24px color-mix(in srgb, var(--lamtd-b) 40%, transparent); }
+.lamtd--hover-none a.lamtd-badge:hover { transform: none; box-shadow: none; }
+.lamtd a.lamtd-badge:active { transform: scale(.97); }
+.lamtd a.lamtd-badge:focus-visible { outline: 3px solid var(--lamtd-accent2); outline-offset: 2px; }
 .lamtd-fill::before {
 	content: ""; position: absolute; inset: 0; width: var(--lamtd-fill, 70%);
 	background: linear-gradient(90deg, color-mix(in srgb, var(--lamtd-st-fill) 55%, transparent), color-mix(in srgb, var(--lamtd-st-fill) 85%, transparent));
@@ -195,6 +236,8 @@
 .lamtd-fill.is-filled { animation: lamtd-fill-pop .45s cubic-bezier(.2,1.4,.4,1); }
 .lamtd-fill.is-filled::before { background: linear-gradient(100deg, transparent 35%, color-mix(in srgb, var(--lamtd-text) 30%, transparent) 50%, transparent 65%) 0 0 / 250% 100% no-repeat, linear-gradient(90deg, color-mix(in srgb, var(--lamtd-st-fill) 55%, transparent), color-mix(in srgb, var(--lamtd-st-fill) 85%, transparent)); animation: lamtd-fill-sheen .9s ease-out both; }
 @media (prefers-reduced-motion: reduce) { .lamtd-fill::after, .lamtd-fill::before, .lamtd-fill.is-filled { animation: none !important; } }
+/* The artist's own words can run to two lines instead of being cut off. */
+.lamtd-badge--words { max-width: 220px; line-height: 1.15; text-align: center; text-wrap: balance; }
 .lamtd-stamp { --lamtd-b: var(--lamtd-st-stamp); border: 3px solid var(--lamtd-b); color: var(--lamtd-b); text-transform: uppercase; letter-spacing: .12em; font-weight: 800; }
 
 /* Passcode */
@@ -235,6 +278,23 @@
 .lamtd-sl__note { flex: none; font-style: normal; font-size: 11px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--lamtd-accent); }
 .lamtd-sl__enc { margin-top: 18px; }
 .lamtd-sl__enc .lamtd-lbl { margin-bottom: 6px; }
+
+/* Running order */
+.lamtd-run { margin-top: 10px; }
+.lamtd-run h2 { margin: 0; font-weight: 700; font-size: 24px; font-family: var(--lamtd-font-head); letter-spacing: -.03em; color: var(--lamtd-text); }
+.lamtd-run__list { list-style: none; margin: 0; padding: 0; }
+.lamtd-run__list li { position: relative; display: flex; align-items: baseline; gap: 16px; margin: 0; padding: 9px 0 9px 28px; font-size: 17px; line-height: 1.35; }
+.lamtd-run__list li::before { content: ""; position: absolute; left: 0; top: calc(9px + .675em - 6px); width: 12px; height: 12px; box-sizing: border-box; border-radius: 50%; background: var(--lamtd-run-line); z-index: 1; }
+.lamtd-run__list li.is-info::before { background: var(--lamtd-bg); border: 2px solid var(--lamtd-run-line); }
+.lamtd-run__list li:not(:last-child)::after { content: ""; position: absolute; left: 5px; top: calc(9px + .675em + 6px); height: calc(100% - 12px); width: 2px; background: var(--lamtd-run-line); opacity: .35; }
+.lamtd-run__time { flex: none; min-width: 5em; font-variant-numeric: tabular-nums; color: var(--lamtd-run-time); }
+.lamtd-run__who { flex: 1; min-width: 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; overflow-wrap: anywhere; }
+.lamtd-run__name { font-weight: 700; color: var(--lamtd-run-name); }
+.lamtd-run__name a { color: inherit; text-decoration: underline; text-decoration-color: color-mix(in srgb, currentColor 35%, transparent); text-underline-offset: 4px; transition: text-decoration-color .2s; }
+.lamtd-run__name a:hover { text-decoration-color: currentColor; }
+.is-info .lamtd-run__name { font-weight: 400; color: var(--lamtd-run-info); }
+.lamtd-run__note { font-style: normal; font-size: 13px; font-weight: 600; color: var(--lamtd-run-note); }
+.lamtd-run__soon { margin: 8px 0 0; font-size: 14px; color: var(--lamtd-muted); }
 
 /* Photos */
 .lamtd-gallery h2 { margin: 0; font-weight: 700; font-size: 24px; font-family: var(--lamtd-font-head); letter-spacing: -.03em; color: var(--lamtd-text); }
@@ -445,21 +505,23 @@
 .lamtd-modal__btns { display: grid; gap: 10px; }
 
 @container lamtd (max-width: 760px) {
-	.lamtd-row { grid-template-columns: 64px minmax(0,1fr); gap: 10px 16px; }
+	.lamtd-row { grid-template-columns: max(64px, calc(var(--lamtd-size-date) * 1.75 - 6px)) minmax(0,1fr); gap: 10px 16px; }
 	.lamtd-acts { grid-column: 2 / -1; justify-content: flex-start; }
 	.lamtd-row .lamtd-acts { flex-wrap: nowrap; }
 	.lamtd-row .lamtd-acts > * { flex: 1 1 0; min-width: 0; max-width: 200px; padding-left: 10px; padding-right: 10px; white-space: nowrap; }
 }
 @container lamtd (max-width: 480px) {
-	.lamtd-row { grid-template-columns: 54px minmax(0,1fr); }
+	/* Date sizes above the standard ones grow more slowly here, so the venue and the pills keep their room. */
+	.lamtd-row { --lamtd-dn: min(var(--lamtd-size-date), calc(34px + (var(--lamtd-size-date) - 34px) * .3)); --lamtd-dt: min(var(--lamtd-size-dtext, 17px), calc(20px + (var(--lamtd-size-dtext, 17px) - 20px) * .35)); grid-template-columns: max(54px, calc(var(--lamtd-dn) * 1.75 - 6px)) minmax(0,1fr); }
 	.lamtd-acts { grid-column: 1 / -1; }
 	.lamtd-btn, .lamtd-badge { min-width: 0; flex: 1 1 130px; }
 	.lamtd-row .lamtd-acts > * { flex: 1 1 0; max-width: none; }
 	.lamtd-chips { flex-wrap: nowrap; overflow-x: auto; padding-bottom: 4px; }
 }
+@container lamtd (max-width: 250px) { .lamtd-row { --lamtd-dn: min(var(--lamtd-size-date), 34px); } }
 @media (prefers-reduced-motion: reduce) {
 	.lamtd *, .lamtd *::before, .lamtd *::after { animation: none !important; transition: none !important; }
-	.lamtd-btn:hover, .lamtd-chip:hover, .lamtd-made a:hover { transform: none; }
+	.lamtd-btn:hover, .lamtd a.lamtd-badge:hover, .lamtd-chip:hover, .lamtd-made a:hover { transform: none; }
 }
 
 /* Merch */
@@ -601,10 +663,13 @@ a.lamtd-merch__card:hover .lamtd-merch__img { transform: scale(1.05); }
 	.lamtd-row:has(.lamtd-going) .lamtd-meta > * + * { margin-top: 6px; }
 	.lamtd-row:has(.lamtd-going) .lamtd-meta > :not(.lamtd-meta__txt) { display: inline-flex; margin-right: 6px; }
 	.lamtd-row:has(.lamtd-going) .lamtd-meta__txt { display: block; }
-	.lamtd-row .lamtd-venue > a { overflow-wrap: anywhere; hyphens: auto; }
+	/* Names wrap between whole words. laminate.js makes a name smaller when one word is too long for the line. */
+	.lamtd-row .lamtd-venue > a { overflow-wrap: anywhere; }
 	.lamtd-row .lamtd-venue .lamtd-tag { max-width: 100%; white-space: normal; }
 	.lamtd-row:has(.lamtd-going) .lamtd-venue { padding-right: 0; }
-	.lamtd-row .lamtd-gc { position: absolute; top: 16px; right: 10px; z-index: 2; margin: 0; display: grid; gap: 6px; }
+	/* Placed from the venue block, so every row's pills line up with its venue, whatever sits above it. */
+	.lamtd-row > .lamtd-main { position: relative; }
+	.lamtd-row .lamtd-gc { position: absolute; top: -2px; right: -2px; z-index: 2; margin: 0; display: grid; gap: 6px; }
 	.lamtd-row .lamtd-going { position: static; margin: 0; height: 30px; padding: 0 10px 0 6px; gap: 5px; }
 	.lamtd-row .lamtd-cal__btn { width: 100%; height: 30px; padding: 0 6px; }
 	.lamtd-row .lamtd-cal__t { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
@@ -745,4 +810,59 @@ html.lamtd-tix-lock { overflow: hidden; }
 .lamtd-tixpop.is-still .lamtd-tix__panel, .lamtd-tixpop.is-still .lamtd-tix__list li, .lamtd-tixpop.is-still .lamtd-tix__head, .lamtd-tixpop.is-still .lamtd-tixpop__bg { transition: none !important; }
 @media (prefers-reduced-motion: reduce) {
 	.lamtd-tixpop .lamtd-tix__panel, .lamtd-tixpop .lamtd-tix__list li, .lamtd-tixpop .lamtd-tix__head { transition: none !important; filter: none; }
+}
+
+/* Date layouts. Stacked dates use the rules under Rows; these are the case setting and the written-out dates. */
+.lamtd-date--lower .lamtd-mon { text-transform: none; }
+.lamtd-date--stack_dm .lamtd-mon { margin-top: 2px; }
+.lamtd-dyear { font-variant-numeric: tabular-nums; }
+.lamtd-dtext > span { display: inline-block; }
+.lamtd-dtext { font-family: var(--lamtd-font-head); font-weight: var(--lamtd-head-weight); font-size: var(--lamtd-dt, var(--lamtd-size-dtext)); line-height: 1.2; color: var(--lamtd-date); font-variant-numeric: tabular-nums; }
+.lamtd-row--dline { grid-template-columns: minmax(0,1fr) auto; gap: 6px 18px; }
+.lamtd-row--dline > .lamtd-date { grid-area: 1 / 1; }
+.lamtd-row--dline > .lamtd-main { grid-area: 2 / 1; }
+.lamtd-row--dline > .lamtd-acts { grid-area: 1 / 2 / span 2; }
+.lamtd-row--dcol { grid-template-columns: min(var(--lamtd-date-w, 150px), 34cqw) minmax(0,1fr) auto; }
+/* Narrow lists: a written-out date always sits above the venue, with the full width to itself. */
+@container lamtd (max-width: 760px) {
+	.lamtd-row--dline, .lamtd-row--dcol { grid-template-columns: minmax(0,1fr); gap: 6px; }
+	.lamtd-row--dline > .lamtd-date, .lamtd-row--dcol > .lamtd-date { grid-area: 1 / 1; }
+	.lamtd-row--dcol > .lamtd-date { flex-direction: row; align-items: baseline; flex-wrap: wrap; gap: 2px 8px; }
+	.lamtd-row--dcol > .lamtd-date .lamtd-dow { margin: 0; }
+	.lamtd-row--dline > .lamtd-main, .lamtd-row--dcol > .lamtd-main { grid-area: 2 / 1; }
+	.lamtd-row--dline > .lamtd-acts, .lamtd-row--dcol > .lamtd-acts { grid-area: 3 / 1; margin-top: 6px; }
+}
+@container lamtd (max-width: 480px) {
+	.lamtd-row:has(.lamtd-going) .lamtd-venue > a { margin-right: 8px; }
+}
+/* As wide as the button beside it, wider when the words need it, then onto a second line. */
+@container lamtd (max-width: 760px) {
+	.lamtd-row .lamtd-acts > .lamtd-badge--words { flex: 1 0 0; min-width: fit-content; max-width: min(220px, 60%); white-space: normal; }
+}
+
+/* Where a notice sits in a row: over the venue on wide lists, across the whole row on phones.
+   The negative margins take back most of the row's own gap, so it reads as one block with the venue. */
+.lamtd-row.has-notice > .lamtd-nt { grid-area: 1 / 2; align-self: end; margin-bottom: -13px; }
+.lamtd-row.has-notice > .lamtd-date { grid-area: 1 / 1 / span 2; }
+.lamtd-row.has-notice > .lamtd-main { grid-area: 2 / 2; align-self: start; }
+.lamtd-row.has-notice > .lamtd-acts { grid-area: 1 / 3 / span 2; }
+.lamtd-row--dline.has-notice > .lamtd-nt { grid-area: 1 / 1; margin-bottom: 0; }
+.lamtd-row--dline.has-notice > .lamtd-date { grid-area: 2 / 1; }
+.lamtd-row--dline.has-notice > .lamtd-main { grid-area: 3 / 1; }
+.lamtd-row--dline.has-notice > .lamtd-acts { grid-area: 1 / 2 / span 3; }
+@container lamtd (max-width: 760px) {
+	.lamtd-row.has-notice > .lamtd-nt { margin-bottom: -5px; }
+	.lamtd-row.has-notice > .lamtd-acts { grid-area: 3 / 2; }
+	.lamtd-row--dline.has-notice > .lamtd-nt, .lamtd-row--dcol.has-notice > .lamtd-nt { grid-area: 1 / 1; margin-bottom: 0; }
+	.lamtd-row--dline.has-notice > .lamtd-date, .lamtd-row--dcol.has-notice > .lamtd-date { grid-area: 2 / 1; }
+	.lamtd-row--dline.has-notice > .lamtd-main, .lamtd-row--dcol.has-notice > .lamtd-main { grid-area: 3 / 1; }
+	.lamtd-row--dline.has-notice > .lamtd-acts, .lamtd-row--dcol.has-notice > .lamtd-acts { grid-area: 4 / 1; }
+}
+@container lamtd (max-width: 480px) {
+	.lamtd-row.has-notice > .lamtd-nt { grid-area: 1 / 1 / 2 / -1; margin-bottom: 0; }
+	.lamtd-row.has-notice > .lamtd-date { grid-area: 2 / 1; }
+	.lamtd-row.has-notice > .lamtd-acts { grid-area: 3 / 1 / 4 / -1; }
+	.lamtd-row--dline.has-notice > .lamtd-nt, .lamtd-row--dcol.has-notice > .lamtd-nt { grid-area: 1 / 1; }
+	.lamtd-row--dline.has-notice > .lamtd-main, .lamtd-row--dcol.has-notice > .lamtd-main { grid-area: 3 / 1; }
+	.lamtd-row--dline.has-notice > .lamtd-acts, .lamtd-row--dcol.has-notice > .lamtd-acts { grid-area: 4 / 1; }
 }

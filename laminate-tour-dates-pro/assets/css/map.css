@@ -170,13 +170,14 @@
 .lamtdp-map__star em { display: none; }
 /* Play the tour: the current city's name rises in letter by letter. */
 .lamtdp-map__star.is-tour em { display: flex; }
-.lamtdp-map__star.is-tour b i { display: inline-block; white-space: pre; font-style: normal; animation: lamtdp-ch .8s cubic-bezier(.16, 1, .3, 1) both; animation-delay: calc(var(--i) * 32ms + 80ms); }
-.lamtdp-map__star.is-tour span { animation: lamtdp-ch .8s cubic-bezier(.16, 1, .3, 1) both; animation-delay: calc(var(--i) * 32ms + 200ms); }
-@keyframes lamtdp-ch { from { opacity: 0; transform: translateY(9px) scale(.92); filter: blur(5px); } }
+.lamtdp-map__star.is-tour b i { display: inline-block; white-space: pre; font-style: normal; animation: lamtdp-ch .55s ease-out both; animation-delay: calc(var(--i) * 24ms + 80ms); }
+.lamtdp-map__star.is-tour span { animation: lamtdp-ch .55s ease-out both; animation-delay: calc(var(--i) * 24ms + 160ms); }
+/* Letters only fade and sharpen in place: nothing slides or scales, so the name never wobbles. */
+@keyframes lamtdp-ch { from { opacity: 0; filter: blur(4px); } }
 .lamtdp-map__star--out > i { display: none; }
 .lamtdp-map__star--out em { display: flex; animation: lamtdp-name-out .6s cubic-bezier(.4, 0, .2, 1) forwards; }
 .lamtdp-map__star.lamtdp-map__star--out b i, .lamtdp-map__star.lamtdp-map__star--out span { display: inline-block; white-space: pre; font-style: normal; animation: none; }
-@keyframes lamtdp-name-out { to { opacity: 0; margin-top: -10px; filter: blur(6px); } }
+@keyframes lamtdp-name-out { to { opacity: 0; filter: blur(4px); } }
 .lamtdp-map__star b { font-size: 16px; font-weight: 700; color: var(--lamtd-text); -webkit-text-stroke: 0; paint-order: stroke; text-shadow: 0 0 3px var(--lamtd-bg), 0 0 3px var(--lamtd-bg); animation: lamtdp-glow-text 2.2s ease-in-out infinite; }
 .lamtdp-map__star span { font-size: 13px; font-weight: 600; color: var(--lamtd-accent); text-shadow: 0 0 3px var(--lamtd-bg), 0 0 3px var(--lamtd-bg); }
 @keyframes lamtdp-ring { from { transform: scale(1); opacity: .9; } to { transform: scale(3.4); opacity: 0; } }

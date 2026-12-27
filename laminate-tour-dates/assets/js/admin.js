@@ -14,6 +14,112 @@
 		return 'truetype';
 	}
 
+	// Show screen: running order lines (add, remove, drag, and a typical night to start from).
+	function initRunning() {
+		var $list = $( '[data-lamtd-run]' ), tpl = $( '[data-lamtd-run-tpl]' ).html(), next = $list.children().length;
+		if ( ! $list.length || ! tpl ) {
+			return;
+		}
+		function field( $row, key ) {
+			return $row.find( '[name$="[' + key + ']"]' );
+		}
+		function add( row ) {
+			var $row = $( $.trim( tpl.replace( /__i__/g, next++ ) ) );
+			$.each( row || {}, function ( k, v ) { field( $row, k ).val( v ); } );
+			$list.append( $row );
+			return $row;
+		}
+		$( '[data-lamtd-run-add]' ).on( 'click', function () {
+			field( add(), 'time' ).trigger( 'focus' );
+		} );
+		$list.on( 'click', '[data-lamtd-run-x]', function () {
+			$( this ).closest( 'li' ).remove();
+		} );
+		$( '[data-lamtd-run-fill]' ).on( 'click', function () {
+			var d = $( this ).data();
+			// Keep what is already written; only empty lines make way.
+			$list.children().filter( function () { return ! $.trim( field( $( this ), 'name' ).val() ); } ).remove();
+			add( { time: $( '[name="lamtd[doors]"]' ).val() || '', name: d.doors, kind: 'info' } );
+			var $sup = add( { time: $( '[name="lamtd[time]"]' ).val() || '', note: d.support } );
+			add( { name: d.artist } );
+			add( { name: d.curfew, kind: 'info' } );
+			field( $sup, 'name' ).trigger( 'focus' );
+		} );
+		if ( $.fn.sortable ) {
+			$list.sortable( { handle: '.lamtd-sections__grip', items: '> li', tolerance: 'pointer', forcePlaceholderSize: true } );
+		}
+	}
+
+	// Show screen: the notice fields that matter for the chosen notice, and a live preview.
+	function initNotice() {
+		var $box = $( '[data-lamtd-nt]' ), $pv = $( '[data-lamtd-ntpv]' ), types = $box.data( 'types' );
+		if ( ! $box.length || ! types ) {
+			return;
+		}
+		function val( k ) { return $.trim( $( '[name="lamtd[' + k + ']"]' ).val() || '' ); }
+		function paint() {
+			var key = $( '[name="lamtd[status]"]' ).val() === 'cancelled' ? 'cancelled' : val( 'notice' ), t = types[ key ];
+			var any = key && key !== 'cancelled', off = key === 'cancelled' || key === 'postponed';
+			$( '[data-nt-for]' ).each( function () {
+				var f = String( $( this ).data( 'ntFor' ) ).split( ' ' );
+				$( this ).toggle( !! key && ( f.indexOf( key ) > -1 || ( any && f.indexOf( 'any' ) > -1 ) || ( ! off && f.indexOf( 'until' ) > -1 ) ) );
+			} );
+			var text = t ? ( any && val( 'notice_text' ) ) || t[ 0 ] : '';
+			$pv.prop( 'hidden', ! text );
+			if ( ! text ) {
+				return;
+			}
+			var moved = [ 'rescheduled', 'venue', 'bigger' ].indexOf( key ) > -1, old = [];
+			if ( moved && val( 'old_date' ) ) {
+				old.push( new Date( val( 'old_date' ) + 'T12:00' ).toLocaleDateString( document.documentElement.lang || undefined, { day: 'numeric', month: 'short' } ) );
+			}
+			if ( moved && val( 'old_venue' ) ) {
+				old.push( val( 'old_venue' ) );
+			}
+			$pv.find( '.lamtd-nt' ).attr( 'class', 'lamtd-nt lamtd-nt--' + ( key === 'custom' ? val( 'notice_tone' ) || 'new' : t[ 1 ] ) );
+			$pv.find( '.lamtd-nt__ic' ).html( t[ 2 ] );
+			$pv.find( '.lamtd-nt__t' ).text( text );
+			$pv.find( '.lamtd-nt__was' ).toggle( !! old.length ).find( 'del' ).text( old.join( ', ' ) );
+			$pv.find( '.lamtd-nt__note' ).text( val( 'notice_note' ) );
+		}
+		// "Just added" goes stale, so suggest two weeks. The artist can change or clear it.
+		$( '[name="lamtd[notice]"]' ).on( 'change', function () {
+			var $u = $( '[name="lamtd[notice_until]"]' ), d = new Date();
+			if ( this.value === 'added' && ! $u.val() ) {
+				d.setDate( d.getDate() + 14 );
+				$u.val( d.getFullYear() + '-' + ( '0' + ( d.getMonth() + 1 ) ).slice( -2 ) + '-' + ( '0' + d.getDate() ).slice( -2 ) ).data( 'auto', $u.val() );
+			} else if ( this.value !== 'added' && $u.data( 'auto' ) && $u.val() === $u.data( 'auto' ) ) {
+				$u.val( '' );
+			}
+		} );
+		$box.on( 'input change', 'input, select', paint );
+		$( '[name="lamtd[status]"]' ).on( 'change', paint );
+		paint();
+	}
+
+	// Show screen: the "Nearly sold out" badge, as a percentage or in the artist's own words.
+	function initNear() {
+		var $n = $( '[data-lamtd-near]' ), $st = $( '[name="lamtd[status]"]' );
+		if ( ! $n.length ) {
+			return;
+		}
+		function paint() {
+			var own = $n.find( '[name="lamtd[near_mode]"]:checked' ).val() === 'text';
+			var left = Math.max( 0, Math.min( 100, parseInt( $n.find( '[name="lamtd[left]"]' ).val(), 10 ) || 0 ) );
+			var fill = $n.find( '[type=range]' ).val(), $b = $n.find( '.lamtd-badge' );
+			$n.toggle( $st.val() === 'near' );
+			$n.find( '[data-near]' ).each( function () {
+				$( this ).toggle( ( $( this ).data( 'near' ) === 'text' ) === own );
+			} );
+			$n.find( 'output' ).text( fill + '%' );
+			$b.toggleClass( 'lamtd-fill', own || left > 0 ).css( '--lamtd-fill', ( own ? fill : 100 - left ) + '%' );
+			$b.children().text( own ? $.trim( $n.find( '[name="lamtd[near_text]"]' ).val() ) || $n.data( 'plain' ) : ( left ? String( $n.data( 'pct' ) ).replace( '0', left ) : $n.data( 'plain' ) ) );
+		}
+		$n.on( 'input change', 'input', paint );
+		$st.on( 'change', paint );
+		paint();
+	}
+
 	// Settings screen: colour pickers, font uploads, and a preview that follows every change.
 	function initSettings() {
 		var $form = $( '[data-lamtd-settings]' ), $pv = $( '[data-lamtd-preview]' ), timer;
@@ -63,7 +169,7 @@
 			css += '--lamtd-btn-case:' + ( st.btn_case === 'upper' ? 'uppercase' : 'none' ) + ';--lamtd-btn-weight:' + st.btn_weight + ';';
 			css += '--lamtd-radius:' + CORNER[ st.radius ] + ';--lamtd-head-case:' + ( st.head_case === 'upper' ? 'uppercase' : 'none' ) + ';';
 			css += '--lamtd-head-weight:' + st.head_weight + ';--lamtd-tracking:' + TRACK[ st.tracking ] + ';';
-			css += '--lamtd-size-venue:' + ( parseInt( st.size_venue, 10 ) || 22 ) + 'px;--lamtd-size-date:' + ( parseInt( st.size_date, 10 ) || 34 ) + 'px;--lamtd-size-body:' + ( parseInt( st.size_body, 10 ) || 15 ) + 'px;';
+			css += '--lamtd-size-venue:' + ( parseInt( st.size_venue, 10 ) || 22 ) + 'px;--lamtd-size-date:' + ( parseInt( st.size_date, 10 ) || 34 ) + 'px;--lamtd-size-body:' + ( parseInt( st.size_body, 10 ) || 15 ) + 'px;--lamtd-size-notice:' + ( parseInt( st.size_notice, 10 ) || 14 ) + 'px;--lamtd-lines:' + ( parseInt( st.lines_pct, 10 ) || 30 ) + '%;';
 			$form.find( '[data-font]' ).each( function () {
 				var k = $( this ).data( 'font' ), name = $( this ).val().replace( /[^A-Za-z0-9 \-]/g, '' ),
 					url = val( '[data-fontfile="' + k + '"]' );
@@ -77,8 +183,10 @@
 					}
 				}
 			} );
+			// The size follows the slider straight away; the server's column width catches up.
+			css += dates.vars + '--lamtd-size-dtext:' + ( parseInt( st.size_dtext, 10 ) || 17 ) + 'px;';
 			$pv.attr( 'style', css );
-			$pv.attr( 'class', 'lamtd lamtd-preview lamtd--line-' + st.btn_line + ' lamtd--hover-' + st.btn_hover + ' lamtd--badge-' + st.badge_fill + ' lamtd--fill-' + st.btn_fill + ' lamtd--leftline-' + ( st.left_line || 'rainbow' ) + ' lamtd--leftanim-' + ( st.left_anim || 'view' ) );
+			$pv.attr( 'class', 'lamtd lamtd-preview lamtd--line-' + st.btn_line + ' lamtd--hover-' + st.btn_hover + ' lamtd--badge-' + st.badge_fill + ' lamtd--fill-' + st.btn_fill + ' lamtd--leftline-' + ( st.left_line || 'rainbow' ) + ' lamtd--leftanim-' + ( st.left_anim || 'view' ) + ' lamtd--nt-' + ( st.notice_look || 'line' ) );
 			var $faces = $( 'style[data-lamtd-preview-fonts]' );
 			if ( ! $faces.length ) {
 				$faces = $( '<style data-lamtd-preview-fonts></style>' ).appendTo( 'head' );
@@ -107,6 +215,48 @@
 				}
 			} );
 		}
+		// Dates are written by the server, so the preview matches the site's language exactly.
+		var dates = { vars: '', key: '' }, $dates = $form.find( '[data-lamtd-dates]' );
+		function dateStyle() {
+			var st = {};
+			$dates.find( '[data-style]' ).each( function () { st[ $( this ).data( 'style' ) ] = $( this ).val(); } );
+			return st;
+		}
+		function dateRows( st ) {
+			var written = st.date_layout === 'line' || st.date_layout === 'col' || ( st.date_layout === 'auto' && st.date_fmt !== 'std' );
+			$dates.find( '[data-lamtd-datecustom]' ).prop( 'hidden', st.date_fmt !== 'custom' );
+			$dates.find( '[data-daterow="date_sep"]' ).toggle( st.date_fmt.indexOf( '_num' ) > 0 );
+			$dates.find( '[data-daterow="size_dtext"]' ).toggle( written );
+			$dates.find( '[data-daterow="size_date"]' ).toggle( ! written );
+		}
+		function updateDates() {
+			var st = dateStyle(), key = JSON.stringify( st );
+			dateRows( st );
+			if ( key === dates.key || ! window.ajaxurl ) {
+				return;
+			}
+			dates.key = key;
+			$.post( window.ajaxurl, { action: 'lamtd_date_preview', nonce: $dates.data( 'nonce' ), style: st } ).done( function ( r ) {
+				if ( ! r || ! r.success || key !== dates.key ) {
+					return;
+				}
+				dates.vars = r.data.vars;
+				$pv.find( '[data-lamtd-pvrow]' ).removeClass( 'lamtd-row--dline lamtd-row--dcol' ).addClass( r.data.row );
+				$pv.find( '[data-lamtd-pvdate]' ).each( function ( i ) {
+					$( this ).attr( 'class', r.data.rows[ i ][ 0 ] ).html( r.data.rows[ i ][ 1 ] );
+				} );
+				$pv.find( '[data-lamtd-playdate]' ).html( r.data.play );
+				update();
+			} );
+		}
+		$dates.on( 'input', '.lamtd-range', function () {
+			$( this ).siblings( 'output' ).text( this.value + 'px' );
+		} );
+		var dateTimer;
+		$dates.on( 'input change', 'input, select', function () {
+			clearTimeout( dateTimer );
+			dateTimer = setTimeout( updateDates, 150 );
+		} );
 		function schedule() {
 			clearTimeout( timer );
 			timer = setTimeout( update, 30 );
@@ -141,6 +291,7 @@
 			} );
 			frame.open();
 		} );
+		updateDates();
 		update();
 	}
 
@@ -180,6 +331,9 @@
 		$els.on( 'change', elsCss );
 		elsCss();
 		// Show page sections: drag, or use the arrow buttons.
+		initRunning();
+		initNotice();
+		initNear();
 		var $secs = $( '[data-lamtd-sections]' );
 		if ( $secs.sortable ) {
 			$secs.sortable( { axis: 'y', tolerance: 'pointer' } );

@@ -18,7 +18,7 @@ class LAMTDP_Showday {
 	 * @return array
 	 */
 	public static function fields() {
-		return array(
+		$fields = array(
 			'day_msg' => __( 'Message for fans on the day', 'laminate-tour-dates-pro' ),
 			'sched'   => __( 'Running order', 'laminate-tour-dates-pro' ),
 			'address' => __( 'Venue address', 'laminate-tour-dates-pro' ),
@@ -27,6 +27,11 @@ class LAMTDP_Showday {
 			'merch'   => __( 'Merch', 'laminate-tour-dates-pro' ),
 			'note'    => __( 'Good to know', 'laminate-tour-dates-pro' ),
 		);
+		// Lite 0.1.14 and later has its own Running order box.
+		if ( class_exists( 'LAMTD_Running' ) ) {
+			unset( $fields['sched'] );
+		}
+		return $fields;
 	}
 
 	/**
@@ -38,6 +43,9 @@ class LAMTDP_Showday {
 		LAMTDP_Sections::add( 'showday', __( 'Show-day panel (Pro)', 'laminate-tour-dates-pro' ), array( __CLASS__, 'panel' ), 'top', 10 );
 		add_filter( 'lamtd_row_attr', array( __CLASS__, 'row_attr' ), 10, 2 );
 		add_action( 'wp_enqueue_scripts', array( __CLASS__, 'register_assets' ), 20 );
+		add_action( 'init', array( __CLASS__, 'move_running' ), 20 );
+		add_filter( 'lamtd_running_today', array( __CLASS__, 'preview_day' ), 10, 2 );
+		add_filter( 'lamtd_running_html', array( __CLASS__, 'running_html' ), 10, 2 );
 	}
 
 	/**
@@ -46,6 +54,113 @@ class LAMTDP_Showday {
 	public static function register_assets() {
 		wp_register_style( 'lamtdp-tonight', LAMTDP_URL . 'assets/css/tonight.css', array( 'lamtd' ), LAMTDP_VERSION );
 		wp_register_script( 'lamtdp-tonight', LAMTDP_URL . 'assets/js/tonight.js', array(), LAMTDP_VERSION, true );
+	}
+
+	/**
+	 * Move running orders typed in Pro into Lite's Running order box, once. They keep
+	 * appearing from the day of the show, as they did before. The old text is left in place.
+	 */
+	public static function move_running() {
+		if ( ! class_exists( 'LAMTD_Running' ) || get_option( 'lamtdp_running_moved' ) ) {
+			return;
+		}
+		update_option( 'lamtdp_running_moved', 1 );
+		$ids = get_posts(
+			array(
+				'post_type'      => LAMTD_Post_Types::SHOW,
+				'post_status'    => array( 'publish', 'future', 'draft', 'pending', 'private', 'trash' ),
+				'posts_per_page' => -1,
+				'fields'         => 'ids',
+				'no_found_rows'  => true,
+				'meta_key'       => '_lamtdp_sched', // phpcs:ignore WordPress.DB.SlowDBQuery.slow_query_meta_key -- runs once.
+			)
+		);
+		foreach ( $ids as $id ) {
+			if ( get_post_meta( $id, '_lamtd_running', true ) ) {
+				continue;
+			}
+			$rows = array();
+			foreach ( self::parse( get_post_meta( $id, '_lamtdp_sched', true ) ) as $line ) {
+				$row = array(
+					'time' => $line[0],
+					'name' => $line[1],
+				);
+				if ( preg_match( '/^(doors|curfew|interval|intermission|changeover|soundcheck|end|close)\b/i', $line[1] ) ) {
+					$row['kind'] = 'info';
+				} elseif ( preg_match( '/^(.+?)\s*\(([^()]+)\)$/u', $line[1], $m ) ) {
+					// "Nova Lane (support)" becomes the act and its label.
+					$row['name'] = $m[1];
+					$row['note'] = ucfirst( $m[2] );
+				}
+				$rows[] = $row;
+			}
+			if ( $rows ) {
+				update_post_meta( $id, '_lamtd_running', wp_slash( LAMTD_Running::sanitize( $rows ) ) );
+				update_post_meta( $id, '_lamtd_run_show', 'day' );
+			}
+		}
+	}
+
+	/**
+	 * Previewing show day: the running order behaves as it will on the day.
+	 *
+	 * @param string $date Y-m-d or ''.
+	 * @param array  $s    Show.
+	 * @return string
+	 */
+	public static function preview_day( $date, $s ) {
+		return self::previewing( $s ) ? ( 'festival' === $s['type'] && $s['play_date'] ? $s['play_date'] : $s['date'] ) : $date;
+	}
+
+	/**
+	 * On the day the Tonight panel carries the running order, so the page doesn't list it twice.
+	 *
+	 * @param string $html Section HTML.
+	 * @param array  $s    Show.
+	 * @return string
+	 */
+	public static function running_html( $html, $s ) {
+		$panel = self::is_today( $s ) && 'cancelled' !== $s['status'] && in_array( 'showday', LAMTD_Settings::section_order(), true );
+		return $panel && self::live_rows( $s ) ? '' : $html;
+	}
+
+	/**
+	 * Lite's running order, when the panel can run it live: fans may see the times
+	 * now and every act has one.
+	 *
+	 * @param array $s Show.
+	 * @return array List of [ H:i, what, link ].
+	 */
+	private static function live_rows( $s ) {
+		$st = LAMTD_Running::state( $s );
+		if ( ! $st['times'] ) {
+			return array();
+		}
+		$out = array();
+		foreach ( LAMTD_Running::rows( $s ) as $r ) {
+			if ( '' !== $r['time'] ) {
+				$out[] = array( $r['time'], $r['name'] . ( '' !== $r['note'] ? ' (' . $r['note'] . ')' : '' ), $r['url'] );
+			} elseif ( 'act' === $r['kind'] ) {
+				return array();
+			}
+		}
+		return $out;
+	}
+
+	/**
+	 * Read a running order typed as text, one "time what" per line.
+	 *
+	 * @param string $text Text.
+	 * @return array List of [ H:i, what ].
+	 */
+	private static function parse( $text ) {
+		$out = array();
+		foreach ( preg_split( '/\r\n|\r|\n/', (string) $text ) as $line ) {
+			if ( preg_match( '/^\s*(\d{1,2})[:.](\d{2})\s*(?:[-–—·]\s*)?(.+)$/u', $line, $m ) ) {
+				$out[] = array( sprintf( '%02d:%02d', min( 23, (int) $m[1] ), min( 59, (int) $m[2] ) ), trim( $m[3] ) );
+			}
+		}
+		return $out;
 	}
 
 	/**
@@ -72,6 +187,9 @@ class LAMTDP_Showday {
 			'note'    => __( 'No re-entry. Under 16s with an adult.', 'laminate-tour-dates-pro' ),
 		);
 		echo '<p class="description">' . esc_html__( 'On the day of the show, its page turns into a guide for the night: a live running order, what fans need to know, and directions. Leave anything empty to hide it.', 'laminate-tour-dates-pro' ) . '</p>';
+		if ( class_exists( 'LAMTD_Running' ) ) {
+			echo '<p class="description">' . esc_html__( 'Stage times come from the Running order box. Without them, Laminate uses the doors and show times.', 'laminate-tour-dates-pro' ) . '</p>';
+		}
 		echo '<table class="form-table" role="presentation">';
 		foreach ( self::fields() as $k => $label ) {
 			$v    = get_post_meta( $post->ID, '_lamtdp_' . $k, true );
@@ -149,17 +267,11 @@ class LAMTDP_Showday {
 	 * The running order with timestamps (in milliseconds), oldest first.
 	 *
 	 * @param array $s Show.
-	 * @return array List of [ ms, time label, what ].
+	 * @return array List of [ ms, time label, what, link ].
 	 */
 	public static function schedule( $s ) {
-		$day   = 'festival' === $s['type'] && $s['play_date'] ? self::festival_day( $s ) : $s['date'];
-		$lines = preg_split( '/\r\n|\r|\n/', (string) get_post_meta( $s['id'], '_lamtdp_sched', true ) );
-		$out   = array();
-		foreach ( $lines as $line ) {
-			if ( preg_match( '/^\s*(\d{1,2})[:.](\d{2})\s*(?:[-–—·]\s*)?(.+)$/u', $line, $m ) ) {
-				$out[] = array( sprintf( '%02d:%02d', min( 23, (int) $m[1] ), min( 59, (int) $m[2] ) ), trim( $m[3] ) );
-			}
-		}
+		$day = 'festival' === $s['type'] && $s['play_date'] ? self::festival_day( $s ) : $s['date'];
+		$out = class_exists( 'LAMTD_Running' ) ? self::live_rows( $s ) : self::parse( get_post_meta( $s['id'], '_lamtdp_sched', true ) );
 		if ( ! $out ) {
 			if ( $s['doors'] ) {
 				$out[] = array( $s['doors'], __( 'Doors', 'laminate-tour-dates-pro' ) );
@@ -177,7 +289,7 @@ class LAMTDP_Showday {
 				$ts += DAY_IN_SECONDS;
 			}
 			$prev   = $ts;
-			$rows[] = array( $ts * 1000, wp_date( get_option( 'time_format' ), $ts ), $o[1] );
+			$rows[] = array( $ts * 1000, wp_date( get_option( 'time_format' ), $ts ), $o[1], isset( $o[2] ) ? $o[2] : '' );
 		}
 		return $rows;
 	}
@@ -253,7 +365,7 @@ class LAMTDP_Showday {
 		if ( $rows ) {
 			$out .= '<ol class="lamtdp-tonight__run">';
 			foreach ( $rows as $r ) {
-				$out .= '<li data-at="' . esc_attr( $r[0] ) . '"><time>' . esc_html( $r[1] ) . '</time><span>' . esc_html( $r[2] ) . '</span></li>';
+				$out .= '<li data-at="' . esc_attr( $r[0] ) . '"><time>' . esc_html( $r[1] ) . '</time><span>' . ( $r[3] ? '<a href="' . esc_url( $r[3] ) . '" target="_blank" rel="noopener">' . esc_html( $r[2] ) . '</a>' : esc_html( $r[2] ) ) . '</span></li>';
 			}
 			$out .= '</ol>';
 		}

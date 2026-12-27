@@ -427,9 +427,9 @@ class LAMTDP_Profile {
 				'title' => $s['title'],
 				'city'  => trim( $s['city'] . ( $s['country'] ? ', ' . $s['country'] : '' ), ', ' ),
 				'date'  => $s['date'],
-				'day'   => wp_date( 'j', strtotime( $s['date'] . ' 12:00' ) ),
-				'mon'   => wp_date( 'M', strtotime( $s['date'] . ' 12:00' ) ),
-				'when'  => wp_date( 'D j M Y', strtotime( $s['date'] . ' 12:00' ) ),
+				'day'   => wp_date( 'j', LAMTD_Show::ts( $s['date'] ) ),
+				'mon'   => wp_date( 'M', LAMTD_Show::ts( $s['date'] ) ),
+				'when'  => lamtdp_date( $s['date'], 'D j M Y' ),
 				'url'   => $s['url'],
 				'past'  => (bool) $s['past'],
 			);

@@ -48,6 +48,8 @@
 .lamtd-fontfile { display: flex; gap: 6px; flex-wrap: wrap; margin: 6px 0 0; }
 .lamtd-preview .lamtd-list { margin: 0; padding: 0; }
 
+.lamtd-range { width: min(320px, 70%); vertical-align: middle; }
+.lamtd-range + output { display: inline-block; min-width: 3.5em; margin-left: 6px; font-weight: 600; font-variant-numeric: tabular-nums; }
 .lamtd-gradbar { display: block; height: 14px; max-width: 320px; border-radius: 99px; margin-top: 8px; background: var(--lamtd-grad, linear-gradient(90deg, #ccc, #eee)); }
 
 /* Saved styles */
@@ -120,3 +122,36 @@
 .lamtd-outlets__del { font-size: 22px; line-height: 1; color: #b32d2e; text-decoration: none; padding: 0 6px; }
 .lamtd-outlets__rows--set .lamtd-outlets__row { padding: 8px; background: #fff; border: 1px solid #e2e4e7; border-radius: 6px; }
 @media (max-width: 782px) { .lamtd-outlets__main { grid-template-columns: 1fr; } .lamtd-outlets__row select { flex-basis: 100%; } }
+
+/* Running order box */
+.lamtd-runrows { margin: 0; }
+.lamtd-runrow { display: flex; align-items: center; gap: 8px; margin: 0 0 6px; padding: 8px 10px; background: #fff; border: 1px solid #c3c4c7; border-radius: 6px; }
+.lamtd-runrow .lamtd-sections__grip { flex: none; cursor: grab; }
+.lamtd-runrow input[type=time] { flex: none; width: 118px; }
+.lamtd-runrow__name { flex: 2 1 160px; min-width: 0; }
+.lamtd-runrow select { flex: none; width: 140px; }
+.lamtd-runrow__note, .lamtd-runrow__url { flex: 1 1 120px; min-width: 0; }
+.lamtd-runrow__x { flex: none; width: 24px; font-size: 18px; text-decoration: none !important; }
+.lamtd-runrows .ui-sortable-placeholder { visibility: visible !important; border: 2px dashed #c3c4c7; background: transparent; height: 32px; }
+@media (max-width: 1100px) {
+	.lamtd-runrow { flex-wrap: wrap; }
+	.lamtd-runrow__name { flex-basis: calc(100% - 210px); }
+}
+@media (max-width: 782px) {
+	.lamtd-runrow input[type=time] { width: 144px; }
+	.lamtd-runrow__name { flex-basis: 120px; }
+}
+
+/* Notice box and "Nearly sold out" words, with live previews */
+.lamtd.lamtd-ntpv { padding: 14px 18px; border-radius: 12px; }
+.lamtd-ntpv[hidden] { display: none; }
+[data-lamtd-ntpv] { margin: 14px 0 0; }
+.lamtd[data-lamtd-nearpv] { flex: none; width: 250px; }
+[data-lamtd-ntpv] .lamtd-venue { margin: 0; padding: 0; }
+.lamtd-near { padding: 12px 14px !important; border: 1px solid #dcdcde; border-radius: 8px; background: #f9f9fb; }
+.lamtd-near__row { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 18px; margin-top: 10px; }
+.lamtd-near__row label { flex: 1 1 200px; max-width: 320px; }
+.lamtd-near__range { display: flex !important; align-items: center; gap: 10px; font-weight: 400 !important; }
+.lamtd-near__range input { flex: 1; min-width: 0; }
+.lamtd-near__range output { min-width: 3em; font-variant-numeric: tabular-nums; }
+.lamtd-ntwords { margin-top: 12px; }

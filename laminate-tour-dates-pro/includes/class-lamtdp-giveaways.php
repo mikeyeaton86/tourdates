@@ -373,7 +373,7 @@ class LAMTDP_Giveaways {
 		}
 		$o .= '</div><div class="lamtdp-gv__body">';
 		if ( $g['show'] ) {
-			$o .= '<p class="lamtdp-gv__show"><a href="' . esc_url( $g['show']['url'] ) . '">' . esc_html( $g['show']['city'] . ' · ' . wp_date( 'j M Y', strtotime( $g['show']['date'] . ' 12:00' ) ) ) . '</a></p>';
+			$o .= '<p class="lamtdp-gv__show"><a href="' . esc_url( $g['show']['url'] ) . '">' . esc_html( $g['show']['city'] . ' · ' . lamtdp_date( $g['show']['date'], 'j M Y' ) ) . '</a></p>';
 		} else {
 			$o .= '<p class="lamtdp-gv__show">' . esc_html__( 'Whole tour', 'laminate-tour-dates-pro' ) . '</p>';
 		}

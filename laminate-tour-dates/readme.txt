@@ -4,7 +4,7 @@ Tags: tour dates, gigs, events, concerts, bands
 Requires at least: 6.5
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 0.1.11
+Stable tag: 0.1.15
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -16,10 +16,12 @@ Laminate lists your tour beautifully, for free.
 
 * Unlimited shows, named tours and festival appearances, with your play day highlighted.
 * One chronological list with tour tags, plus buttons to show a single tour or just festivals.
-* Ticket badges: On sale, Pre-sale, Coming soon, a "% left" bar for nearly sold out shows, and a bold Sold out stamp (or a quiet badge).
+* Notices on your dates: Just added, Extra show added, Matinee added, Final tickets released, Postponed, Rescheduled (with the old date crossed out), New venue, Moved to a bigger venue, Cancelled, Final show of the tour, Hometown show, Special guest announced, Free entry, or your own words.
+* Ticket badges: On sale, Pre-sale, Coming soon, a "% left" bar for nearly sold out shows (or your own words, such as "Almost gone", filled as far as you like), and a bold Sold out stamp (or a quiet badge).
 * A shop-style location dropdown and a filters panel: month, tickets, show type, venue size, accessibility, age and price.
 * A page for every show with times, an on-sale countdown, "I'm going", add to calendar and share.
 * "I'm going" on every date in the list, with a prompt inviting fans to tap it. Afterwards fans are offered their share card to post or send.
+* Running orders on upcoming and past show pages: support acts with labels and links, stage times, doors and curfew. You choose when fans see the acts and when they see the times.
 * Secret shows that appear when fans enter your passcode.
 * Past shows with set lists, encores, a playlist link and a photo gallery.
 * Share cards fans can post to their stories.
@@ -62,6 +64,10 @@ Use the block and choose "Past shows", or `[laminate_tour_dates when="past"]`.
 = Can I save more than one style, or compare two? =
 
 Yes. In Laminate > Settings > Saved styles, save your look under a name (Style A, Style B and so on). Switch your whole site to any saved style, or give one list its own style with the block's or Elementor widget's Style setting, or `[laminate_tour_dates style="Style B"]`.
+
+= Can I change how dates are written? =
+
+Yes. Laminate > Settings > Dates has 12 ready-made formats, such as September 29, 2026, 29.09.26, 09.29.26 and 29 Sept 26, or type your own. You also choose the separator, the weekday, the year, capitals or lower case, and whether the tour list stacks the date, writes it above the venue or gives it its own column.
 
 = Can the dates fade as fans scroll? =
 
@@ -124,6 +130,34 @@ Tidier list rows on phones and smoother buttons as rows appear.
 First version.
 
 == Changelog ==
+
+= 0.1.15 =
+* New Notice box on every show: Just added, Extra show added, Extra show added due to phenomenal demand, Matinee added, Final tickets released, Postponed, Rescheduled, New venue, Moved to a bigger venue, Final show of the tour, Hometown show, Special guest announced, Free entry, or your own words. It sits above the venue in the tour list and at the top of the show page.
+* Rescheduled and moved shows can show the old date and venue crossed out. Add an extra line, such as "Original tickets are still valid", and a last day to show the notice.
+* Cancelled shows get the same treatment, with a Details button and diagonal lines across the row. The lines have their own colour, strength and on/off switch. Postponed shows hide their ticket link and calendar buttons until you set a new date.
+* New dates drop into the tour list: the other dates part, the new show lands with a glow and its notice writes itself on. Choose the first time each fan sees it, every visit, or off, and pick the glow colour. It works with the Just added, Extra show added and Matinee added notices.
+* The "Nearly sold out" badge can say anything you like, such as "Few tickets remain", with a slider for how full it looks.
+* In the tour list, the ticket badge ("On sale", "Sold out", your own words) now opens the show page.
+* Settings > Notices: three styles, text size and your usual wording. Colours are under Colours > Notices, and each part has its own on/off switch.
+* Venue names in the tour list wrap between whole words, with no hyphens. A name only gets smaller when one word is too long for the line.
+* Postponed, rescheduled and free shows are marked that way in the Google event data.
+
+= 0.1.14 =
+* New Running order box on every show: support acts, stage times, doors and curfew, with a label and a link for each act. It appears on upcoming and past show pages.
+* Choose when fans see it: as soon as you add it, a week or a day before, on the day, only after the show, or never. Stage times have their own choice, so you can announce the line-up and hold the times back. Set your usual choice in Settings > Show pages and change it on any show.
+* Move or switch off the section, its heading, dots, labels and doors and curfew lines, and give it its own colours.
+* Support acts are included in the Google event data once fans can see them.
+* Fix: the sample tour's past show was given a date in the future.
+
+= 0.1.13 =
+* New Settings > Dates: 12 date formats or your own, used in the tour list, on show pages and on share cards. Choose dots, slashes, dashes or spaces, the weekday, the year, and capitals or lower case.
+* Date layouts for the tour list: stacked (month or day first), written out above the venue, or in its own column, with a size slider and their own colour. Festival runs are written as one range, such as 27–29 August 2027.
+* Date choices are part of saved styles, and the settings preview shows them as you pick.
+* Fix: show, doors and on-sale times (and, far east of London, some dates) were shifted on sites whose time zone isn't UTC.
+
+= 0.1.12 =
+* Past shows without a set list say "See the show" instead of "Set list".
+* Fix: turning on the badge from the admin notice, or applying a saved style, no longer switches off every show page section.
 
 = 0.1.11 =
 * Saved styles and ticket outlets have no maximum.

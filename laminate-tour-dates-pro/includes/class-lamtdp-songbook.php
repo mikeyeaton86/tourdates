@@ -459,7 +459,7 @@ class LAMTDP_Songbook {
 	 * @return string
 	 */
 	private static function when( $d ) {
-		return $d ? wp_date( 'j M', strtotime( $d . ' 12:00' ) ) : '';
+		return $d ? lamtdp_date( $d, 'j M' ) : '';
 	}
 
 	/**

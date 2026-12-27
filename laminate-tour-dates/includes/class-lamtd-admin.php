@@ -118,6 +118,11 @@ class LAMTD_Admin {
 					)
 				);
 			}
+			if ( LAMTD_Post_Types::SHOW === $screen->post_type && 'post' === $screen->base ) {
+				// The notice and badge previews use the real front-end styles.
+				wp_enqueue_style( 'lamtd', LAMTD_URL . 'assets/css/laminate.css', array(), LAMTD_VERSION );
+				wp_add_inline_style( 'lamtd', wp_strip_all_tags( LAMTD_Settings::font_face_css() ) );
+			}
 			if ( $is_settings ) {
 				wp_enqueue_style( 'lamtd', LAMTD_URL . 'assets/css/laminate.css', array(), LAMTD_VERSION );
 				wp_add_inline_style( 'lamtd', wp_strip_all_tags( LAMTD_Settings::font_face_css() ) );
@@ -158,7 +163,9 @@ class LAMTD_Admin {
 	 */
 	public static function meta_boxes() {
 		add_meta_box( 'lamtd_details', __( 'Show details', 'laminate-tour-dates' ), array( __CLASS__, 'box_details' ), LAMTD_Post_Types::SHOW, 'normal', 'high' );
+		add_meta_box( 'lamtd_notice', __( 'Notice', 'laminate-tour-dates' ), array( 'LAMTD_Notices', 'box' ), LAMTD_Post_Types::SHOW, 'normal', 'high' );
 		add_meta_box( 'lamtd_tour', __( 'Tour', 'laminate-tour-dates' ), array( __CLASS__, 'box_tour' ), LAMTD_Post_Types::SHOW, 'side' );
+		add_meta_box( 'lamtd_running', __( 'Running order', 'laminate-tour-dates' ), array( 'LAMTD_Running', 'box' ), LAMTD_Post_Types::SHOW, 'normal' );
 		add_meta_box( 'lamtd_setlist', __( 'Set list (after the show)', 'laminate-tour-dates' ), array( __CLASS__, 'box_setlist' ), LAMTD_Post_Types::SHOW, 'normal' );
 		add_meta_box( 'lamtd_gallery', __( 'Photos (after the show)', 'laminate-tour-dates' ), array( __CLASS__, 'box_gallery' ), LAMTD_Post_Types::SHOW, 'normal' );
 	}
@@ -232,8 +239,8 @@ class LAMTD_Admin {
 				<select name="lamtd[region]"><?php self::options( array( '' => '—' ) + LAMTD_Show::regions(), self::v( $id, 'region' ) ); ?></select></label>
 			<label><span><?php esc_html_e( 'Tickets', 'laminate-tour-dates' ); ?></span>
 				<select name="lamtd[status]"><?php self::options( LAMTD_Show::statuses(), self::v( $id, 'status' ) ); ?></select></label>
-			<label><span><?php esc_html_e( 'Tickets left (%)', 'laminate-tour-dates' ); ?> <em><?php esc_html_e( 'for "Nearly sold out"', 'laminate-tour-dates' ); ?></em></span><input type="number" min="0" max="100" name="lamtd[left]" value="<?php echo esc_attr( self::v( $id, 'left' ) ); ?>"></label>
 			<label><span><?php esc_html_e( 'On-sale date and time', 'laminate-tour-dates' ); ?> <em><?php esc_html_e( 'shows a countdown', 'laminate-tour-dates' ); ?></em></span><input type="datetime-local" name="lamtd[onsale]" value="<?php echo esc_attr( self::v( $id, 'onsale' ) ); ?>"></label>
+			<?php LAMTD_Notices::near_fields( $id ); ?>
 			<label class="lamtd-wide"><span><?php esc_html_e( 'Ticket link', 'laminate-tour-dates' ); ?> <em class="lamtd-fest"><?php esc_html_e( '(the festival\'s own ticket page)', 'laminate-tour-dates' ); ?></em></span><input type="url" name="lamtd[ticket_url]" value="<?php echo esc_attr( self::v( $id, 'ticket_url' ) ); ?>" placeholder="https://"></label>
 			<?php LAMTD_Outlets::fields( $id ); ?>
 			<label class="lamtd-show"><span><?php esc_html_e( 'Price text', 'laminate-tour-dates' ); ?></span><input type="text" name="lamtd[price]" value="<?php echo esc_attr( self::v( $id, 'price' ) ); ?>" placeholder="From £45"></label>
@@ -414,7 +421,7 @@ class LAMTD_Admin {
 		$s = LAMTD_Show::get( $post_id );
 		switch ( $col ) {
 			case 'lamtd_date':
-				echo esc_html( $s['date'] ? date_i18n( get_option( 'date_format' ), LAMTD_Show::ts( $s['date'] ) ) : '—' );
+				echo esc_html( $s['date'] ? wp_date( get_option( 'date_format' ), LAMTD_Show::ts( $s['date'] ) ) : '—' );
 				if ( 'festival' === $s['type'] ) {
 					echo ' <span class="lamtd-pill">' . esc_html__( 'Festival', 'laminate-tour-dates' ) . '</span>';
 				}
@@ -428,6 +435,13 @@ class LAMTD_Admin {
 			case 'lamtd_status':
 				$st = LAMTD_Show::statuses();
 				echo esc_html( isset( $st[ $s['status'] ] ) ? $st[ $s['status'] ] : '' );
+				if ( 'near' === $s['status'] && 'text' === $s['near_mode'] && '' !== $s['near_text'] ) {
+					echo ' · ' . esc_html( $s['near_text'] );
+				}
+				$n = 'cancelled' === $s['status'] ? null : LAMTD_Notices::get( $s );
+				if ( $n ) {
+					echo ' <span class="lamtd-pill">' . esc_html( $n['text'] ) . '</span>';
+				}
 				break;
 			case 'lamtd_going':
 				echo esc_html( number_format_i18n( $s['going'] ) );
@@ -532,7 +546,6 @@ class LAMTD_Admin {
 		);
 		$sizes   = array(
 			'size_venue' => array( __( 'Venue name size', 'laminate-tour-dates' ), 14, 48 ),
-			'size_date'  => array( __( 'Date number size', 'laminate-tour-dates' ), 20, 72 ),
 			'size_body'  => array( __( 'Text size', 'laminate-tour-dates' ), 12, 22 ),
 		);
 		?>
@@ -608,11 +621,13 @@ class LAMTD_Admin {
 					<?php endforeach; ?>
 				</table>
 
+				<?php LAMTD_Dates::settings_section( $name, $style ); ?>
+
 				<h2><?php esc_html_e( 'Buttons, badges and headlines', 'laminate-tour-dates' ); ?></h2>
 				<table class="form-table" role="presentation">
 					<?php foreach ( LAMTD_Settings::style_options() as $k => $opt ) : ?>
 						<?php
-						if ( 0 === strpos( $k, 'tix_' ) ) {
+						if ( 0 === strpos( $k, 'tix_' ) || 0 === strpos( $k, 'date_' ) || in_array( $k, array( 'notice_look', 'arrive', 'notice_write' ), true ) ) {
 							continue;
 						}
 						?>
@@ -643,6 +658,8 @@ class LAMTD_Admin {
 					</td></tr>
 					<tr><th><label for="lamtd-cur"><?php esc_html_e( 'Currency for the price filter', 'laminate-tour-dates' ); ?></label></th><td><input id="lamtd-cur" class="small-text" name="<?php echo esc_attr( $name ); ?>[currency]" value="<?php echo esc_attr( $s['currency'] ); ?>"></td></tr>
 				</table>
+
+				<?php LAMTD_Notices::settings_section( $name, $s, $style ); ?>
 
 				<?php LAMTD_Styles::section( $name ); ?>
 
@@ -683,12 +700,14 @@ class LAMTD_Admin {
 						<input id="lamtd-photos-title" class="regular-text" maxlength="60" name="<?php echo esc_attr( $name ); ?>[photos_title]" value="<?php echo esc_attr( $s['photos_title'] ); ?>" placeholder="<?php esc_attr_e( 'From the stage', 'laminate-tour-dates' ); ?>">
 						<p class="description"><?php esc_html_e( 'Past shows. Leave empty for "From the stage" (or "Photos" when the photos are not in the Showcase layout).', 'laminate-tour-dates' ); ?></p>
 					</td></tr>
+					<?php LAMTD_Running::settings_rows( $name, $s ); ?>
 					<tr><th><?php esc_html_e( 'Sections and their order', 'laminate-tour-dates' ); ?></th><td>
 						<?php
 						$lamtd_on  = LAMTD_Settings::section_order();
 						$lamtd_all = LAMTD_Settings::section_list();
 						$lamtd_ord = array_unique( array_merge( array_values( array_intersect( (array) $s['sections'], array_keys( $lamtd_all ) ) ), array_keys( $lamtd_all ) ) );
 						?>
+						<input type="hidden" name="<?php echo esc_attr( $name ); ?>[sections_form]" value="1">
 						<ul class="lamtd-sections" data-lamtd-sections>
 							<?php foreach ( $lamtd_ord as $lamtd_id ) : ?>
 								<li><span class="lamtd-sections__grip" aria-hidden="true"></span>
@@ -771,37 +790,58 @@ class LAMTD_Admin {
 	 */
 	private static function preview_sample() {
 		$stamp = 'stamp' === LAMTD_Settings::value( 'soldout' );
+		$dates = LAMTD_Dates::samples();
+		$nt    = static function ( $key ) {
+			return array(
+				'status'       => 'on',
+				'notice'       => $key,
+				'notice_text'  => '',
+				'notice_tone'  => '',
+				'notice_note'  => '',
+				'notice_until' => '',
+				'old_date'     => '',
+				'old_venue'    => '',
+				'date'         => '',
+			);
+		};
 		$rows  = array(
-			array( 'MAR', '14', 'Sat', 'Wembley Stadium', 'London, UK', 'on', __( 'On sale', 'laminate-tour-dates' ), '' ),
-			array( 'MAR', '18', 'Wed', 'Ziggo Dome', 'Amsterdam, NL', 'near', __( '12% left', 'laminate-tour-dates' ), '' ),
-			array( 'APR', '02', 'Thu', 'Madison Square Garden', 'New York, US', 'out', __( 'Sold out', 'laminate-tour-dates' ), '' ),
-			array( 'JUN', '26', 'Fri', 'Glastonbury', 'Pilton, UK · Pyramid Stage', 'pre', __( 'Pre-sale', 'laminate-tour-dates' ), 'fest' ),
+			array( 'Wembley Stadium', 'London, UK', 'on', __( 'On sale', 'laminate-tour-dates' ), '', $nt( 'demand' ) ),
+			array( 'Ziggo Dome', 'Amsterdam, NL', 'near', __( 'Almost gone', 'laminate-tour-dates' ), '', $nt( 'bigger' ) ),
+			array( 'Glastonbury', 'Pilton, UK · Pyramid Stage', 'pre', __( 'Pre-sale', 'laminate-tour-dates' ), 'fest' ),
+			array( 'Madison Square Garden', 'New York, US', 'out', __( 'Sold out', 'laminate-tour-dates' ), '', $nt( 'last' ) ),
+			array( 'Moody Center', 'Austin, US', 'cancelled', __( 'Cancelled', 'laminate-tour-dates' ), '', array_merge( $nt( '' ), array( 'status' => 'cancelled' ) ) ),
 		);
 		?>
 		<div class="lamtd lamtd-preview <?php echo esc_attr( LAMTD_Settings::style_classes() ); ?>" data-lamtd-preview style="<?php echo esc_attr( LAMTD_Settings::css_vars() ); ?>">
 			<div class="lamtd-chips"><button type="button" class="lamtd-chip is-on"><?php esc_html_e( 'Everything', 'laminate-tour-dates' ); ?></button><button type="button" class="lamtd-chip"><?php esc_html_e( 'World tour', 'laminate-tour-dates' ); ?></button><button type="button" class="lamtd-chip"><?php esc_html_e( 'Festivals', 'laminate-tour-dates' ); ?></button></div>
 			<ul class="lamtd-list">
-				<?php foreach ( $rows as $r ) : ?>
-					<li class="lamtd-row<?php echo $r[7] ? ' is-fest' : ''; ?>">
-						<span class="lamtd-date"><span class="lamtd-mon"><?php echo esc_html( $r[0] ); ?></span><span class="lamtd-dnum"><?php echo esc_html( $r[1] ); ?></span><span class="lamtd-dow"><?php echo esc_html( $r[2] ); ?></span></span>
-						<div class="lamtd-main"><h3 class="lamtd-venue"><a href="#"><?php echo esc_html( $r[3] ); ?></a>
-						<?php if ( $r[7] ) : ?>
+				<?php
+				foreach ( $rows as $i => $r ) :
+					$d = LAMTD_Dates::block( $dates[ $i ][0], $dates[ $i ][1] );
+					?>
+					<li class="lamtd-row<?php echo $r[4] ? ' is-fest' : ''; ?><?php echo 'cancelled' === $r[2] ? ' is-cancelled' : ''; ?><?php echo isset( $r[5] ) ? esc_attr( LAMTD_Notices::row_class( $r[5] ) ) : ''; ?><?php echo esc_attr( LAMTD_Dates::row_class() ); ?>" data-lamtd-pvrow>
+						<span class="<?php echo esc_attr( $d[0] ); ?>" data-lamtd-pvdate><?php LAMTD_Kses::out( $d[1] ); ?></span>
+						<?php LAMTD_Kses::out( isset( $r[5] ) ? LAMTD_Notices::html( $r[5] ) : '' ); ?>
+						<div class="lamtd-main"><h3 class="lamtd-venue"><a href="#"><?php echo esc_html( $r[0] ); ?></a>
+						<?php if ( $r[4] ) : ?>
 							<span class="lamtd-tag lamtd-tag--fest"><?php esc_html_e( 'Festival', 'laminate-tour-dates' ); ?></span>
-						<?php elseif ( 'on' === $r[5] ) : ?>
+						<?php elseif ( 'on' === $r[2] ) : ?>
 							<span class="lamtd-tag lamtd-tag--secret"><?php esc_html_e( 'Secret show', 'laminate-tour-dates' ); ?></span>
 						<?php endif; ?>
-						</h3><p class="lamtd-meta"><?php echo esc_html( $r[4] ); ?></p>
-						<?php if ( $r[7] ) : ?>
-							<div class="lamtd-days"><?php LAMTD_Kses::out( LAMTD_Render::play_chip( array( gmmktime( 12, 0, 0, 6, 26, 2026 ) ) ) ); ?></div>
+						</h3><p class="lamtd-meta"><?php echo esc_html( $r[1] ); ?></p>
+						<?php if ( $r[4] ) : ?>
+							<div class="lamtd-days"><?php LAMTD_Kses::out( LAMTD_Render::play_chip( array( $dates[ $i ][0] ) ) ); ?></div>
 						<?php endif; ?>
 						</div>
 						<div class="lamtd-acts">
-							<?php if ( 'near' === $r[5] ) : ?>
-								<span class="lamtd-badge lamtd-badge--near lamtd-fill" style="--lamtd-fill:88%"><span><?php echo esc_html( $r[6] ); ?></span></span>
+							<?php if ( 'cancelled' === $r[2] ) : ?>
+								<?php // The notice says it. ?>
+							<?php elseif ( 'near' === $r[2] ) : ?>
+								<span class="lamtd-badge lamtd-badge--near lamtd-fill" style="--lamtd-fill:88%"><span><?php echo esc_html( $r[3] ); ?></span></span>
 							<?php else : ?>
-								<span class="lamtd-badge lamtd-badge--<?php echo esc_attr( $r[5] ); ?><?php echo ( 'out' === $r[5] && $stamp ) ? ' lamtd-stamp' : ''; ?>" <?php echo 'out' === $r[5] ? 'data-lamtd-outbadge' : ''; ?>><span><?php echo esc_html( $r[6] ); ?></span></span>
+								<span class="lamtd-badge lamtd-badge--<?php echo esc_attr( $r[2] ); ?><?php echo ( 'out' === $r[2] && $stamp ) ? ' lamtd-stamp' : ''; ?>" <?php echo 'out' === $r[2] ? 'data-lamtd-outbadge' : ''; ?>><span><?php echo esc_html( $r[3] ); ?></span></span>
 							<?php endif; ?>
-							<?php if ( 'out' === $r[5] ) : ?>
+							<?php if ( in_array( $r[2], array( 'out', 'cancelled' ), true ) ) : ?>
 								<a class="lamtd-btn lamtd-btn--line" href="#"><?php esc_html_e( 'Details', 'laminate-tour-dates' ); ?></a>
 							<?php else : ?>
 								<a class="lamtd-btn" href="#"><?php esc_html_e( 'Tickets', 'laminate-tour-dates' ); ?></a>

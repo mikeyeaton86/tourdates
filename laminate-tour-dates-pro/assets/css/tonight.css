@@ -39,6 +39,7 @@
 .lamtdp-tonight__run li { position: relative; display: grid; grid-template-columns: 5.5em 1fr; gap: 12px; padding: 7px 0 7px 26px; color: var(--lamtd-muted, inherit); transition: color .4s, opacity .4s; }
 .lamtdp-tonight__run li::before { content: ""; position: absolute; left: 0; top: 50%; width: 12px; height: 12px; margin-top: -6px; border-radius: 50%; background: var(--lamtd-bg, #000); border: 2px solid color-mix(in srgb, var(--lamtd-text, #fff) 30%, transparent); z-index: 1; transition: all .4s; box-sizing: border-box; }
 .lamtdp-tonight__run time { font-variant-numeric: tabular-nums; }
+.lamtdp-tonight__run a { color: inherit; text-decoration: underline; text-decoration-color: color-mix(in srgb, currentColor 35%, transparent); text-underline-offset: 4px; }
 .lamtdp-tonight__run li.is-done { opacity: .5; }
 .lamtdp-tonight__run li.is-done::before { background: var(--t-acc); border-color: var(--t-acc); }
 .lamtdp-tonight__run li.is-now { color: var(--lamtd-text, inherit); font-weight: 700; }

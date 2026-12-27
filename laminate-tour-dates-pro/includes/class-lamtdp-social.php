@@ -977,7 +977,7 @@ class LAMTDP_Social {
 		<section class="lamtdp-sw lamtdp-wl<?php echo $slides ? '' : ' is-empty'; ?><?php echo 'masonry' === self::settings()['tiles'] ? ' lamtdp-wl--masonry' : ''; ?><?php echo $hero ? ' lamtdp-wl--past' : ''; ?><?php echo $big && $posts > 4 ? ' has-big' : ''; ?>" data-lamtdp-social data-wall data-show="<?php echo esc_attr( $s['id'] ); ?>" data-slides="<?php echo esc_attr( wp_json_encode( $slides ) ); ?>" aria-label="<?php esc_attr_e( 'Fan posts', 'laminate-tour-dates-pro' ); ?>">
 			<?php if ( $hero ) : ?>
 				<div class="lamtdp-wl__hero">
-					<p class="lamtdp-wl__eyebrow"><span class="lamtdp-wl__dot" aria-hidden="true"></span><?php echo esc_html( implode( ' · ', array_filter( array( $title, $s['city'], $s['date'] ? wp_date( 'j M Y', strtotime( $s['date'] . ' 12:00' ) ) : '' ) ) ) ); ?></p>
+					<p class="lamtdp-wl__eyebrow"><span class="lamtdp-wl__dot" aria-hidden="true"></span><?php echo esc_html( implode( ' · ', array_filter( array( $title, $s['city'], $s['date'] ? lamtdp_date( $s['date'], 'j M Y' ) : '' ) ) ) ); ?></p>
 					<h2 class="lamtdp-wl__big"><button type="button" class="lamtdp-sw__tag lamtdp-wl__bigtag" data-tag="<?php echo esc_attr( '#' . $tag ); ?>"><b>#<?php echo esc_html( $tag ); ?></b><span aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16 8V6.5A2.5 2.5 0 0 0 13.5 4h-7A2.5 2.5 0 0 0 4 6.5v7A2.5 2.5 0 0 0 6.5 16H8" fill="none" stroke="currentColor" stroke-width="2"/></svg></span><span class="screen-reader-text"><?php esc_html_e( 'Copy hashtag', 'laminate-tour-dates-pro' ); ?></span></button></h2>
 					<div class="lamtdp-wl__herorow">
 						<?php if ( $faces ) : ?>
