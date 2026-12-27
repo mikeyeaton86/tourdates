@@ -188,8 +188,15 @@
 .lamtd-badge--soon { --lamtd-b: var(--lamtd-st-soon); border-style: dashed; }
 .lamtd-badge--out { --lamtd-b: var(--lamtd-st-out); }
 .lamtd-badge--cancelled { --lamtd-b: var(--lamtd-st-cancelled); }
-.lamtd-badge--near { --lamtd-b: var(--lamtd-st-near); color: var(--lamtd-text); }
-.lamtd--badge-filled .lamtd-badge:not(.lamtd-stamp):not(.lamtd-fill) { background: var(--lamtd-b); color: var(--lamtd-bg); border-style: solid; }
+.lamtd-badge--near { --lamtd-b: var(--lamtd-st-near); --lamtd-bt: var(--lamtd-text); color: var(--lamtd-text); }
+.lamtd--badge-filled .lamtd-badge:not(.lamtd-stamp):not(.lamtd-fill) { --lamtd-bt: var(--lamtd-bg); background: var(--lamtd-b); color: var(--lamtd-bg); border-style: solid; }
+/* In the tour list a badge opens the show page, so it moves like the buttons beside it. */
+.lamtd a.lamtd-badge { color: var(--lamtd-bt, var(--lamtd-b)) !important; text-decoration: none; box-sizing: border-box; cursor: pointer; transition: transform .18s ease, box-shadow .18s ease, filter .18s ease; }
+.lamtd a.lamtd-badge:hover { transform: translateY(-2px); box-shadow: 0 10px 24px rgba(0,0,0,.3), inset 0 0 0 99px color-mix(in srgb, var(--lamtd-b) 14%, transparent); }
+.lamtd--hover-glow a.lamtd-badge:hover { transform: none; box-shadow: 0 0 0 4px color-mix(in srgb, var(--lamtd-b) 30%, transparent), 0 0 24px color-mix(in srgb, var(--lamtd-b) 40%, transparent); }
+.lamtd--hover-none a.lamtd-badge:hover { transform: none; box-shadow: none; }
+.lamtd a.lamtd-badge:active { transform: scale(.97); }
+.lamtd a.lamtd-badge:focus-visible { outline: 3px solid var(--lamtd-accent2); outline-offset: 2px; }
 .lamtd-fill::before {
 	content: ""; position: absolute; inset: 0; width: var(--lamtd-fill, 70%);
 	background: linear-gradient(90deg, color-mix(in srgb, var(--lamtd-st-fill) 55%, transparent), color-mix(in srgb, var(--lamtd-st-fill) 85%, transparent));
@@ -505,7 +512,7 @@
 @container lamtd (max-width: 250px) { .lamtd-row { --lamtd-dn: min(var(--lamtd-size-date), 34px); } }
 @media (prefers-reduced-motion: reduce) {
 	.lamtd *, .lamtd *::before, .lamtd *::after { animation: none !important; transition: none !important; }
-	.lamtd-btn:hover, .lamtd-chip:hover, .lamtd-made a:hover { transform: none; }
+	.lamtd-btn:hover, .lamtd a.lamtd-badge:hover, .lamtd-chip:hover, .lamtd-made a:hover { transform: none; }
 }
 
 /* Merch */

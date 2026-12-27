@@ -136,6 +136,7 @@ First version.
 * Rescheduled and moved shows can show the old date and venue crossed out. Add an extra line, such as "Original tickets are still valid", and a last day to show the notice.
 * Cancelled shows get the same treatment, with a Details button. Postponed shows hide their ticket link and calendar buttons until you set a new date.
 * The "Nearly sold out" badge can say anything you like, such as "Few tickets remain", with a slider for how full it looks.
+* In the tour list, the ticket badge ("On sale", "Sold out", your own words) now opens the show page.
 * Settings > Notices: three styles, text size and your usual wording. Colours are under Colours > Notices, and each part has its own on/off switch.
 * Postponed, rescheduled and free shows are marked that way in the Google event data.
 

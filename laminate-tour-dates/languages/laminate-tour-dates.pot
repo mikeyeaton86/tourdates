@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-27T18:07:12+00:00\n"
+"POT-Creation-Date: 2026-12-27T18:28:09+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: laminate-tour-dates\n"
@@ -136,7 +136,7 @@ msgid "Cancel"
 msgstr ""
 
 #: includes/class-lamtd-admin.php:114
-#: includes/class-lamtd-render.php:836
+#: includes/class-lamtd-render.php:846
 msgid "Encore"
 msgstr ""
 
@@ -204,7 +204,7 @@ msgstr ""
 #: includes/class-lamtd-admin.php:214
 #: includes/class-lamtd-admin.php:778
 #: includes/class-lamtd-post-types.php:90
-#: includes/class-lamtd-render.php:598
+#: includes/class-lamtd-render.php:608
 #: includes/class-lamtd-settings.php:487
 #: includes/class-lamtd-settings.php:526
 #: includes/class-lamtd-settings.php:533
@@ -285,9 +285,9 @@ msgstr ""
 #: includes/class-lamtd-admin.php:240
 #: includes/class-lamtd-admin.php:407
 #: includes/class-lamtd-admin.php:844
-#: includes/class-lamtd-render.php:209
-#: includes/class-lamtd-render.php:211
-#: includes/class-lamtd-render.php:511
+#: includes/class-lamtd-render.php:219
+#: includes/class-lamtd-render.php:221
+#: includes/class-lamtd-render.php:521
 #: includes/class-lamtd-settings.php:235
 msgid "Tickets"
 msgstr ""
@@ -318,19 +318,19 @@ msgid "Lowest price (number, for the price filter)"
 msgstr ""
 
 #: includes/class-lamtd-admin.php:248
-#: includes/class-lamtd-render.php:513
+#: includes/class-lamtd-render.php:523
 #: includes/class-lamtd-settings.php:237
 msgid "Venue size"
 msgstr ""
 
 #: includes/class-lamtd-admin.php:250
-#: includes/class-lamtd-render.php:515
+#: includes/class-lamtd-render.php:525
 #: includes/class-lamtd-settings.php:239
 msgid "Age"
 msgstr ""
 
 #: includes/class-lamtd-admin.php:252
-#: includes/class-lamtd-render.php:514
+#: includes/class-lamtd-render.php:524
 #: includes/class-lamtd-settings.php:238
 msgid "Accessibility"
 msgstr ""
@@ -393,8 +393,8 @@ msgstr ""
 
 #: includes/class-lamtd-admin.php:426
 #: includes/class-lamtd-admin.php:826
-#: includes/class-lamtd-render.php:307
-#: includes/class-lamtd-render.php:966
+#: includes/class-lamtd-render.php:317
+#: includes/class-lamtd-render.php:976
 msgid "Festival"
 msgstr ""
 
@@ -560,7 +560,7 @@ msgid "Festival play day label"
 msgstr ""
 
 #: includes/class-lamtd-admin.php:652
-#: includes/class-lamtd-render.php:276
+#: includes/class-lamtd-render.php:286
 msgid "We play"
 msgstr ""
 
@@ -585,7 +585,7 @@ msgid "Currency for the price filter"
 msgstr ""
 
 #: includes/class-lamtd-admin.php:668
-#: includes/class-lamtd-render.php:784
+#: includes/class-lamtd-render.php:794
 msgid "Fans"
 msgstr ""
 
@@ -598,9 +598,9 @@ msgid "Share it with super fans. Shows marked \"Secret\" appear once they enter 
 msgstr ""
 
 #: includes/class-lamtd-admin.php:671
-#: includes/class-lamtd-render.php:935
-#: includes/class-lamtd-render.php:998
-#: includes/class-lamtd-render.php:1108
+#: includes/class-lamtd-render.php:945
+#: includes/class-lamtd-render.php:1008
+#: includes/class-lamtd-render.php:1118
 msgid "I'm going"
 msgstr ""
 
@@ -656,8 +656,8 @@ msgid "A photo of you or the band for fans' share cards. Portrait or square work
 msgstr ""
 
 #: includes/class-lamtd-admin.php:689
-#: includes/class-lamtd-render.php:530
-#: includes/class-lamtd-render.php:543
+#: includes/class-lamtd-render.php:540
+#: includes/class-lamtd-render.php:553
 #: includes/elementor/class-lamtd-widget-tour-dates.php:122
 #: blocks/tour-dates/editor.js:71
 msgid "Filters"
@@ -677,7 +677,7 @@ msgid "Heading above the band's photos"
 msgstr ""
 
 #: includes/class-lamtd-admin.php:700
-#: includes/class-lamtd-render.php:776
+#: includes/class-lamtd-render.php:786
 msgid "From the stage"
 msgstr ""
 
@@ -834,7 +834,7 @@ msgid "Sold out"
 msgstr ""
 
 #: includes/class-lamtd-admin.php:815
-#: includes/class-lamtd-render.php:423
+#: includes/class-lamtd-render.php:433
 #: includes/elementor/class-lamtd-widget-tour-dates.php:64
 msgid "Everything"
 msgstr ""
@@ -844,21 +844,21 @@ msgid "World tour"
 msgstr ""
 
 #: includes/class-lamtd-admin.php:815
-#: includes/class-lamtd-render.php:429
-#: includes/class-lamtd-render.php:471
+#: includes/class-lamtd-render.php:439
+#: includes/class-lamtd-render.php:481
 msgid "Festivals"
 msgstr ""
 
 #: includes/class-lamtd-admin.php:828
-#: includes/class-lamtd-render.php:584
+#: includes/class-lamtd-render.php:594
 msgid "Secret show"
 msgstr ""
 
 #: includes/class-lamtd-admin.php:842
-#: includes/class-lamtd-render.php:197
-#: includes/class-lamtd-render.php:203
-#: includes/class-lamtd-render.php:206
-#: includes/class-lamtd-render.php:613
+#: includes/class-lamtd-render.php:207
+#: includes/class-lamtd-render.php:213
+#: includes/class-lamtd-render.php:216
+#: includes/class-lamtd-render.php:623
 msgid "Details"
 msgstr ""
 
@@ -1060,7 +1060,7 @@ msgid "Each date in the list"
 msgstr ""
 
 #: includes/class-lamtd-elements.php:32
-#: includes/class-lamtd-render.php:699
+#: includes/class-lamtd-render.php:709
 #: includes/elementor/class-lamtd-widget-tour-dates.php:87
 #: blocks/tour-dates/editor.js:36
 msgid "Past shows"
@@ -1091,7 +1091,7 @@ msgid "Secret show passcode box"
 msgstr ""
 
 #: includes/class-lamtd-elements.php:42
-#: includes/class-lamtd-render.php:510
+#: includes/class-lamtd-render.php:520
 #: includes/class-lamtd-settings.php:234
 msgid "Month"
 msgstr ""
@@ -1112,7 +1112,7 @@ msgstr ""
 #: includes/class-lamtd-elements.php:47
 #: includes/class-lamtd-elements.php:90
 #: includes/class-lamtd-merch.php:105
-#: includes/class-lamtd-render.php:516
+#: includes/class-lamtd-render.php:526
 #: includes/class-lamtd-settings.php:240
 msgid "Price"
 msgstr ""
@@ -1508,7 +1508,7 @@ msgstr ""
 
 #. translators: %d: percent of tickets left
 #: includes/class-lamtd-notices.php:268
-#: includes/class-lamtd-render.php:166
+#: includes/class-lamtd-render.php:171
 #, php-format
 msgid "%d%% left"
 msgstr ""
@@ -1604,7 +1604,7 @@ msgstr ""
 
 #: includes/class-lamtd-outlets.php:250
 #: includes/class-lamtd-render.php:55
-#: includes/class-lamtd-render.php:949
+#: includes/class-lamtd-render.php:959
 msgid "Close"
 msgstr ""
 
@@ -1736,7 +1736,7 @@ msgstr ""
 
 #: includes/class-lamtd-post-types.php:113
 #: includes/class-lamtd-post-types.php:116
-#: includes/class-lamtd-render.php:422
+#: includes/class-lamtd-render.php:432
 msgid "Tours"
 msgstr ""
 
@@ -1745,8 +1745,8 @@ msgid "Add tour"
 msgstr ""
 
 #: includes/class-lamtd-render.php:39
-#: includes/class-lamtd-render.php:491
-#: includes/class-lamtd-render.php:492
+#: includes/class-lamtd-render.php:501
+#: includes/class-lamtd-render.php:502
 msgid "Everywhere"
 msgstr ""
 
@@ -1761,7 +1761,7 @@ msgid "1 show"
 msgstr ""
 
 #: includes/class-lamtd-render.php:43
-#: includes/class-lamtd-render.php:360
+#: includes/class-lamtd-render.php:370
 msgid "No shows match these filters."
 msgstr ""
 
@@ -1787,7 +1787,7 @@ msgid "You're going! Share it so your friends can come too."
 msgstr ""
 
 #: includes/class-lamtd-render.php:49
-#: includes/class-lamtd-render.php:945
+#: includes/class-lamtd-render.php:955
 msgid "Share"
 msgstr ""
 
@@ -1812,17 +1812,17 @@ msgid "s"
 msgstr ""
 
 #: includes/class-lamtd-render.php:56
-#: includes/class-lamtd-render.php:803
+#: includes/class-lamtd-render.php:813
 msgid "Previous photo"
 msgstr ""
 
 #: includes/class-lamtd-render.php:57
-#: includes/class-lamtd-render.php:804
+#: includes/class-lamtd-render.php:814
 msgid "Next photo"
 msgstr ""
 
 #: includes/class-lamtd-render.php:58
-#: includes/class-lamtd-render.php:805
+#: includes/class-lamtd-render.php:815
 msgid "Pause the slideshow"
 msgstr ""
 
@@ -1836,182 +1836,188 @@ msgstr ""
 msgid "Photo %1$s of %2$s"
 msgstr ""
 
-#: includes/class-lamtd-render.php:201
-msgid "Resale"
-msgstr ""
-
-#: includes/class-lamtd-render.php:209
-msgid "Get festival tickets"
+#. translators: 1: ticket status, such as "On sale", 2: venue or festival name. Read aloud for a link to the show page.
+#: includes/class-lamtd-render.php:180
+#, php-format
+msgid "%1$s: see %2$s"
 msgstr ""
 
 #: includes/class-lamtd-render.php:211
+msgid "Resale"
+msgstr ""
+
+#: includes/class-lamtd-render.php:219
+msgid "Get festival tickets"
+msgstr ""
+
+#: includes/class-lamtd-render.php:221
 msgid "Buy tickets"
 msgstr ""
 
 #. translators: %s: show time
 #. translators: %s: time
-#: includes/class-lamtd-render.php:244
-#: includes/class-lamtd-render.php:1055
+#: includes/class-lamtd-render.php:254
+#: includes/class-lamtd-render.php:1065
 #, php-format
 msgid "Show %s"
 msgstr ""
 
 #. translators: joins the last two days, e.g. "Sat 26 & Sun 27 Jun"
-#: includes/class-lamtd-render.php:296
-#: includes/class-lamtd-render.php:1043
+#: includes/class-lamtd-render.php:306
+#: includes/class-lamtd-render.php:1053
 msgid " & "
 msgstr ""
 
-#: includes/class-lamtd-render.php:350
+#: includes/class-lamtd-render.php:360
 msgid "No past shows yet."
 msgstr ""
 
-#: includes/class-lamtd-render.php:350
+#: includes/class-lamtd-render.php:360
 msgid "No dates announced yet. Check back soon."
 msgstr ""
 
-#: includes/class-lamtd-render.php:353
+#: includes/class-lamtd-render.php:363
 msgid "Dismiss"
 msgstr ""
 
-#: includes/class-lamtd-render.php:360
+#: includes/class-lamtd-render.php:370
 msgid "Clear filters"
 msgstr ""
 
-#: includes/class-lamtd-render.php:392
+#: includes/class-lamtd-render.php:402
 msgid "Made with"
 msgstr ""
 
-#: includes/class-lamtd-render.php:471
+#: includes/class-lamtd-render.php:481
 msgid "Headline shows"
 msgstr ""
 
 #. translators: 1: currency symbol, 2: amount
-#: includes/class-lamtd-render.php:483
+#: includes/class-lamtd-render.php:493
 #, php-format
 msgid "Under %1$s%2$s"
 msgstr ""
 
-#: includes/class-lamtd-render.php:491
+#: includes/class-lamtd-render.php:501
 #: includes/class-lamtd-settings.php:233
 msgid "Location"
 msgstr ""
 
-#: includes/class-lamtd-render.php:494
+#: includes/class-lamtd-render.php:504
 msgid "Regions"
 msgstr ""
 
-#: includes/class-lamtd-render.php:501
+#: includes/class-lamtd-render.php:511
 msgid "Countries"
 msgstr ""
 
-#: includes/class-lamtd-render.php:512
+#: includes/class-lamtd-render.php:522
 #: includes/class-lamtd-settings.php:236
 msgid "Show type"
 msgstr ""
 
-#: includes/class-lamtd-render.php:540
-#: includes/class-lamtd-render.php:543
+#: includes/class-lamtd-render.php:550
+#: includes/class-lamtd-render.php:553
 msgid "Clear all"
 msgstr ""
 
-#: includes/class-lamtd-render.php:543
+#: includes/class-lamtd-render.php:553
 msgid "Close filters"
 msgstr ""
 
-#: includes/class-lamtd-render.php:543
+#: includes/class-lamtd-render.php:553
 msgid "Show results"
 msgstr ""
 
-#: includes/class-lamtd-render.php:613
+#: includes/class-lamtd-render.php:623
 msgid "See the show"
 msgstr ""
 
 #. translators: %d: number of songs
-#: includes/class-lamtd-render.php:614
-#: includes/class-lamtd-render.php:829
+#: includes/class-lamtd-render.php:624
+#: includes/class-lamtd-render.php:839
 msgid "Set list"
 msgstr ""
 
 #. translators: %d: number of secret shows
-#: includes/class-lamtd-render.php:628
+#: includes/class-lamtd-render.php:638
 #, php-format
 msgid "%d secret show is waiting"
 msgid_plural "%d secret shows are waiting"
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/class-lamtd-render.php:629
+#: includes/class-lamtd-render.php:639
 msgid "Got a fan passcode? Enter it to unlock them."
 msgstr ""
 
-#: includes/class-lamtd-render.php:629
+#: includes/class-lamtd-render.php:639
 msgid "Passcode"
 msgstr ""
 
-#: includes/class-lamtd-render.php:629
+#: includes/class-lamtd-render.php:639
 msgid "Unlock"
 msgstr ""
 
-#: includes/class-lamtd-render.php:697
+#: includes/class-lamtd-render.php:707
 #: includes/elementor/class-lamtd-widget-tour-dates.php:78
 #: blocks/tour-dates/editor.js:28
 msgid "Tour dates"
 msgstr ""
 
-#: includes/class-lamtd-render.php:704
+#: includes/class-lamtd-render.php:714
 msgid "Breadcrumbs"
 msgstr ""
 
-#: includes/class-lamtd-render.php:735
-#: includes/class-lamtd-render.php:783
+#: includes/class-lamtd-render.php:745
+#: includes/class-lamtd-render.php:793
 msgid "Band"
 msgstr ""
 
-#: includes/class-lamtd-render.php:736
+#: includes/class-lamtd-render.php:746
 msgid "Fan"
 msgstr ""
 
 #. translators: %d: number of photos
-#: includes/class-lamtd-render.php:774
+#: includes/class-lamtd-render.php:784
 #, php-format
 msgid "%d photo"
 msgid_plural "%d photos"
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/class-lamtd-render.php:776
+#: includes/class-lamtd-render.php:786
 msgid "Photos"
 msgstr ""
 
-#: includes/class-lamtd-render.php:778
+#: includes/class-lamtd-render.php:788
 msgid "Previous photos"
 msgstr ""
 
-#: includes/class-lamtd-render.php:778
+#: includes/class-lamtd-render.php:788
 msgid "More photos"
 msgstr ""
 
-#: includes/class-lamtd-render.php:780
+#: includes/class-lamtd-render.php:790
 msgid "Show photos from"
 msgstr ""
 
-#: includes/class-lamtd-render.php:781
+#: includes/class-lamtd-render.php:791
 msgid "All"
 msgstr ""
 
 #. translators: %d: number of photos
-#: includes/class-lamtd-render.php:795
+#: includes/class-lamtd-render.php:805
 #, php-format
 msgid "Show all %d photos"
 msgstr ""
 
-#: includes/class-lamtd-render.php:800
+#: includes/class-lamtd-render.php:810
 msgid "slideshow"
 msgstr ""
 
 #. translators: %d: number of songs
-#: includes/class-lamtd-render.php:829
+#: includes/class-lamtd-render.php:839
 #, php-format
 msgid "%d song"
 msgid_plural "%d songs"
@@ -2019,80 +2025,80 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s: Instagram handle
-#: includes/class-lamtd-render.php:867
+#: includes/class-lamtd-render.php:877
 #, php-format
 msgid "@%s on Instagram"
 msgstr ""
 
-#: includes/class-lamtd-render.php:944
+#: includes/class-lamtd-render.php:954
 msgid "Your share card"
 msgstr ""
 
-#: includes/class-lamtd-render.php:946
+#: includes/class-lamtd-render.php:956
 msgid "Download"
 msgstr ""
 
-#: includes/class-lamtd-render.php:947
+#: includes/class-lamtd-render.php:957
 msgid "Copy link"
 msgstr ""
 
-#: includes/class-lamtd-render.php:948
+#: includes/class-lamtd-render.php:958
 msgid "Link copied"
 msgstr ""
 
-#: includes/class-lamtd-render.php:950
+#: includes/class-lamtd-render.php:960
 msgid "Post it to your story, or send it to whoever you're going with."
 msgstr ""
 
-#: includes/class-lamtd-render.php:983
+#: includes/class-lamtd-render.php:993
 msgid "Going to one of these? Tap this dot on your date to say you're going, and let your friends know."
 msgstr ""
 
-#: includes/class-lamtd-render.php:1013
-#: includes/class-lamtd-render.php:1111
+#: includes/class-lamtd-render.php:1023
+#: includes/class-lamtd-render.php:1121
 msgid "Add to calendar"
 msgstr ""
 
 #. translators: %s: show title
-#: includes/class-lamtd-render.php:1015
+#: includes/class-lamtd-render.php:1025
 #, php-format
 msgid "Add %s to your calendar"
 msgstr ""
 
-#: includes/class-lamtd-render.php:1017
+#: includes/class-lamtd-render.php:1027
 msgid "Apple / Outlook"
 msgstr ""
 
-#: includes/class-lamtd-render.php:1017
-#: includes/class-lamtd-render.php:1112
+#: includes/class-lamtd-render.php:1027
+#: includes/class-lamtd-render.php:1122
 msgid "Google Calendar"
 msgstr ""
 
 #. translators: 1: artist, 2: day or days
-#: includes/class-lamtd-render.php:1041
+#: includes/class-lamtd-render.php:1051
 #, php-format
 msgid "%1$s play %2$s"
 msgstr ""
 
-#: includes/class-lamtd-render.php:1046
+#: includes/class-lamtd-render.php:1056
 msgid "Set time TBA"
 msgstr ""
 
 #. translators: %s: time
-#: includes/class-lamtd-render.php:1051
+#: includes/class-lamtd-render.php:1061
 #, php-format
 msgid "Doors %s"
 msgstr ""
 
-#: includes/class-lamtd-render.php:1096
+#: includes/class-lamtd-render.php:1106
 msgid "Tickets on sale in"
 msgstr ""
 
-#: includes/class-lamtd-render.php:1114
+#: includes/class-lamtd-render.php:1124
 msgid "Share card"
 msgstr ""
 
-#: includes/class-lamtd-render.php:1144
+#: includes/class-lamtd-render.php:1154
 msgid "Play as playlist"
 msgstr ""
 

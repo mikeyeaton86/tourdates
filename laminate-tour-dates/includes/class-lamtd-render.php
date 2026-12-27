@@ -144,44 +144,54 @@ class LAMTD_Render {
 	}
 
 	/**
-	 * Badge markup for a show.
+	 * Ticket status badge.
 	 *
-	 * @param array $s Show.
+	 * @param array $s    Show.
+	 * @param bool  $link Open the show page when it's tapped, for places other than the show page itself.
 	 * @return string
 	 */
-	public static function badge( $s ) {
+	public static function badge( $s, $link = false ) {
 		$labels = LAMTD_Show::statuses();
 		$st     = $s['status'];
+		$cls    = 'lamtd-badge--' . $st;
+		$attrs  = '';
+		$text   = isset( $labels[ $st ] ) ? $labels[ $st ] : '';
 		if ( 'cancelled' !== $st && LAMTD_Notices::is_off( $s ) ) {
-			return '<span class="lamtd-badge lamtd-badge--cancelled"><span>' . esc_html( LAMTD_Notices::word( 'postponed' ) ) . '</span></span>';
-		}
-		if ( 'near' === $st && 'text' === $s['near_mode'] ) {
+			$cls  = 'lamtd-badge--cancelled';
+			$text = LAMTD_Notices::word( 'postponed' );
+		} elseif ( 'near' === $st && 'text' === $s['near_mode'] ) {
 			// The artist's own words, over a fill they chose.
-			$text = '' !== $s['near_text'] ? $s['near_text'] : $labels['near'];
-			return '<span class="lamtd-badge lamtd-badge--near lamtd-badge--words lamtd-fill" data-lamtd-fill="" style="--lamtd-fill:' . esc_attr( LAMTD_Notices::fill( $s ) ) . '%"><span>' . esc_html( $text ) . '</span></span>';
-		}
-		if ( 'near' === $st && $s['left'] ) {
+			$cls  .= ' lamtd-badge--words lamtd-fill';
+			$text  = '' !== $s['near_text'] ? $s['near_text'] : $text;
+			$attrs = ' data-lamtd-fill="" style="--lamtd-fill:' . esc_attr( LAMTD_Notices::fill( $s ) ) . '%"';
+		} elseif ( 'near' === $st && $s['left'] ) {
 			$left = (int) $s['left'];
+			$cls .= ' lamtd-fill';
 			/* translators: %d: percent of tickets left */
-			$text = sprintf( __( '%d%% left', 'laminate-tour-dates' ), $left );
-			return '<span class="lamtd-badge lamtd-badge--near lamtd-fill" data-lamtd-fill="' . esc_attr( $left ) . '" style="--lamtd-fill:' . esc_attr( 100 - $left ) . '%"><span>' . esc_html( $text ) . '</span></span>';
-		}
-		$cls = 'lamtd-badge lamtd-badge--' . $st;
-		if ( 'out' === $st && 'stamp' === LAMTD_Settings::value( 'soldout' ) ) {
+			$text  = sprintf( __( '%d%% left', 'laminate-tour-dates' ), $left );
+			$attrs = ' data-lamtd-fill="' . esc_attr( $left ) . '" style="--lamtd-fill:' . esc_attr( 100 - $left ) . '%"';
+		} elseif ( 'out' === $st && 'stamp' === LAMTD_Settings::value( 'soldout' ) ) {
 			$cls .= ' lamtd-stamp';
 		}
-		return '<span class="' . esc_attr( $cls ) . '"><span>' . esc_html( isset( $labels[ $st ] ) ? $labels[ $st ] : '' ) . '</span></span>';
+		$tag = 'span';
+		if ( $link && $s['url'] && '' !== $text ) {
+			$tag = 'a';
+			/* translators: 1: ticket status, such as "On sale", 2: venue or festival name. Read aloud for a link to the show page. */
+			$attrs .= ' href="' . esc_url( $s['url'] ) . '" aria-label="' . esc_attr( sprintf( __( '%1$s: see %2$s', 'laminate-tour-dates' ), $text, $s['title'] ) ) . '"';
+		}
+		return '<' . $tag . ' class="lamtd-badge ' . esc_attr( $cls ) . '"' . $attrs . '><span>' . esc_html( $text ) . '</span></' . $tag . '>';
 	}
 
 	/**
 	 * The badge beside the ticket button. When a show is off, its notice already says so.
 	 *
-	 * @param array  $s  Show.
-	 * @param string $el Element switch for the notice in this place.
+	 * @param array  $s    Show.
+	 * @param string $el   Element switch for the notice in this place.
+	 * @param bool   $link Link the badge to the show page.
 	 * @return string
 	 */
-	private static function acts_badge( $s, $el ) {
-		return LAMTD_Notices::is_off( $s ) && LAMTD_Elements::on( $el ) ? '' : self::badge( $s );
+	private static function acts_badge( $s, $el, $link = false ) {
+		return LAMTD_Notices::is_off( $s ) && LAMTD_Elements::on( $el ) ? '' : self::badge( $s, $link );
 	}
 
 	/**
@@ -607,7 +617,7 @@ class LAMTD_Render {
 		$html .= self::row_actions( $s );
 		$html .= '</div>';
 		if ( ! $s['past'] ) {
-			$html .= '<div class="lamtd-acts">' . self::acts_badge( $s, 'row_notice' ) . self::cta( $s ) . '</div>';
+			$html .= '<div class="lamtd-acts">' . self::acts_badge( $s, 'row_notice', true ) . self::cta( $s ) . '</div>';
 		} else {
 			// Only promise a set list when there is one.
 			$label = LAMTD_Notices::is_off( $s ) ? __( 'Details', 'laminate-tour-dates' ) : __( 'See the show', 'laminate-tour-dates' );
