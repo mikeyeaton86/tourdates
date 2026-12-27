@@ -6,7 +6,7 @@
 	--gs-night: #0A1033; --gs-navy: #131B4A; --gs-rule: #1E2766; --gs-mist: #A8B3E0;
 	--gs-coral: #FF6B6B; --gs-sun: #FFC93C; --gs-mint: #7AE582; --gs-sky: #4CC9F0; --gs-violet: #7B3FD6;
 	--gs-paper: #F5F6FB; --gs-ink: #0A1033; --gs-ink-2: #4A5280; --gs-hair: #DDE0EE;
-	--gs-grad: linear-gradient(110deg, var(--gs-coral), var(--gs-sun) 35%, var(--gs-sky) 70%, var(--gs-violet));
+	--gs-grad: linear-gradient(110deg, var(--gs-coral), var(--gs-sun) 34%, var(--gs-mint) 67%, var(--gs-sky)); /* Brand rainbow blend: Coral, Sun, Mint, Sky. */
 	--gs-head: 'Inter Tight', 'Inter', system-ui, sans-serif;
 	--gs-body: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
 	--gs-wrap: 1240px; --gs-pad: clamp(20px, 4vw, 48px);
@@ -48,7 +48,7 @@ a { color: inherit; }
 .gs-head { position: sticky; top: 0; z-index: 50; backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); background: rgba(10,16,51,.78); color: #fff; border-bottom: 1px solid rgba(255,255,255,.08); }
 .gs-light .gs-head { background: rgba(245,246,251,.86); color: var(--gs-ink); border-color: var(--gs-hair); }
 .gs-head__in { display: flex; align-items: center; justify-content: space-between; height: 72px; gap: 20px; }
-.gs-brand { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; font: 600 19px/1 var(--gs-head); letter-spacing: -.03em; white-space: nowrap; }
+.gs-brand { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; font: 800 19px/1 var(--gs-head); letter-spacing: -.03em; white-space: nowrap; }
 .gs-brand b { font-weight: 800; }
 .gs-nav { display: flex; align-items: center; gap: 28px; }
 .gs-nav__list { display: flex; gap: 26px; list-style: none; margin: 0; padding: 0; }
