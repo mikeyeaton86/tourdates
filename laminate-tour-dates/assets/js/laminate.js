@@ -1823,6 +1823,67 @@
 		} );
 	}
 
+	/* ---------- Venue names: whole words only ---------- */
+	// Names wrap between words. When one word is too long for its line, the name gets smaller until it fits.
+	function initNames( list ) {
+		var links = $$( list, '.lamtd-row .lamtd-venue > a' );
+		if ( ! links.length || ! window.ResizeObserver ) {
+			return;
+		}
+		// True when a word is broken over two lines, or runs past the end of its line.
+		function broken( a, edge ) {
+			var node = a.firstChild, range = document.createRange(), re = /\S+/g, m, boxes;
+			if ( ! node || node.nodeType !== 3 ) {
+				return false;
+			}
+			while ( ( m = re.exec( node.data ) ) ) {
+				range.setStart( node, m.index );
+				range.setEnd( node, m.index + m[ 0 ].length );
+				boxes = range.getClientRects();
+				if ( boxes.length && ( boxes[ boxes.length - 1 ].top - boxes[ 0 ].top > 2 || boxes[ 0 ].right > edge + 1 ) ) {
+					return true;
+				}
+			}
+			return false;
+		}
+		function fit( a ) {
+			var edge, size, min;
+			a.style.fontSize = '';
+			edge = a.parentNode.getBoundingClientRect().right;
+			if ( ! broken( a, edge ) ) {
+				return;
+			}
+			size = parseFloat( window.getComputedStyle( a ).fontSize );
+			min = Math.min( size, 13 );
+			while ( size > min && broken( a, edge ) ) {
+				size = Math.max( min, size - 1 );
+				a.style.fontSize = size + 'px';
+			}
+		}
+		// Also runs when a hidden date appears. Only a new width matters: fitting changes the height.
+		var seen = new WeakMap(), ro = new ResizeObserver( function ( entries ) {
+			entries.forEach( function ( e ) {
+				var w = Math.round( e.contentRect.width );
+				if ( w && seen.get( e.target ) !== w ) {
+					seen.set( e.target, w );
+					fit( e.target.querySelector( 'a' ) );
+				}
+			} );
+		} );
+		links.forEach( function ( a ) {
+			ro.observe( a.parentNode );
+		} );
+		if ( document.fonts && document.fonts.ready ) {
+			document.fonts.ready.then( function () {
+				links.forEach( function ( a ) {
+					if ( a.offsetParent ) {
+						fit( a );
+					}
+				} );
+			} );
+		}
+	}
+
 	function boot() {
 		$$( document, '[data-lamtd-photos]' ).forEach( initPhotos );
 		$$( document, '[data-lamtd-showcase]' ).forEach( initShowcase );
@@ -1830,6 +1891,7 @@
 		$$( document, '.lamtd-chips' ).forEach( initChips );
 		$$( document, '.lamtd-list' ).forEach( initSwipeList );
 		$$( document, '.lamtd-list' ).forEach( initFade );
+		$$( document, '.lamtd-list' ).forEach( initNames );
 		$$( document, '[data-lamtd-code]' ).forEach( initCode );
 		$$( document, '[data-lamtd-countdown]' ).forEach( initCountdown );
 		$$( document, '[data-lamtd-going]' ).forEach( initGoing );

@@ -138,6 +138,7 @@ First version.
 * The "Nearly sold out" badge can say anything you like, such as "Few tickets remain", with a slider for how full it looks.
 * In the tour list, the ticket badge ("On sale", "Sold out", your own words) now opens the show page.
 * Settings > Notices: three styles, text size and your usual wording. Colours are under Colours > Notices, and each part has its own on/off switch.
+* Venue names in the tour list wrap between whole words, with no hyphens. A name only gets smaller when one word is too long for the line.
 * Postponed, rescheduled and free shows are marked that way in the Google event data.
 
 = 0.1.14 =

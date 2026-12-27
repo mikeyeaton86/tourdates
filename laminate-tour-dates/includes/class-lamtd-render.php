@@ -591,7 +591,9 @@ class LAMTD_Render {
 		$html .= '<a class="' . esc_attr( $d[0] ) . '" href="' . esc_url( $s['url'] ) . '" aria-hidden="true" tabindex="-1">' . $d[1] . '</a>';
 		// Its own line across the row, so on phones it has the full width above the pills.
 		$html .= LAMTD_Notices::html( $s );
-		$html .= '<div class="lamtd-main"><h3 class="lamtd-venue"><a href="' . esc_url( $s['url'] ) . '">' . esc_html( $s['title'] ) . '</a>' . self::tag( $s ) . ( $s['secret'] ? '<span class="lamtd-tag lamtd-tag--secret">' . esc_html__( 'Secret show', 'laminate-tour-dates' ) . '</span>' : '' ) . LAMTD_Kses::clean( apply_filters( 'lamtd_row_tags', '', $s ) ) . '</h3>';
+		// A word joiner after each hyphen keeps names such as "Coca-Cola" on one line.
+		$name  = preg_replace( '/(?<=\S)-(?=\S)/u', "-\u{2060}", $s['title'] );
+		$html .= '<div class="lamtd-main"><h3 class="lamtd-venue"><a href="' . esc_url( $s['url'] ) . '">' . esc_html( null === $name ? $s['title'] : $name ) . '</a>' . self::tag( $s ) . ( $s['secret'] ? '<span class="lamtd-tag lamtd-tag--secret">' . esc_html__( 'Secret show', 'laminate-tour-dates' ) . '</span>' : '' ) . LAMTD_Kses::clean( apply_filters( 'lamtd_row_tags', '', $s ) ) . '</h3>';
 		/**
 		 * Extra links at the end of a row's details line (used by add-ons). Return escaped HTML.
 		 *
