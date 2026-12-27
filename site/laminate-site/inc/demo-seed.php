@@ -476,6 +476,93 @@ function lamsite_seed_demo( $say ) {
 		}
 	}
 
+	// Show notices (Lite 0.1.15): a handful of upcoming dates get news, so the list shows them off
+	// and first-time visitors see the new dates drop in. Shows with a notice or own ticket words set
+	// by hand are left alone. What each show had before is kept, so a reset puts it back.
+	if ( class_exists( 'LAMTD_Notices' ) && empty( $seed['notices'] ) ) {
+		$plan = array(
+			1  => array( 'notice' => 'added' ),
+			3  => array( 'status' => 'near', 'near_mode' => 'text', 'near_text' => 'Almost gone', 'near_fill' => 88 ),
+			5  => array( 'notice' => 'rescheduled', 'old_date' => -21, 'notice_note' => 'Tickets for the old date are still valid' ),
+			7  => array( 'notice' => 'extra', 'notice_note' => 'A second night, after the first sold out' ),
+			9  => array( 'notice' => 'bigger', 'old_venue' => true, 'notice_note' => 'Same date, more room. Your tickets carry over' ),
+			12 => array( 'status' => 'cancelled', 'notice_note' => 'Refunds go back to the card you paid with' ),
+		);
+		$keys = array( 'status', 'near_mode', 'near_text', 'near_fill', 'notice', 'notice_note', 'old_date', 'old_venue' );
+		$made = array();
+		$i    = 0;
+		foreach ( LAMTD_Show::query( array( 'limit' => 60 ) ) as $sh ) {
+			if ( 'festival' === $sh['type'] || ! empty( $sh['secret'] ) ) {
+				continue;
+			}
+			$at = $i++;
+			if ( ! isset( $plan[ $at ] ) || '' !== (string) $sh['notice'] || 'cancelled' === $sh['status'] || 'text' === $sh['near_mode'] ) {
+				continue;
+			}
+			$was = array();
+			foreach ( $keys as $k ) {
+				$was[ $k ] = get_post_meta( $sh['id'], '_lamtd_' . $k, true );
+			}
+			foreach ( $plan[ $at ] as $k => $v ) {
+				if ( 'old_date' === $k ) {
+					$v = wp_date( 'Y-m-d', strtotime( $sh['date'] . ' ' . (int) $v . ' days' ) );
+				} elseif ( 'old_venue' === $k ) {
+					$v = ( $sh['city'] ? $sh['city'] . ' ' : '' ) . 'Music Hall';
+				}
+				update_post_meta( $sh['id'], '_lamtd_' . $k, $v );
+			}
+			$made[ (int) $sh['id'] ] = $was;
+		}
+		if ( $made ) {
+			$seed['notices'] = $made;
+			$say( sprintf( 'Added show notices to %d demo dates.', count( $made ) ) );
+		}
+	}
+
+	// Running orders with support acts on the next few shows and the latest past ones.
+	if ( class_exists( 'LAMTD_Running' ) && empty( $seed['running'] ) ) {
+		$bills = array(
+			array( 'Glass Harbour', 'Nova Lake' ),
+			array( 'Moth Radio', 'June Avenue' ),
+			array( 'The Velvet Hours', 'Kite Theory' ),
+		);
+		$pick  = array();
+		foreach ( LAMTD_Show::query( array( 'limit' => 12 ) ) as $sh ) {
+			if ( 'festival' !== $sh['type'] && 'cancelled' !== $sh['status'] && count( $pick ) < 3 ) {
+				$pick[] = $sh['id'];
+			}
+		}
+		arsort( $past );
+		$pick = array_merge( $pick, array_slice( array_keys( $past ), 0, 3 ) );
+		$made = array();
+		foreach ( $pick as $n => $id ) {
+			if ( get_post_meta( $id, '_lamtd_running', true ) ) {
+				continue;
+			}
+			$doors = (string) get_post_meta( $id, '_lamtd_doors', true );
+			$t0    = strtotime( '2000-01-01 ' . ( $doors ? $doors : '18:30' ) );
+			$at    = static function ( $min ) use ( $t0 ) {
+				return gmdate( 'H:i', $t0 + $min * 60 );
+			};
+			$bill  = $bills[ $n % count( $bills ) ];
+			$rows  = LAMTD_Running::sanitize(
+				array(
+					array( 'time' => $at( 0 ), 'name' => 'Doors', 'kind' => 'info' ),
+					array( 'time' => $at( 45 ), 'name' => $bill[0], 'kind' => 'act', 'note' => 'Support' ),
+					array( 'time' => $at( 95 ), 'name' => $bill[1], 'kind' => 'act', 'note' => 'Special guest' ),
+					array( 'time' => $at( 150 ), 'name' => 'Paper Satellites', 'kind' => 'act', 'note' => 'Headline' ),
+					array( 'time' => $at( 270 ), 'name' => 'Curfew', 'kind' => 'info' ),
+				)
+			);
+			update_post_meta( $id, '_lamtd_running', $rows );
+			$made[] = (int) $id;
+		}
+		if ( $made ) {
+			$seed['running'] = $made;
+			$say( sprintf( 'Added running orders to %d shows.', count( $made ) ) );
+		}
+	}
+
 	update_option( LAMSITE_SEED, $seed, false );
 }
 
@@ -504,6 +591,18 @@ function lamsite_unseed_demo() {
 	foreach ( isset( $seed['outlets'] ) ? (array) $seed['outlets'] : array() as $id ) {
 		delete_post_meta( (int) $id, '_lamtd_outlets' );
 		delete_post_meta( (int) $id, '_lamtd_ticket_outlet' );
+	}
+	foreach ( isset( $seed['notices'] ) ? (array) $seed['notices'] : array() as $id => $was ) {
+		foreach ( (array) $was as $k => $v ) {
+			if ( '' === $v || null === $v ) {
+				delete_post_meta( (int) $id, '_lamtd_' . $k );
+			} else {
+				update_post_meta( (int) $id, '_lamtd_' . $k, $v );
+			}
+		}
+	}
+	foreach ( isset( $seed['running'] ) ? (array) $seed['running'] : array() as $id ) {
+		delete_post_meta( (int) $id, '_lamtd_running' );
 	}
 	unset( $seed['social'] );
 	// Keep the photos in the media library; they are reused on the next setup.

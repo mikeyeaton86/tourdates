@@ -39,9 +39,17 @@ $tiers   = lamsite_tiers();
 <?php if ( $lamsite_vid ) : ?>
 <section class="gs-film" id="video">
 	<div class="gs-wrap">
-		<div class="gs-film__card gs-reveal">
-		<button type="button" class="gs-film__btn" data-gs-video="<?php echo esc_attr( wp_json_encode( array( 'type' => $lamsite_vid['type'], 'src' => $lamsite_vid['src'], 'phone' => isset( $lamsite_vid['phone'] ) ? $lamsite_vid['phone'] : '' ) ) ); ?>" aria-label="<?php echo esc_attr( lamsite_opt( 'video_title' ) ); ?>">
+		<?php $lamsite_tall = ! empty( $lamsite_vid['ratio'] ); ?>
+		<div class="gs-film__card gs-reveal<?php echo $lamsite_tall ? ' gs-film__card--tall' : ''; ?>"<?php echo $lamsite_tall ? ' style="--gs-film-rp: ' . esc_attr( $lamsite_vid['ratio'] ) . '"' : ''; ?>>
+		<button type="button" class="gs-film__btn" data-gs-video="<?php echo esc_attr( wp_json_encode( array( 'type' => $lamsite_vid['type'], 'src' => $lamsite_vid['src'], 'phone' => isset( $lamsite_vid['phone'] ) ? $lamsite_vid['phone'] : '', 'tall' => $lamsite_tall ) ) ); ?>" aria-label="<?php echo esc_attr( lamsite_opt( 'video_title' ) ); ?>">
+			<?php if ( $lamsite_tall ) : ?>
+			<picture>
+				<source media="(max-width: 640px)" srcset="<?php echo esc_url( $lamsite_vid['phone_poster'] ); ?>">
+				<img src="<?php echo esc_url( $lamsite_vid['poster'] ); ?>" alt="" loading="lazy" decoding="async">
+			</picture>
+			<?php else : ?>
 			<img src="<?php echo esc_url( $lamsite_vid['poster'] ); ?>" alt="" loading="lazy" decoding="async">
+			<?php endif; ?>
 			<span class="gs-film__play" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span>
 			<span class="gs-film__txt">
 				<b><?php echo esc_html( lamsite_opt( 'video_title' ) ); ?></b>
