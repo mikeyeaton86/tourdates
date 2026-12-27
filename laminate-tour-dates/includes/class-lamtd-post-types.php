@@ -22,34 +22,44 @@ class LAMTD_Post_Types {
 	 */
 	public static function fields() {
 		return array(
-			'type'       => 'choice:show,festival',
-			'date'       => 'date',
-			'end_date'   => 'date',
-			'play_date'  => 'date',
-			'play_more'  => 'dates',
-			'doors'      => 'time',
-			'time'       => 'time',
-			'city'       => 'text',
-			'country'    => 'text',
-			'region'     => 'choice:,eu,na,la,as,oc,af',
-			'stage'      => 'text',
-			'status'     => 'choice:on,soon,pre,near,out,cancelled',
-			'left'       => 'int',
-			'ticket_url' => 'url',
-			'price'      => 'text',
-			'price_from' => 'number',
-			'onsale'     => 'datetime',
-			'size'       => 'choice:,club,theatre,arena,stadium,outdoor',
-			'access'     => 'list:stepfree,bsl,captions,relaxed',
-			'age'        => 'choice:all,14,16,18',
-			'secret'     => 'bool',
-			'setlist'    => 'textarea',
-			'gallery'    => 'ids',
-			'playlist'   => 'url',
-			'running'    => 'running',
-			'run_show'   => 'choice:,now,week,eve,day,after,off',
-			'run_times'  => 'choice:,now,week,eve,day,after,off',
-			'run_past'   => 'choice:,keep,hide',
+			'type'         => 'choice:show,festival',
+			'date'         => 'date',
+			'end_date'     => 'date',
+			'play_date'    => 'date',
+			'play_more'    => 'dates',
+			'doors'        => 'time',
+			'time'         => 'time',
+			'city'         => 'text',
+			'country'      => 'text',
+			'region'       => 'choice:,eu,na,la,as,oc,af',
+			'stage'        => 'text',
+			'status'       => 'choice:on,soon,pre,near,out,cancelled',
+			'left'         => 'int',
+			'near_mode'    => 'choice:pct,text',
+			'near_text'    => 'text:40',
+			'near_fill'    => 'percent',
+			'ticket_url'   => 'url',
+			'price'        => 'text',
+			'price_from'   => 'number',
+			'onsale'       => 'datetime',
+			'size'         => 'choice:,club,theatre,arena,stadium,outdoor',
+			'access'       => 'list:stepfree,bsl,captions,relaxed',
+			'age'          => 'choice:all,14,16,18',
+			'secret'       => 'bool',
+			'setlist'      => 'textarea',
+			'gallery'      => 'ids',
+			'playlist'     => 'url',
+			'running'      => 'running',
+			'run_show'     => 'choice:,now,week,eve,day,after,off',
+			'run_times'    => 'choice:,now,week,eve,day,after,off',
+			'run_past'     => 'choice:,keep,hide',
+			'notice'       => 'choice:,added,extra,demand,matinee,final_tix,postponed,rescheduled,venue,bigger,last,home,guest,free,custom',
+			'notice_text'  => 'text:80',
+			'notice_tone'  => 'choice:new,change,moment',
+			'notice_note'  => 'text:120',
+			'notice_until' => 'date',
+			'old_date'     => 'date',
+			'old_venue'    => 'text:80',
 		);
 	}
 
@@ -182,6 +192,9 @@ class LAMTD_Post_Types {
 			$opts = explode( ',', substr( $type, 5 ) );
 			return array_values( array_intersect( $opts, array_map( 'strval', (array) $value ) ) );
 		}
+		if ( 0 === strpos( $type, 'text:' ) ) {
+			return mb_substr( sanitize_text_field( (string) $value ), 0, (int) substr( $type, 5 ) );
+		}
 		switch ( $type ) {
 			case 'running':
 				return LAMTD_Running::sanitize( $value );
@@ -203,6 +216,9 @@ class LAMTD_Post_Types {
 				return preg_match( '/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/', (string) $value ) ? (string) $value : '';
 			case 'int':
 				return max( 0, min( 100, absint( $value ) ) );
+			case 'percent':
+				// Like int, but "not chosen yet" stays different from 0.
+				return is_numeric( $value ) ? (string) max( 0, min( 100, (int) $value ) ) : '';
 			case 'number':
 				return is_numeric( $value ) ? (string) (float) $value : '';
 			case 'url':

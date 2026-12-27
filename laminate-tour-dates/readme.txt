@@ -4,7 +4,7 @@ Tags: tour dates, gigs, events, concerts, bands
 Requires at least: 6.5
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 0.1.14
+Stable tag: 0.1.15
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -16,7 +16,8 @@ Laminate lists your tour beautifully, for free.
 
 * Unlimited shows, named tours and festival appearances, with your play day highlighted.
 * One chronological list with tour tags, plus buttons to show a single tour or just festivals.
-* Ticket badges: On sale, Pre-sale, Coming soon, a "% left" bar for nearly sold out shows, and a bold Sold out stamp (or a quiet badge).
+* Notices on your dates: Just added, Extra show added, Matinee added, Final tickets released, Postponed, Rescheduled (with the old date crossed out), New venue, Moved to a bigger venue, Cancelled, Final show of the tour, Hometown show, Special guest announced, Free entry, or your own words.
+* Ticket badges: On sale, Pre-sale, Coming soon, a "% left" bar for nearly sold out shows (or your own words, such as "Almost gone", filled as far as you like), and a bold Sold out stamp (or a quiet badge).
 * A shop-style location dropdown and a filters panel: month, tickets, show type, venue size, accessibility, age and price.
 * A page for every show with times, an on-sale countdown, "I'm going", add to calendar and share.
 * "I'm going" on every date in the list, with a prompt inviting fans to tap it. Afterwards fans are offered their share card to post or send.
@@ -129,6 +130,14 @@ Tidier list rows on phones and smoother buttons as rows appear.
 First version.
 
 == Changelog ==
+
+= 0.1.15 =
+* New Notice box on every show: Just added, Extra show added, Extra show added due to phenomenal demand, Matinee added, Final tickets released, Postponed, Rescheduled, New venue, Moved to a bigger venue, Final show of the tour, Hometown show, Special guest announced, Free entry, or your own words. It sits above the venue in the tour list and at the top of the show page.
+* Rescheduled and moved shows can show the old date and venue crossed out. Add an extra line, such as "Original tickets are still valid", and a last day to show the notice.
+* Cancelled shows get the same treatment, with a Details button. Postponed shows hide their ticket link and calendar buttons until you set a new date.
+* The "Nearly sold out" badge can say anything you like, such as "Few tickets remain", with a slider for how full it looks.
+* Settings > Notices: three styles, text size and your usual wording. Colours are under Colours > Notices, and each part has its own on/off switch.
+* Postponed, rescheduled and free shows are marked that way in the Google event data.
 
 = 0.1.14 =
 * New Running order box on every show: support acts, stage times, doors and curfew, with a label and a link for each act. It appears on upcoming and past show pages.

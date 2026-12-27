@@ -152,6 +152,14 @@ class LAMTD_Render {
 	public static function badge( $s ) {
 		$labels = LAMTD_Show::statuses();
 		$st     = $s['status'];
+		if ( 'cancelled' !== $st && LAMTD_Notices::is_off( $s ) ) {
+			return '<span class="lamtd-badge lamtd-badge--cancelled"><span>' . esc_html( LAMTD_Notices::word( 'postponed' ) ) . '</span></span>';
+		}
+		if ( 'near' === $st && 'text' === $s['near_mode'] ) {
+			// The artist's own words, over a fill they chose.
+			$text = '' !== $s['near_text'] ? $s['near_text'] : $labels['near'];
+			return '<span class="lamtd-badge lamtd-badge--near lamtd-badge--words lamtd-fill" data-lamtd-fill="" style="--lamtd-fill:' . esc_attr( LAMTD_Notices::fill( $s ) ) . '%"><span>' . esc_html( $text ) . '</span></span>';
+		}
 		if ( 'near' === $st && $s['left'] ) {
 			$left = (int) $s['left'];
 			/* translators: %d: percent of tickets left */
@@ -166,6 +174,17 @@ class LAMTD_Render {
 	}
 
 	/**
+	 * The badge beside the ticket button. When a show is off, its notice already says so.
+	 *
+	 * @param array  $s  Show.
+	 * @param string $el Element switch for the notice in this place.
+	 * @return string
+	 */
+	private static function acts_badge( $s, $el ) {
+		return LAMTD_Notices::is_off( $s ) && LAMTD_Elements::on( $el ) ? '' : self::badge( $s );
+	}
+
+	/**
 	 * Main call-to-action for a show.
 	 *
 	 * @param array $s   Show.
@@ -174,8 +193,8 @@ class LAMTD_Render {
 	 */
 	public static function cta( $s, $big = false ) {
 		$fest = 'festival' === $s['type'];
-		if ( 'cancelled' === $s['status'] ) {
-			return '';
+		if ( LAMTD_Notices::is_off( $s ) ) {
+			return $big ? '' : '<a class="lamtd-btn lamtd-btn--line" href="' . esc_url( $s['url'] ) . '">' . esc_html__( 'Details', 'laminate-tour-dates' ) . '</a>';
 		}
 		if ( 'out' === $s['status'] ) {
 			if ( $fest && $s['ticket_url'] ) {
@@ -558,8 +577,10 @@ class LAMTD_Render {
 		foreach ( $attr as $k => $v ) {
 			$data .= ' data-' . sanitize_key( $k ) . '="' . esc_attr( $v ) . '"';
 		}
-		$html  = '<li class="lamtd-row' . ( 'festival' === $s['type'] ? ' is-fest' : '' ) . ( $s['past'] ? ' is-past' : '' ) . ( 'cancelled' === $s['status'] ? ' is-cancelled' : '' ) . esc_attr( LAMTD_Dates::row_class() ) . '"' . $data . '>';
+		$html  = '<li class="lamtd-row' . ( 'festival' === $s['type'] ? ' is-fest' : '' ) . ( $s['past'] ? ' is-past' : '' ) . ( 'cancelled' === $s['status'] ? ' is-cancelled' : '' ) . esc_attr( LAMTD_Notices::row_class( $s ) ) . esc_attr( LAMTD_Dates::row_class() ) . '"' . $data . '>';
 		$html .= '<a class="' . esc_attr( $d[0] ) . '" href="' . esc_url( $s['url'] ) . '" aria-hidden="true" tabindex="-1">' . $d[1] . '</a>';
+		// Its own line across the row, so on phones it has the full width above the pills.
+		$html .= LAMTD_Notices::html( $s );
 		$html .= '<div class="lamtd-main"><h3 class="lamtd-venue"><a href="' . esc_url( $s['url'] ) . '">' . esc_html( $s['title'] ) . '</a>' . self::tag( $s ) . ( $s['secret'] ? '<span class="lamtd-tag lamtd-tag--secret">' . esc_html__( 'Secret show', 'laminate-tour-dates' ) . '</span>' : '' ) . LAMTD_Kses::clean( apply_filters( 'lamtd_row_tags', '', $s ) ) . '</h3>';
 		/**
 		 * Extra links at the end of a row's details line (used by add-ons). Return escaped HTML.
@@ -586,10 +607,11 @@ class LAMTD_Render {
 		$html .= self::row_actions( $s );
 		$html .= '</div>';
 		if ( ! $s['past'] ) {
-			$html .= '<div class="lamtd-acts">' . self::badge( $s ) . self::cta( $s ) . '</div>';
+			$html .= '<div class="lamtd-acts">' . self::acts_badge( $s, 'row_notice' ) . self::cta( $s ) . '</div>';
 		} else {
 			// Only promise a set list when there is one.
-			$label = '' !== trim( (string) $s['setlist'] ) ? __( 'Set list', 'laminate-tour-dates' ) : __( 'See the show', 'laminate-tour-dates' );
+			$label = LAMTD_Notices::is_off( $s ) ? __( 'Details', 'laminate-tour-dates' ) : __( 'See the show', 'laminate-tour-dates' );
+			$label = '' !== trim( (string) $s['setlist'] ) ? __( 'Set list', 'laminate-tour-dates' ) : $label;
 			$html .= '<div class="lamtd-acts"><a class="lamtd-btn lamtd-btn--line" href="' . esc_url( $s['url'] ) . '">' . esc_html( $label ) . '</a></div>';
 		}
 		return $html . '</li>';
@@ -969,7 +991,7 @@ class LAMTD_Render {
 	 */
 	public static function going_button( $s ) {
 		$set = LAMTD_Settings::get();
-		if ( ! $set['going'] || ! $set['going_list'] || $s['past'] || 'cancelled' === $s['status'] ) {
+		if ( ! $set['going'] || ! $set['going_list'] || $s['past'] || LAMTD_Notices::is_off( $s ) ) {
 			return '';
 		}
 		$card = self::card_show( $s );
@@ -1042,6 +1064,7 @@ class LAMTD_Render {
 		?>
 		<div class="lamtd lamtd-single<?php echo $s['past'] ? ' lamtd-single--past' : ''; ?> <?php echo esc_attr( LAMTD_Settings::style_classes() ); ?>">
 			<?php LAMTD_Kses::out( self::crumbs( $s ) ); ?>
+			<?php LAMTD_Kses::out( LAMTD_Notices::html( $s, true ) ); ?>
 			<p class="lamtd-kicker"><?php LAMTD_Kses::out( self::tag( $s ) ); ?><span><?php echo esc_html( $when ); ?></span></p>
 			<p class="lamtd-place"><?php echo esc_html( trim( $s['city'] . ( $s['country'] ? ', ' . $s['country'] : '' ), ', ' ) ); ?></p>
 			<?php
@@ -1062,8 +1085,11 @@ class LAMTD_Render {
 			<?php $parts = array(); ?>
 			<?php if ( ! $s['past'] ) : ?>
 				<?php ob_start(); ?>
-				<div class="lamtd-acts lamtd-acts--big"><?php LAMTD_Kses::out( self::badge( $s ) . self::cta( $s, true ) ); ?></div>
-				<?php if ( $s['onsale'] && ( 'soon' === $s['status'] || 'pre' === $s['status'] ) ) : ?>
+				<?php $acts = self::acts_badge( $s, 'show_notice' ) . self::cta( $s, true ); ?>
+				<?php if ( $acts ) : ?>
+					<div class="lamtd-acts lamtd-acts--big"><?php LAMTD_Kses::out( $acts ); ?></div>
+				<?php endif; ?>
+				<?php if ( $s['onsale'] && ! LAMTD_Notices::is_off( $s ) && ( 'soon' === $s['status'] || 'pre' === $s['status'] ) ) : ?>
 					<?php $on = date_create_immutable( str_replace( 'T', ' ', $s['onsale'] ), wp_timezone() ); ?>
 					<?php if ( $on && $on->getTimestamp() > time() ) : ?>
 						<div class="lamtd-countdown" data-lamtd-countdown="<?php echo esc_attr( $on->getTimestamp() * 1000 ); ?>">
@@ -1077,11 +1103,14 @@ class LAMTD_Render {
 			<?php if ( ! $s['past'] ) : ?>
 				<?php ob_start(); ?>
 				<div class="lamtd-sbtns">
-					<?php if ( $set['going'] ) : ?>
+					<?php $off = LAMTD_Notices::is_off( $s ); ?>
+					<?php if ( $set['going'] && ! $off ) : ?>
 						<button type="button" class="lamtd-btn lamtd-btn--line" data-lamtd-going="<?php echo (int) $s['id']; ?>" data-title="<?php echo esc_attr( $s['title'] ); ?>" data-url="<?php echo esc_url( $s['url'] ); ?>" data-card="<?php echo esc_attr( wp_json_encode( self::card_data( $s ) ) ); ?>" aria-pressed="false"><span data-lamtd-going-label><?php esc_html_e( 'I\'m going', 'laminate-tour-dates' ); ?></span> <b data-lamtd-going-n><?php echo esc_html( number_format_i18n( $s['going'] ) ); ?></b></button>
 					<?php endif; ?>
+					<?php if ( ! $off ) : ?>
 					<a class="lamtd-btn lamtd-btn--line lamtd-sb-ics" href="<?php echo esc_url( LAMTD_Calendar::ics_url( $s['id'] ) ); ?>"><?php esc_html_e( 'Add to calendar', 'laminate-tour-dates' ); ?></a>
 					<a class="lamtd-btn lamtd-btn--line lamtd-sb-gcal" href="<?php echo esc_url( LAMTD_Calendar::google_url( $s ) ); ?>" target="_blank" rel="noopener"><?php esc_html_e( 'Google Calendar', 'laminate-tour-dates' ); ?></a>
+					<?php endif; ?>
 					<button type="button" class="lamtd-btn lamtd-btn--line" data-lamtd-share data-title="<?php echo esc_attr( $s['title'] ); ?>" data-url="<?php echo esc_url( $s['url'] ); ?>" data-card="<?php echo esc_attr( wp_json_encode( self::card_data( $s ) ) ); ?>"><?php esc_html_e( 'Share card', 'laminate-tour-dates' ); ?></button>
 				</div>
 				<?php $parts['buttons'] = ob_get_clean(); ?>

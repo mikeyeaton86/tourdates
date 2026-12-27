@@ -1584,7 +1584,7 @@
 			return;
 		}
 		var left = parseInt( el.getAttribute( 'data-lamtd-fill' ), 10 ), txt = el.querySelector( 'span' ), MS = 1400, busy = false;
-		var tpl = txt ? txt.textContent.replace( /[\d\u2007]+/, String( left ) ) : '', at = tpl.indexOf( String( left ) );
+		var tpl = txt ? txt.textContent.replace( /[\d\u2007]+/, String( left ) ) : '', at = isNaN( left ) ? -1 : tpl.indexOf( String( left ) ); // Own words have no number to count.
 		var from = left < 10 ? 99 : Math.pow( 10, String( left ).length ) - 1, pad = String( from ).length;
 		function ease( t ) {
 			return t < 0.5 ? 4 * t * t * t : 1 - Math.pow( -2 * t + 2, 3 ) / 2;

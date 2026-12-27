@@ -194,6 +194,32 @@ class LAMTD_Sample {
 			array( 'Brisbane Entertainment Centre', 'skyline', 'show', 198, 0, 0, 'Brisbane', 'AU', 'oc', 'on', 0, 'A$109', 56, 'arena', array( 'stepfree' ), 'all' ),
 			array( 'Brixton Academy', '', 'show', -30, 0, 0, 'London', 'UK', 'eu', 'out', 0, '£40', 40, 'club', array(), '14' ),
 		);
+		// venue => extra fields, so the list shows a few notices and a badge in the artist's own words.
+		$extras = array(
+			'Ziggo Dome'            => array( 'notice' => 'demand' ),
+			'Palau Sant Jordi'      => array(
+				'near_mode' => 'text',
+				'near_text' => __( 'Almost gone', 'laminate-tour-dates' ),
+				'near_fill' => 90,
+			),
+			'Unipol Forum'          => array(
+				'notice'    => 'bigger',
+				'old_venue' => 'Alcatraz',
+			),
+			'Croke Park'            => array( 'notice' => 'added' ),
+			'Royal Arena'           => array(
+				'notice'      => 'rescheduled',
+				'old_date'    => $d( 12 ),
+				'notice_note' => __( 'Original tickets are still valid', 'laminate-tour-dates' ),
+			),
+			'Royal Albert Hall'     => array( 'notice' => 'home' ),
+			'Madison Square Garden' => array( 'notice' => 'guest' ),
+			'Moody Center'          => array(
+				'status'      => 'cancelled',
+				'notice_note' => __( 'Refunds from your ticket seller', 'laminate-tour-dates' ),
+			),
+			'Eden Park'             => array( 'notice' => 'last' ),
+		);
 		$fields = LAMTD_Post_Types::fields();
 		foreach ( $shows as $s ) {
 			$id = wp_insert_post(
@@ -259,6 +285,7 @@ class LAMTD_Sample {
 					),
 				);
 			}
+			$meta = array_merge( $meta, isset( $extras[ $s[0] ] ) ? $extras[ $s[0] ] : array() );
 			foreach ( $meta as $k => $v ) {
 				update_post_meta( $id, '_lamtd_' . $k, LAMTD_Post_Types::sanitize( $v, $fields[ $k ] ) );
 			}

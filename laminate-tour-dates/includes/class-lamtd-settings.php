@@ -336,6 +336,7 @@ class LAMTD_Settings {
 			'running_show'   => 'now',
 			'running_times'  => 'now',
 			'running_past'   => 'keep',
+			'notice_words'   => array(),
 			'sections'       => array(),
 			'sections_off'   => array(),
 			'list_page'      => 0,
@@ -405,6 +406,14 @@ class LAMTD_Settings {
 				'st_out'       => __( 'Sold out (quiet badge)', 'laminate-tour-dates' ),
 				'st_stamp'     => __( 'Sold out stamp', 'laminate-tour-dates' ),
 				'st_cancelled' => __( 'Cancelled', 'laminate-tour-dates' ),
+			),
+			__( 'Notices', 'laminate-tour-dates' )       => array(
+				'nt_new'    => __( 'News and extra shows', 'laminate-tour-dates' ),
+				'nt_change' => __( 'Changes (postponed, rescheduled, new venue)', 'laminate-tour-dates' ),
+				'nt_moment' => __( 'Special moments', 'laminate-tour-dates' ),
+				'nt_text'   => __( 'Notice text', 'laminate-tour-dates' ),
+				'nt_on'     => __( 'Icon, and text on tags', 'laminate-tour-dates' ),
+				'nt_note'   => __( 'Old date, old venue and extra line', 'laminate-tour-dates' ),
 			),
 			__( 'Festivals, merch and extras', 'laminate-tour-dates' ) => array(
 				'fest'      => __( 'Festival colour', 'laminate-tour-dates' ),
@@ -585,6 +594,14 @@ class LAMTD_Settings {
 				array(
 					'view' => __( 'Fill up when it comes into view', 'laminate-tour-dates' ),
 					'off'  => __( 'Off', 'laminate-tour-dates' ),
+				),
+			),
+			'notice_look'  => array(
+				__( 'Notice style', 'laminate-tour-dates' ),
+				array(
+					'line' => __( 'Icon and words above the venue', 'laminate-tour-dates' ),
+					'wash' => __( 'The same, with a soft glow of colour across the date', 'laminate-tour-dates' ),
+					'tag'  => __( 'Solid tag', 'laminate-tour-dates' ),
 				),
 			),
 			'gallery'      => array(
@@ -774,6 +791,7 @@ class LAMTD_Settings {
 			'scroll_fade'  => 'mobile',
 			'left_line'    => 'rainbow',
 			'left_anim'    => 'view',
+			'notice_look'  => 'line',
 			'gallery'      => 'showcase',
 			'sc_auto'      => 'on',
 			'sc_fx'        => 'wipe',
@@ -798,6 +816,7 @@ class LAMTD_Settings {
 			'size_date'    => 34,
 			'size_dtext'   => 17,
 			'size_body'    => 15,
+			'size_notice'  => 14,
 		);
 	}
 
@@ -841,6 +860,12 @@ class LAMTD_Settings {
 			'st_out'       => $p['muted'],
 			'st_stamp'     => '#FF6B6B',
 			'st_cancelled' => '#FF6B6B',
+			'nt_new'       => $p['accent'],
+			'nt_change'    => self::is_light( $p['bg'] ) ? '#B4500B' : '#FF9F43',
+			'nt_moment'    => $p['accent2'],
+			'nt_text'      => $p['text'],
+			'nt_on'        => $p['bg'],
+			'nt_note'      => $p['muted'],
 			'fest'         => '#7AE582',
 			'fest_text'    => '#0A1033',
 			'secret'       => '#C9A8FF',
@@ -868,6 +893,17 @@ class LAMTD_Settings {
 			}
 		}
 		return $base;
+	}
+
+	/**
+	 * Is a colour light, so what sits on it needs to be dark?
+	 *
+	 * @param string $hex Six-digit hex colour.
+	 * @return bool
+	 */
+	private static function is_light( $hex ) {
+		list( $r, $g, $b ) = array_map( 'hexdec', str_split( ltrim( $hex, '#' ), 2 ) );
+		return 0.299 * $r + 0.587 * $g + 0.114 * $b > 150;
 	}
 
 	/**
@@ -916,6 +952,7 @@ class LAMTD_Settings {
 		$css   .= '--lamtd-size-venue:' . (int) $st['size_venue'] . 'px;';
 		$css   .= '--lamtd-size-date:' . (int) $st['size_date'] . 'px;';
 		$css   .= '--lamtd-size-body:' . (int) $st['size_body'] . 'px;';
+		$css   .= '--lamtd-size-notice:' . (int) $st['size_notice'] . 'px;';
 		$css   .= LAMTD_Dates::css_vars();
 		foreach ( array(
 			'head' => 'font_head',
@@ -936,7 +973,7 @@ class LAMTD_Settings {
 	 */
 	public static function style_classes() {
 		$st = wp_parse_args( (array) self::value( 'style' ), self::style_defaults() );
-		return 'lamtd--line-' . $st['btn_line'] . ' lamtd--hover-' . $st['btn_hover'] . ' lamtd--badge-' . $st['badge_fill'] . ' lamtd--fill-' . $st['btn_fill'] . ' lamtd--fade-' . $st['scroll_fade'] . ' lamtd--leftline-' . $st['left_line'] . ' lamtd--leftanim-' . $st['left_anim'] . ' lamtd--gallery-' . $st['gallery'] . ' lamtd--sc-' . $st['sc_fx'] . ' lamtd--sczoom-' . $st['sc_zoom'] . ' lamtd--scfit-' . $st['sc_fit'] . ' lamtd--ig-' . $st['ig_look'] . ' lamtd--playin-' . $st['play_in'] . ' lamtd--tixhint-' . $st['tix_hint'] . ( self::$use ? ' lamtd-s-' . self::$use[0] : '' );
+		return 'lamtd--line-' . $st['btn_line'] . ' lamtd--hover-' . $st['btn_hover'] . ' lamtd--badge-' . $st['badge_fill'] . ' lamtd--fill-' . $st['btn_fill'] . ' lamtd--fade-' . $st['scroll_fade'] . ' lamtd--leftline-' . $st['left_line'] . ' lamtd--leftanim-' . $st['left_anim'] . ' lamtd--nt-' . $st['notice_look'] . ' lamtd--gallery-' . $st['gallery'] . ' lamtd--sc-' . $st['sc_fx'] . ' lamtd--sczoom-' . $st['sc_zoom'] . ' lamtd--scfit-' . $st['sc_fit'] . ' lamtd--ig-' . $st['ig_look'] . ' lamtd--playin-' . $st['play_in'] . ' lamtd--tixhint-' . $st['tix_hint'] . ( self::$use ? ' lamtd-s-' . self::$use[0] : '' );
 	}
 
 	/**
@@ -1050,6 +1087,7 @@ class LAMTD_Settings {
 		$out['filters']        = isset( $in['filters'] ) ? array_values( array_intersect( array_keys( self::filter_list() ), (array) $in['filters'] ) ) : array();
 
 		$out             = LAMTD_Running::sanitize_settings( $in, $out );
+		$out             = LAMTD_Notices::sanitize_settings( $in, $out );
 		$known           = array_keys( self::section_list() );
 		$out['sections'] = isset( $in['sections'] ) ? array_values( array_intersect( array_map( 'sanitize_key', (array) $in['sections'] ), $known ) ) : array();
 		if ( ! empty( $in['sections_form'] ) ) {
@@ -1124,6 +1162,7 @@ class LAMTD_Settings {
 			'size_date'  => array( 20, 72 ),
 			'size_dtext' => array( 11, 48 ),
 			'size_body'  => array( 12, 22 ),
+			'size_notice' => array( 11, 24 ),
 			'grad_angle' => array( 0, 360 ),
 		) as $k => $range ) {
 			if ( isset( $in[ $k ] ) && '' !== $in[ $k ] ) {

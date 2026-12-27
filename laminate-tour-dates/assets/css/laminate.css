@@ -16,6 +16,7 @@
 	--lamtd-chip-bg: var(--lamtd-text); --lamtd-chip-text: var(--lamtd-bg);
 	--lamtd-st-on: var(--lamtd-accent); --lamtd-st-pre: #9D6BF0; --lamtd-st-soon: var(--lamtd-muted); --lamtd-st-near: #FF6B6B; --lamtd-st-fill: #FF6B6B;
 	--lamtd-st-out: var(--lamtd-muted); --lamtd-st-stamp: #FF6B6B; --lamtd-st-cancelled: #FF6B6B;
+	--lamtd-nt-new: var(--lamtd-accent); --lamtd-nt-change: #FF9F43; --lamtd-nt-moment: var(--lamtd-accent2); --lamtd-nt-text: var(--lamtd-text); --lamtd-nt-on: var(--lamtd-bg); --lamtd-nt-note: var(--lamtd-muted); --lamtd-size-notice: 14px;
 	--lamtd-fest: #7AE582; --lamtd-fest-text: #0A1033; --lamtd-secret: #C9A8FF;
 	--lamtd-btn-radius: 999px; --lamtd-btn-h: 44px; --lamtd-btn-minw: 150px; --lamtd-btn-case: none; --lamtd-btn-weight: 700;
 	--lamtd-radius: 20px; --lamtd-head-case: none; --lamtd-head-weight: 700; --lamtd-tracking: -.035em;
@@ -143,6 +144,30 @@
 .is-cancelled .lamtd-venue a { text-decoration: line-through; }
 .is-past { opacity: .85; }
 
+/* Notices: "Just added", "Rescheduled", "Cancelled". One line above the venue. */
+.lamtd-nt { --lamtd-n: var(--lamtd-nt-new); margin: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 2px 9px; font-family: var(--lamtd-font-body); font-size: var(--lamtd-size-notice, 14px); line-height: 1.3; color: var(--lamtd-nt-text); }
+.lamtd-nt--change { --lamtd-n: var(--lamtd-nt-change); }
+.lamtd-nt--moment { --lamtd-n: var(--lamtd-nt-moment); }
+.lamtd-nt--off { --lamtd-n: var(--lamtd-st-cancelled); }
+.lamtd-nt__in { display: inline-flex; align-items: flex-start; gap: 7px; min-width: 0; font-weight: 700; letter-spacing: -.01em; }
+.lamtd-nt__ic { flex: none; display: grid; place-items: center; width: 1.3em; height: 1.3em; border-radius: 50%; background: var(--lamtd-n); color: var(--lamtd-nt-on); }
+.lamtd-nt__ic svg { display: block; width: .86em; height: .86em; }
+.lamtd-nt__t { min-width: 0; overflow-wrap: anywhere; text-wrap: balance; }
+.lamtd-nt__was, .lamtd-nt__note { color: var(--lamtd-nt-note); }
+.lamtd-nt__was del { text-decoration: line-through; text-decoration-thickness: 1.5px; }
+.lamtd-nt__was b { margin-left: .25em; font-weight: 700; color: var(--lamtd-nt-text); white-space: nowrap; }
+.lamtd--nt-tag .lamtd-nt__in { padding: .22em .7em .22em .5em; border-radius: min(var(--lamtd-btn-radius), 1em); background: var(--lamtd-n); color: var(--lamtd-nt-on); }
+.lamtd--nt-tag .lamtd-nt__t { text-wrap: wrap; }
+.lamtd--nt-tag .lamtd-nt__ic { background: none; color: inherit; width: 1.1em; }
+.lamtd--nt-wash .lamtd-row.is-nt-new { --lamtd-n: var(--lamtd-nt-new); }
+.lamtd--nt-wash .lamtd-row.is-nt-change { --lamtd-n: var(--lamtd-nt-change); }
+.lamtd--nt-wash .lamtd-row.is-nt-moment { --lamtd-n: var(--lamtd-nt-moment); }
+.lamtd--nt-wash .lamtd-row.is-nt-off { --lamtd-n: var(--lamtd-st-cancelled); }
+.lamtd--nt-wash .lamtd-row.has-notice { background-image: linear-gradient(90deg, color-mix(in srgb, var(--lamtd-n) 20%, transparent), transparent 62%); }
+.lamtd-nt--big { margin: 0; font-size: calc(var(--lamtd-size-notice, 14px) + 3px); gap: 4px 12px; }
+/* A show that is off keeps its place, with its date stepped back. */
+.is-cancelled .lamtd-date, .is-postponed .lamtd-date { opacity: .55; }
+
 /* Festival days */
 .lamtd-days { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 8px; }
 .lamtd-day { padding: 3px 10px; border-radius: 999px; border: 1px solid var(--lamtd-line); font-size: 12px; color: var(--lamtd-muted); }
@@ -195,6 +220,8 @@
 .lamtd-fill.is-filled { animation: lamtd-fill-pop .45s cubic-bezier(.2,1.4,.4,1); }
 .lamtd-fill.is-filled::before { background: linear-gradient(100deg, transparent 35%, color-mix(in srgb, var(--lamtd-text) 30%, transparent) 50%, transparent 65%) 0 0 / 250% 100% no-repeat, linear-gradient(90deg, color-mix(in srgb, var(--lamtd-st-fill) 55%, transparent), color-mix(in srgb, var(--lamtd-st-fill) 85%, transparent)); animation: lamtd-fill-sheen .9s ease-out both; }
 @media (prefers-reduced-motion: reduce) { .lamtd-fill::after, .lamtd-fill::before, .lamtd-fill.is-filled { animation: none !important; } }
+/* The artist's own words can run to two lines instead of being cut off. */
+.lamtd-badge--words { max-width: 220px; line-height: 1.15; text-align: center; text-wrap: balance; }
 .lamtd-stamp { --lamtd-b: var(--lamtd-st-stamp); border: 3px solid var(--lamtd-b); color: var(--lamtd-b); text-transform: uppercase; letter-spacing: .12em; font-weight: 800; }
 
 /* Passcode */
@@ -623,7 +650,9 @@ a.lamtd-merch__card:hover .lamtd-merch__img { transform: scale(1.05); }
 	.lamtd-row .lamtd-venue > a { overflow-wrap: anywhere; hyphens: auto; }
 	.lamtd-row .lamtd-venue .lamtd-tag { max-width: 100%; white-space: normal; }
 	.lamtd-row:has(.lamtd-going) .lamtd-venue { padding-right: 0; }
-	.lamtd-row .lamtd-gc { position: absolute; top: 16px; right: 10px; z-index: 2; margin: 0; display: grid; gap: 6px; }
+	/* Placed from the venue block, so every row's pills line up with its venue, whatever sits above it. */
+	.lamtd-row > .lamtd-main { position: relative; }
+	.lamtd-row .lamtd-gc { position: absolute; top: -2px; right: -2px; z-index: 2; margin: 0; display: grid; gap: 6px; }
 	.lamtd-row .lamtd-going { position: static; margin: 0; height: 30px; padding: 0 10px 0 6px; gap: 5px; }
 	.lamtd-row .lamtd-cal__btn { width: 100%; height: 30px; padding: 0 6px; }
 	.lamtd-row .lamtd-cal__t { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
@@ -788,7 +817,35 @@ html.lamtd-tix-lock { overflow: hidden; }
 }
 @container lamtd (max-width: 480px) {
 	.lamtd-row:has(.lamtd-going) .lamtd-venue > a { margin-right: 8px; }
-	/* Keep clear of the I'm going and calendar pills in the corner, which now start beside the date. */
-	.lamtd-row--dline:has(.lamtd-going) > .lamtd-date, .lamtd-row--dcol:has(.lamtd-going) > .lamtd-date { padding-right: 76px; }
-	.lamtd-row--dline:has(.lamtd-going) > .lamtd-main::before, .lamtd-row--dcol:has(.lamtd-going) > .lamtd-main::before { height: max(0px, calc(60px - var(--lamtd-dt) * 1.2)); }
+}
+/* As wide as the button beside it, wider when the words need it, then onto a second line. */
+@container lamtd (max-width: 760px) {
+	.lamtd-row .lamtd-acts > .lamtd-badge--words { flex: 1 0 0; min-width: fit-content; max-width: min(220px, 60%); white-space: normal; }
+}
+
+/* Where a notice sits in a row: over the venue on wide lists, across the whole row on phones.
+   The negative margins take back most of the row's own gap, so it reads as one block with the venue. */
+.lamtd-row.has-notice > .lamtd-nt { grid-area: 1 / 2; align-self: end; margin-bottom: -13px; }
+.lamtd-row.has-notice > .lamtd-date { grid-area: 1 / 1 / span 2; }
+.lamtd-row.has-notice > .lamtd-main { grid-area: 2 / 2; align-self: start; }
+.lamtd-row.has-notice > .lamtd-acts { grid-area: 1 / 3 / span 2; }
+.lamtd-row--dline.has-notice > .lamtd-nt { grid-area: 1 / 1; margin-bottom: 0; }
+.lamtd-row--dline.has-notice > .lamtd-date { grid-area: 2 / 1; }
+.lamtd-row--dline.has-notice > .lamtd-main { grid-area: 3 / 1; }
+.lamtd-row--dline.has-notice > .lamtd-acts { grid-area: 1 / 2 / span 3; }
+@container lamtd (max-width: 760px) {
+	.lamtd-row.has-notice > .lamtd-nt { margin-bottom: -5px; }
+	.lamtd-row.has-notice > .lamtd-acts { grid-area: 3 / 2; }
+	.lamtd-row--dline.has-notice > .lamtd-nt, .lamtd-row--dcol.has-notice > .lamtd-nt { grid-area: 1 / 1; margin-bottom: 0; }
+	.lamtd-row--dline.has-notice > .lamtd-date, .lamtd-row--dcol.has-notice > .lamtd-date { grid-area: 2 / 1; }
+	.lamtd-row--dline.has-notice > .lamtd-main, .lamtd-row--dcol.has-notice > .lamtd-main { grid-area: 3 / 1; }
+	.lamtd-row--dline.has-notice > .lamtd-acts, .lamtd-row--dcol.has-notice > .lamtd-acts { grid-area: 4 / 1; }
+}
+@container lamtd (max-width: 480px) {
+	.lamtd-row.has-notice > .lamtd-nt { grid-area: 1 / 1 / 2 / -1; margin-bottom: 0; }
+	.lamtd-row.has-notice > .lamtd-date { grid-area: 2 / 1; }
+	.lamtd-row.has-notice > .lamtd-acts { grid-area: 3 / 1 / 4 / -1; }
+	.lamtd-row--dline.has-notice > .lamtd-nt, .lamtd-row--dcol.has-notice > .lamtd-nt { grid-area: 1 / 1; }
+	.lamtd-row--dline.has-notice > .lamtd-main, .lamtd-row--dcol.has-notice > .lamtd-main { grid-area: 3 / 1; }
+	.lamtd-row--dline.has-notice > .lamtd-acts, .lamtd-row--dcol.has-notice > .lamtd-acts { grid-area: 4 / 1; }
 }

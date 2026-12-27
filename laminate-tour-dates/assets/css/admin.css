@@ -141,3 +141,17 @@
 	.lamtd-runrow input[type=time] { width: 144px; }
 	.lamtd-runrow__name { flex-basis: 120px; }
 }
+
+/* Notice box and "Nearly sold out" words, with live previews */
+.lamtd.lamtd-ntpv { padding: 14px 18px; border-radius: 12px; }
+.lamtd-ntpv[hidden] { display: none; }
+[data-lamtd-ntpv] { margin: 14px 0 0; }
+.lamtd[data-lamtd-nearpv] { flex: none; width: 250px; }
+[data-lamtd-ntpv] .lamtd-venue { margin: 0; padding: 0; }
+.lamtd-near { padding: 12px 14px !important; border: 1px solid #dcdcde; border-radius: 8px; background: #f9f9fb; }
+.lamtd-near__row { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 18px; margin-top: 10px; }
+.lamtd-near__row label { flex: 1 1 200px; max-width: 320px; }
+.lamtd-near__range { display: flex !important; align-items: center; gap: 10px; font-weight: 400 !important; }
+.lamtd-near__range input { flex: 1; min-width: 0; }
+.lamtd-near__range output { min-width: 3em; font-variant-numeric: tabular-nums; }
+.lamtd-ntwords { margin-top: 12px; }

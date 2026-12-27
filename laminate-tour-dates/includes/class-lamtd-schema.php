@@ -67,6 +67,16 @@ class LAMTD_Schema {
 				),
 			),
 		);
+		if ( 'cancelled' !== $s['status'] ) {
+			if ( 'postponed' === $s['notice'] ) {
+				$e['eventStatus'] = 'https://schema.org/EventPostponed';
+			} elseif ( 'rescheduled' === $s['notice'] && $s['old_date'] && $s['old_date'] !== $s['date'] ) {
+				$e['eventStatus']       = 'https://schema.org/EventRescheduled';
+				$e['previousStartDate'] = $s['old_date'];
+			} elseif ( 'free' === $s['notice'] ) {
+				$e['isAccessibleForFree'] = true;
+			}
+		}
 		if ( $s['end_date'] ) {
 			$e['endDate'] = $s['end_date'];
 		}
@@ -88,7 +98,7 @@ class LAMTD_Schema {
 		if ( $acts ) {
 			$e['performer'] = array_merge( isset( $e['performer'] ) ? array( $e['performer'] ) : array(), $acts );
 		}
-		if ( $s['ticket_url'] && isset( $avail[ $s['status'] ] ) ) {
+		if ( $s['ticket_url'] && ! LAMTD_Notices::is_off( $s ) && isset( $avail[ $s['status'] ] ) ) {
 			$e['offers'] = array(
 				'@type'        => 'Offer',
 				'url'          => $s['ticket_url'],
