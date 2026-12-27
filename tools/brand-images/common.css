@@ -1,0 +1,10 @@
+@font-face{font-family:IT;src:url(inter-tight.woff2) format('woff2');font-weight:100 900}
+@font-face{font-family:IN;src:url(inter.woff2) format('woff2');font-weight:100 900}
+*{box-sizing:border-box;margin:0}
+html,body{width:var(--w);height:var(--h);overflow:hidden}
+body{position:relative;background:#0A1033;color:#fff;font-family:IN,sans-serif}
+.glow{position:absolute;border-radius:50%;background:radial-gradient(closest-side,rgba(123,63,214,.42),transparent 72%);pointer-events:none}
+.strip{position:absolute;left:0;right:0;bottom:0;display:flex}.strip i{flex:1}
+.strip i:nth-child(1){background:#FF6B6B}.strip i:nth-child(2){background:#FFC93C}.strip i:nth-child(3){background:#7AE582}.strip i:nth-child(4){background:#4CC9F0}.strip i:nth-child(5){background:#7B3FD6}
+.rb{background:linear-gradient(100deg,#FF6B6B,#FFC93C 34%,#7AE582 67%,#4CC9F0);-webkit-background-clip:text;background-clip:text;color:transparent}
+h1{font:800 1em/1 IT;letter-spacing:-.045em}

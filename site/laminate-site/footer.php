@@ -11,7 +11,7 @@
 	<div class="gs-strip" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
 	<div class="gs-wrap gs-foot__in">
 		<div class="gs-foot__brand">
-			<a class="gs-brand" href="<?php echo esc_url( home_url( '/' ) ); ?>"><?php echo lamsite_mark( 30 ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?><span>Laminate <b>Tour Dates</b></span></a>
+			<a class="gs-brand" href="<?php echo esc_url( home_url( '/' ) ); ?>"><?php echo lamsite_mark( 30 ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?><span>Laminate Tour Dates</span></a>
 			<p><?php esc_html_e( 'Tour dates for bands, comedians and theatre companies. On your own WordPress site.', 'laminate-site' ); ?></p>
 		</div>
 		<dl class="gs-credits">

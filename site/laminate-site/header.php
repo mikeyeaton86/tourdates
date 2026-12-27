@@ -19,7 +19,7 @@
 	<div class="gs-wrap gs-head__in">
 		<a class="gs-brand" href="<?php echo esc_url( home_url( '/' ) ); ?>" aria-label="<?php esc_attr_e( 'Laminate Tour Dates, home', 'laminate-site' ); ?>">
 			<?php echo lamsite_mark( 30 ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- fixed SVG. ?>
-			<span>Laminate <b>Tour Dates</b></span>
+			<span>Laminate Tour Dates</span>
 		</a>
 		<button class="gs-burger" aria-expanded="false" aria-controls="gs-nav"><span></span><span class="screen-reader-text"><?php esc_html_e( 'Menu', 'laminate-site' ); ?></span></button>
 		<nav class="gs-nav" id="gs-nav" aria-label="<?php esc_attr_e( 'Main', 'laminate-site' ); ?>">
