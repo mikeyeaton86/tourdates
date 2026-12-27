@@ -1103,6 +1103,7 @@ class LAMTD_Render {
 				<?php endif; ?>
 				<?php $parts['facts'] = ob_get_clean(); ?>
 			<?php endif; ?>
+			<?php $parts['running'] = LAMTD_Running::html( $s ); ?>
 			<?php if ( $s['past'] ) : ?>
 				<?php ob_start(); ?>
 				<?php LAMTD_Kses::out( self::setlist_html( $s ) ); ?>

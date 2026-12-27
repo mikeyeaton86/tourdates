@@ -76,6 +76,18 @@ class LAMTD_Schema {
 				'name'  => $artist,
 			);
 		}
+		$acts = array();
+		foreach ( in_array( 'running', LAMTD_Settings::section_order(), true ) ? LAMTD_Running::acts( $s ) : array() as $r ) {
+			if ( 0 !== strcasecmp( $r['name'], $artist ) ) {
+				$acts[] = array(
+					'@type' => 'PerformingGroup',
+					'name'  => $r['name'],
+				);
+			}
+		}
+		if ( $acts ) {
+			$e['performer'] = array_merge( isset( $e['performer'] ) ? array( $e['performer'] ) : array(), $acts );
+		}
 		if ( $s['ticket_url'] && isset( $avail[ $s['status'] ] ) ) {
 			$e['offers'] = array(
 				'@type'        => 'Offer',

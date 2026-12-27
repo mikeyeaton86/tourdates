@@ -253,6 +253,7 @@ class LAMTD_Settings {
 			'buttons'  => __( 'I\'m going, calendar and share buttons', 'laminate-tour-dates' ),
 			'facts'    => __( 'Accessibility and age', 'laminate-tour-dates' ),
 			'photos'   => __( 'Photos from the band (past shows)', 'laminate-tour-dates' ),
+			'running'  => __( 'Running order: support acts and stage times', 'laminate-tour-dates' ),
 			'setlist'  => __( 'Set list (past shows)', 'laminate-tour-dates' ),
 			'playlist' => __( 'Playlist link (past shows)', 'laminate-tour-dates' ),
 		);
@@ -331,6 +332,10 @@ class LAMTD_Settings {
 			'play_label'     => '',
 			'photos_title'   => '',
 			'play_pos'       => 'before',
+			'running_title'  => '',
+			'running_show'   => 'now',
+			'running_times'  => 'now',
+			'running_past'   => 'keep',
 			'sections'       => array(),
 			'sections_off'   => array(),
 			'list_page'      => 0,
@@ -416,6 +421,13 @@ class LAMTD_Settings {
 				'tix_hover' => __( 'Outlet row on hover', 'laminate-tour-dates' ),
 				'tix_mark'  => __( 'Outlet badges (Match my style)', 'laminate-tour-dates' ),
 				'tix_buy'   => __( '"Buy" label', 'laminate-tour-dates' ),
+			),
+			__( 'Running order', 'laminate-tour-dates' ) => array(
+				'run_line' => __( 'Dots and line', 'laminate-tour-dates' ),
+				'run_time' => __( 'Times', 'laminate-tour-dates' ),
+				'run_name' => __( 'Acts', 'laminate-tour-dates' ),
+				'run_info' => __( 'Doors and curfew', 'laminate-tour-dates' ),
+				'run_note' => __( 'Labels (Support, Special guest)', 'laminate-tour-dates' ),
 			),
 		);
 	}
@@ -841,6 +853,11 @@ class LAMTD_Settings {
 			'tix_hover'    => $p['line'],
 			'tix_mark'     => $p['accent'],
 			'tix_buy'      => $p['accent'],
+			'run_line'     => $p['accent'],
+			'run_time'     => $p['muted'],
+			'run_name'     => $p['text'],
+			'run_info'     => $p['muted'],
+			'run_note'     => $p['accent'],
 		);
 		if ( ! empty( $p['extra'] ) ) {
 			$base = array_merge( $base, array_intersect_key( $p['extra'], $base ) );
@@ -1032,6 +1049,7 @@ class LAMTD_Settings {
 		$out['play_pos']       = isset( $in['play_pos'] ) && 'after' === $in['play_pos'] ? 'after' : 'before';
 		$out['filters']        = isset( $in['filters'] ) ? array_values( array_intersect( array_keys( self::filter_list() ), (array) $in['filters'] ) ) : array();
 
+		$out             = LAMTD_Running::sanitize_settings( $in, $out );
 		$known           = array_keys( self::section_list() );
 		$out['sections'] = isset( $in['sections'] ) ? array_values( array_intersect( array_map( 'sanitize_key', (array) $in['sections'] ), $known ) ) : array();
 		if ( ! empty( $in['sections_form'] ) ) {

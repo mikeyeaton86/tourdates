@@ -3,7 +3,7 @@ Requires at least: 6.5
 Tested up to: 7.2
 Requires PHP: 7.4
 Requires Plugins: laminate-tour-dates
-Stable tag: 0.1.13
+Stable tag: 0.1.14
 License: GPLv2 or later
 
 Pro add-on for Laminate Tour Dates. Needs the free Laminate Tour Dates plugin.
@@ -52,6 +52,10 @@ With Pro active, the "Made with Laminate" badge, the mark on share cards and the
 More Pro features (map, alerts, fan features, merch shop sync, fan insights) are on the way.
 
 == Changelog ==
+
+= 0.1.14 =
+* The running order now lives in Laminate Tour Dates (free, 0.1.14), in its own box on each show, and appears on upcoming and past show pages. The Tonight panel still brings it to life on the day. Running orders you already typed are moved over for you and stay hidden until show day, as before.
+* Tonight panel: support acts can link to their own site.
 
 = 0.1.13 =
 * The tour map, fan profiles, squads, giveaways, Songbook, social wall, presales and alert emails use the date format picked in Laminate > Settings > Dates (needs Laminate Tour Dates 0.1.13).

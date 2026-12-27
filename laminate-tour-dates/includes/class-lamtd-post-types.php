@@ -46,6 +46,10 @@ class LAMTD_Post_Types {
 			'setlist'    => 'textarea',
 			'gallery'    => 'ids',
 			'playlist'   => 'url',
+			'running'    => 'running',
+			'run_show'   => 'choice:,now,week,eve,day,after,off',
+			'run_times'  => 'choice:,now,week,eve,day,after,off',
+			'run_past'   => 'choice:,keep,hide',
 		);
 	}
 
@@ -110,13 +114,15 @@ class LAMTD_Post_Types {
 		);
 
 		foreach ( self::fields() as $key => $type ) {
+			$rest = 0 === strpos( $type, 'list' ) ? array( 'schema' => array( 'items' => array( 'type' => 'string' ) ) ) : true;
 			register_post_meta(
 				self::SHOW,
 				'_lamtd_' . $key,
 				array(
 					'single'            => true,
-					'type'              => 0 === strpos( $type, 'list' ) ? 'array' : ( 'bool' === $type ? 'boolean' : ( 'int' === $type ? 'integer' : 'string' ) ),
-					'show_in_rest'      => 0 === strpos( $type, 'list' ) ? array( 'schema' => array( 'items' => array( 'type' => 'string' ) ) ) : true,
+					'type'              => 0 === strpos( $type, 'list' ) || 'running' === $type ? 'array' : ( 'bool' === $type ? 'boolean' : ( 'int' === $type ? 'integer' : 'string' ) ),
+					// Stage times the artist is holding back must not be readable through the REST API.
+					'show_in_rest'      => 'running' === $type ? false : $rest,
 					'sanitize_callback' => static function ( $value ) use ( $type ) {
 						return LAMTD_Post_Types::sanitize( $value, $type );
 					},
@@ -177,6 +183,8 @@ class LAMTD_Post_Types {
 			return array_values( array_intersect( $opts, array_map( 'strval', (array) $value ) ) );
 		}
 		switch ( $type ) {
+			case 'running':
+				return LAMTD_Running::sanitize( $value );
 			case 'dates':
 				$out = array();
 				foreach ( (array) $value as $v ) {

@@ -140,7 +140,7 @@ class LAMTD_Sample {
 		}
 
 		$d = function ( $days ) {
-			return gmdate( 'Y-m-d', strtotime( '+' . (int) $days . ' days', current_time( 'timestamp' ) ) ); // phpcs:ignore WordPress.DateTime.CurrentTimeTimestamp.Requested -- local date wanted.
+			return gmdate( 'Y-m-d', strtotime( sprintf( '%+d days', (int) $days ), current_time( 'timestamp' ) ) ); // phpcs:ignore WordPress.DateTime.CurrentTimeTimestamp.Requested -- local date wanted.
 		};
 		// venue, tour, type, start, end, play, city, country, region, status, left, price, from, size, access, age, other play days.
 		$shows  = array(
@@ -234,6 +234,30 @@ class LAMTD_Sample {
 			}
 			if ( $s[3] < 0 ) {
 				$meta['setlist'] = "Static Bloom\nParallel Lines\nNorthern Sky\nEncore\nPaper Satellites";
+			}
+			if ( ! $fest ) {
+				$meta['running'] = array(
+					array(
+						'time' => '18:00',
+						'name' => __( 'Doors', 'laminate-tour-dates' ),
+						'kind' => 'info',
+					),
+					array(
+						'time' => '19:30',
+						'name' => 'Nova Lane',
+						'note' => __( 'Support', 'laminate-tour-dates' ),
+						'url'  => 'https://example.com/nova-lane',
+					),
+					array(
+						'time' => '20:45',
+						'name' => 'Paper Satellites',
+					),
+					array(
+						'time' => '22:45',
+						'name' => __( 'Curfew', 'laminate-tour-dates' ),
+						'kind' => 'info',
+					),
+				);
 			}
 			foreach ( $meta as $k => $v ) {
 				update_post_meta( $id, '_lamtd_' . $k, LAMTD_Post_Types::sanitize( $v, $fields[ $k ] ) );

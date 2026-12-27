@@ -159,6 +159,7 @@ class LAMTD_Admin {
 	public static function meta_boxes() {
 		add_meta_box( 'lamtd_details', __( 'Show details', 'laminate-tour-dates' ), array( __CLASS__, 'box_details' ), LAMTD_Post_Types::SHOW, 'normal', 'high' );
 		add_meta_box( 'lamtd_tour', __( 'Tour', 'laminate-tour-dates' ), array( __CLASS__, 'box_tour' ), LAMTD_Post_Types::SHOW, 'side' );
+		add_meta_box( 'lamtd_running', __( 'Running order', 'laminate-tour-dates' ), array( 'LAMTD_Running', 'box' ), LAMTD_Post_Types::SHOW, 'normal' );
 		add_meta_box( 'lamtd_setlist', __( 'Set list (after the show)', 'laminate-tour-dates' ), array( __CLASS__, 'box_setlist' ), LAMTD_Post_Types::SHOW, 'normal' );
 		add_meta_box( 'lamtd_gallery', __( 'Photos (after the show)', 'laminate-tour-dates' ), array( __CLASS__, 'box_gallery' ), LAMTD_Post_Types::SHOW, 'normal' );
 	}
@@ -684,6 +685,7 @@ class LAMTD_Admin {
 						<input id="lamtd-photos-title" class="regular-text" maxlength="60" name="<?php echo esc_attr( $name ); ?>[photos_title]" value="<?php echo esc_attr( $s['photos_title'] ); ?>" placeholder="<?php esc_attr_e( 'From the stage', 'laminate-tour-dates' ); ?>">
 						<p class="description"><?php esc_html_e( 'Past shows. Leave empty for "From the stage" (or "Photos" when the photos are not in the Showcase layout).', 'laminate-tour-dates' ); ?></p>
 					</td></tr>
+					<?php LAMTD_Running::settings_rows( $name, $s ); ?>
 					<tr><th><?php esc_html_e( 'Sections and their order', 'laminate-tour-dates' ); ?></th><td>
 						<?php
 						$lamtd_on  = LAMTD_Settings::section_order();

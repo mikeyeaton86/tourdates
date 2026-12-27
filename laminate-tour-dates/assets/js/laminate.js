@@ -1804,9 +1804,10 @@
 		$$( document, '.lamtd-single' ).forEach( function ( page ) {
 			playIn( $$( page, ':scope > .lamtd-kicker, :scope > .lamtd-place, :scope > .lamtd-times, :scope > .lamtd-days' ), { step: 90 } );
 			playIn( $$( page, '.lamtd-setlist .lamtd-gallery__head, .lamtd-sl li, .lamtd-sl__enc > .lamtd-lbl' ), { step: 38 } );
+			playIn( $$( page, '.lamtd-run .lamtd-gallery__head, .lamtd-run__list li, .lamtd-run__soon' ), { step: 60 } );
 			playIn( $$( page, '.lamtd-gallery__head, .lamtd-gallery__tabs, .lamtd-gallery:not(.lamtd-sc) .lamtd-photos > li, .lamtd-sc__stage, .lamtd-sc__strip' ), { step: 60 } );
 			playIn( $$( page, ':scope > *' ).filter( function ( el ) {
-				return ! el.matches( '.lamtd-kicker, .lamtd-place, .lamtd-times, .lamtd-days, .lamtd-setlist, script, style' ) && ! el.querySelector( '.lamtd-photos, .lamtd-sl' ) && el.offsetHeight > 0;
+				return ! el.matches( '.lamtd-kicker, .lamtd-place, .lamtd-times, .lamtd-days, .lamtd-setlist, .lamtd-run, script, style' ) && ! el.querySelector( '.lamtd-photos, .lamtd-sl' ) && el.offsetHeight > 0;
 			} ), { step: 80 } );
 		} );
 		$$( document, '.lamtd-list' ).forEach( function ( list ) {

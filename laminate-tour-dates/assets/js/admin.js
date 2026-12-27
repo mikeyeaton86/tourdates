@@ -14,6 +14,42 @@
 		return 'truetype';
 	}
 
+	// Show screen: running order lines (add, remove, drag, and a typical night to start from).
+	function initRunning() {
+		var $list = $( '[data-lamtd-run]' ), tpl = $( '[data-lamtd-run-tpl]' ).html(), next = $list.children().length;
+		if ( ! $list.length || ! tpl ) {
+			return;
+		}
+		function field( $row, key ) {
+			return $row.find( '[name$="[' + key + ']"]' );
+		}
+		function add( row ) {
+			var $row = $( $.trim( tpl.replace( /__i__/g, next++ ) ) );
+			$.each( row || {}, function ( k, v ) { field( $row, k ).val( v ); } );
+			$list.append( $row );
+			return $row;
+		}
+		$( '[data-lamtd-run-add]' ).on( 'click', function () {
+			field( add(), 'time' ).trigger( 'focus' );
+		} );
+		$list.on( 'click', '[data-lamtd-run-x]', function () {
+			$( this ).closest( 'li' ).remove();
+		} );
+		$( '[data-lamtd-run-fill]' ).on( 'click', function () {
+			var d = $( this ).data();
+			// Keep what is already written; only empty lines make way.
+			$list.children().filter( function () { return ! $.trim( field( $( this ), 'name' ).val() ); } ).remove();
+			add( { time: $( '[name="lamtd[doors]"]' ).val() || '', name: d.doors, kind: 'info' } );
+			var $sup = add( { time: $( '[name="lamtd[time]"]' ).val() || '', note: d.support } );
+			add( { name: d.artist } );
+			add( { name: d.curfew, kind: 'info' } );
+			field( $sup, 'name' ).trigger( 'focus' );
+		} );
+		if ( $.fn.sortable ) {
+			$list.sortable( { handle: '.lamtd-sections__grip', items: '> li', tolerance: 'pointer', forcePlaceholderSize: true } );
+		}
+	}
+
 	// Settings screen: colour pickers, font uploads, and a preview that follows every change.
 	function initSettings() {
 		var $form = $( '[data-lamtd-settings]' ), $pv = $( '[data-lamtd-preview]' ), timer;
@@ -225,6 +261,7 @@
 		$els.on( 'change', elsCss );
 		elsCss();
 		// Show page sections: drag, or use the arrow buttons.
+		initRunning();
 		var $secs = $( '[data-lamtd-sections]' );
 		if ( $secs.sortable ) {
 			$secs.sortable( { axis: 'y', tolerance: 'pointer' } );

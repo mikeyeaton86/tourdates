@@ -4,7 +4,7 @@ Tags: tour dates, gigs, events, concerts, bands
 Requires at least: 6.5
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 0.1.13
+Stable tag: 0.1.14
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -20,6 +20,7 @@ Laminate lists your tour beautifully, for free.
 * A shop-style location dropdown and a filters panel: month, tickets, show type, venue size, accessibility, age and price.
 * A page for every show with times, an on-sale countdown, "I'm going", add to calendar and share.
 * "I'm going" on every date in the list, with a prompt inviting fans to tap it. Afterwards fans are offered their share card to post or send.
+* Running orders on upcoming and past show pages: support acts with labels and links, stage times, doors and curfew. You choose when fans see the acts and when they see the times.
 * Secret shows that appear when fans enter your passcode.
 * Past shows with set lists, encores, a playlist link and a photo gallery.
 * Share cards fans can post to their stories.
@@ -128,6 +129,13 @@ Tidier list rows on phones and smoother buttons as rows appear.
 First version.
 
 == Changelog ==
+
+= 0.1.14 =
+* New Running order box on every show: support acts, stage times, doors and curfew, with a label and a link for each act. It appears on upcoming and past show pages.
+* Choose when fans see it: as soon as you add it, a week or a day before, on the day, only after the show, or never. Stage times have their own choice, so you can announce the line-up and hold the times back. Set your usual choice in Settings > Show pages and change it on any show.
+* Move or switch off the section, its heading, dots, labels and doors and curfew lines, and give it its own colours.
+* Support acts are included in the Google event data once fans can see them.
+* Fix: the sample tour's past show was given a date in the future.
 
 = 0.1.13 =
 * New Settings > Dates: 12 date formats or your own, used in the tour list, on show pages and on share cards. Choose dots, slashes, dashes or spaces, the weekday, the year, and capitals or lower case.
