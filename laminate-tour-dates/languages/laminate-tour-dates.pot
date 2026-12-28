@@ -459,7 +459,15 @@ msgid "Colours"
 msgstr ""
 
 #: includes/class-lamtd-admin.php:640
-msgid "Leave a colour empty to follow the preset."
+msgid "Colours marked From preset follow the preset you picked. Choose your own to change one, and press Use preset to go back."
+msgstr ""
+
+#: includes/class-lamtd-admin.php
+msgid "From preset"
+msgstr ""
+
+#: includes/class-lamtd-admin.php
+msgid "Use preset"
 msgstr ""
 
 #: includes/class-lamtd-admin.php:640

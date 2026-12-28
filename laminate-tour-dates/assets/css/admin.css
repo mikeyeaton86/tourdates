@@ -13,7 +13,6 @@
 .lamtd-preset i { height: 6px; border-radius: 3px; }
 .lamtd-preset input:checked + span { border-color: #2271b1; box-shadow: 0 0 0 2px #fff inset; }
 .lamtd-preset input:focus-visible + span { outline: 2px solid #2271b1; outline-offset: 2px; }
-.lamtd-colorrow span { display: inline-block; width: 120px; }
 .lamtd-inline { display: inline-block; margin: 0 16px 6px 0; }
 .lamtd-lead { font-size: 15px; max-width: 640px; }
 .lamtd-pro-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 12px; margin: 18px 0; max-width: 1100px; }
@@ -31,20 +30,30 @@
 .lamtd-pv-toggle { display: none; border: 1px solid #c3c4c7; background: #fff; border-radius: 999px; padding: 3px 10px; font-size: 12px; text-transform: none; letter-spacing: 0; cursor: pointer; color: #1d2327; }
 /* Narrow screens: the preview stays pinned at the top while you scroll the settings, so every change is visible. */
 @media (max-width: 1100px) {
-	.lamtd-split { grid-template-columns: 1fr; gap: 12px; }
+	.lamtd-split { grid-template-columns: minmax(0, 1fr); gap: 12px; }
 	.lamtd-split__preview { order: -1; position: sticky; top: 32px; z-index: 20; max-height: 44vh; overflow: auto; margin: 0 -12px; padding: 0 12px 10px; background: #f0f0f1; box-shadow: 0 8px 16px -10px rgba(0,0,0,.35); -webkit-overflow-scrolling: touch; }
 	.lamtd-split__preview .lamtd-preview-label { position: sticky; top: 0; z-index: 2; display: flex; justify-content: space-between; align-items: center; margin: 0; padding: 10px 0 8px; background: #f0f0f1; }
 	.lamtd-split__preview.is-small { max-height: none; }
 	.lamtd-split__preview.is-small .lamtd-preview { display: none; }
 	.lamtd-pv-toggle { display: inline-block; }
 }
+/* Tablets: a shorter pinned preview, drawn smaller so it still shows a few dates. */
+@media (min-width: 601px) and (max-width: 1100px) {
+	.lamtd-split__preview { max-height: 30vh; }
+	.lamtd-split__preview .lamtd-preview { zoom: .7; }
+}
 @media (max-width: 782px) { .lamtd-split__preview { top: 46px; margin: 0 -10px; padding: 0 10px 10px; } }
 @media (max-width: 600px) { .lamtd-split__preview { top: 0; max-height: 40vh; } }
 .lamtd-group { background: #fff; border: 1px solid #dcdcde; border-radius: 8px; margin: 0 0 12px; max-width: 900px; }
 .lamtd-group summary { cursor: pointer; padding: 10px 14px; font-weight: 600; }
 .lamtd-colors { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 6px 18px; padding: 4px 14px 14px; }
-.lamtd-colors .lamtd-colorrow { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 34px; }
-.lamtd-colors .lamtd-colorrow > span { width: auto; }
+.lamtd-colorrow { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; min-width: 0; }
+.lamtd-colorrow > label { flex: 1 1 0; min-width: 0; padding-top: 6px; line-height: 1.4; }
+.lamtd-colorrow > .wp-picker-container { flex: none; max-width: 100%; }
+/* An open picker gets the whole width, under its name. */
+.lamtd-colorrow:has(.wp-picker-active) { flex-direction: column; justify-content: flex-start; }
+.lamtd-colorrow .wp-color-result-text { min-width: 78px; }
+.lamtd-colorrow .is-preset .wp-color-result-text { color: #646970; font-style: italic; }
 .lamtd-fontfile { display: flex; gap: 6px; flex-wrap: wrap; margin: 6px 0 0; }
 .lamtd-preview .lamtd-list { margin: 0; padding: 0; }
 

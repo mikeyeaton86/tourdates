@@ -138,6 +138,10 @@ class LAMTD_Admin {
 					array(
 						'palettes'   => $palettes,
 						'fontsUrl'   => LAMTD_Fonts::list_url(),
+						'colorLabels' => array(
+							'preset' => __( 'From preset', 'laminate-tour-dates' ),
+							'follow' => __( 'Use preset', 'laminate-tour-dates' ),
+						),
 						'fontLabels' => array(
 							'results' => __( 'Google fonts', 'laminate-tour-dates' ),
 							'none'    => __( 'No Google font matches. You can still use this name for a theme or uploaded font.', 'laminate-tour-dates' ),
@@ -597,7 +601,7 @@ class LAMTD_Admin {
 		$s       = LAMTD_Settings::get();
 		$name    = LAMTD_Settings::OPTION;
 		$presets = LAMTD_Settings::presets();
-		$pal     = LAMTD_Settings::palette();
+		$pal     = LAMTD_Settings::palette( null, array() );
 		$style   = wp_parse_args( (array) $s['style'], LAMTD_Settings::style_defaults() );
 		$fonts   = array(
 			'head' => __( 'Headlines', 'laminate-tour-dates' ),
@@ -646,7 +650,7 @@ class LAMTD_Admin {
 				</table>
 
 				<h2><?php esc_html_e( 'Colours', 'laminate-tour-dates' ); ?></h2>
-				<p class="description"><?php esc_html_e( 'Leave a colour empty to follow the preset.', 'laminate-tour-dates' ); ?> <button type="button" class="button-link" data-lamtd-reset><?php esc_html_e( 'Clear all my colours', 'laminate-tour-dates' ); ?></button></p>
+				<p class="description"><?php esc_html_e( 'Colours marked From preset follow the preset you picked. Choose your own to change one, and press Use preset to go back.', 'laminate-tour-dates' ); ?> <button type="button" class="button-link" data-lamtd-reset><?php esc_html_e( 'Clear all my colours', 'laminate-tour-dates' ); ?></button></p>
 				<?php foreach ( LAMTD_Settings::color_groups() as $group => $keys ) : ?>
 					<details class="lamtd-group" open><summary><?php echo esc_html( $group ); ?></summary>
 						<div class="lamtd-colors">
@@ -654,7 +658,7 @@ class LAMTD_Admin {
 						foreach ( $keys as $k => $label ) :
 							$val = isset( $s['colors'][ $k ] ) ? $s['colors'][ $k ] : '';
 							?>
-							<label class="lamtd-colorrow"><span><?php echo esc_html( $label ); ?></span> <input type="text" class="lamtd-color" data-key="<?php echo esc_attr( $k ); ?>" name="<?php echo esc_attr( $name ); ?>[colors][<?php echo esc_attr( $k ); ?>]" value="<?php echo esc_attr( $val ); ?>" data-default-color="<?php echo esc_attr( $pal[ $k ] ); ?>"></label>
+							<div class="lamtd-colorrow"><label for="lamtd-c-<?php echo esc_attr( $k ); ?>"><?php echo esc_html( $label ); ?></label> <input type="text" id="lamtd-c-<?php echo esc_attr( $k ); ?>" class="lamtd-color" data-key="<?php echo esc_attr( $k ); ?>" name="<?php echo esc_attr( $name ); ?>[colors][<?php echo esc_attr( $k ); ?>]" value="<?php echo esc_attr( $val ); ?>" placeholder="<?php echo esc_attr( $pal[ $k ] ); ?>"></div>
 						<?php endforeach; ?>
 						</div>
 					</details>
