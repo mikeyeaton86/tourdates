@@ -172,14 +172,15 @@ class LAMTD_Outlets {
 		$rows = array();
 		if ( ! empty( $s['ticket_url'] ) ) {
 			$rows[] = array(
-				'o'    => (string) get_post_meta( $s['id'], '_lamtd_ticket_outlet', true ),
+				'o'    => isset( $s['outlet'] ) ? $s['outlet'] : (string) get_post_meta( $s['id'], '_lamtd_ticket_outlet', true ),
 				'url'  => $s['ticket_url'],
-				'note' => (string) get_post_meta( $s['id'], '_lamtd_ticket_note', true ),
+				'note' => isset( $s['outlet_note'] ) ? $s['outlet_note'] : (string) get_post_meta( $s['id'], '_lamtd_ticket_note', true ),
 				'out'  => false,
 				'name' => '',
 			);
 		}
-		$rows = array_merge( $rows, self::stored( $s['id'] ) );
+		// A preview brings its own rows, because they aren't saved yet.
+		$rows = array_merge( $rows, isset( $s['outlets'] ) ? $s['outlets'] : self::stored( $s['id'] ) );
 		$out  = array();
 		foreach ( $rows as $r ) {
 			if ( empty( $r['url'] ) ) {
@@ -323,23 +324,45 @@ class LAMTD_Outlets {
 			update_post_meta( $post_id, '_lamtd_ticket_outlet', isset( $cat[ $o ] ) ? $o : '' );
 			update_post_meta( $post_id, '_lamtd_ticket_note', isset( $m['note'] ) ? mb_substr( sanitize_text_field( $m['note'] ), 0, 40 ) : '' );
 		}
-		$in   = isset( $_POST['lamtd_tix'] ) && is_array( $_POST['lamtd_tix'] ) ? wp_unslash( $_POST['lamtd_tix'] ) : array(); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- sanitized below.
+		$in = isset( $_POST['lamtd_tix'] ) && is_array( $_POST['lamtd_tix'] ) ? wp_unslash( $_POST['lamtd_tix'] ) : array(); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- sanitized below.
+		self::store( $post_id, $in );
+	}
+
+	/**
+	 * Clean a list of extra outlets. Rows without a link are dropped.
+	 *
+	 * @param mixed $in Raw rows.
+	 * @return array rows [ o, url, note, out ].
+	 */
+	public static function clean( $in ) {
+		$cat  = self::catalogue();
 		$rows = array();
-		foreach ( $in as $r ) {
-			$url = isset( $r['url'] ) ? esc_url_raw( trim( (string) $r['url'] ) ) : '';
+		foreach ( is_array( $in ) ? $in : array() as $r ) {
+			$url = is_array( $r ) && isset( $r['url'] ) && is_scalar( $r['url'] ) ? esc_url_raw( trim( (string) $r['url'] ) ) : '';
 			if ( ! $url ) {
 				continue;
 			}
-			$o      = isset( $r['o'] ) ? sanitize_key( $r['o'] ) : '';
+			$o      = isset( $r['o'] ) && is_scalar( $r['o'] ) ? sanitize_key( $r['o'] ) : '';
 			$rows[] = array(
 				'o'    => isset( $cat[ $o ] ) ? $o : '',
 				'url'  => $url,
-				'note' => isset( $r['note'] ) ? mb_substr( sanitize_text_field( $r['note'] ), 0, 40 ) : '',
+				'note' => isset( $r['note'] ) && is_scalar( $r['note'] ) ? mb_substr( sanitize_text_field( $r['note'] ), 0, 40 ) : '',
 				'out'  => ! empty( $r['out'] ),
 			);
 		}
+		return $rows;
+	}
+
+	/**
+	 * Save a show's extra outlets.
+	 *
+	 * @param int   $post_id Show ID.
+	 * @param mixed $in      Raw rows.
+	 */
+	public static function store( $post_id, $in ) {
+		$rows = self::clean( $in );
 		if ( $rows ) {
-			update_post_meta( $post_id, self::META, $rows );
+			update_post_meta( $post_id, self::META, wp_slash( $rows ) );
 		} else {
 			delete_post_meta( $post_id, self::META );
 		}

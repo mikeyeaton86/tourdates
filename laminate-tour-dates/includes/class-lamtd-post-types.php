@@ -44,7 +44,7 @@ class LAMTD_Post_Types {
 			'onsale'       => 'datetime',
 			'size'         => 'choice:,club,theatre,arena,stadium,outdoor',
 			'access'       => 'list:stepfree,bsl,captions,relaxed',
-			'age'          => 'choice:all,14,16,18',
+			'age'          => 'choice:all,14,16,18,21',
 			'secret'       => 'bool',
 			'setlist'      => 'textarea',
 			'gallery'      => 'ids',

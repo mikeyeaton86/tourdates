@@ -656,15 +656,24 @@ class LAMTDP_Import {
 			update_post_meta( $id, '_lamtdp_lat', (string) round( $d['lat'], 5 ) );
 			update_post_meta( $id, '_lamtdp_lng', (string) round( $d['lng'], 5 ) );
 		} elseif ( '' === get_post_meta( $id, '_lamtdp_lat', true ) ) {
-			$q   = get_option( 'lamtdp_locate_queue', array() );
-			$q   = is_array( $q ) ? $q : array();
-			$q[] = $id;
-			update_option( 'lamtdp_locate_queue', array_values( array_unique( $q ) ), false );
-			if ( ! wp_next_scheduled( self::LOCATE ) ) {
-				wp_schedule_single_event( time() + 10, self::LOCATE );
-			}
+			self::locate_later( $id );
 		}
 		return (int) $id;
+	}
+
+	/**
+	 * Put a show in line to be found on the map in the background.
+	 *
+	 * @param int $id Show.
+	 */
+	public static function locate_later( $id ) {
+		$q   = get_option( 'lamtdp_locate_queue', array() );
+		$q   = is_array( $q ) ? $q : array();
+		$q[] = (int) $id;
+		update_option( 'lamtdp_locate_queue', array_values( array_unique( $q ) ), false );
+		if ( ! wp_next_scheduled( self::LOCATE ) ) {
+			wp_schedule_single_event( time() + 10, self::LOCATE );
+		}
 	}
 
 	/**

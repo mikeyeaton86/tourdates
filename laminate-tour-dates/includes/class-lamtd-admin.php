@@ -815,7 +815,7 @@ class LAMTD_Admin {
 				<p class="description"><?php esc_html_e( 'Switch any part of your tour pages on or off. The preview updates as you go.', 'laminate-tour-dates' ); ?></p>
 				<?php LAMTD_Elements::fields( $name ); ?>
 
-				<h2><?php esc_html_e( 'Sample tour', 'laminate-tour-dates' ); ?></h2>
+				<h2 id="lamtd-sample"><?php esc_html_e( 'Sample tour', 'laminate-tour-dates' ); ?></h2>
 				<table class="form-table" role="presentation">
 					<tr><th><?php esc_html_e( 'Try it with sample dates', 'laminate-tour-dates' ); ?></th><td>
 						<?php LAMTD_Kses::out( LAMTD_Sample::buttons() ); ?>
