@@ -35,6 +35,133 @@ class LAMTDP_Map {
 		add_action( 'admin_menu', array( __CLASS__, 'menu' ), 25 );
 		add_action( 'admin_post_lamtdp_map_save', array( __CLASS__, 'save_settings' ) );
 		add_action( 'enqueue_block_editor_assets', array( __CLASS__, 'editor_data' ), 20 );
+		// The on-page Customize panel (Lite 0.1.18 and later).
+		add_filter( 'lamtd_customize_scopes', array( __CLASS__, 'customize_scope' ) );
+		add_filter( 'lamtd_customize_sections', array( __CLASS__, 'customize_section' ) );
+		add_action( 'lamtd_customize_enqueue', array( __CLASS__, 'customize_enqueue' ) );
+	}
+
+	/**
+	 * The map's look, for the Customize panel.
+	 *
+	 * @param array $scopes Scopes.
+	 * @return array
+	 */
+	public static function customize_scope( $scopes ) {
+		$look   = self::look();
+		$values = array();
+		foreach ( array( 'style', 'grid', 'land', 'dot', 'glow' ) as $k ) {
+			$values[ $k ] = (string) $look[ $k ];
+		}
+		foreach ( $look['c'] as $k => $v ) {
+			$values[ 'c_' . $k ] = $v;
+		}
+		$scopes['map'] = array(
+			'label'  => __( 'Tour map', 'laminate-tour-dates-pro' ),
+			'values' => $values,
+			'save'   => array( __CLASS__, 'customize_save' ),
+		);
+		return $scopes;
+	}
+
+	/**
+	 * Save map changes from the Customize panel. Lite has already checked who is asking.
+	 *
+	 * @param array $changes Changed values; an empty colour follows the design again.
+	 */
+	public static function customize_save( $changes ) {
+		$look = self::look();
+		foreach ( $changes as $k => $v ) {
+			$v = is_scalar( $v ) ? (string) $v : '';
+			if ( 0 === strpos( $k, 'c_' ) ) {
+				$look['c'][ substr( $k, 2 ) ] = $v;
+			} elseif ( in_array( $k, array( 'style', 'grid', 'land', 'dot', 'glow' ), true ) ) {
+				$look[ $k ] = $v;
+			}
+		}
+		$all             = get_option( self::OPTION, array() );
+		$all             = is_array( $all ) ? $all : array();
+		$all['map_look'] = self::look( $look );
+		update_option( self::OPTION, $all );
+	}
+
+	/**
+	 * The Tour map section of the Customize panel.
+	 *
+	 * @param array $sections Sections.
+	 * @return array
+	 */
+	public static function customize_section( $sections ) {
+		if ( ! self::settings()['map'] ) {
+			return $sections;
+		}
+		$fields = array(
+			array(
+				'key'     => 'style',
+				'type'    => 'choice',
+				'label'   => __( 'Terrain', 'laminate-tour-dates-pro' ),
+				'choices' => LAMTD_Customize::pairs( self::terrains() ),
+			),
+			array(
+				'key'     => 'grid',
+				'type'    => 'choice',
+				'label'   => __( 'Lines of latitude and longitude', 'laminate-tour-dates-pro' ),
+				'choices' => LAMTD_Customize::pairs( array( __( 'Off', 'laminate-tour-dates-pro' ), __( 'On', 'laminate-tour-dates-pro' ) ) ),
+			),
+		);
+		foreach ( array(
+			'land' => array( __( 'Land strength', 'laminate-tour-dates-pro' ), 10, 150 ),
+			'dot'  => array( __( 'Dot size', 'laminate-tour-dates-pro' ), 40, 180 ),
+			'glow' => array( __( 'Glow strength', 'laminate-tour-dates-pro' ), 0, 200 ),
+		) as $k => $sl ) {
+			$fields[] = array(
+				'key'   => $k,
+				'type'  => 'range',
+				'label' => $sl[0],
+				'min'   => $sl[1],
+				'max'   => $sl[2],
+				'unit'  => '%',
+			);
+		}
+		$follows = array(
+			'land'  => 'muted',
+			'lit'   => 'accent',
+			'globe' => 'bg',
+			'glow'  => 'accent',
+			'label' => 'text',
+			'r1'    => 'grad1',
+			'r2'    => 'grad2',
+			'r3'    => 'grad3',
+			'r4'    => 'grad4',
+		);
+		foreach ( self::colour_fields() as $k => $label ) {
+			$fields[] = array(
+				'key'     => 'c_' . $k,
+				'type'    => 'colour',
+				'label'   => $label,
+				'follows' => $follows[ $k ],
+			);
+		}
+		foreach ( $fields as $i => $f ) {
+			$fields[ $i ]['scope'] = 'map';
+			$fields[ $i ]['mark']  = '[data-lamtdp-map]:not([data-mini])';
+		}
+		$sections[] = array(
+			'id'     => 'map',
+			'needs'  => '[data-lamtdp-map]:not([data-mini])',
+			'title'  => __( 'Tour map', 'laminate-tour-dates-pro' ),
+			'fields' => $fields,
+		);
+		return $sections;
+	}
+
+	/**
+	 * Draws the map with unsaved changes while the Customize panel is open.
+	 */
+	public static function customize_enqueue() {
+		if ( self::settings()['map'] ) {
+			wp_enqueue_script( 'lamtdp-customize-map', LAMTDP_URL . 'assets/js/customize-map.js', array( 'lamtd-customize' ), LAMTDP_VERSION, true );
+		}
 	}
 
 	/**

@@ -22,6 +22,14 @@ class LAMTD_Settings {
 	private static $use = null;
 
 	/**
+	 * Unsaved changes from the Customize panel, only while its preview is being rendered:
+	 * scope ("main" or "style-ID") => look settings.
+	 *
+	 * @var array
+	 */
+	private static $draft = array();
+
+	/**
 	 * Render with a saved style's look until called again with null.
 	 *
 	 * @param string|null $id   Style id.
@@ -29,6 +37,18 @@ class LAMTD_Settings {
 	 */
 	public static function use_style( $id, $data ) {
 		self::$use = $id ? array( $id, (array) $data ) : null;
+		if ( $id ) {
+			LAMTD_Customize::uses( $id );
+		}
+	}
+
+	/**
+	 * Render with unsaved changes, for the Customize panel's preview.
+	 *
+	 * @param array $draft Scope => look settings, already sanitized.
+	 */
+	public static function use_draft( $draft ) {
+		self::$draft = (array) $draft;
 	}
 
 	/**
@@ -348,6 +368,7 @@ class LAMTD_Settings {
 			'sections'       => array(),
 			'sections_off'   => array(),
 			'list_page'      => 0,
+			'customize'      => 1,
 			'tix_title'      => '',
 			'tix_custom'     => array(),
 		);
@@ -361,7 +382,16 @@ class LAMTD_Settings {
 	public static function get() {
 		$saved = get_option( self::OPTION, array() );
 		$all   = wp_parse_args( is_array( $saved ) ? $saved : array(), self::defaults() );
-		return self::$use ? array_merge( $all, self::$use[1] ) : $all;
+		if ( isset( self::$draft['main'] ) ) {
+			$all = array_merge( $all, self::$draft['main'] );
+		}
+		if ( self::$use ) {
+			$all = array_merge( $all, self::$use[1] );
+			if ( isset( self::$draft[ 'style-' . self::$use[0] ] ) ) {
+				$all = array_merge( $all, self::$draft[ 'style-' . self::$use[0] ] );
+			}
+		}
+		return $all;
 	}
 
 	/**
@@ -937,6 +967,36 @@ class LAMTD_Settings {
 	}
 
 	/**
+	 * What the named style choices mean in CSS. The Customize panel uses the same values.
+	 *
+	 * @return array style key => [ choice => CSS value ].
+	 */
+	public static function css_maps() {
+		return array(
+			'btn_shape' => array(
+				'pill'    => '999px',
+				'rounded' => '12px',
+				'square'  => '0px',
+			),
+			'btn_size'  => array(
+				's' => '38px',
+				'm' => '44px',
+				'l' => '52px',
+			),
+			'radius'    => array(
+				'round' => '20px',
+				'soft'  => '10px',
+				'sharp' => '0px',
+			),
+			'tracking'  => array(
+				'tight'  => '-.035em',
+				'normal' => '0',
+				'wide'   => '.04em',
+			),
+		);
+	}
+
+	/**
 	 * CSS variables for the current design.
 	 *
 	 * @return string
@@ -949,42 +1009,23 @@ class LAMTD_Settings {
 		foreach ( $pal as $k => $v ) {
 			$css .= '--lamtd-' . sanitize_key( str_replace( '_', '-', $k ) ) . ':' . self::css_value( $v ) . ';';
 		}
-		$css   .= '--lamtd-grad:' . self::css_value( self::gradient( $pal, $st ) ) . ';';
-		$radius = array(
-			'pill'    => '999px',
-			'rounded' => '12px',
-			'square'  => '0px',
-		);
-		$size   = array(
-			's' => '38px',
-			'm' => '44px',
-			'l' => '52px',
-		);
-		$corner = array(
-			'round' => '20px',
-			'soft'  => '10px',
-			'sharp' => '0px',
-		);
-		$track  = array(
-			'tight'  => '-.035em',
-			'normal' => '0',
-			'wide'   => '.04em',
-		);
-		$css   .= '--lamtd-btn-radius:' . $radius[ $st['btn_shape'] ] . ';';
-		$css   .= '--lamtd-btn-h:' . $size[ $st['btn_size'] ] . ';';
-		$css   .= '--lamtd-btn-minw:' . ( 'equal' === $st['btn_width'] ? '150px' : '0px' ) . ';';
-		$css   .= '--lamtd-btn-case:' . ( 'upper' === $st['btn_case'] ? 'uppercase' : 'none' ) . ';';
-		$css   .= '--lamtd-btn-weight:' . (int) $st['btn_weight'] . ';';
-		$css   .= '--lamtd-radius:' . $corner[ $st['radius'] ] . ';';
-		$css   .= '--lamtd-head-case:' . ( 'upper' === $st['head_case'] ? 'uppercase' : 'none' ) . ';';
-		$css   .= '--lamtd-head-weight:' . (int) $st['head_weight'] . ';';
-		$css   .= '--lamtd-tracking:' . $track[ $st['tracking'] ] . ';';
-		$css   .= '--lamtd-size-venue:' . (int) $st['size_venue'] . 'px;';
-		$css   .= '--lamtd-size-date:' . (int) $st['size_date'] . 'px;';
-		$css   .= '--lamtd-size-body:' . (int) $st['size_body'] . 'px;';
-		$css   .= '--lamtd-size-notice:' . (int) $st['size_notice'] . 'px;';
-		$css   .= '--lamtd-lines:' . (int) $st['lines_pct'] . '%;';
-		$css   .= LAMTD_Dates::css_vars();
+		$css .= '--lamtd-grad:' . self::css_value( self::gradient( $pal, $st ) ) . ';';
+		$map  = self::css_maps();
+		$css .= '--lamtd-btn-radius:' . $map['btn_shape'][ $st['btn_shape'] ] . ';';
+		$css .= '--lamtd-btn-h:' . $map['btn_size'][ $st['btn_size'] ] . ';';
+		$css .= '--lamtd-btn-minw:' . ( 'equal' === $st['btn_width'] ? '150px' : '0px' ) . ';';
+		$css .= '--lamtd-btn-case:' . ( 'upper' === $st['btn_case'] ? 'uppercase' : 'none' ) . ';';
+		$css .= '--lamtd-btn-weight:' . (int) $st['btn_weight'] . ';';
+		$css .= '--lamtd-radius:' . $map['radius'][ $st['radius'] ] . ';';
+		$css .= '--lamtd-head-case:' . ( 'upper' === $st['head_case'] ? 'uppercase' : 'none' ) . ';';
+		$css .= '--lamtd-head-weight:' . (int) $st['head_weight'] . ';';
+		$css .= '--lamtd-tracking:' . $map['tracking'][ $st['tracking'] ] . ';';
+		$css .= '--lamtd-size-venue:' . (int) $st['size_venue'] . 'px;';
+		$css .= '--lamtd-size-date:' . (int) $st['size_date'] . 'px;';
+		$css .= '--lamtd-size-body:' . (int) $st['size_body'] . 'px;';
+		$css .= '--lamtd-size-notice:' . (int) $st['size_notice'] . 'px;';
+		$css .= '--lamtd-lines:' . (int) $st['lines_pct'] . '%;';
+		$css .= LAMTD_Dates::css_vars();
 		foreach ( array(
 			'head' => 'font_head',
 			'body' => 'font_body',
@@ -998,13 +1039,44 @@ class LAMTD_Settings {
 	}
 
 	/**
+	 * Style options that show as a class, lamtd--NAME-CHOICE. The Customize panel uses the same names.
+	 *
+	 * @return array style key => NAME.
+	 */
+	public static function class_map() {
+		return array(
+			'btn_line'     => 'line',
+			'btn_hover'    => 'hover',
+			'badge_fill'   => 'badge',
+			'btn_fill'     => 'fill',
+			'scroll_fade'  => 'fade',
+			'left_line'    => 'leftline',
+			'left_anim'    => 'leftanim',
+			'notice_look'  => 'nt',
+			'arrive'       => 'arrive',
+			'notice_write' => 'ntwrite',
+			'gallery'      => 'gallery',
+			'sc_fx'        => 'sc',
+			'sc_zoom'      => 'sczoom',
+			'sc_crop'      => 'scfit',
+			'ig_look'      => 'ig',
+			'play_in'      => 'playin',
+			'tix_hint'     => 'tixhint',
+		);
+	}
+
+	/**
 	 * Body classes for style switches that CSS variables can't express.
 	 *
 	 * @return string
 	 */
 	public static function style_classes() {
-		$st = wp_parse_args( (array) self::value( 'style' ), self::style_defaults() );
-		return 'lamtd--line-' . $st['btn_line'] . ' lamtd--hover-' . $st['btn_hover'] . ' lamtd--badge-' . $st['badge_fill'] . ' lamtd--fill-' . $st['btn_fill'] . ' lamtd--fade-' . $st['scroll_fade'] . ' lamtd--leftline-' . $st['left_line'] . ' lamtd--leftanim-' . $st['left_anim'] . ' lamtd--nt-' . $st['notice_look'] . ' lamtd--arrive-' . $st['arrive'] . ' lamtd--ntwrite-' . $st['notice_write'] . ' lamtd--gallery-' . $st['gallery'] . ' lamtd--sc-' . $st['sc_fx'] . ' lamtd--sczoom-' . $st['sc_zoom'] . ' lamtd--scfit-' . $st['sc_crop'] . ' lamtd--ig-' . $st['ig_look'] . ' lamtd--playin-' . $st['play_in'] . ' lamtd--tixhint-' . $st['tix_hint'] . ( self::$use ? ' lamtd-s-' . self::$use[0] : '' );
+		$st  = wp_parse_args( (array) self::value( 'style' ), self::style_defaults() );
+		$out = array();
+		foreach ( self::class_map() as $k => $name ) {
+			$out[] = 'lamtd--' . $name . '-' . $st[ $k ];
+		}
+		return implode( ' ', $out ) . ( self::$use ? ' lamtd-s-' . self::$use[0] : '' );
 	}
 
 	/**
@@ -1130,6 +1202,7 @@ class LAMTD_Settings {
 			$out['sections_off'] = isset( $in['sections_off'] ) ? array_values( array_intersect( array_map( 'sanitize_key', (array) $in['sections_off'] ), $known ) ) : array();
 		}
 
+		$out['customize'] = isset( $in['customize'] ) && ! $in['customize'] ? 0 : 1;
 		$out['list_page'] = isset( $in['list_page'] ) ? absint( $in['list_page'] ) : 0;
 		$out              = LAMTD_Outlets::sanitize( $in, $out );
 		delete_transient( 'lamtd_list_page' );
@@ -1176,6 +1249,23 @@ class LAMTD_Settings {
 	}
 
 	/**
+	 * Smallest and largest value of every style option that is a number.
+	 *
+	 * @return array key => [ min, max ].
+	 */
+	public static function style_ranges() {
+		return array(
+			'size_venue'  => array( 14, 48 ),
+			'size_date'   => array( 20, 72 ),
+			'size_dtext'  => array( 11, 48 ),
+			'size_body'   => array( 12, 22 ),
+			'size_notice' => array( 11, 24 ),
+			'lines_pct'   => array( 5, 100 ),
+			'grad_angle'  => array( 0, 360 ),
+		);
+	}
+
+	/**
 	 * Sanitize style options.
 	 *
 	 * @param array $in Raw style options.
@@ -1188,15 +1278,7 @@ class LAMTD_Settings {
 				$out[ $k ] = (string) $in[ $k ];
 			}
 		}
-		foreach ( array(
-			'size_venue' => array( 14, 48 ),
-			'size_date'  => array( 20, 72 ),
-			'size_dtext' => array( 11, 48 ),
-			'size_body'  => array( 12, 22 ),
-			'size_notice' => array( 11, 24 ),
-			'lines_pct'  => array( 5, 100 ),
-			'grad_angle' => array( 0, 360 ),
-		) as $k => $range ) {
+		foreach ( self::style_ranges() as $k => $range ) {
 			if ( isset( $in[ $k ] ) && '' !== $in[ $k ] ) {
 				$out[ $k ] = max( $range[0], min( $range[1], absint( $in[ $k ] ) ) );
 			}

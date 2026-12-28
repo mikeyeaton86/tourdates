@@ -4,7 +4,7 @@ Tags: tour dates, gigs, events, concerts, bands
 Requires at least: 6.5
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 0.1.17
+Stable tag: 0.1.18
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -29,6 +29,7 @@ Laminate lists your tour beautifully, for free.
 * Five style presets (Stadium Pop, Neon Arena, Velvet Playbill, Gig Poster, Daybreak) as a starting point. Every colour, font and button style can be changed, including badge colours, the festival colour, button gradients, font sizes and your own uploaded fonts, with a live preview.
 * Google event listings (schema.org data) so your shows can appear in search.
 * Show or hide anything: every section, button, label and breadcrumb has its own on/off switch.
+* A Customize button on your own page: restyle your dates where they are, see every change straight away, then press Save. Only you see it.
 * Smooth, accessible motion that respects "reduce motion", and a layout built for phones first.
 * Works with any theme. Blocks, Elementor widgets, and the shortcodes `[laminate_tour_dates]` and `[laminate_merch]`.
 * Translation-ready.
@@ -72,6 +73,10 @@ Yes. Laminate > Settings > Dates has 12 ready-made formats, such as September 29
 = Can the dates fade as fans scroll? =
 
 Yes. Dates fade back as they leave the top of the screen and rise in at the bottom. It is on for phones and tablets by default; choose "On all screens" or "Off" under Buttons, badges and headlines. Visitors who ask their device to reduce motion never see it.
+
+= Can I restyle my dates without going into the admin? =
+
+Yes. Log in, open any page with your dates and press Customize. Pick a preset or change colours, dates, fonts, buttons and badges, and the page changes as you go. Fans see nothing until you press Save, and Earlier looks brings back any of your last ten saves. Fans never see the button. Only people who can change Laminate's settings do, and you can switch it off in Laminate → Settings.
 
 = Can I show one tour only? =
 
@@ -130,6 +135,13 @@ Tidier list rows on phones and smoother buttons as rows appear.
 First version.
 
 == Changelog ==
+
+= 0.1.18 =
+* New: a Customize button on your own pages. When you are logged in and looking at your tour dates, show pages or merch, press it to restyle them in place: presets, colours, dates, fonts, buttons and badges. Nothing changes for fans until you press Save, and fans never see the button or load its files.
+* A rainbow outline shows exactly what each change affects.
+* Undo a save, or go back to any of your last ten looks under Earlier looks. You are asked before losing changes you haven't saved.
+* When a list uses one of your saved styles, choose whether you are changing that style or your main look.
+* Don't want the button? Switch it off in Laminate → Settings, under Look.
 
 = 0.1.17 =
 * Button text is easier to read in the Daybreak, Gig Poster and Riso Pink presets. If you chose your own button colours, they stay as they are.

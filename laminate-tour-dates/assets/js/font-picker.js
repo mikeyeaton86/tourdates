@@ -5,8 +5,9 @@
 	var CATS = [ [ '', 'All' ], [ 's', 'Sans' ], [ 'e', 'Serif' ], [ 'd', 'Display' ], [ 'h', 'Handwriting' ], [ 'm', 'Mono' ] ];
 	var loaded = {};
 
-	function css() {
-		if ( document.getElementById( 'laminate-fp-css' ) ) {
+	// The picker's styles go wherever its input is: the page, or the Customize panel's own shadow root.
+	function css( root ) {
+		if ( root.getElementById && root.getElementById( 'laminate-fp-css' ) ) {
 			return;
 		}
 		var s = document.createElement( 'style' );
@@ -24,11 +25,14 @@
 			'.laminate-fp-list button:hover,.laminate-fp-list button.is-active{background:#f0f0f1}' +
 			'.laminate-fp-none,.laminate-fp-count{padding:8px 12px;font:12px system-ui,sans-serif;color:#787c82;margin:0}' +
 			'@media (max-width:600px){.laminate-fp-list button{padding:12px 10px}}';
-		document.head.appendChild( s );
+		( root.head || root ).appendChild( s );
 	}
 
 	// Google is only contacted once the artist has chosen to use Google fonts in Settings.
 	function googleOn() {
+		if ( window.LaminateFontPicker.google ) {
+			return window.LaminateFontPicker.google();
+		}
 		var r = document.querySelector( '[data-fontsrc]:checked' );
 		return !! r && r.value !== '0';
 	}
@@ -77,7 +81,7 @@
 	 */
 	function attach( input, fonts, opts ) {
 		opts = opts || {};
-		css();
+		css( input.getRootNode() );
 		var wrap = document.createElement( 'span' ), panel = document.createElement( 'div' ), cats = document.createElement( 'div' ),
 			list = document.createElement( 'ul' ), count = document.createElement( 'p' ), cat = '', active = -1, shown = [], all = [];
 		wrap.className = 'laminate-fp';
@@ -220,7 +224,8 @@
 			} else if ( e.key === 'Enter' && ! panel.hidden && active > -1 ) {
 				e.preventDefault();
 				pick( active );
-			} else if ( e.key === 'Escape' ) {
+			} else if ( e.key === 'Escape' && ! panel.hidden ) {
+				e.stopPropagation();
 				close();
 			}
 		} );
@@ -247,7 +252,7 @@
 			e.preventDefault();
 		} );
 		document.addEventListener( 'click', function ( e ) {
-			if ( ! wrap.contains( e.target ) ) {
+			if ( e.composedPath().indexOf( wrap ) < 0 ) {
 				close();
 			}
 		} );
@@ -289,5 +294,5 @@
 		return ( want.length ? want : have ).join( ';' );
 	}
 
-	window.LaminateFontPicker = { attach: attach, load: load, weights: weights };
+	window.LaminateFontPicker = { attach: attach, load: load, weights: weights, google: null };
 }() );
