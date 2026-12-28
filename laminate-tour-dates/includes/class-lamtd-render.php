@@ -246,7 +246,7 @@ class LAMTD_Render {
 	 * @return string
 	 */
 	public static function meta_line( $s, $with_price = true ) {
-		$parts = array( trim( $s['city'] . ( $s['country'] ? ', ' . $s['country'] : '' ), ', ' ) );
+		$parts = array( LAMTD_Show::place( $s ) );
 		// Festivals show the day the artist plays in the "We play" chip instead.
 		if ( 'festival' !== $s['type'] ) {
 			if ( $s['time'] ) {
@@ -484,7 +484,7 @@ class LAMTD_Render {
 				$add( 'region', $s['region'], $regions[ $s['region'] ] );
 			}
 			if ( $s['country'] ) {
-				$add( 'country', $s['country'], $s['country'] );
+				$add( 'country', $s['country'], LAMTD_Show::country( $s['country'] ) );
 			}
 			$add( 'month', substr( $s['date'], 0, 7 ), wp_date( 'F Y', LAMTD_Show::ts( $s['date'] ) ) );
 			$add( 'status', $s['status'], $statuses[ $s['status'] ] );
@@ -609,7 +609,7 @@ class LAMTD_Render {
 		// The price sits in its own span so phones can leave it to the show page.
 		$price = ( 'festival' !== $s['type'] && $s['price'] ) ? '<span class="lamtd-meta__price"><span class="lamtd-meta__dot"> · </span>' . esc_html( $s['price'] ) . '</span>' : '';
 		// On phones the word "Show" and the price drop away, so the line stays on one row.
-		$where = trim( $s['city'] . ( $s['country'] ? ', ' . $s['country'] : '' ), ', ' );
+		$where = LAMTD_Show::place( $s );
 		$txt   = '' !== $where ? '<span class="lamtd-meta__where">' . esc_html( $where ) . '</span>' : '';
 		$when  = '';
 		if ( 'festival' !== $s['type'] && $s['time'] ) {
@@ -1013,7 +1013,7 @@ class LAMTD_Render {
 			'kicker' => $fest ? __( 'Festival', 'laminate-tour-dates' ) : ( $s['tour'] ? $s['tour']['name'] : '' ),
 			'dot'    => $fest ? $pal['fest'] : ( $s['tour'] && $s['tour']['color'] ? $s['tour']['color'] : $pal['accent'] ),
 			'venue'  => $s['title'],
-			'place'  => trim( $s['city'] . ( $s['country'] ? ', ' . $s['country'] : '' ), ', ' ),
+			'place'  => LAMTD_Show::place( $s ),
 			'date'   => LAMTD_Dates::text( LAMTD_Show::ts( $day ), 'D j M Y' ),
 			'photo'  => self::card_photo( $s['id'] ),
 			'mark'   => (bool) LAMTD_Settings::value( 'share_mark' ),
@@ -1113,7 +1113,7 @@ class LAMTD_Render {
 			<?php LAMTD_Kses::out( self::crumbs( $s ) ); ?>
 			<?php LAMTD_Kses::out( LAMTD_Notices::html( $s, true ) ); ?>
 			<p class="lamtd-kicker"><?php LAMTD_Kses::out( self::tag( $s ) ); ?><span><?php echo esc_html( $when ); ?></span></p>
-			<p class="lamtd-place"><?php echo esc_html( trim( $s['city'] . ( $s['country'] ? ', ' . $s['country'] : '' ), ', ' ) ); ?></p>
+			<p class="lamtd-place"><?php echo esc_html( LAMTD_Show::place( $s ) ); ?></p>
 			<?php
 			if ( $times ) :
 				?>

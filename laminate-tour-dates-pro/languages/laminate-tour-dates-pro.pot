@@ -8,8 +8,8 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2026-12-28T08:34:22+00:00\n"
-"Project-Id-Version: Laminate Tour Dates Pro 0.1.24\n"
+"POT-Creation-Date: 2026-12-28T15:28:36+00:00\n"
+"Project-Id-Version: Laminate Tour Dates Pro 0.1.25\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/laminate-tour-dates-pro\n"
 "X-Domain: laminate-tour-dates-pro\n"
 "X-Generator: WP-CLI 3.0.1\n"
@@ -251,7 +251,7 @@ msgid "One email when we announce a date nearby, and when tickets go on sale."
 msgstr ""
 
 #: includes/class-lamtdp-alerts.php:248
-#: includes/class-lamtdp-map.php:1070
+#: includes/class-lamtdp-map.php:1071
 #: includes/class-lamtdp-social.php:810
 #: includes/class-lamtdp-squads.php:163
 msgid "Close"
@@ -1229,7 +1229,7 @@ msgstr ""
 #: includes/class-lamtdp-map.php:172
 #: includes/class-lamtdp-map.php:879
 #: includes/class-lamtdp-map.php:965
-#: includes/class-lamtdp-map.php:1088
+#: includes/class-lamtdp-map.php:1089
 msgid "Tour map"
 msgstr ""
 
@@ -2353,7 +2353,7 @@ msgid "Demand map"
 msgstr ""
 
 #: includes/class-lamtdp-insights.php:416
-#: includes/class-lamtdp-map.php:1044
+#: includes/class-lamtdp-map.php:1045
 msgid "Show on the map"
 msgstr ""
 
@@ -2823,12 +2823,12 @@ msgid "Email preview"
 msgstr ""
 
 #: includes/class-lamtdp-map.php:121
-#: includes/class-lamtdp-map.php:1020
+#: includes/class-lamtdp-map.php:1021
 msgid "Terrain"
 msgstr ""
 
 #: includes/class-lamtdp-map.php:127
-#: includes/class-lamtdp-map.php:1025
+#: includes/class-lamtdp-map.php:1026
 msgid "Lines of latitude and longitude"
 msgstr ""
 
@@ -3070,18 +3070,18 @@ msgid "Shows"
 msgstr ""
 
 #: includes/class-lamtdp-map.php:882
-#: includes/class-lamtdp-map.php:1075
+#: includes/class-lamtdp-map.php:1076
 msgid "Country"
 msgstr ""
 
 #: includes/class-lamtdp-map.php:883
-#: includes/class-lamtdp-map.php:1071
+#: includes/class-lamtdp-map.php:1072
 msgid "World and continents"
 msgstr ""
 
 #: includes/class-lamtdp-map.php:884
 #: includes/class-lamtdp-map.php:957
-#: includes/class-lamtdp-map.php:1072
+#: includes/class-lamtdp-map.php:1073
 msgid "Countries"
 msgstr ""
 
@@ -3118,8 +3118,8 @@ msgid "miles travelled"
 msgstr ""
 
 #: includes/class-lamtdp-map.php:897
-#: includes/class-lamtdp-map.php:1125
-#: includes/class-lamtdp-map.php:1128
+#: includes/class-lamtdp-map.php:1126
+#: includes/class-lamtdp-map.php:1129
 msgid "Street map"
 msgstr ""
 
@@ -3132,7 +3132,7 @@ msgid "The world (3D globe)"
 msgstr ""
 
 #: includes/class-lamtdp-map.php:955
-#: includes/class-lamtdp-map.php:1074
+#: includes/class-lamtdp-map.php:1075
 msgid "World"
 msgstr ""
 
@@ -3157,148 +3157,152 @@ msgid "Opacity"
 msgstr ""
 
 #: includes/class-lamtdp-map.php:1014
-msgid "Use my design colour"
+msgid "Colour code"
 msgstr ""
 
 #: includes/class-lamtdp-map.php:1015
+msgid "Use my design colour"
+msgstr ""
+
+#: includes/class-lamtdp-map.php:1016
 msgid "Design colour"
 msgstr ""
 
-#: includes/class-lamtdp-map.php:1018
+#: includes/class-lamtdp-map.php:1019
 msgid "Colours and parts"
 msgstr ""
 
-#: includes/class-lamtdp-map.php:1027
+#: includes/class-lamtdp-map.php:1028
 msgid "Strength"
 msgstr ""
 
-#: includes/class-lamtdp-map.php:1032
+#: includes/class-lamtdp-map.php:1033
 msgid "Colours"
 msgstr ""
 
-#: includes/class-lamtdp-map.php:1033
+#: includes/class-lamtdp-map.php:1034
 msgid "Each colour follows your design settings until you change it. Drag the sliders to set hue, saturation, lightness and opacity."
 msgstr ""
 
-#: includes/class-lamtdp-map.php:1048
+#: includes/class-lamtdp-map.php:1049
 msgid "A number with nothing to count, like 0 dates in a country, is always hidden."
 msgstr ""
 
-#: includes/class-lamtdp-map.php:1069
+#: includes/class-lamtdp-map.php:1070
 msgid "Search countries and continents"
 msgstr ""
 
-#: includes/class-lamtdp-map.php:1073
+#: includes/class-lamtdp-map.php:1074
 msgid "No matches"
 msgstr ""
 
-#: includes/class-lamtdp-map.php:1076
+#: includes/class-lamtdp-map.php:1077
 msgid "Continent"
 msgstr ""
 
-#: includes/class-lamtdp-map.php:1077
+#: includes/class-lamtdp-map.php:1078
 msgid "3D globe"
 msgstr ""
 
-#: includes/class-lamtdp-map.php:1090
+#: includes/class-lamtdp-map.php:1091
 msgid "Map settings saved."
 msgstr ""
 
-#: includes/class-lamtdp-map.php:1093
+#: includes/class-lamtdp-map.php:1094
 msgid "Add an upcoming show with a map location to see the preview."
 msgstr ""
 
-#: includes/class-lamtdp-map.php:1098
+#: includes/class-lamtdp-map.php:1099
 msgid "On your page"
 msgstr ""
 
-#: includes/class-lamtdp-map.php:1100
+#: includes/class-lamtdp-map.php:1101
 msgid "Show the map"
 msgstr ""
 
-#: includes/class-lamtdp-map.php:1100
+#: includes/class-lamtdp-map.php:1101
 msgid "With upcoming tour lists"
 msgstr ""
 
-#: includes/class-lamtdp-map.php:1101
+#: includes/class-lamtdp-map.php:1102
 msgid "Where the map sits"
 msgstr ""
 
-#: includes/class-lamtdp-map.php:1102
+#: includes/class-lamtdp-map.php:1103
 msgid "Above the list"
 msgstr ""
 
-#: includes/class-lamtdp-map.php:1103
+#: includes/class-lamtdp-map.php:1104
 msgid "Beside the list on wide screens (stays in view as fans scroll)"
 msgstr ""
 
-#: includes/class-lamtdp-map.php:1104
+#: includes/class-lamtdp-map.php:1105
 msgid "Below the list"
 msgstr ""
 
-#: includes/class-lamtdp-map.php:1106
+#: includes/class-lamtdp-map.php:1107
 msgid "One list: [laminate_tour_dates map_pos=\"side\"]"
 msgstr ""
 
-#: includes/class-lamtdp-map.php:1107
+#: includes/class-lamtdp-map.php:1108
 msgid "Fans can open a date in the list to see its own map underneath"
 msgstr ""
 
-#: includes/class-lamtdp-map.php:1108
+#: includes/class-lamtdp-map.php:1109
 msgid "Back to top button: glides up to the map, lighting up each date on the way"
 msgstr ""
 
-#: includes/class-lamtdp-map.php:1109
+#: includes/class-lamtdp-map.php:1110
 msgid "On computers, pointing at a date in the list also turns the map to it."
 msgstr ""
 
-#: includes/class-lamtdp-map.php:1110
+#: includes/class-lamtdp-map.php:1111
 #: assets/js/editor.js:33
 msgid "Map area"
 msgstr ""
 
-#: includes/class-lamtdp-map.php:1120
+#: includes/class-lamtdp-map.php:1121
 msgid "The world shows as a 3D globe. A continent or a single country shows on its own, tilted in 3D, with nothing else around it. You can set a different area on one list with [laminate_tour_dates map_area=\"GB\"] or map_area=\"europe\", or in the block settings."
 msgstr ""
 
-#: includes/class-lamtdp-map.php:1122
+#: includes/class-lamtdp-map.php:1123
 #: includes/class-lamtdp-near.php:107
 msgid "Distance"
 msgstr ""
 
-#: includes/class-lamtdp-map.php:1122
+#: includes/class-lamtdp-map.php:1123
 msgid "Kilometres"
 msgstr ""
 
-#: includes/class-lamtdp-map.php:1122
+#: includes/class-lamtdp-map.php:1123
 msgid "Miles"
 msgstr ""
 
-#: includes/class-lamtdp-map.php:1122
+#: includes/class-lamtdp-map.php:1123
 msgid "The map shows how far the tour travels between the dates on it."
 msgstr ""
 
-#: includes/class-lamtdp-map.php:1134
+#: includes/class-lamtdp-map.php:1135
 msgid "Fans can keep zooming into a date's own map until they see the streets around the venue. Map pictures load from the provider you pick, which sees the fan's IP address, so mention it in your privacy policy. OpenStreetMap is free for light use; for a busy site pick CARTO, Mapbox or your own tile service."
 msgstr ""
 
-#: includes/class-lamtdp-map.php:1135
+#: includes/class-lamtdp-map.php:1136
 msgid "Mapbox access token"
 msgstr ""
 
-#: includes/class-lamtdp-map.php:1136
+#: includes/class-lamtdp-map.php:1137
 msgid "Mapbox style (optional, e.g. mapbox/dark-v11)"
 msgstr ""
 
-#: includes/class-lamtdp-map.php:1137
+#: includes/class-lamtdp-map.php:1138
 msgid "Custom tile address, with {z}, {x} and {y}"
 msgstr ""
 
-#: includes/class-lamtdp-map.php:1138
+#: includes/class-lamtdp-map.php:1139
 msgid "Credit line for the custom tiles"
 msgstr ""
 
-#: includes/class-lamtdp-map.php:1139
+#: includes/class-lamtdp-map.php:1140
 msgid "Tint OpenStreetMap and custom tiles to match your colours"
 msgstr ""
 
@@ -3815,7 +3819,7 @@ msgid "Fans > Profiles"
 msgstr ""
 
 #: includes/class-lamtdp-profile.php:975
-msgid "Search profiles"
+msgid "Find a fan"
 msgstr ""
 
 #: includes/class-lamtdp-profile.php:976
@@ -4562,6 +4566,14 @@ msgstr ""
 
 #: includes/class-lamtdp-social.php:1340
 msgid "Add a TikTok"
+msgstr ""
+
+#: includes/class-lamtdp-social.php:1341
+msgid "Link to the TikTok"
+msgstr ""
+
+#: includes/class-lamtdp-social.php:1342
+msgid "Which show it’s from"
 msgstr ""
 
 #: includes/class-lamtdp-social.php:1347
@@ -5833,7 +5845,7 @@ msgstr ""
 msgid "Your key is in your purchase email."
 msgstr ""
 
-#: laminate-tour-dates-pro.php:124
+#: laminate-tour-dates-pro.php:134
 msgid "Laminate Tour Dates Pro needs the free Laminate Tour Dates plugin. Install and activate it, and Pro switches on."
 msgstr ""
 

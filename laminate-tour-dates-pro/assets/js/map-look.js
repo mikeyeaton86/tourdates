@@ -58,7 +58,7 @@
 	}
 
 	// One colour: a swatch that opens hue, saturation, lightness and opacity sliders.
-	var L = { h: 'Hue', s: 'Saturation', l: 'Lightness', a: 'Opacity', reset: 'Use my design colour', own: 'Design colour' };
+	var L = { h: 'Hue', s: 'Saturation', l: 'Lightness', a: 'Opacity', hex: 'Colour code', reset: 'Use my design colour', own: 'Design colour' };
 	try {
 		Object.assign( L, JSON.parse( root.getAttribute( 'data-l10n' ) || '{}' ) );
 	} catch ( e ) {}
@@ -68,7 +68,7 @@
 		panel.innerHTML = [ 'h', 's', 'l', 'a' ].map( function ( k ) {
 			var max = 'h' === k ? 360 : 100;
 			return '<label class="lamtdp-slide lamtdp-slide--' + k + '"><span>' + L[ k ] + '</span><input type="range" min="0" max="' + max + '" step="1" data-k="' + k + '"><output></output></label>';
-		} ).join( '' ) + '<div class="lamtdp-colour__row"><input type="text" class="lamtdp-colour__hex" spellcheck="false" aria-label="Hex"><button type="button" class="button-link" data-reset>' + L.reset + '</button></div>';
+		} ).join( '' ) + '<div class="lamtdp-colour__row"><label class="lamtdp-named"><b>' + L.hex + '</b><input type="text" class="lamtdp-colour__hex" spellcheck="false"></label><button type="button" class="button-link" data-reset>' + L.reset + '</button></div>';
 		var R = {};
 		panel.querySelectorAll( '[data-k]' ).forEach( function ( r ) {
 			R[ r.getAttribute( 'data-k' ) ] = r;

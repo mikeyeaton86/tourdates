@@ -666,7 +666,7 @@ class LAMTDP_Streaming {
 				<li><?php esc_html_e( 'Spotify: open your album in the desktop app, select all the songs, copy, and paste here.', 'laminate-tour-dates-pro' ); ?></li>
 				<li><?php esc_html_e( 'Amazon Music and Bandcamp links need the song name in front, like: Song name, https://…', 'laminate-tour-dates-pro' ); ?></li>
 			</ul>
-			<label class="screen-reader-text" for="lamtdp-sb-paste"><?php esc_html_e( 'Links, one per line', 'laminate-tour-dates-pro' ); ?></label>
+			<label class="lamtdp-named" for="lamtdp-sb-paste"><b><?php esc_html_e( 'Links, one per line', 'laminate-tour-dates-pro' ); ?></b></label>
 			<textarea id="lamtdp-sb-paste" rows="5" class="large-text code" placeholder="https://open.spotify.com/track/…&#10;https://music.apple.com/ca/album/…"></textarea>
 			<p><button type="button" class="button button-primary" data-paste-go><?php esc_html_e( 'Match links to songs', 'laminate-tour-dates-pro' ); ?></button> <span class="description"><?php esc_html_e( 'The links are sent to their own service to get each title.', 'laminate-tour-dates-pro' ); ?></span></p>
 			<p role="status" data-paste-status></p>

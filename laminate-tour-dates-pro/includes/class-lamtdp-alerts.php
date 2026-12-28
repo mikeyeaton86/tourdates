@@ -552,7 +552,7 @@ class LAMTDP_Alerts {
 			$when  = $show['date'] ? lamtdp_date( $show['date'], 'D j M Y' ) : '';
 			$card  = '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:6px 0 18px;border-radius:14px;background:' . esc_attr( $p['surface'] ) . ';border:1px solid ' . esc_attr( $p['line'] ) . '"><tr><td style="padding:16px 18px">';
 			$card .= '<p style="margin:0;font-size:13px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:' . esc_attr( $p['accent'] ) . '">' . esc_html( $when ) . '</p>';
-			$card .= '<p style="margin:4px 0 0;font-size:20px;font-weight:800;color:' . esc_attr( $p['text'] ) . '">' . esc_html( trim( $show['city'] . ( $show['country'] ? ', ' . $show['country'] : '' ), ', ' ) ) . '</p>';
+			$card .= '<p style="margin:4px 0 0;font-size:20px;font-weight:800;color:' . esc_attr( $p['text'] ) . '">' . esc_html( lamtdp_place( $show ) ) . '</p>';
 			$card .= '<p style="margin:2px 0 0;font-size:15px;color:' . esc_attr( $p['muted'] ) . '">' . esc_html( $show['title'] ) . '</p>';
 			$card .= '</td></tr></table>';
 		}

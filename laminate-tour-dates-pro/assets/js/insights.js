@@ -442,7 +442,7 @@
 						io.unobserve( e.target );
 					}
 				} );
-			}, { threshold: 0.25 } );
+			}, { rootMargin: '0px 0px -12% 0px' } ); // Not a share of the card: a long one never fits on a phone.
 			cards.forEach( function ( c ) {
 				io.observe( c );
 			} );

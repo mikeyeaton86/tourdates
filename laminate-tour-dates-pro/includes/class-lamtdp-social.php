@@ -1338,12 +1338,12 @@ class LAMTDP_Social {
 					<?php wp_nonce_field( 'lamtdp_social' ); ?>
 					<input type="hidden" name="action" value="lamtdp_social"><input type="hidden" name="tab" value="<?php echo esc_attr( $tab ); ?>">
 					<b><?php esc_html_e( 'Add a TikTok', 'laminate-tour-dates-pro' ); ?></b>
-					<input type="url" name="url" placeholder="https://www.tiktok.com/@fan/video/…" required>
-					<select name="show">
+					<label class="lamtdp-named"><b><?php esc_html_e( 'Link to the TikTok', 'laminate-tour-dates-pro' ); ?></b><input type="url" name="url" placeholder="https://www.tiktok.com/@fan/video/…" required></label>
+					<label class="lamtdp-named"><b><?php esc_html_e( 'Which show it’s from', 'laminate-tour-dates-pro' ); ?></b><select name="show">
 						<?php foreach ( $shows as $s ) : ?>
 							<option value="<?php echo esc_attr( $s['id'] ); ?>"><?php echo esc_html( wp_date( 'j M Y', LAMTD_Show::ts( $s['date'] ) ) . ' · ' . ( $s['city'] ? $s['city'] : $s['title'] ) ); ?></option>
 						<?php endforeach; ?>
-					</select>
+					</select></label>
 					<button type="submit" name="do" value="tiktok" class="button"><?php esc_html_e( 'Add to the wall', 'laminate-tour-dates-pro' ); ?></button>
 				</form>
 				<?php if ( ! $rows ) : ?>

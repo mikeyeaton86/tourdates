@@ -3,7 +3,7 @@ Requires at least: 6.5
 Tested up to: 7.2
 Requires PHP: 7.4
 Requires Plugins: laminate-tour-dates
-Stable tag: 0.1.24
+Stable tag: 0.1.25
 License: GPLv2 or later
 
 Pro add-on for Laminate Tour Dates. Needs the free Laminate Tour Dates plugin.
@@ -62,6 +62,11 @@ More Pro features (map, alerts, fan features, merch shop sync, fan insights) are
 The files in assets/logos are the services' own artwork, made smaller. They belong to their owners and are not covered by this plugin's licence. Follow each service's brand rules when you use them. Apple and Apple Music are trademarks of Apple Inc., registered in the U.S. and other countries and regions.
 
 == Changelog ==
+
+= 0.1.25 =
+* Boxes on the Tour map, Social wall, Fan insights and Songbook screens have their names beside them.
+* Emails, show day and fan profiles write Canada out, so "Toronto, CA" no longer reads like California (needs Lite 0.1.23).
+* Fixed: the list of fans on Fan insights stayed blank on phones.
 
 = 0.1.24 =
 * Every Pro screen now has the new Laminate design and sits in the same menu. Fans holds your list, emails, uploads, insights, social wall, squads and giveaways. Music holds the Songbook. The tour map and A/B tests are under Look. Needs Laminate Tour Dates 0.1.21.

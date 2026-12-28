@@ -214,7 +214,7 @@ class LAMTDP_Mail {
 			++$n;
 			$cell  = 'padding:12px 12px 12px 0;border-top:1px solid ' . $line . ';font-size:16px;line-height:1.4;vertical-align:top;';
 			$rows .= '<tr><td style="' . esc_attr( $cell . 'width:76px;font-weight:700;color:' . ( $own ? 'inherit' : $p['accent'] ) ) . '">' . esc_html( lamtdp_date( $s['date'], 'j M' ) ) . '</td>'
-				. '<td style="' . esc_attr( $cell . 'color:' . $text ) . '"><a href="' . esc_url( $s['url'] ) . '" style="color:' . esc_attr( $text ) . ';font-weight:700;text-decoration:none">' . esc_html( $s['title'] ) . '</a><br>' . esc_html( trim( $s['city'] . ( $s['country'] ? ', ' . $s['country'] : '' ), ', ' ) ) . '</td></tr>';
+				. '<td style="' . esc_attr( $cell . 'color:' . $text ) . '"><a href="' . esc_url( $s['url'] ) . '" style="color:' . esc_attr( $text ) . ';font-weight:700;text-decoration:none">' . esc_html( $s['title'] ) . '</a><br>' . esc_html( lamtdp_place( $s ) ) . '</td></tr>';
 		}
 		return $rows ? '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:6px 0 18px">' . $rows . '</table>' : '';
 	}

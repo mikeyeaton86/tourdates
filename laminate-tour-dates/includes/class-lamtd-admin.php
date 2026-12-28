@@ -465,7 +465,7 @@ class LAMTD_Admin {
 				}
 				break;
 			case 'lamtd_city':
-				echo esc_html( trim( $s['city'] . ( $s['country'] ? ', ' . $s['country'] : '' ), ', ' ) );
+				echo esc_html( LAMTD_Show::place( $s ) );
 				break;
 			case 'lamtd_status':
 				$st = LAMTD_Show::statuses();

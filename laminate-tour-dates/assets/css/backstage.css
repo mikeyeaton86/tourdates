@@ -1001,6 +1001,29 @@ textarea.in {
 	border-radius: 18px;
 	padding: 0 20px;
 }
+/* A small name that stays above its box */
+.nm {
+	display: grid;
+	gap: 5px;
+	min-width: 0;
+}
+.nm > b {
+	font-size: 14px;
+	line-height: 1.3;
+	font-weight: 600;
+}
+.sellr {
+	display: flex;
+	gap: 6px;
+	align-items: flex-end;
+	margin-top: 12px;
+}
+.sellr .nm {
+	flex: 1;
+}
+#bsell + .btn {
+	margin-top: 12px;
+}
 .two {
 	display: grid;
 	grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
@@ -1785,6 +1808,10 @@ select.in {
 .lg.act {
 	grid-template-columns: 142px minmax(0, 1fr);
 }
+.lg .nm,
+.lg .sw {
+	align-self: end;
+}
 .lg.act > :last-child {
 	grid-column: 1/-1;
 }
@@ -1961,8 +1988,9 @@ select.in {
 .lkadd {
 	display: flex;
 	gap: 8px;
+	align-items: flex-end;
 }
-.lkadd .in {
+.lkadd .nm {
 	flex: 1;
 }
 .tourl + .lkadd {
@@ -2559,9 +2587,11 @@ select.in {
 }
 .lr .in {
 	min-height: 44px;
-	flex: 1;
 	padding: 0 12px;
-	margin-right: 6px;
+}
+.lr .nm {
+	flex: 1;
+	margin: 10px 6px 10px 0;
 }
 .lfix {
 	display: flex;

@@ -919,7 +919,7 @@ class LAMTDP_Songbook {
 							echo esc_html( sprintf( _n( '%1$s from %2$d show', '%1$s from %2$d shows', $n, 'laminate-tour-dates-pro' ), $count, $n ) );
 							?>
 						</h2>
-						<input type="search" data-song-find placeholder="<?php esc_attr_e( 'Find a song', 'laminate-tour-dates-pro' ); ?>" aria-label="<?php esc_attr_e( 'Find a song', 'laminate-tour-dates-pro' ); ?>">
+						<label class="lamtdp-named"><b><?php esc_html_e( 'Find a song', 'laminate-tour-dates-pro' ); ?></b><input type="search" data-song-find></label>
 					</div>
 					<?php if ( ! $rows ) : ?>
 						<div class="lamtdp-card"><p><?php esc_html_e( 'Songs arrive here by themselves. Add a set list to a past show, or type songs you haven’t played yet below.', 'laminate-tour-dates-pro' ); ?></p></div>

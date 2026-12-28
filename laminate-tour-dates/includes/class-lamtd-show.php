@@ -29,6 +29,26 @@ class LAMTD_Show {
 	}
 
 	/**
+	 * A show's city and country, as fans read them. Canada is written out: "Toronto, CA" reads as California.
+	 *
+	 * @param array $s Show.
+	 * @return string
+	 */
+	public static function place( $s ) {
+		return trim( $s['city'] . ', ' . self::country( $s['country'] ), ', ' );
+	}
+
+	/**
+	 * A country as fans read it.
+	 *
+	 * @param string $country Country as it's stored.
+	 * @return string
+	 */
+	public static function country( $country ) {
+		return 'CA' === strtoupper( trim( (string) $country ) ) ? __( 'Canada', 'laminate-tour-dates' ) : (string) $country;
+	}
+
+	/**
 	 * Region labels for the location filter.
 	 *
 	 * @return array
