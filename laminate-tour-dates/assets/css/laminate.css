@@ -301,7 +301,7 @@
 .lamtd-photos { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 10px; }
 .lamtd-photos li { position: relative; margin: 0; }
 .lamtd-photos a { display: block; overflow: hidden; border-radius: 12px; aspect-ratio: 4 / 3; }
-.lamtd-photos img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .4s ease; }
+.lamtd-photos img { width: 100%; height: 100%; object-fit: cover; object-position: var(--fx, 50%) var(--fy, 35%); display: block; transition: transform .4s ease; }
 .lamtd-photos a:hover img { transform: scale(1.06); }
 .lamtd-gallery__head { display: flex; align-items: baseline; gap: 10px; margin: 8px 0 12px; }
 .lamtd-gallery__n { font-size: 14px; color: var(--lamtd-muted); }
@@ -384,13 +384,13 @@
 .lamtd-sc .lamtd-photos > li { flex: 0 0 100%; scroll-snap-align: start; overflow: hidden; }
 .lamtd-sc .lamtd-photos > li > a:not(.lamtd-igpill) { position: relative; z-index: 1; height: 100%; aspect-ratio: auto; border-radius: 0; cursor: zoom-in; -webkit-user-drag: none; }
 .lamtd-sc .lamtd-photos > li > a:hover img { transform: none; }
-.lamtd-sc .lamtd-photos img { transition: none; transform-origin: var(--kx, 50%) var(--ky, 50%); }
+.lamtd-sc .lamtd-photos img { transition: none; transform-origin: var(--kx, var(--fx, 50%)) var(--fy, 35%); }
 .lamtd-sc.is-ready .lamtd-photos { display: block; position: relative; overflow: hidden; }
 .lamtd-sc.is-ready .lamtd-photos > li { position: absolute; inset: 0; visibility: hidden; }
 .lamtd-sc.is-ready .lamtd-photos > li.is-on { visibility: visible; z-index: 2; }
 .lamtd-sc.is-ready .lamtd-photos > li.is-was { visibility: visible; z-index: 1; }
 .lamtd-sc.is-ready .lamtd-photos > li.is-out { display: none !important; }
-/* Upright photos: the whole photo over a soft, dark blur of itself. */
+/* Every photo fills the frame, cropped around its focus point. Optional: upright photos whole, over a soft, dark blur. */
 .lamtd--scfit-blur .lamtd-sc .lamtd-photos > li.is-tall::before { content: ""; position: absolute; inset: -60px; background: var(--bg) center / cover no-repeat; filter: blur(42px) saturate(1.4) brightness(.5); transform: scale(1.1); }
 .lamtd--scfit-blur .lamtd-sc .lamtd-photos > li.is-tall img { object-fit: contain; }
 /* Slow zoom; it keeps going while the photo leaves, so it never jumps. */

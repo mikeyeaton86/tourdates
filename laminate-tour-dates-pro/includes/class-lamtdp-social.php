@@ -140,6 +140,40 @@ class LAMTDP_Social {
 	}
 
 	/**
+	 * The words in a hashtag: PaperSatellitesNYNov12 = Paper, Satellites, NY, Nov12.
+	 *
+	 * @param string $tag Hashtag without the #.
+	 * @return string[]
+	 */
+	private static function tag_words( $tag ) {
+		$w = preg_split( '/(?<=_)|(?<=[\p{Ll}\d])(?=\p{Lu})|(?<=\p{Lu})(?=\p{Lu}\p{Ll})/u', (string) $tag, -1, PREG_SPLIT_NO_EMPTY );
+		return $w ? $w : array( (string) $tag );
+	}
+
+	/**
+	 * The hashtag as HTML that can only wrap between its words.
+	 *
+	 * @param string $tag Hashtag without the #.
+	 * @return string Escaped HTML.
+	 */
+	private static function tag_html( $tag ) {
+		return '#' . implode( '<wbr>', array_map( 'esc_html', self::tag_words( $tag ) ) );
+	}
+
+	/**
+	 * Lengths the headline hashtag is sized by: the whole tag and its longest word, in characters.
+	 *
+	 * @param string $tag Hashtag without the #.
+	 * @return string CSS custom properties.
+	 */
+	private static function tag_size( $tag ) {
+		$words    = self::tag_words( $tag );
+		$words[0] = '#' . $words[0];
+		$len      = array_map( 'strlen', $words );
+		return '--n:' . (int) array_sum( $len ) . ';--w:' . (int) max( $len );
+	}
+
+	/**
 	 * The show's hashtag, without the #.
 	 *
 	 * @param array|int $s Show.
@@ -864,7 +898,7 @@ class LAMTDP_Social {
 			<div class="lamtdp-sw__head">
 				<div>
 					<h2 class="lamtdp-sw__title"><?php echo esc_html( $title ); ?></h2>
-					<p class="lamtdp-sw__cta"><?php echo esc_html( $cta ); ?> <button type="button" class="lamtdp-sw__tag" data-tag="<?php echo esc_attr( '#' . $tag ); ?>"><b>#<?php echo esc_html( $tag ); ?></b><span aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16 8V6.5A2.5 2.5 0 0 0 13.5 4h-7A2.5 2.5 0 0 0 4 6.5v7A2.5 2.5 0 0 0 6.5 16H8" fill="none" stroke="currentColor" stroke-width="2"/></svg></span><span class="screen-reader-text"><?php esc_html_e( 'Copy hashtag', 'laminate-tour-dates-pro' ); ?></span></button></p>
+					<p class="lamtdp-sw__cta"><?php echo esc_html( $cta ); ?> <button type="button" class="lamtdp-sw__tag" data-tag="<?php echo esc_attr( '#' . $tag ); ?>"><b><?php echo self::tag_html( $tag ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in tag_html(). ?></b><span aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16 8V6.5A2.5 2.5 0 0 0 13.5 4h-7A2.5 2.5 0 0 0 4 6.5v7A2.5 2.5 0 0 0 6.5 16H8" fill="none" stroke="currentColor" stroke-width="2"/></svg></span><span class="screen-reader-text"><?php esc_html_e( 'Copy hashtag', 'laminate-tour-dates-pro' ); ?></span></button></p>
 				</div>
 				<div class="lamtdp-sw__post">
 					<a class="lamtdp-sw__go is-instagram" href="<?php echo esc_url( $ig ); ?>" target="_blank" rel="noopener" data-copy><?php echo self::glyph( 'instagram' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- fixed SVG. ?><span>Instagram</span></a>
@@ -978,7 +1012,7 @@ class LAMTDP_Social {
 			<?php if ( $hero ) : ?>
 				<div class="lamtdp-wl__hero">
 					<p class="lamtdp-wl__eyebrow"><span class="lamtdp-wl__dot" aria-hidden="true"></span><?php echo esc_html( implode( ' · ', array_filter( array( $title, $s['city'], $s['date'] ? lamtdp_date( $s['date'], 'j M Y' ) : '' ) ) ) ); ?></p>
-					<h2 class="lamtdp-wl__big"><button type="button" class="lamtdp-sw__tag lamtdp-wl__bigtag" data-tag="<?php echo esc_attr( '#' . $tag ); ?>"><b>#<?php echo esc_html( $tag ); ?></b><span aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16 8V6.5A2.5 2.5 0 0 0 13.5 4h-7A2.5 2.5 0 0 0 4 6.5v7A2.5 2.5 0 0 0 6.5 16H8" fill="none" stroke="currentColor" stroke-width="2"/></svg></span><span class="screen-reader-text"><?php esc_html_e( 'Copy hashtag', 'laminate-tour-dates-pro' ); ?></span></button></h2>
+					<h2 class="lamtdp-wl__big"><button type="button" class="lamtdp-sw__tag lamtdp-wl__bigtag" style="<?php echo esc_attr( self::tag_size( $tag ) ); ?>" data-tag="<?php echo esc_attr( '#' . $tag ); ?>"><b><?php echo self::tag_html( $tag ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in tag_html(). ?></b><span aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16 8V6.5A2.5 2.5 0 0 0 13.5 4h-7A2.5 2.5 0 0 0 4 6.5v7A2.5 2.5 0 0 0 6.5 16H8" fill="none" stroke="currentColor" stroke-width="2"/></svg></span><span class="screen-reader-text"><?php esc_html_e( 'Copy hashtag', 'laminate-tour-dates-pro' ); ?></span></button></h2>
 					<div class="lamtdp-wl__herorow">
 						<?php if ( $faces ) : ?>
 							<span class="lamtdp-wl__faces" aria-hidden="true"><?php echo $faces; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped above. ?></span>
@@ -1013,7 +1047,7 @@ class LAMTDP_Social {
 			<div class="lamtdp-sw__head">
 				<div>
 					<h2 class="lamtdp-sw__title"><?php echo esc_html( $title ); ?></h2>
-					<p class="lamtdp-sw__cta"><?php echo esc_html( $cta ); ?> <button type="button" class="lamtdp-sw__tag" data-tag="<?php echo esc_attr( '#' . $tag ); ?>"><b>#<?php echo esc_html( $tag ); ?></b><span aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16 8V6.5A2.5 2.5 0 0 0 13.5 4h-7A2.5 2.5 0 0 0 4 6.5v7A2.5 2.5 0 0 0 6.5 16H8" fill="none" stroke="currentColor" stroke-width="2"/></svg></span><span class="screen-reader-text"><?php esc_html_e( 'Copy hashtag', 'laminate-tour-dates-pro' ); ?></span></button></p>
+					<p class="lamtdp-sw__cta"><?php echo esc_html( $cta ); ?> <button type="button" class="lamtdp-sw__tag" data-tag="<?php echo esc_attr( '#' . $tag ); ?>"><b><?php echo self::tag_html( $tag ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in tag_html(). ?></b><span aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16 8V6.5A2.5 2.5 0 0 0 13.5 4h-7A2.5 2.5 0 0 0 4 6.5v7A2.5 2.5 0 0 0 6.5 16H8" fill="none" stroke="currentColor" stroke-width="2"/></svg></span><span class="screen-reader-text"><?php esc_html_e( 'Copy hashtag', 'laminate-tour-dates-pro' ); ?></span></button></p>
 				</div>
 				<div class="lamtdp-sw__post">
 					<a class="lamtdp-sw__go is-instagram" href="<?php echo esc_url( $ig ); ?>" target="_blank" rel="noopener" data-copy><?php echo self::glyph( 'instagram' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- fixed SVG. ?><span>Instagram</span></a>

@@ -4,7 +4,7 @@ Tags: tour dates, gigs, events, concerts, bands
 Requires at least: 6.5
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 0.1.15
+Stable tag: 0.1.16
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -130,6 +130,11 @@ Tidier list rows on phones and smoother buttons as rows appear.
 First version.
 
 == Changelog ==
+
+= 0.1.16 =
+* Past show photos now fill the full width of the Showcase slideshow, upright photos included. Prefer the whole photo over a soft blur? Pick it in Settings > Style > Showcase: upright photos.
+* Better cropping: photos keep the area where faces usually are. Press Crop on any photo in the show's Photos box to choose the part that always stays in view, with previews for computers and phones.
+* The Photos box and the photo picker show the best size to upload: 2400 × 1350 pixels, landscape.
 
 = 0.1.15 =
 * New Notice box on every show: Just added, Extra show added, Extra show added due to phenomenal demand, Matinee added, Final tickets released, Postponed, Rescheduled, New venue, Moved to a bigger venue, Final show of the tour, Hometown show, Special guest announced, Free entry, or your own words. It sits above the venue in the tour list and at the top of the show page.
