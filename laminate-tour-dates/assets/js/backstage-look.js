@@ -869,7 +869,8 @@
 			L.tab = 'style';
 		}
 		const x = D.sections.find( ( s ) => 'x-' + s.id === L.tab );
-		const body = L.thing ? thingPanel() : {
+		const gone = x && ! L.thing && L.page === 'tour' && x.needs && $( '.lamtd', stageDoc() || document.createElement( 'i' ) ) && ! $( x.needs, stageDoc() );
+		const body = ( gone ? `<div class="say"><p>${ h( x.missing || __( 'This isn’t on your tour page. Switch it on in Layout.', 'laminate-tour-dates' ) ) }</p></div>` : '' ) + ( L.thing ? thingPanel() : {
 			style: stylePanel,
 			layout: layoutPanel,
 			colours: () => D.groups.map( ( [ g, c ], i ) => fold( 'col-' + i, g, c.map( ( k ) => col( k[ 0 ] ) ).join( '' ) ) ).join( '' ) + option( 'grad' ),
@@ -879,7 +880,7 @@
 				return [ ...GROUPS, ...( other.length ? [ [ 'other', __( 'More', 'laminate-tour-dates' ), other ] ] : [] ) ].map( ( [ k, t, ks ] ) => fold( 'd-' + k, t, ks.map( option ).join( '' ) ) ).join( '' );
 			},
 			hide: () => `<label class="sr" for="hq">${ __( 'Find a switch', 'laminate-tour-dates' ) }</label><input class="in" id="hq" data-i="lkfind" value="${ h( L.find ) }" placeholder="${ __( 'Find something to hide', 'laminate-tour-dates' ) }" autocomplete="off"><div id="hl">${ hideList() }</div>`
-		}[ L.tab ]?.() ?? ( ( x.groups || [] ).map( ( g, i ) => fold( `${ L.tab }-${ i }`, g.title, g.fields.map( field ).join( '' ) ) ).join( '' ) + ( x.fields || [] ).map( field ).join( '' ) );
+		}[ L.tab ]?.() ?? ( ( x.groups || [] ).map( ( g, i ) => fold( `${ L.tab }-${ i }`, g.title, g.fields.map( field ).join( '' ) ) ).join( '' ) + ( x.fields || [] ).map( field ).join( '' ) ) );
 		const links = L.tab.startsWith( 'x-' ) || L.tab === 'style' ? D.links.map( ( l ) => `<a class="btn" href="${ h( l[ 1 ] ) }">${ h( l[ 0 ] ) }</a>` ).join( '' ) : '';
 		pn.innerHTML = `${ cur === 'main' ? '' : `<div class="lkcur"><span>${ /* translators: %s: name of a saved style */ h( sprintf( __( 'Changing “%s”', 'laminate-tour-dates' ), D.scopes[ cur ].label ) ) }</span><button type="button" class="btn" data-a="lkedit" data-v="main">${ __( 'Back to my main look', 'laminate-tour-dates' ) }</button></div>` }${ L.thing ? '' : `<div class="tabs" role="group" aria-label="${ __( 'What to change', 'laminate-tour-dates' ) }">${ TABS().map( ( [ k, t ] ) => `<button type="button" data-a="lktab" data-v="${ k }" aria-pressed="${ L.tab === k }">${ h( t ) }</button>` ).join( '' ) }</div>` }<div class="pb">${ body }${ links && ! L.thing ? `<h2>${ __( 'More', 'laminate-tour-dates' ) }</h2><div class="chips">${ links }</div>` : '' }</div>`;
 		$( '.pb', pn ).scrollTop = pn.dataset.k === key ? y : 0;
@@ -920,8 +921,18 @@
 	A.lktab = ( el ) => {
 		L.tab = el.dataset.v;
 		L.thing = L.col = L.opt = '';
+		const own = D.sections.find( ( s ) => 'x-' + s.id === L.tab && s.needs );
+		if ( own && L.page !== 'tour' ) {
+			// What an add-on brings is on the tour page.
+			L.page = 'tour';
+			L.part = '';
+			redraw( true );
+		}
 		panel();
 		mark();
+		if ( own ) {
+			$( own.needs, stageDoc() )?.scrollIntoView( { block: 'start', behavior: calm() ? 'auto' : 'smooth' } );
+		}
 	};
 	A.lkpage = ( el ) => {
 		L.page = el.dataset.v;

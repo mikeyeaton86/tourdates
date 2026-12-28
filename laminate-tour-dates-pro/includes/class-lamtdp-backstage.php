@@ -19,6 +19,8 @@ class LAMTDP_Backstage {
 		add_filter( 'lamtd_backstage_nav', array( __CLASS__, 'nav' ) );
 		add_filter( 'lamtd_backstage_data', array( __CLASS__, 'data' ) );
 		add_filter( 'lamtd_shell_places', array( __CLASS__, 'places' ) );
+		add_filter( 'lamtd_prefs_pages', array( __CLASS__, 'pages' ) );
+		add_filter( 'lamtd_prefs_links', array( __CLASS__, 'links' ) );
 		add_action( 'lamtd_show_saved', array( __CLASS__, 'place_show' ), 10, 3 );
 	}
 
@@ -100,6 +102,90 @@ class LAMTDP_Backstage {
 		}
 		$data['extras'] = __( 'VIP packages, presale code, show day, set list vote, hashtag, map spot and your own text', 'laminate-tour-dates-pro' );
 		return $data;
+	}
+
+	/**
+	 * Fan pages Laminate can make, for the Settings screen.
+	 *
+	 * @param array $pages Pages.
+	 * @return array
+	 */
+	public static function pages( $pages ) {
+		$profile = LAMTDP_Profile::settings();
+		return $pages + array(
+			'songbook'  => array(
+				'label' => __( 'Songbook', 'laminate-tour-dates-pro' ),
+				'help'  => __( 'Every song you play, and when you last played it.', 'laminate-tour-dates-pro' ),
+				'url'   => LAMTDP_Songbook::page_url(),
+				'make'  => static function () {
+					return self::make_page( LAMTDP_Songbook::OPTION, LAMTDP_Songbook::settings(), __( 'Songbook', 'laminate-tour-dates-pro' ), 'laminate_songbook' );
+				},
+			),
+			'giveaways' => array(
+				'label' => __( 'Giveaways', 'laminate-tour-dates-pro' ),
+				'help'  => __( 'Tickets and prizes your fans can enter for.', 'laminate-tour-dates-pro' ),
+				'url'   => LAMTDP_Giveaways::page_url(),
+				'make'  => static function () {
+					return self::make_page( LAMTDP_Giveaways::OPTION, LAMTDP_Giveaways::settings(), __( 'Giveaways', 'laminate-tour-dates-pro' ), 'laminate_giveaways' );
+				},
+			),
+			'squads'    => array(
+				'label' => __( 'Squad up', 'laminate-tour-dates-pro' ),
+				'help'  => __( 'Fans find people to go to shows with.', 'laminate-tour-dates-pro' ),
+				'url'   => LAMTDP_Squads::page_url(),
+				'make'  => static function () {
+					return self::make_page( LAMTDP_Squads::OPTION, LAMTDP_Squads::settings(), __( 'Squad up', 'laminate-tour-dates-pro' ), 'laminate_squads' );
+				},
+			),
+			'profile'   => array(
+				'label' => __( 'Fan profile', 'laminate-tour-dates-pro' ),
+				'help'  => __( 'Where fans sign in and see their shows and points.', 'laminate-tour-dates-pro' ),
+				'url'   => $profile['page'] && 'publish' === get_post_status( $profile['page'] ) ? LAMTDP_Profile::page_url() : '',
+				'make'  => static function () {
+					return self::make_page( LAMTDP_Profile::OPTION, LAMTDP_Profile::settings(), __( 'Fan profile', 'laminate-tour-dates-pro' ), 'laminate_fan_profile' );
+				},
+			),
+		);
+	}
+
+	/**
+	 * Make a page with one Laminate part on it, and remember it as the page for that part.
+	 *
+	 * @param string $option Option that holds the part's settings.
+	 * @param array  $set    Those settings.
+	 * @param string $title  Page title.
+	 * @param string $code   Shortcode.
+	 * @return int Page ID, or 0.
+	 */
+	private static function make_page( $option, $set, $title, $code ) {
+		$id = wp_insert_post(
+			array(
+				'post_type'    => 'page',
+				'post_status'  => 'publish',
+				'post_title'   => $title,
+				'post_content' => '<!-- wp:shortcode -->[' . $code . ']<!-- /wp:shortcode -->',
+			)
+		);
+		if ( ! $id || is_wp_error( $id ) ) {
+			return 0;
+		}
+		$set['page'] = (int) $id;
+		update_option( $option, $set );
+		return (int) $id;
+	}
+
+	/**
+	 * The licence, from the Settings screen.
+	 *
+	 * @param array $links Links.
+	 * @return array
+	 */
+	public static function links( $links ) {
+		$links[] = array(
+			'label' => __( 'Your Pro licence', 'laminate-tour-dates-pro' ),
+			'url'   => self::url( 'lamtdp-licence' ),
+		);
+		return $links;
 	}
 
 	/**

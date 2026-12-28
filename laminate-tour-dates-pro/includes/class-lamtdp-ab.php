@@ -198,7 +198,8 @@ class LAMTDP_AB {
 	public static function output( $html, $atts ) {
 		$ref  = ! empty( $atts['ab'] ) ? $atts['ab'] : ( ! empty( $atts['abTest'] ) ? $atts['abTest'] : '' );
 		$test = self::find( $ref );
-		if ( ! $test || 'running' !== $test['status'] ) {
+		// The Look screen shows the look being changed, not the ones being tested.
+		if ( ! $test || 'running' !== $test['status'] || LAMTD_Look::is_stage() ) {
 			return $html;
 		}
 		$styles = self::styles( $test );
@@ -526,7 +527,7 @@ class LAMTDP_AB {
 				<div class="lamtdp-card">
 					<h2><?php esc_html_e( 'First, save two styles', 'laminate-tour-dates-pro' ); ?></h2>
 					<?php /* translators: %s: link to settings */ ?>
-					<p><?php printf( esc_html__( 'Go to %s, make a look and save it as Style A, change it and save it as Style B. Then come back here.', 'laminate-tour-dates-pro' ), '<a href="' . esc_url( admin_url( 'edit.php?post_type=' . LAMTD_Post_Types::SHOW . '&page=lamtd-settings#lamtd-styles' ) ) . '">' . esc_html__( 'Settings > Saved styles', 'laminate-tour-dates-pro' ) . '</a>' ); ?></p>
+					<p><?php printf( esc_html__( 'Go to %s, make a look and save it as Style A, change it and save it as Style B. Then come back here.', 'laminate-tour-dates-pro' ), '<a href="' . esc_url( LAMTD_Backstage::url( 'look/style' ) ) . '">' . esc_html__( 'Settings > Saved styles', 'laminate-tour-dates-pro' ) . '</a>' ); ?></p>
 				</div>
 			<?php else : ?>
 				<form class="lamtdp-card lamtdp-new" method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">

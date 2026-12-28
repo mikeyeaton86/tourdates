@@ -226,6 +226,7 @@ class LAMTD_Backstage {
 			'clock'   => preg_match( '/[HG]/', (string) get_option( 'time_format' ) ) ? 24 : 12,
 			'week'    => (int) get_option( 'start_of_week' ),
 			'can'     => array(
+				'manage'  => current_user_can( 'manage_options' ),
 				'publish' => current_user_can( 'publish_posts' ),
 				'tours'   => current_user_can( 'manage_categories' ),
 				'upload'  => current_user_can( 'upload_files' ),
@@ -251,7 +252,6 @@ class LAMTD_Backstage {
 				'classic' => self::classic_url(),
 				'bin'     => admin_url( 'edit.php?post_status=trash&post_type=' . LAMTD_Post_Types::SHOW ),
 				'wp'      => admin_url(),
-				'sample'  => current_user_can( 'manage_options' ) ? admin_url( 'edit.php?post_type=' . LAMTD_Post_Types::SHOW . '&page=lamtd-settings#lamtd-sample' ) : '',
 				'help'    => 'https://laminatetourdates.com/docs/',
 				'edit'    => admin_url( 'post.php?action=edit&post=' ),
 			),

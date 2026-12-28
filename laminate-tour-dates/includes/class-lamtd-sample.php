@@ -87,7 +87,7 @@ class LAMTD_Sample {
 		}
 		check_admin_referer( 'lamtd_sample_load' );
 		self::load();
-		wp_safe_redirect( admin_url( 'edit.php?post_type=' . LAMTD_Post_Types::SHOW . '&lamtd_sample=loaded' ) );
+		wp_safe_redirect( admin_url( 'edit.php?post_type=' . LAMTD_Post_Types::SHOW . '&all_posts=1&lamtd_sample=loaded' ) );
 		exit;
 	}
 
@@ -100,7 +100,7 @@ class LAMTD_Sample {
 		}
 		check_admin_referer( 'lamtd_sample_remove' );
 		self::remove();
-		wp_safe_redirect( admin_url( 'edit.php?post_type=' . LAMTD_Post_Types::SHOW . '&lamtd_sample=removed' ) );
+		wp_safe_redirect( admin_url( 'edit.php?post_type=' . LAMTD_Post_Types::SHOW . '&all_posts=1&lamtd_sample=removed' ) );
 		exit;
 	}
 

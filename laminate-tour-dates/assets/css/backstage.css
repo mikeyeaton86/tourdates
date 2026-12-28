@@ -1448,6 +1448,14 @@ input[type="range"]::-moz-range-thumb {
 	height: 21px;
 	flex: none;
 }
+#pop .mi[data-a="lkearlygo"] i {
+	width: 34px;
+	height: 34px;
+	border-radius: 11px;
+	margin: 0;
+	background: linear-gradient(135deg, var(--c) 55%, var(--d) 55%);
+	box-shadow: inset 0 0 0 1px rgba(10, 16, 51, 0.18);
+}
 .mi i {
 	width: 16px;
 	height: 16px;
@@ -1918,7 +1926,8 @@ select.in {
 .or {
 	margin-top: 16px;
 }
-.or a {
+.or a,
+.or button {
 	text-decoration: underline;
 	text-underline-offset: 4px;
 	display: inline-block;
@@ -1930,6 +1939,155 @@ select.in {
 .of .fab,
 .fab {
 	display: none;
+}
+
+/* Settings */
+.setg {
+	display: grid;
+	grid-template-columns: 240px minmax(0, 1fr);
+	gap: 0 36px;
+	padding: 28px 0;
+	border-top: 1px solid var(--hair);
+	scroll-margin-top: 12px;
+}
+.setg > div:first-child h2 {
+	font-size: 22px;
+	margin-bottom: 6px;
+}
+.setg > div > .f:first-child,
+.setg > div > .help:first-child,
+.setg > div > .folds:first-child {
+	margin-top: 0;
+}
+.setg > div > * + .card,
+.setg > div > * + .chips,
+.setg > div > * + form {
+	margin-top: 16px;
+}
+.prefs .ph1 p {
+	flex: none;
+}
+.card.flat {
+	padding: 4px 18px;
+}
+.card.flat > * + * {
+	border-top: 1px solid var(--hair);
+}
+.prow {
+	display: flex;
+	align-items: center;
+	gap: 14px;
+	min-height: 68px;
+	padding: 8px 0;
+}
+.prow > span {
+	flex: 1;
+}
+.prow b {
+	display: block;
+	font-weight: 600;
+}
+.prow small {
+	display: block;
+	color: var(--quiet);
+	font-size: 14px;
+	line-height: 1.4;
+}
+.prow .btn {
+	box-shadow: inset 0 0 0 1.5px var(--hair);
+}
+.say {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 12px;
+	margin-top: 12px;
+	padding: 14px 16px;
+	border-radius: 18px;
+	background: #fff3cc;
+}
+.say.bad {
+	background: #ffe3e3;
+}
+.say svg {
+	width: 22px;
+	flex: none;
+}
+.say p {
+	flex: 1 1 200px;
+	margin: 0;
+}
+.folds {
+	background: #fff;
+	border-radius: 20px;
+	padding: 0 18px;
+	margin-top: 14px;
+}
+.folds .fold:first-child {
+	border-top: 0;
+}
+.folds .fold > div > .btn.bad {
+	margin-top: 18px;
+}
+.folds .fold summary {
+	min-height: 64px;
+}
+.folds .in {
+	background: var(--paper);
+}
+.colin {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	min-height: 52px;
+	font-variant-numeric: tabular-nums;
+}
+.colin input {
+	width: 52px;
+	height: 44px;
+	padding: 0;
+	border: 0;
+	border-radius: 14px;
+	background: none;
+	cursor: pointer;
+}
+.colin input::-webkit-color-swatch-wrapper {
+	padding: 0;
+}
+.colin input::-webkit-color-swatch {
+	border: 1px solid rgba(10, 16, 51, 0.18);
+	border-radius: 14px;
+}
+.quiet.in-pop {
+	padding: 0 6px 8px;
+}
+.setup {
+	width: 100%;
+	max-width: 860px;
+	margin: 0 auto;
+}
+.setup .q {
+	margin: 36px 0 12px;
+}
+.setup .quiet {
+	margin-bottom: 18px;
+}
+.pres.big3 {
+	grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+}
+.pres.big3 button {
+	min-height: 118px;
+	font-size: 18px;
+}
+.pgs small {
+	display: block;
+	font-size: 14px;
+	font-weight: 400;
+}
+.ohmark svg {
+	display: block;
+	width: 34px;
+	height: 34px;
 }
 
 /* Phones */
@@ -2202,8 +2360,11 @@ select.in {
 .opt[aria-expanded="true"] svg {
 	transform: rotate(180deg);
 }
+.opt span {
+	flex: 1 1 52%;
+}
 .opt code {
-	max-width: 48%;
+	max-width: 46%;
 	overflow: hidden;
 	text-overflow: ellipsis;
 	white-space: nowrap;
@@ -2790,5 +2951,15 @@ select.in {
 		border-radius: 24px 24px 0 0;
 		box-shadow: 0 -10px 40px rgba(10, 16, 51, 0.18);
 		z-index: 1;
+	}
+}
+
+@media (max-width: 760px) {
+	.setg {
+		grid-template-columns: minmax(0, 1fr);
+		gap: 14px;
+	}
+	.prefs .ph1 p {
+		flex: 1 1 100%;
 	}
 }

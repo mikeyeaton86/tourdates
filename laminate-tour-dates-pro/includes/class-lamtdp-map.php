@@ -166,10 +166,11 @@ class LAMTDP_Map {
 			$fields[ $i ]['mark']  = '[data-lamtdp-map]:not([data-mini])';
 		}
 		$sections[] = array(
-			'id'     => 'map',
-			'needs'  => '[data-lamtdp-map]:not([data-mini])',
-			'title'  => __( 'Tour map', 'laminate-tour-dates-pro' ),
-			'fields' => $fields,
+			'id'      => 'map',
+			'needs'   => '[data-lamtdp-map]:not([data-mini])',
+			'missing' => __( 'The map isn’t on your page. It shows once it’s switched on in Layout and Laminate has found your cities, which can take a few minutes after you add shows.', 'laminate-tour-dates-pro' ),
+			'title'   => __( 'Tour map', 'laminate-tour-dates-pro' ),
+			'fields'  => $fields,
 		);
 		return $sections;
 	}

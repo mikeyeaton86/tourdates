@@ -577,7 +577,7 @@
 		return o ? `<div class="nudges">${ o }</div>` : '';
 	}
 	function first() {
-		return `<div class="page"><div class="ph1"><h1 tabindex="-1">${ __( 'Shows', 'laminate-tour-dates' ) }</h1></div><div class="empty"><h2>${ __( 'Your first show', 'laminate-tour-dates' ) }</h2><p class="quiet">${ __( 'Type it the way you’d text it, or paste your whole tour.', 'laminate-tour-dates' ) }</p><button class="btn rb" data-a="add">${ ico( 'plus' ) }${ __( 'Add shows', 'laminate-tour-dates' ) }</button>${ B.urls.sample ? `<p class="quiet or"><a href="${ h( B.urls.sample ) }">${ __( 'Or try it with a sample tour', 'laminate-tour-dates' ) }</a></p>` : '' }</div></div>`;
+		return `<div class="page"><div class="ph1"><h1 tabindex="-1">${ __( 'Shows', 'laminate-tour-dates' ) }</h1></div><div class="empty"><h2>${ __( 'Your first show', 'laminate-tour-dates' ) }</h2><p class="quiet">${ __( 'Type it the way you’d text it, or paste your whole tour.', 'laminate-tour-dates' ) }</p><button class="btn rb" data-a="add">${ ico( 'plus' ) }${ __( 'Add shows', 'laminate-tour-dates' ) }</button>${ B.can.manage ? `<p class="quiet or"><button data-a="setup">${ __( 'Set up your name, look and page first', 'laminate-tour-dates' ) }</button><button data-a="sample">${ __( 'Or try it with a sample tour', 'laminate-tour-dates' ) }</button></p>` : '' }</div></div>`;
 	}
 	let drawn = '';
 	function render( part ) {
@@ -1567,7 +1567,7 @@
 			l.forEach( ( p ) => {
 				photos[ p.id ] = ( p.sizes?.medium || p ).url;
 			} );
-			fn( l.map( ( p ) => p.id ) );
+			fn( l.map( ( p ) => p.id ), l );
 		} );
 		m.open();
 	}
@@ -1689,6 +1689,6 @@
 	} );
 
 	/* Shared with the other places, which are files of their own */
-	window.lamtdBackstageKit = { A, I, F, P, $, $$, h, clone, calm, ico, api, post, toast, pop, unpop, item, B, S, at: () => U.place, nav: drawNav, draw: render };
+	window.lamtdBackstageKit = { A, I, F, P, $, $$, h, clone, calm, ico, api, post, toast, pop, unpop, item, over, shut, library, B, S, at: () => U.place, nav: drawNav, draw: render };
 	document.addEventListener( 'DOMContentLoaded', route );
 } )();

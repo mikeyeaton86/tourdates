@@ -163,27 +163,4 @@ class LAMTD_Elements {
 		$on = array_map( 'sanitize_key', (array) $on );
 		update_option( self::OPTION, array_values( array_diff( array_keys( self::all() ), $on ) ), false );
 	}
-
-	/**
-	 * Settings card.
-	 *
-	 * @param string $name Field name prefix.
-	 */
-	public static function fields( $name ) {
-		$off    = self::off();
-		$groups = array();
-		foreach ( self::all() as $k => $e ) {
-			$groups[ $e[0] ][ $k ] = $e;
-		}
-		echo '<input type="hidden" name="' . esc_attr( $name ) . '[elements_form]" value="1">';
-		echo '<div class="lamtd-els">';
-		foreach ( $groups as $label => $items ) {
-			echo '<fieldset class="lamtd-els__group"><legend>' . esc_html( $label ) . '</legend>';
-			foreach ( $items as $k => $e ) {
-				echo '<label class="lamtd-switch"><input type="checkbox" name="' . esc_attr( $name ) . '[elements_on][]" value="' . esc_attr( $k ) . '" data-lamtd-el="' . esc_attr( $k ) . '" data-sel="' . esc_attr( $e[2] ) . '" ' . checked( ! in_array( $k, $off, true ), true, false ) . '><span class="lamtd-switch__ui" aria-hidden="true"></span> ' . esc_html( $e[1] ) . '</label>';
-			}
-			echo '</fieldset>';
-		}
-		echo '</div>';
-	}
 }

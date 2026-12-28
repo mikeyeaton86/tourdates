@@ -91,11 +91,9 @@ class LAMTD_Admin {
 		if ( $screen && ( in_array( $screen->post_type, array( LAMTD_Post_Types::SHOW, LAMTD_Merch::TYPE ), true ) || false !== strpos( $hook, 'lamtd' ) ) ) {
 			wp_enqueue_style( 'lamtd-admin', LAMTD_URL . 'assets/css/admin.css', array(), LAMTD_VERSION );
 			wp_enqueue_style( 'wp-color-picker' );
-			$is_settings = false !== strpos( $hook, 'lamtd-settings' );
-			if ( $is_settings || ( LAMTD_Post_Types::SHOW === $screen->post_type && 'post' === $screen->base ) ) {
+			if ( LAMTD_Post_Types::SHOW === $screen->post_type && 'post' === $screen->base ) {
 				wp_enqueue_media();
 			}
-			wp_register_script( 'lamtd-font-picker', LAMTD_URL . 'assets/js/font-picker.js', array(), LAMTD_VERSION, true );
 			wp_enqueue_script( 'lamtd-admin', LAMTD_URL . 'assets/js/admin.js', array( 'jquery', 'jquery-ui-sortable', 'wp-color-picker' ), LAMTD_VERSION, true );
 			if ( LAMTD_Post_Types::SHOW === $screen->post_type && 'post' === $screen->base ) {
 				wp_enqueue_script( 'lamtd-setlist-paste', LAMTD_URL . 'assets/js/setlist-paste.js', array(), LAMTD_VERSION, true );
@@ -122,31 +120,7 @@ class LAMTD_Admin {
 				wp_enqueue_style( 'lamtd', LAMTD_URL . 'assets/css/laminate.css', array(), LAMTD_VERSION );
 				wp_add_inline_style( 'lamtd', wp_strip_all_tags( LAMTD_Settings::font_face_css() ) );
 			}
-			if ( $is_settings ) {
-				wp_enqueue_style( 'lamtd', LAMTD_URL . 'assets/css/laminate.css', array(), LAMTD_VERSION );
-				wp_add_inline_style( 'lamtd', wp_strip_all_tags( LAMTD_Settings::font_face_css() ) );
-				$palettes = array();
-				foreach ( array_keys( LAMTD_Settings::presets() ) as $key ) {
-					$palettes[ $key ] = LAMTD_Settings::palette( $key, array() );
-				}
-				wp_enqueue_script( 'lamtd-font-picker' );
-				wp_localize_script(
-					'lamtd-admin',
-					'lamtdAdmin',
-					array(
-						'palettes'   => $palettes,
-						'fontsUrl'   => LAMTD_Fonts::list_url(),
-						'colorLabels' => array(
-							'preset' => __( 'From preset', 'laminate-tour-dates' ),
-							'follow' => __( 'Use preset', 'laminate-tour-dates' ),
-						),
-						'fontLabels' => array(
-							'results' => __( 'Google fonts', 'laminate-tour-dates' ),
-							'none'    => __( 'No Google font matches. You can still use this name for a theme or uploaded font.', 'laminate-tour-dates' ),
-						),
-					)
-				);
-			}
+
 		}
 	}
 
@@ -157,7 +131,7 @@ class LAMTD_Admin {
 	 * @return array
 	 */
 	public static function action_links( $links ) {
-		array_unshift( $links, '<a href="' . esc_url( admin_url( 'edit.php?post_type=' . LAMTD_Post_Types::SHOW . '&page=lamtd-settings' ) ) . '">' . esc_html__( 'Settings', 'laminate-tour-dates' ) . '</a>' );
+		array_unshift( $links, '<a href="' . esc_url( LAMTD_Backstage::url( 'prefs' ) ) . '">' . esc_html__( 'Settings', 'laminate-tour-dates' ) . '</a>' );
 		return $links;
 	}
 
@@ -586,343 +560,20 @@ class LAMTD_Admin {
 	 */
 	public static function menu() {
 		$parent = 'edit.php?post_type=' . LAMTD_Post_Types::SHOW;
-		add_submenu_page( $parent, __( 'Laminate settings', 'laminate-tour-dates' ), __( 'Settings', 'laminate-tour-dates' ), 'manage_options', 'lamtd-settings', array( __CLASS__, 'settings_page' ) );
+		// Settings are part of Backstage. The old address still works, so bookmarks and add-ons find them.
+		$old = add_submenu_page( $parent, __( 'Laminate settings', 'laminate-tour-dates' ), __( 'Settings', 'laminate-tour-dates' ), 'manage_options', 'lamtd-settings', '__return_null' );
+		if ( $old ) {
+			add_action(
+				'load-' . $old,
+				static function () {
+					wp_safe_redirect( LAMTD_Backstage::url( 'prefs' ) );
+					exit;
+				}
+			);
+		}
 		if ( ! has_action( 'lamtd_pro_loaded' ) ) {
 			add_submenu_page( $parent, __( 'Laminate Pro', 'laminate-tour-dates' ), __( 'Upgrade to Pro', 'laminate-tour-dates' ), 'manage_options', 'lamtd-pro', array( __CLASS__, 'pro_page' ) );
 		}
-	}
-
-	/**
-	 * Settings page.
-	 */
-	public static function settings_page() {
-		$s       = LAMTD_Settings::get();
-		$name    = LAMTD_Settings::OPTION;
-		$presets = LAMTD_Settings::presets();
-		$pal     = LAMTD_Settings::palette( null, array() );
-		$style   = wp_parse_args( (array) $s['style'], LAMTD_Settings::style_defaults() );
-		$fonts   = array(
-			'head' => __( 'Headlines', 'laminate-tour-dates' ),
-			'body' => __( 'Text', 'laminate-tour-dates' ),
-			'btn'  => __( 'Buttons', 'laminate-tour-dates' ),
-		);
-		$sizes   = array(
-			'size_venue' => array( __( 'Venue name size', 'laminate-tour-dates' ), 14, 48 ),
-			'size_body'  => array( __( 'Text size', 'laminate-tour-dates' ), 12, 22 ),
-		);
-		?>
-		<div class="wrap lamtd-wrap">
-			<h1><?php esc_html_e( 'Laminate settings', 'laminate-tour-dates' ); ?></h1>
-			<?php
-			settings_errors( LAMTD_Settings::OPTION );
-			LAMTD_Styles::notice();
-			?>
-			<p>
-			<?php
-				/* translators: %s: shortcode */
-				printf( esc_html__( 'Add the tour list to any page with the Laminate tour dates block, or the shortcode %s.', 'laminate-tour-dates' ), '<code>[laminate_tour_dates]</code>' );
-			?>
-			</p>
-			<form method="post" action="options.php" class="lamtd-settings" data-lamtd-settings>
-				<?php settings_fields( 'lamtd_settings_group' ); ?>
-				<div class="lamtd-split">
-				<div class="lamtd-split__form">
-				<h2><?php esc_html_e( 'Look', 'laminate-tour-dates' ); ?></h2>
-				<table class="form-table" role="presentation">
-					<tr><th><label for="lamtd-artist"><?php esc_html_e( 'Artist name', 'laminate-tour-dates' ); ?></label></th><td><input id="lamtd-artist" class="regular-text" name="<?php echo esc_attr( $name ); ?>[artist]" value="<?php echo esc_attr( $s['artist'] ); ?>"><p class="description"><?php esc_html_e( 'Used in show pages and Google event data.', 'laminate-tour-dates' ); ?></p></td></tr>
-					<tr><th><?php esc_html_e( 'Customize button', 'laminate-tour-dates' ); ?></th><td>
-						<input type="hidden" name="<?php echo esc_attr( $name ); ?>[customize]" value="0">
-						<label><input type="checkbox" name="<?php echo esc_attr( $name ); ?>[customize]" value="1" <?php checked( $s['customize'] ); ?>> <?php esc_html_e( 'Show a Customize button on my tour pages, so I can style them right there', 'laminate-tour-dates' ); ?></label>
-						<p class="description"><?php esc_html_e( 'Only people who can change these settings see it, and only while logged in. Fans never do.', 'laminate-tour-dates' ); ?>
-						<?php if ( $s['customize'] && LAMTD_Render::list_url() ) : ?>
-							<a href="<?php echo esc_url( add_query_arg( 'lamtd_customize', '1', LAMTD_Render::list_url() ) ); ?>"><?php esc_html_e( 'Customize my tour page', 'laminate-tour-dates' ); ?></a>
-						<?php endif; ?>
-						</p>
-					</td></tr>
-					<tr><th><?php esc_html_e( 'Preset', 'laminate-tour-dates' ); ?></th><td class="lamtd-presets">
-						<?php foreach ( $presets as $key => $p ) : ?>
-							<label class="lamtd-preset"><input type="radio" name="<?php echo esc_attr( $name ); ?>[preset]" value="<?php echo esc_attr( $key ); ?>" <?php checked( $s['preset'], $key ); ?>><span style="background:<?php echo esc_attr( $p['bg'] ); ?>;color:<?php echo esc_attr( $p['text'] ); ?>"><i style="background:linear-gradient(90deg,<?php echo esc_attr( $p['grad1'] . ',' . $p['grad2'] . ',' . $p['grad3'] . ',' . $p['grad4'] ); ?>)"></i><?php echo esc_html( $p['label'] ); ?></span></label>
-						<?php endforeach; ?>
-						<p class="description"><?php esc_html_e( 'A preset is a starting point. Every colour, font and button below can be changed.', 'laminate-tour-dates' ); ?></p>
-					</td></tr>
-				</table>
-
-				<h2><?php esc_html_e( 'Colours', 'laminate-tour-dates' ); ?></h2>
-				<p class="description"><?php esc_html_e( 'Colours marked From preset follow the preset you picked. Choose your own to change one, and press Use preset to go back.', 'laminate-tour-dates' ); ?> <button type="button" class="button-link" data-lamtd-reset><?php esc_html_e( 'Clear all my colours', 'laminate-tour-dates' ); ?></button></p>
-				<?php foreach ( LAMTD_Settings::color_groups() as $group => $keys ) : ?>
-					<details class="lamtd-group" open><summary><?php echo esc_html( $group ); ?></summary>
-						<div class="lamtd-colors">
-						<?php
-						foreach ( $keys as $k => $label ) :
-							$val = isset( $s['colors'][ $k ] ) ? $s['colors'][ $k ] : '';
-							?>
-							<div class="lamtd-colorrow"><label for="lamtd-c-<?php echo esc_attr( $k ); ?>"><?php echo esc_html( $label ); ?></label> <input type="text" id="lamtd-c-<?php echo esc_attr( $k ); ?>" class="lamtd-color" data-key="<?php echo esc_attr( $k ); ?>" name="<?php echo esc_attr( $name ); ?>[colors][<?php echo esc_attr( $k ); ?>]" value="<?php echo esc_attr( $val ); ?>" placeholder="<?php echo esc_attr( $pal[ $k ] ); ?>"></div>
-						<?php endforeach; ?>
-						</div>
-					</details>
-				<?php endforeach; ?>
-
-				<h2><?php esc_html_e( 'Fonts', 'laminate-tour-dates' ); ?></h2>
-				<table class="form-table" role="presentation">
-					<?php foreach ( $fonts as $k => $label ) : ?>
-						<tr><th><label for="lamtd-font-<?php echo esc_attr( $k ); ?>"><?php echo esc_html( $label ); ?></label></th><td>
-							<input id="lamtd-font-<?php echo esc_attr( $k ); ?>" data-font="<?php echo esc_attr( $k ); ?>" class="regular-text" name="<?php echo esc_attr( $name ); ?>[font_<?php echo esc_attr( $k ); ?>]" value="<?php echo esc_attr( $s[ 'font_' . $k ] ); ?>" placeholder="<?php echo 'head' === $k ? 'Inter Tight' : 'Inter'; ?>">
-							<p class="lamtd-fontfile">
-								<input type="url" class="regular-text" data-fontfile="<?php echo esc_attr( $k ); ?>" name="<?php echo esc_attr( $name ); ?>[font_files][<?php echo esc_attr( $k ); ?>]" value="<?php echo esc_attr( isset( $s['font_files'][ $k ] ) ? $s['font_files'][ $k ] : '' ); ?>" placeholder="<?php esc_attr_e( 'Font file URL (optional)', 'laminate-tour-dates' ); ?>">
-								<button type="button" class="button" data-lamtd-fontupload="<?php echo esc_attr( $k ); ?>" data-title="<?php esc_attr_e( 'Choose a font file', 'laminate-tour-dates' ); ?>" data-button="<?php esc_attr_e( 'Use this font', 'laminate-tour-dates' ); ?>"><?php esc_html_e( 'Upload font', 'laminate-tour-dates' ); ?></button>
-							</p>
-						</td></tr>
-					<?php endforeach; ?>
-					<tr><th></th><td>
-						<p class="description"><?php esc_html_e( 'Pick from every Google font, type a font your theme already loads, or give your own font a name and upload its file. Empty uses your theme\'s fonts.', 'laminate-tour-dates' ); ?></p>
-						<fieldset class="lamtd-fontsrc"><legend class="screen-reader-text"><?php esc_html_e( 'Where Google fonts load from', 'laminate-tour-dates' ); ?></legend>
-							<label><input type="radio" data-fontsrc name="<?php echo esc_attr( $name ); ?>[google_fonts]" value="0" <?php checked( (int) $s['google_fonts'], 0 ); ?>> <?php esc_html_e( 'Don\'t load Google fonts (the default: use theme or uploaded fonts only)', 'laminate-tour-dates' ); ?></label><br>
-							<label><input type="radio" data-fontsrc name="<?php echo esc_attr( $name ); ?>[google_fonts]" value="2" <?php checked( (int) $s['google_fonts'], 2 ); ?>> <?php esc_html_e( 'Download Google fonts once and host them on my site (your server contacts Google when you save; visitors\' data never goes to Google)', 'laminate-tour-dates' ); ?></label><br>
-							<label><input type="radio" data-fontsrc name="<?php echo esc_attr( $name ); ?>[google_fonts]" value="1" <?php checked( (int) $s['google_fonts'], 1 ); ?>> <?php esc_html_e( 'Load Google fonts from Google (sends visitors\' IP addresses to Google; mention it in your privacy policy)', 'laminate-tour-dates' ); ?></label>
-						</fieldset>
-						<?php
-						$local = get_option( LAMTD_Fonts::OPTION );
-						if ( 2 === (int) $s['google_fonts'] && is_array( $local ) && ! empty( $local['error'] ) ) :
-							?>
-							<div class="notice notice-warning inline"><p><?php echo esc_html( $local['error'] ); ?></p></div>
-						<?php endif; ?>
-					</td></tr>
-					<?php foreach ( $sizes as $k => $sz ) : ?>
-						<tr><th><label for="lamtd-<?php echo esc_attr( $k ); ?>"><?php echo esc_html( $sz[0] ); ?></label></th><td><input type="number" id="lamtd-<?php echo esc_attr( $k ); ?>" class="small-text" data-style="<?php echo esc_attr( $k ); ?>" min="<?php echo esc_attr( $sz[1] ); ?>" max="<?php echo esc_attr( $sz[2] ); ?>" name="<?php echo esc_attr( $name ); ?>[style][<?php echo esc_attr( $k ); ?>]" value="<?php echo esc_attr( $style[ $k ] ); ?>"> px</td></tr>
-					<?php endforeach; ?>
-				</table>
-
-				<?php LAMTD_Dates::settings_section( $name, $style ); ?>
-
-				<h2><?php esc_html_e( 'Buttons, badges and headlines', 'laminate-tour-dates' ); ?></h2>
-				<table class="form-table" role="presentation">
-					<?php foreach ( LAMTD_Settings::style_options() as $k => $opt ) : ?>
-						<?php
-						if ( 0 === strpos( $k, 'tix_' ) || 0 === strpos( $k, 'date_' ) || in_array( $k, array( 'notice_look', 'arrive', 'notice_write' ), true ) ) {
-							continue;
-						}
-						?>
-						<tr><th><label for="lamtd-st-<?php echo esc_attr( $k ); ?>"><?php echo esc_html( $opt[0] ); ?></label></th><td>
-							<select id="lamtd-st-<?php echo esc_attr( $k ); ?>" data-style="<?php echo esc_attr( $k ); ?>" name="<?php echo esc_attr( $name ); ?>[style][<?php echo esc_attr( $k ); ?>]">
-								<?php foreach ( $opt[1] as $v => $l ) : ?>
-									<option value="<?php echo esc_attr( $v ); ?>" <?php selected( (string) $style[ $k ], (string) $v ); ?>><?php echo esc_html( $l ); ?></option>
-								<?php endforeach; ?>
-							</select>
-						</td></tr>
-					<?php endforeach; ?>
-					<tr><th><label for="lamtd-gangle"><?php esc_html_e( 'Gradient angle', 'laminate-tour-dates' ); ?></label></th><td>
-						<input type="range" id="lamtd-gangle" min="0" max="360" step="5" data-style="grad_angle" name="<?php echo esc_attr( $name ); ?>[style][grad_angle]" value="<?php echo esc_attr( $style['grad_angle'] ); ?>"> <output data-lamtd-gangle><?php echo esc_html( $style['grad_angle'] ); ?>°</output>
-						<span class="lamtd-gradbar" data-lamtd-gradbar></span>
-						<p class="description"><?php esc_html_e( 'The gradient uses Gradient colours 1–4 under Buttons. It shows on the second button\'s outline, and on the main button if you choose a gradient fill.', 'laminate-tour-dates' ); ?></p>
-					</td></tr>
-					<tr><th><?php esc_html_e( 'Sold out style', 'laminate-tour-dates' ); ?></th><td>
-						<label><input type="radio" data-soldout name="<?php echo esc_attr( $name ); ?>[soldout]" value="stamp" <?php checked( $s['soldout'], 'stamp' ); ?>> <?php esc_html_e( 'Bold stamp', 'laminate-tour-dates' ); ?></label>&nbsp;&nbsp;
-						<label><input type="radio" data-soldout name="<?php echo esc_attr( $name ); ?>[soldout]" value="badge" <?php checked( $s['soldout'], 'badge' ); ?>> <?php esc_html_e( 'Quiet badge', 'laminate-tour-dates' ); ?></label>
-					</td></tr>
-					<tr><th><label for="lamtd-playlabel"><?php esc_html_e( 'Festival play day label', 'laminate-tour-dates' ); ?></label></th><td>
-						<input id="lamtd-playlabel" class="regular-text" maxlength="40" data-playlabel name="<?php echo esc_attr( $name ); ?>[play_label]" value="<?php echo esc_attr( $s['play_label'] ); ?>" placeholder="<?php esc_attr_e( 'We play', 'laminate-tour-dates' ); ?>">
-						<select data-playpos name="<?php echo esc_attr( $name ); ?>[play_pos]" aria-label="<?php esc_attr_e( 'Label position', 'laminate-tour-dates' ); ?>">
-							<option value="before" <?php selected( $s['play_pos'], 'before' ); ?>><?php esc_html_e( 'Before the date', 'laminate-tour-dates' ); ?></option>
-							<option value="after" <?php selected( $s['play_pos'], 'after' ); ?>><?php esc_html_e( 'After the date', 'laminate-tour-dates' ); ?></option>
-						</select>
-						<p class="description"><?php esc_html_e( 'Shown on festival listings next to the day you perform, for example "On stage" or "Our set". Leave empty for "We play".', 'laminate-tour-dates' ); ?></p>
-					</td></tr>
-					<tr><th><label for="lamtd-cur"><?php esc_html_e( 'Currency for the price filter', 'laminate-tour-dates' ); ?></label></th><td><input id="lamtd-cur" class="small-text" name="<?php echo esc_attr( $name ); ?>[currency]" value="<?php echo esc_attr( $s['currency'] ); ?>"></td></tr>
-				</table>
-
-				<?php LAMTD_Notices::settings_section( $name, $s, $style ); ?>
-
-				<?php LAMTD_Styles::section( $name ); ?>
-
-				<?php LAMTD_Outlets::settings_section( $name, $s, $style ); ?>
-
-				<h2><?php esc_html_e( 'Fans', 'laminate-tour-dates' ); ?></h2>
-				<table class="form-table" role="presentation">
-					<tr><th><label for="lamtd-pass"><?php esc_html_e( 'Passcode for secret shows', 'laminate-tour-dates' ); ?></label></th><td><input id="lamtd-pass" class="regular-text" name="<?php echo esc_attr( $name ); ?>[passcode]" value="<?php echo esc_attr( $s['passcode'] ); ?>" autocomplete="off"><p class="description"><?php esc_html_e( 'Share it with super fans. Shows marked "Secret" appear once they enter it. Changing it locks everyone out again.', 'laminate-tour-dates' ); ?></p></td></tr>
-					<tr><th><?php esc_html_e( 'I\'m going', 'laminate-tour-dates' ); ?></th><td><label><input type="checkbox" name="<?php echo esc_attr( $name ); ?>[going]" value="1" <?php checked( $s['going'] ); ?>> <?php esc_html_e( 'Show an "I\'m going" button and count on show pages', 'laminate-tour-dates' ); ?></label><br>
-						<label><input type="checkbox" name="<?php echo esc_attr( $name ); ?>[going_list]" value="1" <?php checked( $s['going_list'] ); ?>> <?php esc_html_e( 'Also show it on every date in the tour list', 'laminate-tour-dates' ); ?></label><br>
-						<label><input type="checkbox" name="<?php echo esc_attr( $name ); ?>[going_prompt]" value="1" <?php checked( $s['going_prompt'] ); ?>> <?php esc_html_e( 'Show a prompt above the list asking fans to tap "I\'m going" and share it', 'laminate-tour-dates' ); ?></label>
-						<p><label for="lamtd-going-text" class="screen-reader-text"><?php esc_html_e( 'Prompt text', 'laminate-tour-dates' ); ?></label><input id="lamtd-going-text" class="large-text" name="<?php echo esc_attr( $name ); ?>[going_text]" value="<?php echo esc_attr( $s['going_text'] ); ?>" placeholder="<?php echo esc_attr( LAMTD_Render::going_prompt_default() ); ?>"></p>
-						<p class="description"><?php esc_html_e( 'Prompt text. Leave empty to use the wording shown. After a fan taps "I\'m going" they are offered their share card to post or send.', 'laminate-tour-dates' ); ?></p>
-					</td></tr>
-					<tr><th><?php esc_html_e( 'Share card photo', 'laminate-tour-dates' ); ?></th><td>
-						<?php $lamtd_cp = $s['card_photo'] ? wp_get_attachment_image_url( $s['card_photo'], 'medium' ) : ''; ?>
-						<div class="lamtd-cardphoto" data-lamtd-cardphoto>
-							<img src="<?php echo esc_url( $lamtd_cp ); ?>" alt="" <?php echo $lamtd_cp ? '' : 'hidden'; ?>>
-							<input type="hidden" name="<?php echo esc_attr( $name ); ?>[card_photo]" value="<?php echo esc_attr( $s['card_photo'] ); ?>">
-							<button type="button" class="button" data-lamtd-cardphoto-pick data-title="<?php esc_attr_e( 'Share card photo', 'laminate-tour-dates' ); ?>" data-button="<?php esc_attr_e( 'Use this photo', 'laminate-tour-dates' ); ?>"><?php esc_html_e( 'Choose photo', 'laminate-tour-dates' ); ?></button>
-							<button type="button" class="button-link" data-lamtd-cardphoto-clear <?php echo $lamtd_cp ? '' : 'hidden'; ?>><?php esc_html_e( 'Remove', 'laminate-tour-dates' ); ?></button>
-						</div>
-						<p><label><input type="radio" name="<?php echo esc_attr( $name ); ?>[card_photo_use]" value="fallback" <?php checked( 'fallback', $s['card_photo_use'] ); ?>> <?php esc_html_e( 'Use it when a show has no featured image', 'laminate-tour-dates' ); ?></label><br>
-						<label><input type="radio" name="<?php echo esc_attr( $name ); ?>[card_photo_use]" value="always" <?php checked( 'always', $s['card_photo_use'] ); ?>> <?php esc_html_e( 'Use it on every card', 'laminate-tour-dates' ); ?></label></p>
-						<p class="description"><?php esc_html_e( 'A photo of you or the band for fans\' share cards. Portrait or square works best. With no photo, cards show your gradient instead.', 'laminate-tour-dates' ); ?></p>
-					</td></tr>
-					<tr><th><?php esc_html_e( 'Filters', 'laminate-tour-dates' ); ?></th><td>
-						<?php foreach ( LAMTD_Settings::filter_list() as $k => $label ) : ?>
-							<label class="lamtd-inline"><input type="checkbox" name="<?php echo esc_attr( $name ); ?>[filters][]" value="<?php echo esc_attr( $k ); ?>" <?php checked( in_array( $k, (array) $s['filters'], true ) ); ?>> <?php echo esc_html( $label ); ?></label>
-						<?php endforeach; ?>
-						<p class="description"><?php esc_html_e( 'A filter only appears when your shows have more than one option for it.', 'laminate-tour-dates' ); ?></p>
-					</td></tr>
-				</table>
-
-				<h2><?php esc_html_e( 'Show pages', 'laminate-tour-dates' ); ?></h2>
-				<table class="form-table" role="presentation">
-					<tr><th><label for="lamtd-photos-title"><?php esc_html_e( 'Heading above the band\'s photos', 'laminate-tour-dates' ); ?></label></th><td>
-						<input id="lamtd-photos-title" class="regular-text" maxlength="60" name="<?php echo esc_attr( $name ); ?>[photos_title]" value="<?php echo esc_attr( $s['photos_title'] ); ?>" placeholder="<?php esc_attr_e( 'From the stage', 'laminate-tour-dates' ); ?>">
-						<p class="description"><?php esc_html_e( 'Past shows. Leave empty for "From the stage" (or "Photos" when the photos are not in the Showcase layout).', 'laminate-tour-dates' ); ?></p>
-					</td></tr>
-					<?php LAMTD_Running::settings_rows( $name, $s ); ?>
-					<tr><th><?php esc_html_e( 'Sections and their order', 'laminate-tour-dates' ); ?></th><td>
-						<?php
-						$lamtd_on  = LAMTD_Settings::section_order();
-						$lamtd_all = LAMTD_Settings::section_list();
-						$lamtd_ord = array_unique( array_merge( array_values( array_intersect( (array) $s['sections'], array_keys( $lamtd_all ) ) ), array_keys( $lamtd_all ) ) );
-						?>
-						<input type="hidden" name="<?php echo esc_attr( $name ); ?>[sections_form]" value="1">
-						<ul class="lamtd-sections" data-lamtd-sections>
-							<?php foreach ( $lamtd_ord as $lamtd_id ) : ?>
-								<li><span class="lamtd-sections__grip" aria-hidden="true"></span>
-									<input type="hidden" name="<?php echo esc_attr( $name ); ?>[sections][]" value="<?php echo esc_attr( $lamtd_id ); ?>">
-									<label><input type="checkbox" name="<?php echo esc_attr( $name ); ?>[sections_on][]" value="<?php echo esc_attr( $lamtd_id ); ?>" <?php checked( in_array( $lamtd_id, $lamtd_on, true ) ); ?>> <?php echo esc_html( $lamtd_all[ $lamtd_id ] ); ?></label>
-									<span class="lamtd-sections__move"><button type="button" class="button-link" data-move="-1" aria-label="<?php esc_attr_e( 'Move up', 'laminate-tour-dates' ); ?>">&uarr;</button><button type="button" class="button-link" data-move="1" aria-label="<?php esc_attr_e( 'Move down', 'laminate-tour-dates' ); ?>">&darr;</button></span>
-								</li>
-							<?php endforeach; ?>
-						</ul>
-						<p class="description"><?php esc_html_e( 'Drag the sections into the order you want on each show page, and untick any you don\'t want. Sections only appear when a show has something for them.', 'laminate-tour-dates' ); ?></p>
-					</td></tr>
-				</table>
-
-				<table class="form-table" role="presentation">
-					<tr><th><label for="lamtd-list-page"><?php esc_html_e( 'Your tour dates page', 'laminate-tour-dates' ); ?></label></th><td>
-						<?php
-						wp_dropdown_pages(
-							array(
-								'name'              => esc_attr( $name ) . '[list_page]',
-								'id'                => 'lamtd-list-page',
-								'selected'          => (int) $s['list_page'],
-								'show_option_none'  => esc_html__( 'Find it for me', 'laminate-tour-dates' ),
-								'option_none_value' => 0,
-							)
-						);
-						?>
-						<p class="description"><?php esc_html_e( 'Breadcrumbs on show pages link back here.', 'laminate-tour-dates' ); ?></p>
-					</td></tr>
-				</table>
-
-				<h2 id="lamtd-elements"><?php esc_html_e( 'Show or hide anything', 'laminate-tour-dates' ); ?></h2>
-				<p class="description"><?php esc_html_e( 'Switch any part of your tour pages on or off. The preview updates as you go.', 'laminate-tour-dates' ); ?></p>
-				<?php LAMTD_Elements::fields( $name ); ?>
-
-				<h2 id="lamtd-sample"><?php esc_html_e( 'Sample tour', 'laminate-tour-dates' ); ?></h2>
-				<table class="form-table" role="presentation">
-					<tr><th><?php esc_html_e( 'Try it with sample dates', 'laminate-tour-dates' ); ?></th><td>
-						<?php LAMTD_Kses::out( LAMTD_Sample::buttons() ); ?>
-						<p class="description"><?php esc_html_e( 'Adds shows, a festival, merch and a sample tour page for a made-up band, so you can see your design on real-looking dates. Removing it only deletes the sample content.', 'laminate-tour-dates' ); ?></p>
-					</td></tr>
-				</table>
-
-				<h2><?php esc_html_e( 'Merch', 'laminate-tour-dates' ); ?></h2>
-				<table class="form-table" role="presentation">
-					<tr><th><label for="lamtd-md"><?php esc_html_e( 'Discounts', 'laminate-tour-dates' ); ?></label></th><td>
-						<select id="lamtd-md" name="<?php echo esc_attr( $name ); ?>[merch_discount]">
-							<option value="percent" <?php selected( $s['merch_discount'], 'percent' ); ?>><?php esc_html_e( 'Show % off', 'laminate-tour-dates' ); ?></option>
-							<option value="amount" <?php selected( $s['merch_discount'], 'amount' ); ?>><?php esc_html_e( 'Show amount saved', 'laminate-tour-dates' ); ?></option>
-							<option value="off" <?php selected( $s['merch_discount'], 'off' ); ?>><?php esc_html_e( 'Only show the old price crossed out', 'laminate-tour-dates' ); ?></option>
-						</select>
-						<p class="description">
-						<?php
-							/* translators: %s: shortcode */
-							printf( esc_html__( 'Add merch under Laminate > Merch, then show it with the Laminate merch block or %s. Selling through Shopify or WooCommerce? Laminate Pro syncs your store.', 'laminate-tour-dates' ), '<code>[laminate_merch]</code>' );
-						?>
-						</p>
-					</td></tr>
-				</table>
-
-				<h2><?php esc_html_e( 'Branding', 'laminate-tour-dates' ); ?></h2>
-				<table class="form-table" role="presentation">
-					<tr><th><?php esc_html_e( '"Made with Laminate" badge', 'laminate-tour-dates' ); ?></th><td><label><input type="checkbox" name="<?php echo esc_attr( $name ); ?>[badge]" value="1" <?php checked( $s['badge'] ); ?>> <?php esc_html_e( 'Show a small "Made with Laminate" badge under the tour list', 'laminate-tour-dates' ); ?></label><p class="description"><?php esc_html_e( 'Off unless you switch it on. It helps other artists find Laminate. Thank you!', 'laminate-tour-dates' ); ?></p></td></tr>
-					<tr><th><?php esc_html_e( 'Laminate mark on share cards', 'laminate-tour-dates' ); ?></th><td><label><input type="checkbox" name="<?php echo esc_attr( $name ); ?>[share_mark]" value="1" <?php checked( $s['share_mark'] ); ?>> <?php esc_html_e( 'Add a small Laminate mark to the share cards fans download', 'laminate-tour-dates' ); ?></label><p class="description"><?php esc_html_e( 'Off unless you switch it on.', 'laminate-tour-dates' ); ?></p></td></tr>
-				</table>
-				<?php submit_button(); ?>
-				</div>
-				<aside class="lamtd-split__preview" aria-label="<?php esc_attr_e( 'Preview', 'laminate-tour-dates' ); ?>">
-					<p class="lamtd-preview-label"><span><?php esc_html_e( 'Live preview', 'laminate-tour-dates' ); ?></span><button type="button" class="lamtd-pv-toggle" data-lamtd-pvtoggle aria-expanded="true" data-hide="<?php esc_attr_e( 'Hide', 'laminate-tour-dates' ); ?>" data-show="<?php esc_attr_e( 'Show', 'laminate-tour-dates' ); ?>"><?php esc_html_e( 'Hide', 'laminate-tour-dates' ); ?></button></p>
-					<?php self::preview_sample(); ?>
-				</aside>
-				</div>
-			</form>
-			<?php LAMTD_Styles::action_form(); ?>
-		</div>
-		<?php
-	}
-
-	/**
-	 * Sample tour list for the settings preview. Static markup that uses the real front-end CSS.
-	 */
-	private static function preview_sample() {
-		$stamp = 'stamp' === LAMTD_Settings::value( 'soldout' );
-		$dates = LAMTD_Dates::samples();
-		$nt    = static function ( $key ) {
-			return array(
-				'status'       => 'on',
-				'notice'       => $key,
-				'notice_text'  => '',
-				'notice_tone'  => '',
-				'notice_note'  => '',
-				'notice_until' => '',
-				'old_date'     => '',
-				'old_venue'    => '',
-				'date'         => '',
-			);
-		};
-		$rows  = array(
-			array( 'Wembley Stadium', 'London, UK', 'on', __( 'On sale', 'laminate-tour-dates' ), '', $nt( 'demand' ) ),
-			array( 'Ziggo Dome', 'Amsterdam, NL', 'near', __( 'Almost gone', 'laminate-tour-dates' ), '', $nt( 'bigger' ) ),
-			array( 'Glastonbury', 'Pilton, UK · Pyramid Stage', 'pre', __( 'Pre-sale', 'laminate-tour-dates' ), 'fest' ),
-			array( 'Madison Square Garden', 'New York, US', 'out', __( 'Sold out', 'laminate-tour-dates' ), '', $nt( 'last' ) ),
-			array( 'Moody Center', 'Austin, US', 'cancelled', __( 'Cancelled', 'laminate-tour-dates' ), '', array_merge( $nt( '' ), array( 'status' => 'cancelled' ) ) ),
-		);
-		?>
-		<div class="lamtd lamtd-preview <?php echo esc_attr( LAMTD_Settings::style_classes() ); ?>" data-lamtd-preview style="<?php echo esc_attr( LAMTD_Settings::css_vars() ); ?>">
-			<div class="lamtd-chips"><button type="button" class="lamtd-chip is-on"><?php esc_html_e( 'Everything', 'laminate-tour-dates' ); ?></button><button type="button" class="lamtd-chip"><?php esc_html_e( 'World tour', 'laminate-tour-dates' ); ?></button><button type="button" class="lamtd-chip"><?php esc_html_e( 'Festivals', 'laminate-tour-dates' ); ?></button></div>
-			<ul class="lamtd-list">
-				<?php
-				foreach ( $rows as $i => $r ) :
-					$d = LAMTD_Dates::block( $dates[ $i ][0], $dates[ $i ][1] );
-					?>
-					<li class="lamtd-row<?php echo $r[4] ? ' is-fest' : ''; ?><?php echo 'cancelled' === $r[2] ? ' is-cancelled' : ''; ?><?php echo isset( $r[5] ) ? esc_attr( LAMTD_Notices::row_class( $r[5] ) ) : ''; ?><?php echo esc_attr( LAMTD_Dates::row_class() ); ?>" data-lamtd-pvrow>
-						<span class="<?php echo esc_attr( $d[0] ); ?>" data-lamtd-pvdate><?php LAMTD_Kses::out( $d[1] ); ?></span>
-						<?php LAMTD_Kses::out( isset( $r[5] ) ? LAMTD_Notices::html( $r[5] ) : '' ); ?>
-						<div class="lamtd-main"><h3 class="lamtd-venue"><a href="#"><?php echo esc_html( $r[0] ); ?></a>
-						<?php if ( $r[4] ) : ?>
-							<span class="lamtd-tag lamtd-tag--fest"><?php esc_html_e( 'Festival', 'laminate-tour-dates' ); ?></span>
-						<?php elseif ( 'on' === $r[2] ) : ?>
-							<span class="lamtd-tag lamtd-tag--secret"><?php esc_html_e( 'Secret show', 'laminate-tour-dates' ); ?></span>
-						<?php endif; ?>
-						</h3><p class="lamtd-meta"><?php echo esc_html( $r[1] ); ?></p>
-						<?php if ( $r[4] ) : ?>
-							<div class="lamtd-days"><?php LAMTD_Kses::out( LAMTD_Render::play_chip( array( $dates[ $i ][0] ) ) ); ?></div>
-						<?php endif; ?>
-						</div>
-						<div class="lamtd-acts">
-							<?php if ( 'cancelled' === $r[2] ) : ?>
-								<?php // The notice says it. ?>
-							<?php elseif ( 'near' === $r[2] ) : ?>
-								<span class="lamtd-badge lamtd-badge--near lamtd-fill" style="--lamtd-fill:88%"><span><?php echo esc_html( $r[3] ); ?></span></span>
-							<?php else : ?>
-								<span class="lamtd-badge lamtd-badge--<?php echo esc_attr( $r[2] ); ?><?php echo ( 'out' === $r[2] && $stamp ) ? ' lamtd-stamp' : ''; ?>" <?php echo 'out' === $r[2] ? 'data-lamtd-outbadge' : ''; ?>><span><?php echo esc_html( $r[3] ); ?></span></span>
-							<?php endif; ?>
-							<?php if ( in_array( $r[2], array( 'out', 'cancelled' ), true ) ) : ?>
-								<a class="lamtd-btn lamtd-btn--line" href="#"><?php esc_html_e( 'Details', 'laminate-tour-dates' ); ?></a>
-							<?php else : ?>
-								<a class="lamtd-btn" href="#"><?php esc_html_e( 'Tickets', 'laminate-tour-dates' ); ?></a>
-							<?php endif; ?>
-						</div>
-					</li>
-				<?php endforeach; ?>
-			</ul>
-		</div>
-		<?php
 	}
 
 	/**

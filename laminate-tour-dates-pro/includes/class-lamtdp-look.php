@@ -270,7 +270,7 @@ class LAMTDP_Look {
 	 */
 	public static function links( $links ) {
 		$base    = 'edit.php?post_type=' . LAMTD_Post_Types::SHOW . '&page=';
-		$links[] = array( __( 'Tour map', 'laminate-tour-dates-pro' ), admin_url( $base . 'lamtdp-map' ) );
+		$links[] = array( __( 'Map settings', 'laminate-tour-dates-pro' ), admin_url( $base . 'lamtdp-map' ) );
 		$links[] = array( __( 'A/B tests', 'laminate-tour-dates-pro' ), admin_url( $base . 'lamtdp-ab' ) );
 		return $links;
 	}
