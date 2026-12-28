@@ -27,7 +27,6 @@ class LAMTDP_Streaming {
 
 	/**
 	 * Services, in the order fans see them: key => { name, hosts }.
-	 * Names are shown as plain text because the services don't allow home-made badges.
 	 *
 	 * @return array
 	 */
@@ -182,15 +181,141 @@ class LAMTDP_Streaming {
 		if ( ! $links ) {
 			return '';
 		}
-		$all = self::services();
-		$o   = '<div class="lamtdp-sb__listen"><h3>' . esc_html__( 'Listen on', 'laminate-tour-dates-pro' ) . '</h3><ul>';
+		$all  = self::services();
+		$look = isset( self::looks()[ $set['svc_look'] ] ) ? $set['svc_look'] : 'chips';
+		$show = isset( self::shows()[ $set['svc_show'] ] ) ? $set['svc_show'] : 'both';
+		$tone = isset( self::tones()[ $set['svc_tone'] ] ) ? $set['svc_tone'] : 'auto';
+		$vars = '';
+		foreach ( array_keys( self::colours() ) as $k ) {
+			$c     = LAMTDP_Map::clean_colour( $set[ $k ] );
+			$vars .= $c ? '--' . str_replace( '_', '-', $k ) . ':' . $c . ';' : '';
+		}
+		$list = '<ul>';
 		foreach ( $links as $k => $url ) {
 			$label = 'other' === $k ? preg_replace( '/^www\./', '', (string) wp_parse_url( $url, PHP_URL_HOST ) ) : $all[ $k ]['name'];
 			/* translators: 1: song, 2: streaming service */
-			$aria = sprintf( __( '%2$s: listen to %1$s (opens in a new tab)', 'laminate-tour-dates-pro' ), $name, $label );
-			$o   .= '<li><a class="lamtd-btn lamtd-btn--line lamtdp-sb__svc is-' . esc_attr( $k ) . '" href="' . esc_url( $url ) . '" target="_blank" rel="noopener" aria-label="' . esc_attr( $aria ) . '">' . esc_html( $label ) . '</a></li>';
+			$aria  = sprintf( __( '%2$s: listen to %1$s (opens in a new tab)', 'laminate-tour-dates-pro' ), $name, $label );
+			$class = 'lamtdp-sb__svc is-' . $k . ( 'pills' === $look ? ' lamtd-btn lamtd-btn--line' : '' );
+			$logo  = 'text' === $show ? '' : self::logo( $k, $set );
+			// A service without a logo keeps its name, and a logo that spells the name out isn't followed by it.
+			$name_too = ! $logo || ( 'both' === $show && ( 'soundcloud' !== $k || ! empty( $set['svc_img'][ $k ] ) ) );
+			$inner    = $logo . ( $name_too ? '<b>' . esc_html( $label ) . '</b>' : '' );
+			$list    .= '<li><a class="' . esc_attr( $class ) . '" href="' . esc_url( $url ) . '" target="_blank" rel="noopener" aria-label="' . esc_attr( $aria ) . '"><span>' . $inner . '</span></a></li>';
 		}
-		return $o . '</ul></div>';
+		$list .= '</ul>';
+		$open  = 'class="lamtdp-sb__listen is-' . esc_attr( $look . ( 'text' === $show ? '' : ' has-logos is-' . $tone ) ) . '"' . ( $vars ? ' style="' . esc_attr( $vars ) . '"' : '' );
+		if ( 'menu' === $look ) {
+			return '<details ' . $open . '><summary>' . esc_html__( 'Listen', 'laminate-tour-dates-pro' ) . '<svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true"><path d="m4 6 4 4 4-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></summary>' . $list . '</details>';
+		}
+		return '<div ' . $open . '><span class="lamtdp-sb__on">' . esc_html__( 'Listen on', 'laminate-tour-dates-pro' ) . '</span>' . $list . '</div>';
+	}
+
+	/**
+	 * A service's logo. The files are the services' own artwork, only made smaller, so never
+	 * recolour or redraw them. YouTube Music, Amazon Music and Deezer have none here because
+	 * they publish no artwork that anyone may use.
+	 *
+	 * Each has a dark version for light backgrounds and a light one for dark backgrounds.
+	 * With the "auto" tone both are printed and songbook.js picks the one that suits the
+	 * page. Lazy loading means the hidden one is never downloaded.
+	 *
+	 * @param string $k   Service.
+	 * @param array  $set Songbook settings.
+	 * @return string
+	 */
+	public static function logo( $k, $set ) {
+		$own = empty( $set['svc_img'][ $k ] ) ? '' : wp_get_attachment_image(
+			(int) $set['svc_img'][ $k ],
+			'medium',
+			false,
+			array(
+				'class'   => 'is-own',
+				'alt'     => '',
+				'loading' => 'lazy',
+			)
+		);
+		if ( $own ) {
+			return '<i>' . $own . '</i>';
+		}
+		// Width and height on screen, file type, and whether there is a full colour version.
+		$art = array(
+			'spotify'    => array( 24, 23, 'svg', true ),
+			'apple'      => array( 22, 22, 'png', false ),
+			'youtube'    => array( 29, 20, 'svg', true ),
+			'tidal'      => array( 24, 16, 'png', false ),
+			'soundcloud' => array( 100, 12, 'png', false ),
+			'bandcamp'   => array( 44, 14, 'png', true ),
+		);
+		if ( ! isset( $art[ $k ] ) ) {
+			return '';
+		}
+		list( $w, $h, $ext, $colour ) = $art[ $k ];
+		$files                        = array( 'dark', 'light' );
+		if ( 'white' === $set['svc_tone'] ) {
+			$files = array( $colour ? 'colour' : 'dark' );
+		} elseif ( 'black' === $set['svc_tone'] ) {
+			// Bandcamp's colour logo has black letters.
+			$files = array( $colour && 'bandcamp' !== $k ? 'colour' : 'light' );
+		}
+		$out = '';
+		foreach ( $files as $f ) {
+			$out .= '<img class="is-' . $f . '" src="' . esc_url( LAMTDP_URL . 'assets/logos/' . $k . '-' . $f . '.' . $ext ) . '" width="' . $w . '" height="' . $h . '" alt="" loading="lazy">';
+		}
+		return '<i>' . $out . '</i>';
+	}
+
+	/**
+	 * What each link shows.
+	 *
+	 * @return array
+	 */
+	public static function shows() {
+		return array(
+			'both' => __( 'Logo and name', 'laminate-tour-dates-pro' ),
+			'logo' => __( 'Logo only', 'laminate-tour-dates-pro' ),
+			'text' => __( 'Name only', 'laminate-tour-dates-pro' ),
+		);
+	}
+
+	/**
+	 * Logo colours.
+	 *
+	 * @return array
+	 */
+	public static function tones() {
+		return array(
+			'auto'  => __( 'Black or white, to suit my design', 'laminate-tour-dates-pro' ),
+			'white' => __( 'Full colour on white', 'laminate-tour-dates-pro' ),
+			'black' => __( 'Full colour on black', 'laminate-tour-dates-pro' ),
+		);
+	}
+
+	/**
+	 * How the links look.
+	 *
+	 * @return array
+	 */
+	public static function looks() {
+		return array(
+			'chips' => __( 'Soft chips on one line', 'laminate-tour-dates-pro' ),
+			'text'  => __( 'Text links on one line', 'laminate-tour-dates-pro' ),
+			'menu'  => __( 'One Listen button that opens a list', 'laminate-tour-dates-pro' ),
+			'pills' => __( 'Big buttons in my button style', 'laminate-tour-dates-pro' ),
+		);
+	}
+
+	/**
+	 * The links' colours: key => label. Empty means "use my design colours".
+	 *
+	 * @return array
+	 */
+	public static function colours() {
+		return array(
+			'svc_text'  => __( 'Service names', 'laminate-tour-dates-pro' ),
+			'svc_bg'    => __( 'Underline, chip or button', 'laminate-tour-dates-pro' ),
+			'svc_hover' => __( 'Service names on hover', 'laminate-tour-dates-pro' ),
+			'svc_label' => __( '"Listen on" label', 'laminate-tour-dates-pro' ),
+		);
 	}
 
 	/**
@@ -465,8 +590,8 @@ class LAMTDP_Streaming {
 	public static function settings_fields( $set ) {
 		?>
 		<fieldset class="lamtdp-sba__svcs">
-			<legend><b><?php esc_html_e( 'Streaming buttons', 'laminate-tour-dates-pro' ); ?></b></legend>
-			<label><input type="checkbox" name="stream" value="1" <?php checked( $set['stream'] ); ?>> <?php esc_html_e( 'Show "Listen on" buttons under songs', 'laminate-tour-dates-pro' ); ?></label>
+			<legend><b><?php esc_html_e( 'Streaming links', 'laminate-tour-dates-pro' ); ?></b></legend>
+			<label><input type="checkbox" name="stream" value="1" <?php checked( $set['stream'] ); ?>> <?php esc_html_e( 'Show "Listen on" links under songs', 'laminate-tour-dates-pro' ); ?></label>
 			<p class="lamtdp-sba__ticks">
 				<?php foreach ( self::services() as $k => $s ) : ?>
 					<label><input type="checkbox" name="svc[]" value="<?php echo esc_attr( $k ); ?>" <?php checked( ! in_array( $k, (array) $set['svc_off'], true ) ); ?>> <?php echo esc_html( $s['name'] ); ?></label>
@@ -478,7 +603,39 @@ class LAMTDP_Streaming {
 					<option value="<?php echo esc_attr( $k ); ?>" <?php selected( $set['svc_first'], $k ); ?>><?php echo esc_html( $s['name'] ); ?></option>
 				<?php endforeach; ?>
 			</select></label>
-			<p class="description"><?php esc_html_e( 'The buttons are links that open the song in the fan\'s own app or a new tab. Nothing plays on your site. They use your button style from Laminate > Settings.', 'laminate-tour-dates-pro' ); ?></p>
+			<label><?php esc_html_e( 'Look', 'laminate-tour-dates-pro' ); ?>
+			<select name="svc_look">
+				<?php foreach ( self::looks() as $k => $l ) : ?>
+					<option value="<?php echo esc_attr( $k ); ?>" <?php selected( $set['svc_look'], $k ); ?>><?php echo esc_html( $l ); ?></option>
+				<?php endforeach; ?>
+			</select></label>
+			<label><?php esc_html_e( 'Show', 'laminate-tour-dates-pro' ); ?>
+			<select name="svc_show">
+				<?php foreach ( self::shows() as $k => $l ) : ?>
+					<option value="<?php echo esc_attr( $k ); ?>" <?php selected( $set['svc_show'], $k ); ?>><?php echo esc_html( $l ); ?></option>
+				<?php endforeach; ?>
+			</select></label>
+			<label><?php esc_html_e( 'Logo colours', 'laminate-tour-dates-pro' ); ?>
+			<select name="svc_tone">
+				<?php foreach ( self::tones() as $k => $l ) : ?>
+					<option value="<?php echo esc_attr( $k ); ?>" <?php selected( $set['svc_tone'], $k ); ?>><?php echo esc_html( $l ); ?></option>
+				<?php endforeach; ?>
+			</select></label>
+			<?php foreach ( self::colours() as $k => $l ) : ?>
+				<div class="lamtdp-sba__colour"><label for="lamtdp-sb-<?php echo esc_attr( $k ); ?>"><b><?php echo esc_html( $l ); ?></b></label> <input type="text" id="lamtdp-sb-<?php echo esc_attr( $k ); ?>" name="<?php echo esc_attr( $k ); ?>" value="<?php echo esc_attr( $set[ $k ] ); ?>" data-colour></div>
+			<?php endforeach; ?>
+			<p class="description"><?php esc_html_e( 'They open the song in the fan\'s own app or a new tab. Nothing plays on your site. Leave a colour empty to follow your design. Big buttons use your button style from Laminate > Settings, not these colours, and full colour logos keep their white or black background.', 'laminate-tour-dates-pro' ); ?></p>
+			<details class="lamtdp-sba__logos">
+				<summary><?php esc_html_e( 'Use my own logo files', 'laminate-tour-dates-pro' ); ?></summary>
+				<p class="description"><?php esc_html_e( 'YouTube Music, Amazon Music and Deezer don\'t offer a logo that anyone may use, so their names show instead. If you or your label have an approved file, add it here. A file you add replaces the built-in logo and is shown exactly as it is.', 'laminate-tour-dates-pro' ); ?></p>
+				<?php foreach ( self::services() as $k => $s ) : ?>
+					<?php $img = empty( $set['svc_img'][ $k ] ) ? 0 : (int) $set['svc_img'][ $k ]; ?>
+					<div data-pickbox><b><?php echo esc_html( $s['name'] ); ?></b> <span data-preview><?php echo $img ? wp_get_attachment_image( $img, array( 44, 44 ) ) : ''; ?></span>
+					<input type="hidden" name="svc_img[<?php echo esc_attr( $k ); ?>]" value="<?php echo (int) $img; ?>" data-cover>
+					<button type="button" class="button button-small" data-pick aria-label="<?php /* translators: %s: streaming service */ echo esc_attr( sprintf( __( 'Choose a logo for %s', 'laminate-tour-dates-pro' ), $s['name'] ) ); ?>"><?php esc_html_e( 'Choose', 'laminate-tour-dates-pro' ); ?></button>
+					<button type="button" class="button button-small button-link-delete" data-unpick aria-label="<?php /* translators: %s: streaming service */ echo esc_attr( sprintf( __( 'Remove my logo for %s', 'laminate-tour-dates-pro' ), $s['name'] ) ); ?>"><?php esc_html_e( 'Remove', 'laminate-tour-dates-pro' ); ?></button></div>
+				<?php endforeach; ?>
+			</details>
 		</fieldset>
 		<?php
 	}

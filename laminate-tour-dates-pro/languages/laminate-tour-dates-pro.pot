@@ -8,8 +8,8 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2026-12-28T00:22:39+00:00\n"
-"Project-Id-Version: Laminate Tour Dates Pro 0.1.17\n"
+"POT-Creation-Date: 2026-12-28T00:58:03+00:00\n"
+"Project-Id-Version: Laminate Tour Dates Pro 0.1.18\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/laminate-tour-dates-pro\n"
 "X-Domain: laminate-tour-dates-pro\n"
 "X-Generator: WP-CLI 3.0.1\n"
@@ -50,7 +50,7 @@ msgstr ""
 #: includes/class-lamtdp-profile.php:1200
 #: includes/class-lamtdp-profile.php:1351
 #: includes/class-lamtdp-social.php:1238
-#: includes/class-lamtdp-songbook.php:1051
+#: includes/class-lamtdp-songbook.php:1065
 #: includes/class-lamtdp-squads.php:834
 #: includes/class-lamtdp-votes.php:335
 msgid "Sorry, you are not allowed to do that."
@@ -685,6 +685,7 @@ msgstr ""
 #: includes/class-lamtdp-fans.php:742
 #: includes/class-lamtdp-squads.php:795
 #: includes/class-lamtdp-squads.php:804
+#: includes/class-lamtdp-streaming.php:636
 msgid "Remove"
 msgstr ""
 
@@ -716,6 +717,7 @@ msgstr ""
 
 #: includes/class-lamtdp-alerts.php:1316
 #: includes/class-lamtdp-map.php:848
+#: includes/class-lamtdp-streaming.php:606
 msgid "Look"
 msgstr ""
 
@@ -994,7 +996,7 @@ msgstr ""
 #: includes/class-lamtdp-profile.php:254
 #: includes/class-lamtdp-profile.php:1277
 #: includes/class-lamtdp-setlist.php:43
-#: includes/class-lamtdp-songbook.php:376
+#: includes/class-lamtdp-songbook.php:384
 msgid "That didn't go through. Please try again."
 msgstr ""
 
@@ -1234,7 +1236,7 @@ msgid "\"What they've been playing\" on show pages"
 msgstr ""
 
 #: includes/class-lamtdp-elements.php:55
-#: includes/class-lamtdp-songbook.php:876
+#: includes/class-lamtdp-songbook.php:884
 msgid "Songbook page"
 msgstr ""
 
@@ -1279,12 +1281,12 @@ msgid "Plays bar"
 msgstr ""
 
 #: includes/class-lamtdp-elements.php:66
-#: includes/class-lamtdp-songbook.php:741
+#: includes/class-lamtdp-songbook.php:749
 msgid "Show by show"
 msgstr ""
 
 #: includes/class-lamtdp-elements.php:67
-#: includes/class-lamtdp-songbook.php:749
+#: includes/class-lamtdp-songbook.php:757
 msgid "Your next chances"
 msgstr ""
 
@@ -1293,7 +1295,7 @@ msgid "Vote for it button"
 msgstr ""
 
 #: includes/class-lamtdp-elements.php:69
-msgid "Streaming buttons (Spotify, Apple Music and others)"
+msgid "Streaming links (Spotify, Apple Music and others)"
 msgstr ""
 
 #: includes/class-lamtdp-fans.php:27
@@ -1518,7 +1520,7 @@ msgstr ""
 
 #: includes/class-lamtdp-fans.php:741
 #: includes/class-lamtdp-social.php:1395
-#: includes/class-lamtdp-songbook.php:981
+#: includes/class-lamtdp-songbook.php:989
 msgid "Hide"
 msgstr ""
 
@@ -1746,7 +1748,7 @@ msgstr ""
 
 #: includes/class-lamtdp-giveaways.php:645
 #: includes/class-lamtdp-social.php:1313
-#: includes/class-lamtdp-songbook.php:856
+#: includes/class-lamtdp-songbook.php:864
 msgid "Saved."
 msgstr ""
 
@@ -1774,9 +1776,10 @@ msgstr ""
 #: includes/class-lamtdp-map.php:720
 #: includes/class-lamtdp-showday.php:280
 #: includes/class-lamtdp-social.php:1408
-#: includes/class-lamtdp-songbook.php:642
+#: includes/class-lamtdp-songbook.php:650
 #: includes/class-lamtdp-squads.php:211
 #: includes/class-lamtdp-squads.php:810
+#: includes/class-lamtdp-streaming.php:612
 msgid "Show"
 msgstr ""
 
@@ -2667,7 +2670,7 @@ msgstr ""
 
 #: includes/class-lamtdp-map.php:721
 #: includes/class-lamtdp-profile.php:1131
-#: includes/class-lamtdp-songbook.php:630
+#: includes/class-lamtdp-songbook.php:638
 msgid "Shows"
 msgstr ""
 
@@ -3806,7 +3809,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #: includes/class-lamtdp-setlist.php:238
-#: includes/class-lamtdp-streaming.php:542
+#: includes/class-lamtdp-streaming.php:699
 msgid "Songs"
 msgstr ""
 
@@ -4367,213 +4370,213 @@ msgid "Check Instagram now"
 msgstr ""
 
 #. translators: %s: year in brackets, or nothing
-#: includes/class-lamtdp-songbook.php:94
+#: includes/class-lamtdp-songbook.php:102
 #, php-format
 msgid "Single%s"
 msgstr ""
 
 #. translators: 1: EP title, 2: year in brackets, or nothing
-#: includes/class-lamtdp-songbook.php:98
+#: includes/class-lamtdp-songbook.php:106
 #, php-format
 msgid "From the EP %1$s%2$s"
 msgstr ""
 
 #. translators: 1: album title, 2: year in brackets, or nothing
-#: includes/class-lamtdp-songbook.php:101
+#: includes/class-lamtdp-songbook.php:109
 #, php-format
 msgid "From %1$s%2$s"
 msgstr ""
 
-#: includes/class-lamtdp-songbook.php:111
-#: includes/class-lamtdp-songbook.php:1003
+#: includes/class-lamtdp-songbook.php:119
+#: includes/class-lamtdp-songbook.php:1011
 msgid "Album"
 msgstr ""
 
-#: includes/class-lamtdp-songbook.php:112
+#: includes/class-lamtdp-songbook.php:120
 msgid "EP"
 msgstr ""
 
-#: includes/class-lamtdp-songbook.php:113
+#: includes/class-lamtdp-songbook.php:121
 msgid "Single"
 msgstr ""
 
-#: includes/class-lamtdp-songbook.php:352
-#: includes/class-lamtdp-songbook.php:645
+#: includes/class-lamtdp-songbook.php:360
+#: includes/class-lamtdp-songbook.php:653
 msgid "Every night"
 msgstr ""
 
-#: includes/class-lamtdp-songbook.php:353
+#: includes/class-lamtdp-songbook.php:361
 msgid "Most nights"
 msgstr ""
 
-#: includes/class-lamtdp-songbook.php:354
+#: includes/class-lamtdp-songbook.php:362
 msgid "Rarity"
 msgstr ""
 
-#: includes/class-lamtdp-songbook.php:355
+#: includes/class-lamtdp-songbook.php:363
 msgid "Played once"
 msgstr ""
 
-#: includes/class-lamtdp-songbook.php:356
+#: includes/class-lamtdp-songbook.php:364
 msgid "Just debuted"
 msgstr ""
 
-#: includes/class-lamtdp-songbook.php:357
-#: includes/class-lamtdp-songbook.php:647
+#: includes/class-lamtdp-songbook.php:365
+#: includes/class-lamtdp-songbook.php:655
 msgid "Not played yet"
 msgstr ""
 
-#: includes/class-lamtdp-songbook.php:373
+#: includes/class-lamtdp-songbook.php:381
 msgid "You voted for it"
 msgstr ""
 
 #. translators: %d: percent of fans
 #. translators: %d: percent of votes
-#: includes/class-lamtdp-songbook.php:375
-#: includes/class-lamtdp-songbook.php:755
+#: includes/class-lamtdp-songbook.php:383
+#: includes/class-lamtdp-songbook.php:763
 #, php-format
 msgid "%d%% of fans voted for it here"
 msgstr ""
 
-#: includes/class-lamtdp-songbook.php:387
+#: includes/class-lamtdp-songbook.php:395
 msgid "Songs you might hear, from the Songbook (Pro)"
 msgstr ""
 
-#: includes/class-lamtdp-songbook.php:426
+#: includes/class-lamtdp-songbook.php:434
 msgid "Songs you might hear"
 msgstr ""
 
 #. translators: %d: shows
-#: includes/class-lamtdp-songbook.php:428
+#: includes/class-lamtdp-songbook.php:436
 #, php-format
 msgid "Based on the last %d show."
 msgid_plural "Based on the last %d shows."
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/class-lamtdp-songbook.php:430
+#: includes/class-lamtdp-songbook.php:438
 msgid "Wildcard"
 msgstr ""
 
-#: includes/class-lamtdp-songbook.php:434
+#: includes/class-lamtdp-songbook.php:442
 msgid "Open the Songbook"
 msgstr ""
 
-#: includes/class-lamtdp-songbook.php:446
+#: includes/class-lamtdp-songbook.php:454
 msgid "Underlined"
 msgstr ""
 
-#: includes/class-lamtdp-songbook.php:447
+#: includes/class-lamtdp-songbook.php:455
 msgid "Underlined on hover"
 msgstr ""
 
-#: includes/class-lamtdp-songbook.php:448
+#: includes/class-lamtdp-songbook.php:456
 msgid "No underline"
 msgstr ""
 
-#: includes/class-lamtdp-songbook.php:459
-#: includes/class-lamtdp-songbook.php:981
+#: includes/class-lamtdp-songbook.php:467
+#: includes/class-lamtdp-songbook.php:989
 msgid "Song"
 msgstr ""
 
-#: includes/class-lamtdp-songbook.php:460
+#: includes/class-lamtdp-songbook.php:468
 msgid "Underline"
 msgstr ""
 
-#: includes/class-lamtdp-songbook.php:461
+#: includes/class-lamtdp-songbook.php:469
 msgid "Song on hover"
 msgstr ""
 
-#: includes/class-lamtdp-songbook.php:569
-#: includes/class-lamtdp-songbook.php:773
-#: includes/class-lamtdp-songbook.php:850
-#: includes/class-lamtdp-songbook.php:1120
+#: includes/class-lamtdp-songbook.php:577
+#: includes/class-lamtdp-songbook.php:781
+#: includes/class-lamtdp-songbook.php:858
+#: includes/class-lamtdp-songbook.php:1145
 msgid "Songbook"
 msgstr ""
 
-#: includes/class-lamtdp-songbook.php:627
+#: includes/class-lamtdp-songbook.php:635
 msgid "Every song from the tour: how often it gets played, when it last came out, and your chances of hearing it next."
 msgstr ""
 
-#: includes/class-lamtdp-songbook.php:629
+#: includes/class-lamtdp-songbook.php:637
 msgid "Songs played"
 msgstr ""
 
-#: includes/class-lamtdp-songbook.php:632
-#: includes/class-lamtdp-songbook.php:652
+#: includes/class-lamtdp-songbook.php:640
+#: includes/class-lamtdp-songbook.php:660
 msgid "Most played"
 msgstr ""
 
-#: includes/class-lamtdp-songbook.php:635
+#: includes/class-lamtdp-songbook.php:643
 msgid "Rarest"
 msgstr ""
 
-#: includes/class-lamtdp-songbook.php:639
+#: includes/class-lamtdp-songbook.php:647
 msgid "The Songbook fills up once set lists are added to past shows."
 msgstr ""
 
-#: includes/class-lamtdp-songbook.php:644
+#: includes/class-lamtdp-songbook.php:652
 msgid "All songs"
 msgstr ""
 
-#: includes/class-lamtdp-songbook.php:646
+#: includes/class-lamtdp-songbook.php:654
 msgid "Rarities"
 msgstr ""
 
-#: includes/class-lamtdp-songbook.php:651
+#: includes/class-lamtdp-songbook.php:659
 msgid "Find a song"
 msgstr ""
 
-#: includes/class-lamtdp-songbook.php:652
+#: includes/class-lamtdp-songbook.php:660
 msgid "Sort"
 msgstr ""
 
-#: includes/class-lamtdp-songbook.php:652
+#: includes/class-lamtdp-songbook.php:660
 msgid "Rarest first"
 msgstr ""
 
-#: includes/class-lamtdp-songbook.php:652
+#: includes/class-lamtdp-songbook.php:660
 msgid "Recently played"
 msgstr ""
 
-#: includes/class-lamtdp-songbook.php:652
+#: includes/class-lamtdp-songbook.php:660
 msgid "A to Z"
 msgstr ""
 
 #. translators: 1: city, 2: date
-#: includes/class-lamtdp-songbook.php:672
+#: includes/class-lamtdp-songbook.php:680
 #, php-format
 msgid "Last played %1$s, %2$s"
 msgstr ""
 
 #. translators: 1: times played, 2: shows
-#: includes/class-lamtdp-songbook.php:681
+#: includes/class-lamtdp-songbook.php:689
 #, php-format
 msgid "Played at %1$d of %2$d shows"
 msgstr ""
 
-#: includes/class-lamtdp-songbook.php:712
+#: includes/class-lamtdp-songbook.php:723
 msgid "From"
 msgstr ""
 
 #. translators: 1: plays, 2: shows
-#: includes/class-lamtdp-songbook.php:719
-#: includes/class-lamtdp-songbook.php:981
+#: includes/class-lamtdp-songbook.php:730
+#: includes/class-lamtdp-songbook.php:989
 msgid "Played"
 msgstr ""
 
-#: includes/class-lamtdp-songbook.php:719
+#: includes/class-lamtdp-songbook.php:730
 #, php-format
 msgid "%1$d of %2$d shows"
 msgstr ""
 
 #. translators: %d: times
-#: includes/class-lamtdp-songbook.php:722
+#: includes/class-lamtdp-songbook.php:733
 msgid "Opened the show"
 msgstr ""
 
-#: includes/class-lamtdp-songbook.php:722
-#: includes/class-lamtdp-songbook.php:726
+#: includes/class-lamtdp-songbook.php:733
+#: includes/class-lamtdp-songbook.php:737
 #, php-format
 msgid "%d time"
 msgid_plural "%d times"
@@ -4581,213 +4584,215 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %d: times
-#: includes/class-lamtdp-songbook.php:726
+#: includes/class-lamtdp-songbook.php:737
 msgid "In the encore"
 msgstr ""
 
-#: includes/class-lamtdp-songbook.php:730
+#: includes/class-lamtdp-songbook.php:741
 msgid "First played"
 msgstr ""
 
 #. translators: %d: position in the set
-#: includes/class-lamtdp-songbook.php:733
+#: includes/class-lamtdp-songbook.php:744
 msgid "Usually comes"
 msgstr ""
 
-#: includes/class-lamtdp-songbook.php:733
+#: includes/class-lamtdp-songbook.php:744
 #, php-format
 msgid "Song %d of the night"
 msgstr ""
 
-#: includes/class-lamtdp-songbook.php:741
+#: includes/class-lamtdp-songbook.php:749
 msgid "Where it came in each night's set."
 msgstr ""
 
-#: includes/class-lamtdp-songbook.php:744
+#: includes/class-lamtdp-songbook.php:752
 msgid "Encore"
 msgstr ""
 
 #. translators: 1: position in the set, 2: songs in the set
-#: includes/class-lamtdp-songbook.php:744
+#: includes/class-lamtdp-songbook.php:752
 #, php-format
 msgid "Song %1$d of %2$d"
 msgstr ""
 
-#: includes/class-lamtdp-songbook.php:744
+#: includes/class-lamtdp-songbook.php:752
 msgid "Not played"
 msgstr ""
 
-#: includes/class-lamtdp-songbook.php:760
+#: includes/class-lamtdp-songbook.php:768
 msgid "Vote for it here"
 msgstr ""
 
 #. translators: %s: song or release
-#: includes/class-lamtdp-songbook.php:821
+#: includes/class-lamtdp-songbook.php:829
 #, php-format
 msgid "Streaming links for %s, one per line"
 msgstr ""
 
-#: includes/class-lamtdp-songbook.php:821
+#: includes/class-lamtdp-songbook.php:829
 msgid "Streaming links, one per line"
 msgstr ""
 
-#: includes/class-lamtdp-songbook.php:823
+#: includes/class-lamtdp-songbook.php:831
 msgid "Spotify, Apple Music or any link, one per line"
 msgstr ""
 
-#: includes/class-lamtdp-songbook.php:851
+#: includes/class-lamtdp-songbook.php:859
 msgid "Built from the set lists on your past shows. Add an album, cover, story and streaming links to any song. Fans see how often each song is played and their chances of hearing it at the next shows."
 msgstr ""
 
-#: includes/class-lamtdp-songbook.php:862
+#: includes/class-lamtdp-songbook.php:870
 msgid "The page"
 msgstr ""
 
-#: includes/class-lamtdp-songbook.php:863
+#: includes/class-lamtdp-songbook.php:871
 msgid "Show the Songbook"
 msgstr ""
 
-#: includes/class-lamtdp-songbook.php:864
+#: includes/class-lamtdp-songbook.php:872
 msgid "Add \"Songs you might hear\" to upcoming show pages"
 msgstr ""
 
-#: includes/class-lamtdp-songbook.php:865
+#: includes/class-lamtdp-songbook.php:873
 msgid "Link the songs in set lists to the Songbook"
 msgstr ""
 
-#: includes/class-lamtdp-songbook.php:869
+#: includes/class-lamtdp-songbook.php:877
 msgid "Your Songbook page:"
 msgstr ""
 
-#: includes/class-lamtdp-songbook.php:871
+#: includes/class-lamtdp-songbook.php:879
 msgid "Create the Songbook page"
 msgstr ""
 
-#: includes/class-lamtdp-songbook.php:872
+#: includes/class-lamtdp-songbook.php:880
 msgid "Or put [laminate_songbook] on any page."
 msgstr ""
 
-#: includes/class-lamtdp-songbook.php:883
+#: includes/class-lamtdp-songbook.php:891
 msgid "Find it for me"
 msgstr ""
 
-#: includes/class-lamtdp-songbook.php:891
+#: includes/class-lamtdp-songbook.php:899
 msgid "Set list links"
 msgstr ""
 
-#: includes/class-lamtdp-songbook.php:900
+#: includes/class-lamtdp-songbook.php:908
 msgid "Leave a colour empty to follow your design. Songs you hide from the Songbook are not linked."
 msgstr ""
 
-#: includes/class-lamtdp-songbook.php:903
+#: includes/class-lamtdp-songbook.php:911
 msgid "Song thumbnails"
 msgstr ""
 
-#: includes/class-lamtdp-songbook.php:907
+#: includes/class-lamtdp-songbook.php:915
 msgid "Artwork (letter tile when a song has none)"
 msgstr ""
 
-#: includes/class-lamtdp-songbook.php:908
+#: includes/class-lamtdp-songbook.php:916
 msgid "Letter tiles in my colours"
 msgstr ""
 
-#: includes/class-lamtdp-songbook.php:909
+#: includes/class-lamtdp-songbook.php:917
 msgid "No thumbnails"
 msgstr ""
 
-#: includes/class-lamtdp-songbook.php:915
+#: includes/class-lamtdp-songbook.php:923
 msgid "Shape"
 msgstr ""
 
-#: includes/class-lamtdp-songbook.php:919
+#: includes/class-lamtdp-songbook.php:927
 msgid "Square, like a sleeve"
 msgstr ""
 
-#: includes/class-lamtdp-songbook.php:920
+#: includes/class-lamtdp-songbook.php:928
 msgid "Round, like a record"
 msgstr ""
 
-#: includes/class-lamtdp-songbook.php:945
+#: includes/class-lamtdp-songbook.php:953
 msgid "Albums, EPs and singles"
 msgstr ""
 
-#: includes/class-lamtdp-songbook.php:946
+#: includes/class-lamtdp-songbook.php:954
 msgid "Add a release once with its artwork, then pick it for each song below. Songs show the artwork on the Songbook. A cover chosen on a song wins over its release."
 msgstr ""
 
-#: includes/class-lamtdp-songbook.php:948
+#: includes/class-lamtdp-songbook.php:956
 msgid "Artwork"
 msgstr ""
 
-#: includes/class-lamtdp-songbook.php:948
+#: includes/class-lamtdp-songbook.php:956
 msgid "Title"
 msgstr ""
 
-#: includes/class-lamtdp-songbook.php:948
+#: includes/class-lamtdp-songbook.php:956
 msgid "Type"
 msgstr ""
 
-#: includes/class-lamtdp-songbook.php:948
-#: includes/class-lamtdp-songbook.php:1003
+#: includes/class-lamtdp-songbook.php:956
+#: includes/class-lamtdp-songbook.php:1011
 msgid "Year"
 msgstr ""
 
-#: includes/class-lamtdp-songbook.php:948
+#: includes/class-lamtdp-songbook.php:956
+#: includes/class-lamtdp-streaming.php:593
 msgid "Streaming links"
 msgstr ""
 
-#: includes/class-lamtdp-songbook.php:956
-#: includes/class-lamtdp-songbook.php:1008
+#: includes/class-lamtdp-songbook.php:964
+#: includes/class-lamtdp-songbook.php:1016
+#: includes/class-lamtdp-streaming.php:635
 msgid "Choose"
 msgstr ""
 
-#: includes/class-lamtdp-songbook.php:958
+#: includes/class-lamtdp-songbook.php:966
 msgid "Add a release"
 msgstr ""
 
-#: includes/class-lamtdp-songbook.php:970
+#: includes/class-lamtdp-songbook.php:978
 msgid "To remove a release, clear its title and save."
 msgstr ""
 
 #. translators: 1: songs, 2: shows
-#: includes/class-lamtdp-songbook.php:977
+#: includes/class-lamtdp-songbook.php:985
 #, php-format
 msgid "%1$d songs from %2$d shows"
 msgstr ""
 
-#: includes/class-lamtdp-songbook.php:981
+#: includes/class-lamtdp-songbook.php:989
 msgid "Release"
 msgstr ""
 
-#: includes/class-lamtdp-songbook.php:981
+#: includes/class-lamtdp-songbook.php:989
 msgid "Own cover"
 msgstr ""
 
-#: includes/class-lamtdp-songbook.php:981
+#: includes/class-lamtdp-songbook.php:989
 msgid "Streaming links and story"
 msgstr ""
 
-#: includes/class-lamtdp-songbook.php:998
+#: includes/class-lamtdp-songbook.php:1006
 msgid "None, or type one"
 msgstr ""
 
-#: includes/class-lamtdp-songbook.php:1010
+#: includes/class-lamtdp-songbook.php:1018
 msgid "The story behind it (optional)"
 msgstr ""
 
-#: includes/class-lamtdp-songbook.php:1011
+#: includes/class-lamtdp-songbook.php:1019
 msgid "Hide from the Songbook"
 msgstr ""
 
-#: includes/class-lamtdp-songbook.php:1016
+#: includes/class-lamtdp-songbook.php:1024
 msgid "Songs not played yet"
 msgstr ""
 
-#: includes/class-lamtdp-songbook.php:1016
+#: includes/class-lamtdp-songbook.php:1024
 msgid "One per line. They show as \"Not played yet\", so fans can hope."
 msgstr ""
 
-#: includes/class-lamtdp-songbook.php:1018
+#: includes/class-lamtdp-songbook.php:1026
 msgid "Save the Songbook"
 msgstr ""
 
@@ -5042,129 +5047,209 @@ msgstr ""
 msgid "Or put [laminate_squads] on any page."
 msgstr ""
 
-#: includes/class-lamtdp-streaming.php:73
+#: includes/class-lamtdp-streaming.php:72
 msgid "Other link"
 msgstr ""
 
-#: includes/class-lamtdp-streaming.php:186
-msgid "Listen on"
-msgstr ""
-
 #. translators: 1: song, 2: streaming service
-#: includes/class-lamtdp-streaming.php:190
+#: includes/class-lamtdp-streaming.php:197
 #, php-format
 msgid "%2$s: listen to %1$s (opens in a new tab)"
 msgstr ""
 
-#: includes/class-lamtdp-streaming.php:468
-msgid "Streaming buttons"
+#: includes/class-lamtdp-streaming.php:208
+msgid "Listen"
 msgstr ""
 
-#: includes/class-lamtdp-streaming.php:469
-msgid "Show \"Listen on\" buttons under songs"
+#: includes/class-lamtdp-streaming.php:210
+msgid "Listen on"
 msgstr ""
 
-#: includes/class-lamtdp-streaming.php:475
+#: includes/class-lamtdp-streaming.php:274
+msgid "Logo and name"
+msgstr ""
+
+#: includes/class-lamtdp-streaming.php:275
+msgid "Logo only"
+msgstr ""
+
+#: includes/class-lamtdp-streaming.php:276
+msgid "Name only"
+msgstr ""
+
+#: includes/class-lamtdp-streaming.php:287
+msgid "Black or white, to suit my design"
+msgstr ""
+
+#: includes/class-lamtdp-streaming.php:288
+msgid "Full colour on white"
+msgstr ""
+
+#: includes/class-lamtdp-streaming.php:289
+msgid "Full colour on black"
+msgstr ""
+
+#: includes/class-lamtdp-streaming.php:300
+msgid "Soft chips on one line"
+msgstr ""
+
+#: includes/class-lamtdp-streaming.php:301
+msgid "Text links on one line"
+msgstr ""
+
+#: includes/class-lamtdp-streaming.php:302
+msgid "One Listen button that opens a list"
+msgstr ""
+
+#: includes/class-lamtdp-streaming.php:303
+msgid "Big buttons in my button style"
+msgstr ""
+
+#: includes/class-lamtdp-streaming.php:314
+msgid "Service names"
+msgstr ""
+
+#: includes/class-lamtdp-streaming.php:315
+msgid "Underline, chip or button"
+msgstr ""
+
+#: includes/class-lamtdp-streaming.php:316
+msgid "Service names on hover"
+msgstr ""
+
+#: includes/class-lamtdp-streaming.php:317
+msgid "\"Listen on\" label"
+msgstr ""
+
+#: includes/class-lamtdp-streaming.php:594
+msgid "Show \"Listen on\" links under songs"
+msgstr ""
+
+#: includes/class-lamtdp-streaming.php:600
 msgid "Put this one first"
 msgstr ""
 
-#: includes/class-lamtdp-streaming.php:481
-msgid "The buttons are links that open the song in the fan's own app or a new tab. Nothing plays on your site. They use your button style from Laminate > Settings."
+#: includes/class-lamtdp-streaming.php:618
+msgid "Logo colours"
 msgstr ""
 
-#: includes/class-lamtdp-streaming.php:492
+#: includes/class-lamtdp-streaming.php:627
+msgid "They open the song in the fan's own app or a new tab. Nothing plays on your site. Leave a colour empty to follow your design. Big buttons use your button style from Laminate > Settings, not these colours, and full colour logos keep their white or black background."
+msgstr ""
+
+#: includes/class-lamtdp-streaming.php:629
+msgid "Use my own logo files"
+msgstr ""
+
+#: includes/class-lamtdp-streaming.php:630
+msgid "YouTube Music, Amazon Music and Deezer don't offer a logo that anyone may use, so their names show instead. If you or your label have an approved file, add it here. A file you add replaces the built-in logo and is shown exactly as it is."
+msgstr ""
+
+#. translators: %s: streaming service
+#: includes/class-lamtdp-streaming.php:635
+#, php-format
+msgid "Choose a logo for %s"
+msgstr ""
+
+#. translators: %s: streaming service
+#: includes/class-lamtdp-streaming.php:636
+#, php-format
+msgid "Remove my logo for %s"
+msgstr ""
+
+#: includes/class-lamtdp-streaming.php:649
 msgid "Add lots of links at once"
 msgstr ""
 
-#: includes/class-lamtdp-streaming.php:493
+#: includes/class-lamtdp-streaming.php:650
 msgid "Paste links here, one per line, from any mix of services. Laminate looks up each title and puts the link on the right song."
 msgstr ""
 
-#: includes/class-lamtdp-streaming.php:495
+#: includes/class-lamtdp-streaming.php:652
 msgid "Apple Music: paste an album link and every song on it is filled in."
 msgstr ""
 
-#: includes/class-lamtdp-streaming.php:496
+#: includes/class-lamtdp-streaming.php:653
 msgid "Spotify: open your album in the desktop app, select all the songs, copy, and paste here."
 msgstr ""
 
-#: includes/class-lamtdp-streaming.php:497
+#: includes/class-lamtdp-streaming.php:654
 msgid "Amazon Music and Bandcamp links need the song name in front, like: Song name, https://…"
 msgstr ""
 
-#: includes/class-lamtdp-streaming.php:499
+#: includes/class-lamtdp-streaming.php:656
 msgid "Links, one per line"
 msgstr ""
 
-#: includes/class-lamtdp-streaming.php:501
+#: includes/class-lamtdp-streaming.php:658
 msgid "Match links to songs"
 msgstr ""
 
-#: includes/class-lamtdp-streaming.php:501
+#: includes/class-lamtdp-streaming.php:658
 msgid "The links are sent to their own service to get each title."
 msgstr ""
 
 #. translators: 1: links done, 2: links in total
-#: includes/class-lamtdp-streaming.php:528
+#: includes/class-lamtdp-streaming.php:685
 #, php-format
 msgid "Looking up %1$d of %2$d…"
 msgstr ""
 
 #. translators: %d: links added
-#: includes/class-lamtdp-streaming.php:530
+#: includes/class-lamtdp-streaming.php:687
 #, php-format
 msgid "Links added: %d."
 msgstr ""
 
 #. translators: %d: links that need a person to pick the song
-#: includes/class-lamtdp-streaming.php:532
+#: includes/class-lamtdp-streaming.php:689
 #, php-format
 msgid "Need your help: %d."
 msgstr ""
 
 #. translators: %d: links already there
-#: includes/class-lamtdp-streaming.php:534
+#: includes/class-lamtdp-streaming.php:691
 #, php-format
 msgid "Already there: %d."
 msgstr ""
 
-#: includes/class-lamtdp-streaming.php:535
+#: includes/class-lamtdp-streaming.php:692
 msgid "Check them below, then press Save the Songbook."
 msgstr ""
 
-#: includes/class-lamtdp-streaming.php:536
+#: includes/class-lamtdp-streaming.php:693
 msgid "No song with this name"
 msgstr ""
 
-#: includes/class-lamtdp-streaming.php:537
+#: includes/class-lamtdp-streaming.php:694
 msgid "Couldn't get the title"
 msgstr ""
 
-#: includes/class-lamtdp-streaming.php:538
+#: includes/class-lamtdp-streaming.php:695
 msgid "Not a link"
 msgstr ""
 
-#: includes/class-lamtdp-streaming.php:539
+#: includes/class-lamtdp-streaming.php:696
 msgid "On the album, but not in your Songbook yet, so skipped"
 msgstr ""
 
-#: includes/class-lamtdp-streaming.php:540
+#: includes/class-lamtdp-streaming.php:697
 msgid "This one already has a different link"
 msgstr ""
 
-#: includes/class-lamtdp-streaming.php:541
+#: includes/class-lamtdp-streaming.php:698
 msgid "Pick a song or release"
 msgstr ""
 
-#: includes/class-lamtdp-streaming.php:543
+#: includes/class-lamtdp-streaming.php:700
 msgid "Releases"
 msgstr ""
 
-#: includes/class-lamtdp-streaming.php:544
+#: includes/class-lamtdp-streaming.php:701
 msgid "Use this link"
 msgstr ""
 
-#: includes/class-lamtdp-streaming.php:545
+#: includes/class-lamtdp-streaming.php:702
 msgid "Some links couldn't be looked up. They are still in the box, so you can try again."
 msgstr ""
 

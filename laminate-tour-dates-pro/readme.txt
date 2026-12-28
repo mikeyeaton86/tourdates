@@ -3,7 +3,7 @@ Requires at least: 6.5
 Tested up to: 7.2
 Requires PHP: 7.4
 Requires Plugins: laminate-tour-dates
-Stable tag: 0.1.17
+Stable tag: 0.1.18
 License: GPLv2 or later
 
 Pro add-on for Laminate Tour Dates. Needs the free Laminate Tour Dates plugin.
@@ -47,7 +47,7 @@ Photos are resized to 2400px and saved without hidden location data. Fans give o
 
 = Streaming links in the Songbook =
 
-Give each song links to Spotify, Apple Music, YouTube, YouTube Music, Amazon Music, TIDAL, Deezer, SoundCloud, Bandcamp or any other site. Fans get a "Listen on" button for each one. The buttons are plain links: nothing plays on your site and nothing loads from those services.
+Give each song links to Spotify, Apple Music, YouTube, YouTube Music, Amazon Music, TIDAL, Deezer, SoundCloud, Bandcamp or any other site. Fans get a slim "Listen on" row right under the song title, or pick text links, one Listen button or big buttons instead, in your own colours. They are plain links: nothing plays on your site and nothing loads from those services.
 
 To add many at once, use "Add lots of links at once" in Laminate > Songbook. An Apple Music album link fills in every song on the album. When you press "Match links to songs", your site sends the links you pasted to the service they belong to (Spotify, YouTube, SoundCloud, Deezer, TIDAL, or Apple's iTunes lookup) to get each title. Nothing about you or your fans is sent.
 
@@ -57,7 +57,16 @@ With Pro active, the "Made with Laminate" badge, the mark on share cards and the
 
 More Pro features (map, alerts, fan features, merch shop sync, fan insights) are on the way.
 
+== Service logos ==
+
+The files in assets/logos are the services' own artwork, made smaller. They belong to their owners and are not covered by this plugin's licence. Follow each service's brand rules when you use them. Apple and Apple Music are trademarks of Apple Inc., registered in the U.S. and other countries and regions.
+
 == Changelog ==
+
+= 0.1.18 =
+* Songbook: the streaming links are lighter and sit right under the song title, on one line. On phones the line swipes sideways when there are many.
+* Pick their look in Laminate > Songbook: soft chips, text links, one Listen button or big buttons, each in your own colours.
+* Show each service's logo and name, its logo only, or its name only. Logos come in black or white to suit your design, or in full colour on white or black. Spotify, Apple Music, YouTube, SoundCloud, TIDAL and Bandcamp are built in, and you can add your own approved file for any service.
 
 = 0.1.17 =
 * Songbook: songs, albums, EPs and singles can have a link for each streaming service, shown to fans as "Listen on" buttons. The old Listen links are kept and get the name of their service.
