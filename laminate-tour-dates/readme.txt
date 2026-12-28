@@ -76,7 +76,7 @@ Yes. Dates fade back as they leave the top of the screen and rise in at the bott
 
 = Can I restyle my dates without going into the admin? =
 
-Yes. Log in, open any page with your dates and press Customize. Pick a preset or change colours, dates, fonts, buttons and badges, and the page changes as you go. Fans see nothing until you press Save, and Earlier looks brings back any of your last ten saves. Fans never see the button. Only people who can change Laminate's settings do, and you can switch it off in Laminate → Settings.
+Yes. Log in, open any page with your dates and press Customize. Pick a preset or change colours, dates, fonts, buttons and badges, and the page changes as you go. Fans see nothing until you press Save, and Earlier looks brings back how your dates looked before. Fans never see the button. Only people who can change Laminate's settings do, and you can switch it off in Laminate → Settings.
 
 = Can I show one tour only? =
 
@@ -139,7 +139,7 @@ First version.
 = 0.1.18 =
 * New: a Customize button on your own pages. When you are logged in and looking at your tour dates, show pages or merch, press it to restyle them in place: presets, colours, dates, fonts, buttons and badges. Nothing changes for fans until you press Save, and fans never see the button or load its files.
 * A rainbow outline shows exactly what each change affects.
-* Undo a save, or go back to any of your last ten looks under Earlier looks. You are asked before losing changes you haven't saved.
+* Undo a save, or go back to how your dates looked before under Earlier looks. You are asked before losing changes you haven't saved.
 * When a list uses one of your saved styles, choose whether you are changing that style or your main look.
 * Don't want the button? Switch it off in Laminate → Settings, under Look.
 

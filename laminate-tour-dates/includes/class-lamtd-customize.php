@@ -24,11 +24,6 @@ class LAMTD_Customize {
 	const OPTION = 'lamtd_earlier_looks';
 
 	/**
-	 * How many earlier looks to remember. The oldest one makes way, like a revision.
-	 */
-	const REMEMBER = 10;
-
-	/**
 	 * Saved styles rendered on this page.
 	 *
 	 * @var string[]
@@ -291,7 +286,13 @@ class LAMTD_Customize {
 					'scopes' => $before,
 				)
 			);
-			update_option( self::OPTION, array_slice( $all, 0, self::REMEMBER ), false );
+			/**
+			 * Length of the undo history. The oldest look makes way for the newest, so the option stays small.
+			 *
+			 * @param int $length Number of earlier looks to keep.
+			 */
+			$length = max( 1, (int) apply_filters( 'lamtd_look_history_length', 10 ) );
+			update_option( self::OPTION, array_slice( $all, 0, $length ), false );
 		}
 		$values = array();
 		foreach ( (array) $req->get_param( 'changes' ) as $id => $changes ) {
