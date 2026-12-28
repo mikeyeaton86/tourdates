@@ -57,6 +57,8 @@
 	if (!look || !P.presets[look.preset]) {
 		look = blank(P.presets[P.start] ? P.start : Object.keys(P.presets)[0]);
 	}
+	// A preset picked on the home page is saved without the other choices.
+	look = Object.assign(blank(look.preset), look);
 
 	function pal() {
 		var base = P.presets[look.preset].pal, out = {};

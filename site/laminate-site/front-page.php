@@ -121,15 +121,21 @@ $tiers   = lamsite_tiers();
 			<p class="gs-num"><?php esc_html_e( 'Styling', 'laminate-site' ); ?></p>
 			<h2 class="gs-h2"><?php esc_html_e( 'Nothing is hard-coded. Make it yours.', 'laminate-site' ); ?></h2>
 			<p><?php esc_html_e( 'Start from a preset, then change every colour, gradient, badge, button and font. Use any Google font or upload your own, and see it change live.', 'laminate-site' ); ?></p>
-			<p><a class="gs-btn gs-btn--grad" href="<?php echo esc_url( $demo ); ?>"><?php esc_html_e( 'Restyle the demo yourself', 'laminate-site' ); ?></a></p>
+			<p><a class="gs-btn gs-btn--grad" href="<?php echo esc_url( add_query_arg( 'customize', '1', $demo ) ); ?>"><?php esc_html_e( 'Restyle the demo yourself', 'laminate-site' ); ?></a></p>
 		</header>
-		<ul class="gs-swatches" aria-label="<?php esc_attr_e( 'Style presets', 'laminate-site' ); ?>">
-			<?php foreach ( lamsite_presets() as $key => $p ) : ?>
-				<li style="<?php echo esc_attr( '--bg:' . $p['pal']['bg'] . ';--tx:' . $p['pal']['text'] . ';--g:' . $p['grad'] . ';--ac:' . $p['pal']['accent'] ); ?>">
-					<a href="<?php echo esc_url( add_query_arg( 'look', $key, $demo ) ); ?>"><b>Aa</b><span><?php echo esc_html( $p['label'] ); ?></span><i></i></a>
-				</li>
-			<?php endforeach; ?>
-		</ul>
+		<div class="gs-looks">
+			<ul class="gs-swatches" aria-label="<?php esc_attr_e( 'Style presets', 'laminate-site' ); ?>">
+				<?php foreach ( lamsite_presets() as $key => $p ) : ?>
+					<li style="<?php echo esc_attr( '--bg:' . $p['pal']['bg'] . ';--tx:' . $p['pal']['text'] . ';--g:' . $p['grad'] ); ?>">
+						<button type="button" data-gs-look="<?php echo esc_attr( $key ); ?>" aria-pressed="<?php echo lamsite_home_look() === $key ? 'true' : 'false'; ?>"><b aria-hidden="true">Aa</b><span><?php echo esc_html( $p['label'] ); ?></span><i></i></button>
+					</li>
+				<?php endforeach; ?>
+			</ul>
+			<div class="gs-looks__bar">
+				<p data-gs-look-note role="status"><?php esc_html_e( 'Tap a style and this whole page changes, tour dates and all.', 'laminate-site' ); ?></p>
+				<button type="button" class="gs-btn gs-btn--line gs-btn--sm" data-gs-look-reset hidden><?php esc_html_e( 'Reset', 'laminate-site' ); ?></button>
+			</div>
+		</div>
 	</div>
 </section>
 

@@ -111,12 +111,21 @@ a { color: inherit; }
 @media (min-width: 900px) { .gs-card { padding-right: 34px; } .gs-card + .gs-card { } }
 .gs-style__in { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 50px; align-items: center; }
 @media (max-width: 900px) { .gs-style__in { grid-template-columns: 1fr; } }
-.gs-swatches { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; }
-.gs-swatches a { position: relative; display: flex; flex-direction: column; justify-content: space-between; aspect-ratio: 1 / 1.05; padding: 16px; border-radius: 20px; background: var(--bg); color: var(--tx); text-decoration: none; overflow: hidden; box-shadow: inset 0 0 0 1px rgba(255,255,255,.1); transition: transform .25s; }
-.gs-swatches a:hover { transform: translateY(-4px) rotate(-1deg); }
-.gs-swatches b { font: 800 46px/1 var(--gs-head); letter-spacing: -.05em; }
-.gs-swatches span { font: 700 14px/1.2 var(--gs-head); position: relative; z-index: 1; }
+.gs-swatches { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; }
+.gs-swatches button { position: relative; display: flex; flex-direction: column; justify-content: space-between; width: 100%; aspect-ratio: 1 / 1.3; padding: 14px 12px 20px; border: 0; border-radius: 18px; background: var(--bg); color: var(--tx); text-align: left; cursor: pointer; overflow: hidden; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--tx) 16%, transparent); transition: transform .25s; }
+.gs-swatches button:hover { transform: translateY(-4px) rotate(-1deg); }
+.gs-swatches button[aria-pressed="true"] { outline: 3px solid currentColor; outline-color: var(--gs-demo-text, #fff); outline-offset: 3px; }
+.gs-swatches button:focus-visible { outline: 3px solid var(--gs-look-accent, var(--gs-sky)); outline-offset: 3px; }
+.gs-swatches b { font: 800 clamp(30px, 3.4vw, 42px)/1 var(--gs-head); letter-spacing: -.05em; }
+.gs-swatches span { font: 700 14px/1.15 var(--gs-head); position: relative; z-index: 1; }
 .gs-swatches i { position: absolute; left: 0; right: 0; bottom: 0; height: 8px; background: var(--g); }
+@media (max-width: 640px) { .gs-swatches { grid-template-columns: repeat(2, minmax(0, 1fr)); } .gs-swatches button { aspect-ratio: 1.5 / 1; padding: 16px 16px 22px; } .gs-swatches b { font-size: 40px; } }
+/* The button keeps its full colour; only the words above it are quieter. */
+.gs-style .gs-sechead p:has(> .gs-btn) { opacity: 1; }
+.gs-looks__bar { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 48px; margin-top: 20px; }
+.gs-looks__bar p { margin: 0; font-size: 15px; line-height: 1.4; opacity: .85; }
+.gs-looks__bar .gs-btn { flex: none; }
+.gs-looks__bar .gs-btn[hidden] { display: none; }
 .gs-compare { background: var(--gs-navy); }
 .gs-table { border-top: 3px solid #fff; margin-bottom: 44px; }
 .gs-table__row { display: grid; grid-template-columns: minmax(0, 1fr) 110px 110px; align-items: center; padding: 14px 0; border-bottom: 1px solid rgba(255,255,255,.12); font-size: 16px; }
@@ -355,4 +364,31 @@ a { color: inherit; }
 @keyframes gs-film-in { from { opacity: 0; } }
 .gs-film__card picture { display: contents; }
 @media (max-width: 640px) { .gs-film__card--tall { aspect-ratio: var(--gs-film-rp, 16 / 9); max-height: 82vh; max-height: 82svh; margin-inline: auto; } }
-@media (max-width: 640px) { .gs-film__card { border-radius: 14px; } .gs-film__txt { display: none; } 
+@media (max-width: 640px) { .gs-film__card { border-radius: 14px; } .gs-film__txt { display: none; } }
+
+/* Home page in a preset's colours (home-look.js). The logo mark and the film cover keep their own. */
+.gs-look .home { --gs-grad: var(--gs-look-fill); color: var(--gs-demo-text); }
+.gs-look .home :focus-visible { outline-color: var(--gs-look-accent); }
+.gs-look .home .gs-head { background: color-mix(in srgb, var(--gs-demo-bg) 84%, transparent); color: var(--gs-demo-text); border-color: var(--gs-demo-line); }
+@media (max-width: 860px) { .gs-look .home .gs-nav { background: var(--gs-demo-bg); color: var(--gs-demo-text); } }
+.gs-look .home .gs-btn { background: var(--gs-demo-text); color: var(--gs-demo-bg); }
+.gs-look .home .gs-btn--grad { background: var(--gs-look-fill); color: var(--gs-look-ink); }
+.gs-look .home .gs-btn--line { background: transparent; color: inherit; }
+.gs-look .home .gs-pro { color: var(--gs-look-ink); }
+.gs-look .home .gs-hero::before { background: radial-gradient(closest-side, color-mix(in srgb, var(--gs-look-accent) 26%, transparent), transparent 70%); }
+.gs-look .home .gs-strip i:nth-child(1) { background: var(--gs-look-s1); } .gs-look .home .gs-strip i:nth-child(2) { background: var(--gs-look-s2); } .gs-look .home .gs-strip i:nth-child(3) { background: var(--gs-look-s3); } .gs-look .home .gs-strip i:nth-child(4) { background: var(--gs-look-s4); } .gs-look .home .gs-strip i:nth-child(5) { background: var(--gs-look-s5); }
+.gs-look .home .gs-live__frame { background: var(--gs-look-surface); box-shadow: 0 40px 120px -40px rgba(0,0,0,.35), inset 0 0 0 1px var(--gs-demo-line); }
+.gs-look .home .gs-features, .gs-look .home .gs-compare { background: var(--gs-look-surface); color: var(--gs-demo-text); }
+.gs-look .home .gs-grid, .gs-look .home .gs-table, .gs-look .home .gs-own__in { border-top-color: var(--gs-demo-text); }
+.gs-look .home .gs-card, .gs-look .home .gs-table__row { border-bottom-color: var(--gs-demo-line); }
+.gs-look .home .gs-card p { color: color-mix(in srgb, var(--gs-demo-muted) 60%, var(--gs-demo-text)); }
+.gs-look .home .gs-yes b::after { border-color: var(--gs-look-ink); }
+.gs-look .home .gs-no b { background: var(--gs-demo-muted); }
+.gs-look .home .gs-final { color: var(--gs-look-ink); }
+.gs-look .home .gs-final .gs-btn { background: var(--gs-look-ink); color: var(--gs-look-final); }
+.gs-look .home .gs-final .gs-btn--line { background: transparent; color: var(--gs-look-ink); }
+.gs-look .home .gs-foot { background: var(--gs-demo-bg); color: var(--gs-demo-text); }
+.gs-look .home .gs-foot__small, .gs-look .home .gs-label, .gs-look .home .gs-table__head small, .gs-look .home .gs-foot__brand p { opacity: .85; }
+/* The new look opens as a circle from the tapped card, so nothing else should fade at the same time. */
+.gs-look-turning body.gs-dark { transition: none; }
+.gs-look-turning::view-transition-old(root), .gs-look-turning::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
