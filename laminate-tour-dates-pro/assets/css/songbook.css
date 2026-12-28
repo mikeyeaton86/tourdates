@@ -62,7 +62,8 @@
 .lamtdp-sb__facts { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 12px 18px; margin: 0; }
 .lamtdp-sb__facts dt { font: 700 11px/1 var(--lamtd-font-btn); text-transform: uppercase; letter-spacing: .08em; color: var(--lamtd-muted); margin-bottom: 4px; }
 .lamtdp-sb__facts dd { margin: 0; font-weight: 600; font-size: 14px; }
-.lamtdp-sb__listen { justify-self: start; gap: 8px; }
+.lamtdp-sb__listen ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+.lamtdp-sb__listen li { margin: 0; }
 .lamtdp-sb__detail h3 { margin: 0 0 10px; font: 700 15px/1.2 var(--lamtd-font-head); text-transform: none; letter-spacing: -.01em; color: var(--lamtd-text); }
 .lamtdp-sb__tlnote { margin: -4px 0 12px; font-size: 13px; color: var(--lamtd-muted); }
 .lamtdp-sb__tl { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
@@ -137,6 +138,18 @@
 .lamtdp-sba__table input[type=text] { width: 100%; margin-bottom: 4px; }
 .lamtdp-sba__table .small-text { width: 70px; }
 .lamtdp-sba__cover img { display: block; border-radius: 6px; margin-bottom: 4px; }
+.lamtdp-sba__svcs { margin: 14px 0; }
+.lamtdp-sba__svcs legend { margin-bottom: 6px; }
+.lamtdp-sba__ticks { display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 10px 0; }
+.lamtdp-sba__tips { list-style: disc; margin: 0 0 12px 20px; }
+.lamtdp-sba__links textarea { min-width: 260px; font-size: 12px; }
+.lamtdp-sba__links textarea.is-new { border-color: #008a20; box-shadow: 0 0 0 1px #008a20; }
+.lamtdp-sba__links p { display: flex; flex-wrap: wrap; gap: 4px; margin: 4px 0 8px; }
+.lamtdp-sba__links span { font-size: 11px; font-weight: 600; padding: 2px 7px; border-radius: 99px; background: #f0f0f1; overflow-wrap: anywhere; }
+.lamtdp-sba__links span.is-bad { background: #fcf0f1; color: #8a2424; }
+.lamtdp-sba__left li { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding: 10px 0; border-top: 1px solid #dcdcde; margin: 0; }
+.lamtdp-sba__left li > span { flex: 1 1 260px; display: grid; gap: 2px; overflow-wrap: anywhere; }
+.lamtdp-sba__left em { font-style: normal; color: #646970; }
 .lamtdp-sba__tag { display: inline-block; margin-top: 4px; font-size: 11px; font-weight: 600; padding: 2px 7px; border-radius: 99px; background: #f0f0f1; }
 .lamtdp-sba__tag.is-rare, .lamtdp-sba__tag.is-once, .lamtdp-sba__tag.is-new { background: #e6e0ff; }
 

@@ -41,6 +41,7 @@ require_once LAMTDP_DIR . 'includes/class-lamtdp-insights.php';
 require_once LAMTDP_DIR . 'includes/class-lamtdp-import.php';
 require_once LAMTDP_DIR . 'includes/class-lamtdp-merch-sync.php';
 require_once LAMTDP_DIR . 'includes/class-lamtdp-social.php';
+require_once LAMTDP_DIR . 'includes/class-lamtdp-streaming.php';
 require_once LAMTDP_DIR . 'includes/class-lamtdp-songbook.php';
 require_once LAMTDP_DIR . 'includes/class-lamtdp-giveaways.php';
 require_once LAMTDP_DIR . 'includes/class-lamtdp-squads.php';
@@ -89,6 +90,7 @@ function lamtdp_boot() {
 	LAMTDP_Import::init();
 	LAMTDP_Merch_Sync::init();
 	LAMTDP_Social::init();
+	LAMTDP_Streaming::init();
 	LAMTDP_Songbook::init();
 	LAMTDP_Giveaways::init();
 	LAMTDP_Squads::init();

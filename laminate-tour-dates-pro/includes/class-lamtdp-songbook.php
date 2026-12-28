@@ -29,7 +29,7 @@ class LAMTDP_Songbook {
 	}
 
 	/**
-	 * Song details the artist added: key => { album, year, cover, link, story, hide }.
+	 * Song details the artist added: key => { album, year, cover, links, story, hide }.
 	 *
 	 * @return array
 	 */
@@ -54,12 +54,15 @@ class LAMTDP_Songbook {
 				'extra'  => '',
 				'thumb'  => 'art',
 				'shape'  => 'square',
+				'stream'    => 1,
+				'svc_off'   => array(),
+				'svc_first' => 'spotify',
 			)
 		);
 	}
 
 	/**
-	 * Albums, EPs and singles the artist added: id => { name, type, year, cover, link }.
+	 * Albums, EPs and singles the artist added: id => { name, type, year, cover, links }.
 	 *
 	 * @return array
 	 */
@@ -128,7 +131,7 @@ class LAMTDP_Songbook {
 	 */
 	public static function data() {
 		$cached = get_transient( 'lamtdp_songbook' );
-		if ( is_array( $cached ) && isset( $cached['v'] ) && 2 === $cached['v'] ) {
+		if ( is_array( $cached ) && isset( $cached['v'] ) && 3 === $cached['v'] ) {
 			return self::odds( $cached );
 		}
 		$ids    = get_posts(
@@ -166,7 +169,7 @@ class LAMTDP_Songbook {
 				return $k;
 			}
 			$m = isset( $meta[ $k ] ) ? $meta[ $k ] : array();
-			// A song takes its release's name, year, artwork and link unless it has its own.
+			// A song takes its release's name, year, artwork and streaming links unless it has its own.
 			$r           = ! empty( $m['release'] ) && isset( $rels[ $m['release'] ] ) ? $rels[ $m['release'] ] : array();
 			$cid         = ! empty( $m['cover'] ) ? (int) $m['cover'] : ( ! empty( $r['cover'] ) ? (int) $r['cover'] : 0 );
 			$songs[ $k ] = array(
@@ -176,7 +179,7 @@ class LAMTDP_Songbook {
 				'type'   => isset( $r['type'] ) ? (string) $r['type'] : '',
 				'year'   => ! empty( $m['year'] ) ? (string) $m['year'] : ( isset( $r['year'] ) ? (string) $r['year'] : '' ),
 				'cover'  => $cid ? (string) wp_get_attachment_image_url( $cid, 'medium' ) : '',
-				'link'   => ! empty( $m['link'] ) ? (string) $m['link'] : ( isset( $r['link'] ) ? (string) $r['link'] : '' ),
+				'links'  => LAMTDP_Streaming::saved( $m ) + LAMTDP_Streaming::saved( $r ),
 				'story'  => isset( $m['story'] ) ? (string) $m['story'] : '',
 				'hide'   => ! empty( $m['hide'] ),
 				'plays'  => array(),
@@ -226,7 +229,7 @@ class LAMTDP_Songbook {
 			)
 		);
 		$out   = array(
-			'v'     => 2,
+			'v'     => 3,
 			'shows' => $shows,
 			'songs' => $songs,
 			'tours' => $tours,
@@ -603,8 +606,8 @@ class LAMTDP_Songbook {
 			$o .= '<div><dt>' . esc_html__( 'Usually comes', 'laminate-tour-dates-pro' ) . '</dt><dd>' . esc_html( sprintf( __( 'Song %d of the night', 'laminate-tour-dates-pro' ), (int) round( $avg ) ) ) . '</dd></div>';
 		}
 		$o .= '</dl>';
-		if ( $x['link'] ) {
-			$o .= '<a class="lamtd-btn lamtd-btn--line lamtdp-sb__listen" href="' . esc_url( $x['link'] ) . '" target="_blank" rel="noopener"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M5 3.5v9l7.5-4.5z" fill="currentColor"/></svg>' . esc_html__( 'Listen', 'laminate-tour-dates-pro' ) . '</a>';
+		if ( self::settings()['stream'] ) {
+			$o .= LAMTDP_Streaming::buttons( $x['links'], $x['name'] );
 		}
 		$o .= '</div>';
 		if ( $n ) {
@@ -654,6 +657,42 @@ class LAMTDP_Songbook {
 		}
 		wp_enqueue_media();
 		wp_enqueue_style( 'lamtdp-songbook-admin', LAMTDP_URL . 'assets/css/songbook.css', array(), LAMTDP_VERSION );
+		wp_enqueue_script( 'lamtdp-songbook-admin', LAMTDP_URL . 'assets/js/songbook-admin.js', array(), LAMTDP_VERSION, true );
+		wp_localize_script( 'lamtdp-songbook-admin', 'LAMTDP_SBA', LAMTDP_Streaming::admin_data() );
+	}
+
+	/**
+	 * Names of every song and release, for matching pasted links. Hidden songs count too.
+	 *
+	 * @return array { song: key => name, rel: id => name }
+	 */
+	public static function names() {
+		$songs = wp_list_pluck( self::data()['songs'], 'name', 'key' );
+		foreach ( self::meta() as $k => $m ) {
+			if ( ! isset( $songs[ $k ] ) && ! empty( $m['hide'] ) && ! empty( $m['name'] ) ) {
+				$songs[ $k ] = $m['name'];
+			}
+		}
+		return array(
+			'song' => $songs,
+			'rel'  => wp_list_pluck( self::releases(), 'name' ),
+		);
+	}
+
+	/**
+	 * A box for a song's or release's streaming links.
+	 *
+	 * @param string $field Field name.
+	 * @param string $id    "song:key" or "rel:id".
+	 * @param string $name  Song or release.
+	 * @param array  $links Service => link.
+	 */
+	private static function links_box( $field, $id, $name, $links ) {
+		/* translators: %s: song or release */
+		$aria = $name ? sprintf( __( 'Streaming links for %s, one per line', 'laminate-tour-dates-pro' ), $name ) : __( 'Streaming links, one per line', 'laminate-tour-dates-pro' );
+		?>
+		<div class="lamtdp-sba__links"><textarea name="<?php echo esc_attr( $field ); ?>[links]" rows="2" class="large-text code" data-links="<?php echo esc_attr( $id ); ?>" data-name="<?php echo esc_attr( $name ); ?>" aria-label="<?php echo esc_attr( $aria ); ?>" placeholder="<?php esc_attr_e( 'Spotify, Apple Music or any link, one per line', 'laminate-tour-dates-pro' ); ?>"><?php echo esc_textarea( implode( "\n", $links ) ); ?></textarea><p data-links-names></p></div>
+		<?php
 	}
 
 	/**
@@ -680,7 +719,7 @@ class LAMTDP_Songbook {
 		?>
 		<div class="wrap lamtdp-sba">
 			<h1><?php esc_html_e( 'Songbook', 'laminate-tour-dates-pro' ); ?></h1>
-			<p class="lamtdp-sba__lede"><?php esc_html_e( 'Built from the set lists on your past shows. Add an album, cover, story and listening link to any song. Fans see how often each song is played and their chances of hearing it at the next shows.', 'laminate-tour-dates-pro' ); ?></p>
+			<p class="lamtdp-sba__lede"><?php esc_html_e( 'Built from the set lists on your past shows. Add an album, cover, story and streaming links to any song. Fans see how often each song is played and their chances of hearing it at the next shows.', 'laminate-tour-dates-pro' ); ?></p>
 			<?php
 			// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- display only.
 			if ( isset( $_GET['saved'] ) ) :
@@ -728,6 +767,7 @@ class LAMTDP_Songbook {
 							<?php endforeach; ?>
 						</select></label>
 					</p>
+					<?php LAMTDP_Streaming::settings_fields( $set ); ?>
 				</div>
 				<?php
 				$rels  = self::releases();
@@ -737,7 +777,7 @@ class LAMTDP_Songbook {
 					'type'  => 'album',
 					'year'  => '',
 					'cover' => 0,
-					'link'  => '',
+					'links' => array(),
 				);
 				$list  = $rels;
 				for ( $i = 1; $i <= 3; $i++ ) {
@@ -748,7 +788,7 @@ class LAMTDP_Songbook {
 					<h2><?php esc_html_e( 'Albums, EPs and singles', 'laminate-tour-dates-pro' ); ?></h2>
 					<p class="description"><?php esc_html_e( 'Add a release once with its artwork, then pick it for each song below. Songs show the artwork on the Songbook. A cover chosen on a song wins over its release.', 'laminate-tour-dates-pro' ); ?></p>
 					<table class="widefat striped lamtdp-sba__rel">
-						<thead><tr><th><?php esc_html_e( 'Artwork', 'laminate-tour-dates-pro' ); ?></th><th><?php esc_html_e( 'Title', 'laminate-tour-dates-pro' ); ?></th><th><?php esc_html_e( 'Type', 'laminate-tour-dates-pro' ); ?></th><th><?php esc_html_e( 'Year', 'laminate-tour-dates-pro' ); ?></th><th><?php esc_html_e( 'Listen link', 'laminate-tour-dates-pro' ); ?></th></tr></thead>
+						<thead><tr><th><?php esc_html_e( 'Artwork', 'laminate-tour-dates-pro' ); ?></th><th><?php esc_html_e( 'Title', 'laminate-tour-dates-pro' ); ?></th><th><?php esc_html_e( 'Type', 'laminate-tour-dates-pro' ); ?></th><th><?php esc_html_e( 'Year', 'laminate-tour-dates-pro' ); ?></th><th><?php esc_html_e( 'Streaming links', 'laminate-tour-dates-pro' ); ?></th></tr></thead>
 						<tbody>
 						<?php foreach ( $list as $rid => $r ) : ?>
 							<?php $rf = 'rel[' . $rid . ']'; ?>
@@ -765,13 +805,14 @@ class LAMTDP_Songbook {
 									<?php endforeach; ?>
 								</select></td>
 								<td><input type="text" class="small-text" name="<?php echo esc_attr( $rf ); ?>[year]" value="<?php echo esc_attr( $r['year'] ); ?>"></td>
-								<td><input type="url" class="regular-text" name="<?php echo esc_attr( $rf ); ?>[link]" value="<?php echo esc_attr( $r['link'] ); ?>" placeholder="https://open.spotify.com/album/…"></td>
+								<td><?php self::links_box( $rf, 'rel:' . $rid, $r['name'], LAMTDP_Streaming::saved( $r ) ); ?></td>
 							</tr>
 						<?php endforeach; ?>
 						</tbody>
 					</table>
 					<p class="description"><?php esc_html_e( 'To remove a release, clear its title and save.', 'laminate-tour-dates-pro' ); ?></p>
 				</div>
+				<?php LAMTDP_Streaming::paste_card(); ?>
 				<div class="lamtdp-sba__card">
 					<h2>
 						<?php
@@ -780,7 +821,7 @@ class LAMTDP_Songbook {
 						?>
 					</h2>
 					<table class="widefat striped lamtdp-sba__table">
-						<thead><tr><th><?php esc_html_e( 'Song', 'laminate-tour-dates-pro' ); ?></th><th><?php esc_html_e( 'Played', 'laminate-tour-dates-pro' ); ?></th><th><?php esc_html_e( 'Release', 'laminate-tour-dates-pro' ); ?></th><th><?php esc_html_e( 'Own cover', 'laminate-tour-dates-pro' ); ?></th><th><?php esc_html_e( 'Listen link and story', 'laminate-tour-dates-pro' ); ?></th><th><?php esc_html_e( 'Hide', 'laminate-tour-dates-pro' ); ?></th></tr></thead>
+						<thead><tr><th><?php esc_html_e( 'Song', 'laminate-tour-dates-pro' ); ?></th><th><?php esc_html_e( 'Played', 'laminate-tour-dates-pro' ); ?></th><th><?php esc_html_e( 'Release', 'laminate-tour-dates-pro' ); ?></th><th><?php esc_html_e( 'Own cover', 'laminate-tour-dates-pro' ); ?></th><th><?php esc_html_e( 'Streaming links and story', 'laminate-tour-dates-pro' ); ?></th><th><?php esc_html_e( 'Hide', 'laminate-tour-dates-pro' ); ?></th></tr></thead>
 						<tbody>
 						<?php
 						foreach ( $rows as $x ) :
@@ -809,7 +850,7 @@ class LAMTDP_Songbook {
 									<input type="hidden" name="<?php echo esc_attr( $f ); ?>[cover]" value="<?php echo (int) $cid; ?>" data-cover>
 									<button type="button" class="button button-small" data-pick><?php esc_html_e( 'Choose', 'laminate-tour-dates-pro' ); ?></button>
 								</td>
-								<td><input type="url" class="regular-text" name="<?php echo esc_attr( $f ); ?>[link]" value="<?php echo esc_attr( isset( $m['link'] ) ? $m['link'] : '' ); ?>" placeholder="https://open.spotify.com/track/…"><textarea name="<?php echo esc_attr( $f ); ?>[story]" rows="2" class="large-text" placeholder="<?php esc_attr_e( 'The story behind it (optional)', 'laminate-tour-dates-pro' ); ?>"><?php echo esc_textarea( isset( $m['story'] ) ? $m['story'] : '' ); ?></textarea></td>
+								<td><?php self::links_box( $f, 'song:' . $k, $x['name'], LAMTDP_Streaming::saved( $m ) ); ?><textarea name="<?php echo esc_attr( $f ); ?>[story]" rows="2" class="large-text" placeholder="<?php esc_attr_e( 'The story behind it (optional)', 'laminate-tour-dates-pro' ); ?>"><?php echo esc_textarea( isset( $m['story'] ) ? $m['story'] : '' ); ?></textarea></td>
 								<td><input type="checkbox" name="<?php echo esc_attr( $f ); ?>[hide]" value="1" <?php checked( ! empty( $m['hide'] ) ); ?> aria-label="<?php esc_attr_e( 'Hide from the Songbook', 'laminate-tour-dates-pro' ); ?>"></td>
 							</tr>
 						<?php endforeach; ?>
@@ -856,7 +897,14 @@ class LAMTDP_Songbook {
 		$set['extra']  = isset( $_POST['extra'] ) ? sanitize_textarea_field( wp_unslash( $_POST['extra'] ) ) : '';
 		$set['thumb']  = isset( $_POST['thumb'] ) && in_array( $_POST['thumb'], array( 'art', 'tile', 'none' ), true ) ? sanitize_key( $_POST['thumb'] ) : 'art';
 		$set['shape']  = isset( $_POST['shape'] ) && 'round' === $_POST['shape'] ? 'round' : 'square';
-		$rels          = array();
+		$svc           = isset( $_POST['svc'] ) && is_array( $_POST['svc'] ) ? array_map( 'sanitize_key', wp_unslash( $_POST['svc'] ) ) : array();
+		$first         = isset( $_POST['svc_first'] ) ? sanitize_key( $_POST['svc_first'] ) : '';
+
+		$set['stream']    = empty( $_POST['stream'] ) ? 0 : 1;
+		$set['svc_off']   = array_values( array_diff( array_keys( LAMTDP_Streaming::services() ), $svc ) );
+		$set['svc_first'] = isset( LAMTDP_Streaming::services()[ $first ] ) ? $first : 'spotify';
+
+		$rels = array();
 		$rin           = isset( $_POST['rel'] ) && is_array( $_POST['rel'] ) ? wp_unslash( $_POST['rel'] ) : array(); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- each field is sanitized below.
 		foreach ( $rin as $rid => $r ) {
 			$name = is_array( $r ) ? sanitize_text_field( isset( $r['name'] ) ? $r['name'] : '' ) : '';
@@ -870,7 +918,7 @@ class LAMTDP_Songbook {
 				'type'  => isset( self::release_types()[ $type ] ) ? $type : 'album',
 				'year'  => substr( preg_replace( '/[^0-9]/', '', isset( $r['year'] ) ? (string) $r['year'] : '' ), 0, 4 ),
 				'cover' => absint( isset( $r['cover'] ) ? $r['cover'] : 0 ),
-				'link'  => esc_url_raw( isset( $r['link'] ) ? $r['link'] : '' ),
+				'links' => LAMTDP_Streaming::parse( isset( $r['links'] ) ? sanitize_textarea_field( $r['links'] ) : '' ),
 			);
 		}
 		$set['releases'] = $rels;
@@ -886,7 +934,7 @@ class LAMTDP_Songbook {
 				'album' => sanitize_text_field( isset( $m['album'] ) ? $m['album'] : '' ),
 				'year'  => substr( preg_replace( '/[^0-9]/', '', isset( $m['year'] ) ? (string) $m['year'] : '' ), 0, 4 ),
 				'cover' => absint( isset( $m['cover'] ) ? $m['cover'] : 0 ),
-				'link'  => esc_url_raw( isset( $m['link'] ) ? $m['link'] : '' ),
+				'links' => LAMTDP_Streaming::parse( isset( $m['links'] ) ? sanitize_textarea_field( $m['links'] ) : '' ),
 				'story' => sanitize_textarea_field( isset( $m['story'] ) ? $m['story'] : '' ),
 				'hide'  => empty( $m['hide'] ) ? 0 : 1,
 			);
@@ -894,7 +942,7 @@ class LAMTDP_Songbook {
 			if ( $rel && isset( $rels[ $rel ] ) ) {
 				$row['release'] = $rel;
 			}
-			if ( ! empty( $row['release'] ) || $row['album'] || $row['year'] || $row['cover'] || $row['link'] || $row['story'] || $row['hide'] ) {
+			if ( ! empty( $row['release'] ) || $row['album'] || $row['year'] || $row['cover'] || $row['links'] || $row['story'] || $row['hide'] ) {
 				$songs[ $k ] = $row;
 			}
 		}
