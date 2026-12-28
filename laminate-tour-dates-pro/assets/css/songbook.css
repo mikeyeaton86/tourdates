@@ -130,7 +130,20 @@
 .lamtdp-sbt__tag { grid-column: 1; font-style: normal; font-size: 11px; font-weight: 700; color: var(--lamtd-accent); margin-top: -6px; text-transform: uppercase; letter-spacing: .06em; }
 .lamtdp-sbt__more { justify-self: start; }
 
+/* Songs in a show page's set list that open in the Songbook. The whole line is the tap target. */
+.lamtdp-songlinks .lamtd-sl li { position: relative; }
+.lamtd .lamtdp-songlinks a.lamtdp-songlink { color: var(--link-text, inherit); text-decoration: underline; text-decoration-color: var(--link-line, color-mix(in srgb, var(--lamtd-accent) 60%, transparent)); text-decoration-thickness: 1px; text-underline-offset: .28em; transition: color .2s ease, text-decoration-color .2s ease; }
+.lamtdp-songlinks a.lamtdp-songlink::after { content: ""; position: absolute; inset: 0; }
+.lamtd .lamtdp-songlinks--hover a.lamtdp-songlink { text-decoration-color: transparent; }
+.lamtd .lamtdp-songlinks--plain a.lamtdp-songlink { text-decoration: none; }
+.lamtd .lamtdp-songlinks a.lamtdp-songlink:focus-visible { outline: 2px solid var(--link-hover, var(--lamtd-accent)); outline-offset: 3px; border-radius: 4px; }
+@media (hover: hover) {
+	.lamtd .lamtdp-songlinks a.lamtdp-songlink:hover { color: var(--link-hover, var(--lamtd-accent)); text-decoration-color: var(--link-line, currentColor); }
+}
+
 /* Admin */
+.lamtdp-sba__links { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 22px; }
+.lamtdp-sba__links .description { flex: 1 1 100%; margin: 0; }
 .lamtdp-sba__lede { max-width: 760px; font-size: 14px; }
 .lamtdp-sba__card { background: #fff; border: 1px solid #dcdcde; border-radius: 12px; padding: 4px 20px 16px; margin: 16px 0; max-width: 1200px; }
 .lamtdp-sba__table td { vertical-align: top; }

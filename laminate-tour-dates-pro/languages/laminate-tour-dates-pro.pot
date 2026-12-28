@@ -2,30 +2,30 @@
 # This file is distributed under the GPL-2.0-or-later.
 msgid ""
 msgstr ""
-"Project-Id-Version: Laminate Tour Dates Pro 0.1.14\n"
-"Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/laminate-tour-dates-pro\n"
-"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
-"Language-Team: LANGUAGE <LL@li.org>\n"
-"MIME-Version: 1.0\n"
-"Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-27T16:46:10+00:00\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"X-Generator: WP-CLI 2.12.0\n"
+"POT-Creation-Date: 2026-12-28T00:16:27+00:00\n"
+"Project-Id-Version: Laminate Tour Dates Pro 0.1.16\n"
+"Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/laminate-tour-dates-pro\n"
 "X-Domain: laminate-tour-dates-pro\n"
+"X-Generator: WP-CLI 3.0.1\n"
 
 #. Plugin Name of the plugin
-#: laminate-tour-dates-pro.php
+#: laminate-tour-dates-pro.php:3
 msgid "Laminate Tour Dates Pro"
 msgstr ""
 
 #. Description of the plugin
-#: laminate-tour-dates-pro.php
+#: laminate-tour-dates-pro.php:4
 msgid "Pro add-on for Laminate Tour Dates: 3D tour map, tour alerts and email list, fan profiles and fan club, fan photos and memories, Songbook, giveaways, squads, social wall, fan insights, import and merch sync."
 msgstr ""
 
 #. Author of the plugin
-#: laminate-tour-dates-pro.php
+#: laminate-tour-dates-pro.php:9
 msgid "Laminate"
 msgstr ""
 
@@ -49,8 +49,8 @@ msgstr ""
 #: includes/class-lamtdp-merch-sync.php:453
 #: includes/class-lamtdp-profile.php:1200
 #: includes/class-lamtdp-profile.php:1351
-#: includes/class-lamtdp-social.php:1204
-#: includes/class-lamtdp-songbook.php:850
+#: includes/class-lamtdp-social.php:1238
+#: includes/class-lamtdp-songbook.php:1010
 #: includes/class-lamtdp-squads.php:834
 #: includes/class-lamtdp-votes.php:335
 msgid "Sorry, you are not allowed to do that."
@@ -104,7 +104,6 @@ msgstr ""
 msgid "Go to %s, make a look and save it as Style A, change it and save it as Style B. Then come back here."
 msgstr ""
 
-#. translators: %s: link to settings
 #: includes/class-lamtdp-ab.php:528
 msgid "Settings > Saved styles"
 msgstr ""
@@ -197,7 +196,7 @@ msgid "Use on whole site"
 msgstr ""
 
 #: includes/class-lamtdp-ab.php:622
-#: includes/class-lamtdp-social.php:781
+#: includes/class-lamtdp-social.php:815
 msgid "Pause"
 msgstr ""
 
@@ -251,7 +250,7 @@ msgstr ""
 
 #: includes/class-lamtdp-alerts.php:248
 #: includes/class-lamtdp-map.php:909
-#: includes/class-lamtdp-social.php:776
+#: includes/class-lamtdp-social.php:810
 #: includes/class-lamtdp-squads.php:163
 msgid "Close"
 msgstr ""
@@ -478,7 +477,6 @@ msgstr ""
 msgid "Tickets are back: %s"
 msgstr ""
 
-#. translators: %s: city
 #: includes/class-lamtdp-alerts.php:956
 #, php-format
 msgid "Tickets are on sale: %s"
@@ -703,7 +701,7 @@ msgstr ""
 #: includes/class-lamtdp-alerts.php:1310
 #: includes/class-lamtdp-fans.php:762
 #: includes/class-lamtdp-giveaways.php:689
-#: includes/class-lamtdp-social.php:1271
+#: includes/class-lamtdp-social.php:1305
 #: includes/class-lamtdp-squads.php:820
 msgid "Settings"
 msgstr ""
@@ -837,7 +835,7 @@ msgstr ""
 #: includes/class-lamtdp-fans.php:775
 #: includes/class-lamtdp-giveaways.php:696
 #: includes/class-lamtdp-import.php:1076
-#: includes/class-lamtdp-social.php:1444
+#: includes/class-lamtdp-social.php:1478
 #: includes/class-lamtdp-squads.php:825
 msgid "Save settings"
 msgstr ""
@@ -854,7 +852,6 @@ msgstr ""
 msgid "within %1$d km of %2$s"
 msgstr ""
 
-#. translators: 1: km, 2: city
 #: includes/class-lamtdp-alerts.php:1402
 msgid "everyone"
 msgstr ""
@@ -997,7 +994,7 @@ msgstr ""
 #: includes/class-lamtdp-profile.php:254
 #: includes/class-lamtdp-profile.php:1277
 #: includes/class-lamtdp-setlist.php:43
-#: includes/class-lamtdp-songbook.php:356
+#: includes/class-lamtdp-songbook.php:373
 msgid "That didn't go through. Please try again."
 msgstr ""
 
@@ -1023,7 +1020,6 @@ msgstr ""
 msgid "%d pts"
 msgstr ""
 
-#. translators: %d: points
 #: includes/class-lamtdp-club.php:548
 #: includes/class-lamtdp-profile.php:1279
 msgid "Join"
@@ -1224,9 +1220,9 @@ msgid "Fan memories"
 msgstr ""
 
 #: includes/class-lamtdp-elements.php:52
-#: includes/class-lamtdp-social.php:1180
-#: includes/class-lamtdp-social.php:1181
-#: includes/class-lamtdp-social.php:1287
+#: includes/class-lamtdp-social.php:1214
+#: includes/class-lamtdp-social.php:1215
+#: includes/class-lamtdp-social.php:1321
 msgid "Social wall"
 msgstr ""
 
@@ -1239,6 +1235,7 @@ msgid "\"What they've been playing\" on show pages"
 msgstr ""
 
 #: includes/class-lamtdp-elements.php:55
+#: includes/class-lamtdp-songbook.php:837
 msgid "Songbook page"
 msgstr ""
 
@@ -1283,12 +1280,12 @@ msgid "Plays bar"
 msgstr ""
 
 #: includes/class-lamtdp-elements.php:66
-#: includes/class-lamtdp-songbook.php:611
+#: includes/class-lamtdp-songbook.php:738
 msgid "Show by show"
 msgstr ""
 
 #: includes/class-lamtdp-elements.php:67
-#: includes/class-lamtdp-songbook.php:619
+#: includes/class-lamtdp-songbook.php:746
 msgid "Your next chances"
 msgstr ""
 
@@ -1512,7 +1509,7 @@ msgid "%s ago"
 msgstr ""
 
 #: includes/class-lamtdp-fans.php:735
-#: includes/class-lamtdp-social.php:1358
+#: includes/class-lamtdp-social.php:1392
 msgid "Approve"
 msgstr ""
 
@@ -1521,8 +1518,8 @@ msgid "View show page"
 msgstr ""
 
 #: includes/class-lamtdp-fans.php:741
-#: includes/class-lamtdp-social.php:1361
-#: includes/class-lamtdp-songbook.php:783
+#: includes/class-lamtdp-social.php:1395
+#: includes/class-lamtdp-songbook.php:940
 msgid "Hide"
 msgstr ""
 
@@ -1606,8 +1603,8 @@ msgstr ""
 #. translators: %d: number of days (short)
 #. translators: %d: days
 #: includes/class-lamtdp-giveaways.php:222
-#: includes/class-lamtdp-social.php:798
-#: includes/class-lamtdp-social.php:1081
+#: includes/class-lamtdp-social.php:832
+#: includes/class-lamtdp-social.php:1115
 #: includes/class-lamtdp-squads.php:170
 #, php-format
 msgid "%dd"
@@ -1616,8 +1613,8 @@ msgstr ""
 #. translators: %d: number of hours (short)
 #. translators: %d: hours
 #: includes/class-lamtdp-giveaways.php:224
-#: includes/class-lamtdp-social.php:796
-#: includes/class-lamtdp-social.php:1078
+#: includes/class-lamtdp-social.php:830
+#: includes/class-lamtdp-social.php:1112
 #: includes/class-lamtdp-squads.php:168
 #, php-format
 msgid "%dh"
@@ -1626,8 +1623,8 @@ msgstr ""
 #. translators: %d: number of minutes (short)
 #. translators: %d: minutes
 #: includes/class-lamtdp-giveaways.php:226
-#: includes/class-lamtdp-social.php:794
-#: includes/class-lamtdp-social.php:1074
+#: includes/class-lamtdp-social.php:828
+#: includes/class-lamtdp-social.php:1108
 #: includes/class-lamtdp-squads.php:166
 #, php-format
 msgid "%dm"
@@ -1749,8 +1746,8 @@ msgid "Add a giveaway"
 msgstr ""
 
 #: includes/class-lamtdp-giveaways.php:645
-#: includes/class-lamtdp-social.php:1279
-#: includes/class-lamtdp-songbook.php:688
+#: includes/class-lamtdp-social.php:1313
+#: includes/class-lamtdp-songbook.php:817
 msgid "Saved."
 msgstr ""
 
@@ -1777,8 +1774,8 @@ msgstr ""
 #: includes/class-lamtdp-insights.php:521
 #: includes/class-lamtdp-map.php:720
 #: includes/class-lamtdp-showday.php:280
-#: includes/class-lamtdp-social.php:1374
-#: includes/class-lamtdp-songbook.php:512
+#: includes/class-lamtdp-social.php:1408
+#: includes/class-lamtdp-songbook.php:639
 #: includes/class-lamtdp-squads.php:211
 #: includes/class-lamtdp-squads.php:810
 msgid "Show"
@@ -2316,9 +2313,8 @@ msgid "Every city with fans has a show nearby. Nice routing."
 msgstr ""
 
 #. translators: %s: number of fans
-#. translators: 1: posts, 2: fans
 #: includes/class-lamtdp-insights.php:454
-#: includes/class-lamtdp-social.php:1031
+#: includes/class-lamtdp-social.php:1065
 #, php-format
 msgid "%s fan"
 msgid_plural "%s fans"
@@ -2395,7 +2391,6 @@ msgstr ""
 msgid "today"
 msgstr ""
 
-#. translators: %s: number of days
 #: includes/class-lamtdp-insights.php:536
 #, php-format
 msgid "in %s day"
@@ -2621,7 +2616,6 @@ msgid_plural "%d shows aren't on the tour map yet."
 msgstr[0] ""
 msgstr[1] ""
 
-#. translators: %d: number of shows
 #: includes/class-lamtdp-map.php:570
 msgid "Find them on the map"
 msgstr ""
@@ -2674,7 +2668,7 @@ msgstr ""
 
 #: includes/class-lamtdp-map.php:721
 #: includes/class-lamtdp-profile.php:1131
-#: includes/class-lamtdp-songbook.php:500
+#: includes/class-lamtdp-songbook.php:627
 msgid "Shows"
 msgstr ""
 
@@ -3229,7 +3223,6 @@ msgstr[1] ""
 msgid "%1$s presale code: %2$s"
 msgstr ""
 
-#. translators: %s: date and time
 #: includes/class-lamtdp-presale.php:246
 #, php-format
 msgid "The presale is on now, until %s."
@@ -3285,7 +3278,6 @@ msgstr ""
 msgid "Ends %s. Get the code by email, then buy before general sale."
 msgstr ""
 
-#. translators: %s: date and time
 #: includes/class-lamtdp-presale.php:439
 msgid "Get the code by email, then buy before general sale."
 msgstr ""
@@ -3413,7 +3405,7 @@ msgid "Fan profile"
 msgstr ""
 
 #: includes/class-lamtdp-profile.php:816
-#: includes/class-lamtdp-social.php:1424
+#: includes/class-lamtdp-social.php:1458
 msgid "Instagram"
 msgstr ""
 
@@ -3573,7 +3565,6 @@ msgid_plural "%1$s, %2$s · %3$s people"
 msgstr[0] ""
 msgstr[1] ""
 
-#. translators: %s: number of entries
 #: includes/class-lamtdp-profile.php:1166
 #, php-format
 msgid "Entered (%s entry)"
@@ -3718,7 +3709,6 @@ msgid_plural "%d fans have a profile."
 msgstr[0] ""
 msgstr[1] ""
 
-#. translators: %d: number of profiles
 #: includes/class-lamtdp-profile.php:1326
 msgid "Fans sign in with a link sent to their email; there are no passwords. Put [laminate_fan_profile] on a page and choose it below."
 msgstr ""
@@ -3820,7 +3810,6 @@ msgstr[1] ""
 msgid "Songs"
 msgstr ""
 
-#. translators: 1: picked, 2: allowed
 #: includes/class-lamtdp-setlist.php:246
 msgid "Send my picks"
 msgstr ""
@@ -3965,165 +3954,165 @@ msgstr ""
 msgid "Social wall: show hashtag and fan feed (Pro)"
 msgstr ""
 
-#: includes/class-lamtdp-social.php:218
+#: includes/class-lamtdp-social.php:252
 msgid "Show hashtag (Pro)"
 msgstr ""
 
-#: includes/class-lamtdp-social.php:231
+#: includes/class-lamtdp-social.php:265
 msgid "Fans post with this tag and their photos and videos join the social wall on this show page. Leave empty to use the one shown."
 msgstr ""
 
-#: includes/class-lamtdp-social.php:274
+#: includes/class-lamtdp-social.php:308
 msgid "Instagram did not answer."
 msgstr ""
 
-#: includes/class-lamtdp-social.php:319
+#: includes/class-lamtdp-social.php:353
 msgid "Connect Instagram first."
 msgstr ""
 
-#: includes/class-lamtdp-social.php:462
+#: includes/class-lamtdp-social.php:496
 msgid "That doesn't look like a TikTok video link."
 msgstr ""
 
-#: includes/class-lamtdp-social.php:467
+#: includes/class-lamtdp-social.php:501
 msgid "TikTok could not find that video. Is it public?"
 msgstr ""
 
-#: includes/class-lamtdp-social.php:488
+#: includes/class-lamtdp-social.php:522
 msgid "That video is already on the wall."
 msgstr ""
 
-#: includes/class-lamtdp-social.php:529
+#: includes/class-lamtdp-social.php:563
 msgid "Not open for this show."
 msgstr ""
 
-#: includes/class-lamtdp-social.php:538
+#: includes/class-lamtdp-social.php:572
 msgid "Thanks! That's plenty for now."
 msgstr ""
 
-#: includes/class-lamtdp-social.php:756
+#: includes/class-lamtdp-social.php:790
 msgid "Not found."
 msgstr ""
 
-#: includes/class-lamtdp-social.php:775
+#: includes/class-lamtdp-social.php:809
 msgid "Hashtag copied. Paste it in your post."
 msgstr ""
 
-#: includes/class-lamtdp-social.php:777
+#: includes/class-lamtdp-social.php:811
 msgid "Previous"
 msgstr ""
 
-#: includes/class-lamtdp-social.php:778
+#: includes/class-lamtdp-social.php:812
 msgid "Next"
 msgstr ""
 
-#: includes/class-lamtdp-social.php:779
+#: includes/class-lamtdp-social.php:813
 msgid "Tap for sound"
 msgstr ""
 
-#: includes/class-lamtdp-social.php:780
+#: includes/class-lamtdp-social.php:814
 msgid "Mute"
 msgstr ""
 
-#: includes/class-lamtdp-social.php:782
+#: includes/class-lamtdp-social.php:816
 msgid "Play"
 msgstr ""
 
 #. translators: %s: network name
-#: includes/class-lamtdp-social.php:784
+#: includes/class-lamtdp-social.php:818
 #, php-format
 msgid "Watch on %s"
 msgstr ""
 
-#: includes/class-lamtdp-social.php:785
+#: includes/class-lamtdp-social.php:819
 msgid "Adding…"
 msgstr ""
 
-#: includes/class-lamtdp-social.php:786
+#: includes/class-lamtdp-social.php:820
 msgid "Thanks! The band will have a look and it will appear here soon."
 msgstr ""
 
-#: includes/class-lamtdp-social.php:787
+#: includes/class-lamtdp-social.php:821
 msgid "That didn't work. Check the link and try again."
 msgstr ""
 
-#: includes/class-lamtdp-social.php:788
-#: includes/class-lamtdp-social.php:962
+#: includes/class-lamtdp-social.php:822
+#: includes/class-lamtdp-social.php:996
 msgid "Fan photo"
 msgstr ""
 
 #. translators: %d: number of new posts
-#: includes/class-lamtdp-social.php:790
+#: includes/class-lamtdp-social.php:824
 #, php-format
 msgid "%d new posts"
 msgstr ""
 
-#: includes/class-lamtdp-social.php:791
+#: includes/class-lamtdp-social.php:825
 msgid "1 new post"
 msgstr ""
 
-#: includes/class-lamtdp-social.php:792
-#: includes/class-lamtdp-social.php:1070
+#: includes/class-lamtdp-social.php:826
+#: includes/class-lamtdp-social.php:1104
 msgid "just now"
 msgstr ""
 
 #. translators: %s: time, such as 4m
-#: includes/class-lamtdp-social.php:800
-#: includes/class-lamtdp-social.php:1035
+#: includes/class-lamtdp-social.php:834
+#: includes/class-lamtdp-social.php:1069
 #, php-format
 msgid "latest %s ago"
 msgstr ""
 
-#: includes/class-lamtdp-social.php:841
-#: includes/class-lamtdp-social.php:915
+#: includes/class-lamtdp-social.php:875
+#: includes/class-lamtdp-social.php:949
 msgid "From the night"
 msgstr ""
 
-#: includes/class-lamtdp-social.php:841
-#: includes/class-lamtdp-social.php:915
-#: includes/class-lamtdp-social.php:1404
+#: includes/class-lamtdp-social.php:875
+#: includes/class-lamtdp-social.php:949
+#: includes/class-lamtdp-social.php:1438
 msgid "Going? Share it"
 msgstr ""
 
-#: includes/class-lamtdp-social.php:842
-#: includes/class-lamtdp-social.php:916
-#: includes/class-lamtdp-social.php:1405
+#: includes/class-lamtdp-social.php:876
+#: includes/class-lamtdp-social.php:950
+#: includes/class-lamtdp-social.php:1439
 msgid "Post yours with"
 msgstr ""
 
-#: includes/class-lamtdp-social.php:863
-#: includes/class-lamtdp-social.php:977
+#: includes/class-lamtdp-social.php:897
+#: includes/class-lamtdp-social.php:1011
 msgid "Fan posts"
 msgstr ""
 
-#: includes/class-lamtdp-social.php:867
-#: includes/class-lamtdp-social.php:981
-#: includes/class-lamtdp-social.php:1016
+#: includes/class-lamtdp-social.php:901
+#: includes/class-lamtdp-social.php:1015
+#: includes/class-lamtdp-social.php:1050
 msgid "Copy hashtag"
 msgstr ""
 
-#: includes/class-lamtdp-social.php:877
-#: includes/class-lamtdp-social.php:1046
+#: includes/class-lamtdp-social.php:911
+#: includes/class-lamtdp-social.php:1080
 msgid "Be the first: post a photo or video with the hashtag and it will show up here."
 msgstr ""
 
-#: includes/class-lamtdp-social.php:881
-#: includes/class-lamtdp-social.php:1050
+#: includes/class-lamtdp-social.php:915
+#: includes/class-lamtdp-social.php:1084
 msgid "TikTok link"
 msgstr ""
 
-#: includes/class-lamtdp-social.php:881
-#: includes/class-lamtdp-social.php:1050
+#: includes/class-lamtdp-social.php:915
+#: includes/class-lamtdp-social.php:1084
 msgid "Posted on TikTok? Paste the link"
 msgstr ""
 
-#: includes/class-lamtdp-social.php:883
-#: includes/class-lamtdp-social.php:1052
+#: includes/class-lamtdp-social.php:917
+#: includes/class-lamtdp-social.php:1086
 msgid "Add"
 msgstr ""
 
 #. translators: %s: number of photos
-#: includes/class-lamtdp-social.php:992
+#: includes/class-lamtdp-social.php:1026
 #, php-format
 msgid "%s photo"
 msgid_plural "%s photos"
@@ -4131,7 +4120,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s: number of videos
-#: includes/class-lamtdp-social.php:996
+#: includes/class-lamtdp-social.php:1030
 #, php-format
 msgid "%s video"
 msgid_plural "%s videos"
@@ -4139,429 +4128,452 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s: number of fans
-#: includes/class-lamtdp-social.php:999
+#: includes/class-lamtdp-social.php:1033
 #, php-format
 msgid "from %s fan"
 msgid_plural "from %s fans"
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/class-lamtdp-social.php:1002
+#: includes/class-lamtdp-social.php:1036
 msgid "Were you there? Post your photos and videos with the hashtag and they show up here."
 msgstr ""
 
 #. translators: 1: posts, 2: fans
-#: includes/class-lamtdp-social.php:1031
+#: includes/class-lamtdp-social.php:1065
 #, php-format
 msgid "%1$s post"
 msgid_plural "%1$s posts"
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/class-lamtdp-social.php:1043
+#: includes/class-lamtdp-social.php:1077
 msgid "See more posts"
 msgstr ""
 
-#: includes/class-lamtdp-social.php:1267
+#: includes/class-lamtdp-social.php:1301
 msgid "To approve"
 msgstr ""
 
-#: includes/class-lamtdp-social.php:1268
-#: includes/class-lamtdp-social.php:1374
+#: includes/class-lamtdp-social.php:1302
+#: includes/class-lamtdp-social.php:1408
 msgid "On the wall"
 msgstr ""
 
-#: includes/class-lamtdp-social.php:1269
+#: includes/class-lamtdp-social.php:1303
 msgid "Hidden"
 msgstr ""
 
-#: includes/class-lamtdp-social.php:1270
+#: includes/class-lamtdp-social.php:1304
 msgid "Show hashtags"
 msgstr ""
 
-#: includes/class-lamtdp-social.php:1274
+#: includes/class-lamtdp-social.php:1308
 msgid "Approved. It is on the show page now."
 msgstr ""
 
-#: includes/class-lamtdp-social.php:1275
+#: includes/class-lamtdp-social.php:1309
 msgid "Hidden from the wall."
 msgstr ""
 
-#: includes/class-lamtdp-social.php:1276
+#: includes/class-lamtdp-social.php:1310
 msgid "TikTok added to the wall."
 msgstr ""
 
-#: includes/class-lamtdp-social.php:1277
+#: includes/class-lamtdp-social.php:1311
 msgid "That TikTok link could not be read. Is the video public?"
 msgstr ""
 
-#: includes/class-lamtdp-social.php:1278
+#: includes/class-lamtdp-social.php:1312
 msgid "Checked Instagram for new posts."
 msgstr ""
 
-#: includes/class-lamtdp-social.php:1288
+#: includes/class-lamtdp-social.php:1322
 msgid "Every show gets its own hashtag. Instagram photos, reels and carousels with it are saved here, fans can add their TikToks, and approved fan uploads join in. Nothing goes on the show page until you approve it."
 msgstr ""
 
-#: includes/class-lamtdp-social.php:1306
+#: includes/class-lamtdp-social.php:1340
 msgid "Add a TikTok"
 msgstr ""
 
-#: includes/class-lamtdp-social.php:1313
+#: includes/class-lamtdp-social.php:1347
 msgid "Add to the wall"
 msgstr ""
 
-#: includes/class-lamtdp-social.php:1320
+#: includes/class-lamtdp-social.php:1354
 msgid "Nothing waiting. New Instagram posts with your show hashtags are checked every hour, and fans' TikTok links arrive here too."
 msgstr ""
 
-#: includes/class-lamtdp-social.php:1320
+#: includes/class-lamtdp-social.php:1354
 msgid "Nothing waiting. Connect Instagram in Settings to collect posts with your show hashtags; fans' TikTok links arrive here too."
 msgstr ""
 
-#: includes/class-lamtdp-social.php:1321
+#: includes/class-lamtdp-social.php:1355
 msgid "Nothing here yet."
 msgstr ""
 
-#: includes/class-lamtdp-social.php:1345
+#: includes/class-lamtdp-social.php:1379
 msgid "Reel with licensed music: plays on Instagram"
 msgstr ""
 
-#: includes/class-lamtdp-social.php:1351
+#: includes/class-lamtdp-social.php:1385
 msgid "ago"
 msgstr ""
 
-#: includes/class-lamtdp-social.php:1372
+#: includes/class-lamtdp-social.php:1406
 msgid "Hashtags come from the pattern in Settings. Change one on its show's edit screen. Instagram is checked for shows from a few days before to a few days after the date."
 msgstr ""
 
-#: includes/class-lamtdp-social.php:1374
+#: includes/class-lamtdp-social.php:1408
 msgid "Hashtag"
 msgstr ""
 
-#: includes/class-lamtdp-social.php:1382
+#: includes/class-lamtdp-social.php:1416
 msgid "Watching"
 msgstr ""
 
-#: includes/class-lamtdp-social.php:1384
+#: includes/class-lamtdp-social.php:1418
 msgid "Edit"
 msgstr ""
 
-#: includes/class-lamtdp-social.php:1396
+#: includes/class-lamtdp-social.php:1430
 msgid "Hashtags and wall"
 msgstr ""
 
-#: includes/class-lamtdp-social.php:1398
+#: includes/class-lamtdp-social.php:1432
 msgid "Show the social wall on show pages"
 msgstr ""
 
-#: includes/class-lamtdp-social.php:1399
+#: includes/class-lamtdp-social.php:1433
 msgid "Let fans add their TikTok links (you approve each one)"
 msgstr ""
 
-#: includes/class-lamtdp-social.php:1400
+#: includes/class-lamtdp-social.php:1434
 msgid "Mix in approved fan photos from Fan uploads"
 msgstr ""
 
-#: includes/class-lamtdp-social.php:1403
+#: includes/class-lamtdp-social.php:1437
 msgid "Hashtag pattern"
 msgstr ""
 
-#: includes/class-lamtdp-social.php:1404
+#: includes/class-lamtdp-social.php:1438
 msgid "Wall title"
 msgstr ""
 
-#: includes/class-lamtdp-social.php:1405
+#: includes/class-lamtdp-social.php:1439
 msgid "Hashtag prompt"
 msgstr ""
 
-#: includes/class-lamtdp-social.php:1406
+#: includes/class-lamtdp-social.php:1440
 msgid "Layout"
 msgstr ""
 
-#: includes/class-lamtdp-social.php:1406
+#: includes/class-lamtdp-social.php:1440
 msgid "Wall: a busy grid of posts, reels play as you scroll, new posts appear live"
 msgstr ""
 
-#: includes/class-lamtdp-social.php:1406
+#: includes/class-lamtdp-social.php:1440
 msgid "Row: one swipeable row of posts"
 msgstr ""
 
-#: includes/class-lamtdp-social.php:1406
+#: includes/class-lamtdp-social.php:1440
 msgid "Per page: [laminate_social layout=\"rail\"]"
 msgstr ""
 
-#: includes/class-lamtdp-social.php:1407
+#: includes/class-lamtdp-social.php:1441
 msgid "Wall tiles"
 msgstr ""
 
-#: includes/class-lamtdp-social.php:1407
+#: includes/class-lamtdp-social.php:1441
 msgid "Even rows: every post the same size, lined up"
 msgstr ""
 
-#: includes/class-lamtdp-social.php:1407
+#: includes/class-lamtdp-social.php:1441
 msgid "Masonry: posts keep their own shape, staggered columns"
 msgstr ""
 
-#: includes/class-lamtdp-social.php:1409
+#: includes/class-lamtdp-social.php:1443
 msgid "Colours and fonts follow your list style (accent, gradient, buttons)."
 msgstr ""
 
-#: includes/class-lamtdp-social.php:1412
+#: includes/class-lamtdp-social.php:1446
 msgid "Past shows"
 msgstr ""
 
-#: includes/class-lamtdp-social.php:1413
+#: includes/class-lamtdp-social.php:1447
 msgid "After a show, its wall becomes the place for everything fans posted with the show's hashtag. Your own photos stay in the Showcase above it (Settings > Style > Past show photos)."
 msgstr ""
 
-#: includes/class-lamtdp-social.php:1415
+#: includes/class-lamtdp-social.php:1449
 msgid "Big hashtag headline on past shows"
 msgstr ""
 
-#: includes/class-lamtdp-social.php:1416
+#: includes/class-lamtdp-social.php:1450
 msgid "First post shown large on past shows"
 msgstr ""
 
-#: includes/class-lamtdp-social.php:1419
+#: includes/class-lamtdp-social.php:1453
 msgid "Where the wall goes on past shows"
 msgstr ""
 
-#: includes/class-lamtdp-social.php:1419
+#: includes/class-lamtdp-social.php:1453
 msgid "Straight after your photos"
 msgstr ""
 
-#: includes/class-lamtdp-social.php:1419
+#: includes/class-lamtdp-social.php:1453
 msgid "Where it sits in Settings > Show pages"
 msgstr ""
 
-#: includes/class-lamtdp-social.php:1421
+#: includes/class-lamtdp-social.php:1455
 msgid "With \"Mix in approved fan photos\" on, fan uploads show in the wall instead of in your photos."
 msgstr ""
 
-#: includes/class-lamtdp-social.php:1425
+#: includes/class-lamtdp-social.php:1459
 msgid "Needs an Instagram Business or Creator account linked to a Facebook Page, and a Meta app with Instagram Public Content Access. Paste the account's Instagram user ID and a long-lived access token. Instagram allows 30 different hashtags a week, so only shows near their date are watched."
 msgstr ""
 
-#: includes/class-lamtdp-social.php:1427
+#: includes/class-lamtdp-social.php:1461
 msgid "Instagram user ID"
 msgstr ""
 
-#: includes/class-lamtdp-social.php:1428
+#: includes/class-lamtdp-social.php:1462
 msgid "Access token"
 msgstr ""
 
-#: includes/class-lamtdp-social.php:1429
+#: includes/class-lamtdp-social.php:1463
 msgid "Days before the show"
 msgstr ""
 
-#: includes/class-lamtdp-social.php:1430
+#: includes/class-lamtdp-social.php:1464
 msgid "Days after"
 msgstr ""
 
 #. translators: 1: time ago, 2: new posts
-#: includes/class-lamtdp-social.php:1436
+#: includes/class-lamtdp-social.php:1470
 #, php-format
 msgid "Last checked %1$s ago, %2$s new posts."
 msgstr ""
 
-#: includes/class-lamtdp-social.php:1440
+#: includes/class-lamtdp-social.php:1474
 msgid "TikTok"
 msgstr ""
 
-#: includes/class-lamtdp-social.php:1441
+#: includes/class-lamtdp-social.php:1475
 msgid "TikTok has no hashtag search for websites, so the wall asks fans to paste their TikTok link (and you can add links on the To approve tab). Videos play in TikTok's own player, which only loads when someone taps play."
 msgstr ""
 
-#: includes/class-lamtdp-social.php:1446
+#: includes/class-lamtdp-social.php:1480
 msgid "Check Instagram now"
 msgstr ""
 
 #. translators: %s: year in brackets, or nothing
-#: includes/class-lamtdp-songbook.php:84
+#: includes/class-lamtdp-songbook.php:91
 #, php-format
 msgid "Single%s"
 msgstr ""
 
 #. translators: 1: EP title, 2: year in brackets, or nothing
-#: includes/class-lamtdp-songbook.php:88
+#: includes/class-lamtdp-songbook.php:95
 #, php-format
 msgid "From the EP %1$s%2$s"
 msgstr ""
 
 #. translators: 1: album title, 2: year in brackets, or nothing
-#: includes/class-lamtdp-songbook.php:91
+#: includes/class-lamtdp-songbook.php:98
 #, php-format
 msgid "From %1$s%2$s"
 msgstr ""
 
-#: includes/class-lamtdp-songbook.php:101
-#: includes/class-lamtdp-songbook.php:805
+#: includes/class-lamtdp-songbook.php:108
+#: includes/class-lamtdp-songbook.php:962
 msgid "Album"
 msgstr ""
 
-#: includes/class-lamtdp-songbook.php:102
+#: includes/class-lamtdp-songbook.php:109
 msgid "EP"
 msgstr ""
 
-#: includes/class-lamtdp-songbook.php:103
+#: includes/class-lamtdp-songbook.php:110
 msgid "Single"
 msgstr ""
 
-#: includes/class-lamtdp-songbook.php:332
-#: includes/class-lamtdp-songbook.php:515
+#: includes/class-lamtdp-songbook.php:349
+#: includes/class-lamtdp-songbook.php:642
 msgid "Every night"
 msgstr ""
 
-#: includes/class-lamtdp-songbook.php:333
+#: includes/class-lamtdp-songbook.php:350
 msgid "Most nights"
 msgstr ""
 
-#: includes/class-lamtdp-songbook.php:334
+#: includes/class-lamtdp-songbook.php:351
 msgid "Rarity"
 msgstr ""
 
-#: includes/class-lamtdp-songbook.php:335
+#: includes/class-lamtdp-songbook.php:352
 msgid "Played once"
 msgstr ""
 
-#: includes/class-lamtdp-songbook.php:336
+#: includes/class-lamtdp-songbook.php:353
 msgid "Just debuted"
 msgstr ""
 
-#: includes/class-lamtdp-songbook.php:337
-#: includes/class-lamtdp-songbook.php:517
+#: includes/class-lamtdp-songbook.php:354
+#: includes/class-lamtdp-songbook.php:644
 msgid "Not played yet"
 msgstr ""
 
-#: includes/class-lamtdp-songbook.php:353
+#: includes/class-lamtdp-songbook.php:370
 msgid "You voted for it"
 msgstr ""
 
 #. translators: %d: percent of fans
 #. translators: %d: percent of votes
-#: includes/class-lamtdp-songbook.php:355
-#: includes/class-lamtdp-songbook.php:625
+#: includes/class-lamtdp-songbook.php:372
+#: includes/class-lamtdp-songbook.php:752
 #, php-format
 msgid "%d%% of fans voted for it here"
 msgstr ""
 
-#: includes/class-lamtdp-songbook.php:367
+#: includes/class-lamtdp-songbook.php:384
 msgid "Songs you might hear, from the Songbook (Pro)"
 msgstr ""
 
-#: includes/class-lamtdp-songbook.php:406
+#: includes/class-lamtdp-songbook.php:423
 msgid "Songs you might hear"
 msgstr ""
 
 #. translators: %d: shows
-#: includes/class-lamtdp-songbook.php:408
+#: includes/class-lamtdp-songbook.php:425
 #, php-format
 msgid "Based on the last %d show."
 msgid_plural "Based on the last %d shows."
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/class-lamtdp-songbook.php:410
+#: includes/class-lamtdp-songbook.php:427
 msgid "Wildcard"
 msgstr ""
 
-#: includes/class-lamtdp-songbook.php:414
+#: includes/class-lamtdp-songbook.php:431
 msgid "Open the Songbook"
 msgstr ""
 
-#: includes/class-lamtdp-songbook.php:439
-#: includes/class-lamtdp-songbook.php:643
-#: includes/class-lamtdp-songbook.php:682
-#: includes/class-lamtdp-songbook.php:907
+#: includes/class-lamtdp-songbook.php:443
+msgid "Underlined"
+msgstr ""
+
+#: includes/class-lamtdp-songbook.php:444
+msgid "Underlined on hover"
+msgstr ""
+
+#: includes/class-lamtdp-songbook.php:445
+msgid "No underline"
+msgstr ""
+
+#: includes/class-lamtdp-songbook.php:456
+#: includes/class-lamtdp-songbook.php:940
+msgid "Song"
+msgstr ""
+
+#: includes/class-lamtdp-songbook.php:457
+msgid "Underline"
+msgstr ""
+
+#: includes/class-lamtdp-songbook.php:458
+msgid "Song on hover"
+msgstr ""
+
+#: includes/class-lamtdp-songbook.php:566
+#: includes/class-lamtdp-songbook.php:770
+#: includes/class-lamtdp-songbook.php:811
+#: includes/class-lamtdp-songbook.php:1074
 msgid "Songbook"
 msgstr ""
 
-#: includes/class-lamtdp-songbook.php:497
+#: includes/class-lamtdp-songbook.php:624
 msgid "Every song from the tour: how often it gets played, when it last came out, and your chances of hearing it next."
 msgstr ""
 
-#: includes/class-lamtdp-songbook.php:499
+#: includes/class-lamtdp-songbook.php:626
 msgid "Songs played"
 msgstr ""
 
-#: includes/class-lamtdp-songbook.php:502
-#: includes/class-lamtdp-songbook.php:522
+#: includes/class-lamtdp-songbook.php:629
+#: includes/class-lamtdp-songbook.php:649
 msgid "Most played"
 msgstr ""
 
-#: includes/class-lamtdp-songbook.php:505
+#: includes/class-lamtdp-songbook.php:632
 msgid "Rarest"
 msgstr ""
 
-#: includes/class-lamtdp-songbook.php:509
+#: includes/class-lamtdp-songbook.php:636
 msgid "The Songbook fills up once set lists are added to past shows."
 msgstr ""
 
-#: includes/class-lamtdp-songbook.php:514
+#: includes/class-lamtdp-songbook.php:641
 msgid "All songs"
 msgstr ""
 
-#: includes/class-lamtdp-songbook.php:516
+#: includes/class-lamtdp-songbook.php:643
 msgid "Rarities"
 msgstr ""
 
-#: includes/class-lamtdp-songbook.php:521
+#: includes/class-lamtdp-songbook.php:648
 msgid "Find a song"
 msgstr ""
 
-#: includes/class-lamtdp-songbook.php:522
+#: includes/class-lamtdp-songbook.php:649
 msgid "Sort"
 msgstr ""
 
-#: includes/class-lamtdp-songbook.php:522
+#: includes/class-lamtdp-songbook.php:649
 msgid "Rarest first"
 msgstr ""
 
-#: includes/class-lamtdp-songbook.php:522
+#: includes/class-lamtdp-songbook.php:649
 msgid "Recently played"
 msgstr ""
 
-#: includes/class-lamtdp-songbook.php:522
+#: includes/class-lamtdp-songbook.php:649
 msgid "A to Z"
 msgstr ""
 
 #. translators: 1: city, 2: date
-#: includes/class-lamtdp-songbook.php:542
+#: includes/class-lamtdp-songbook.php:669
 #, php-format
 msgid "Last played %1$s, %2$s"
 msgstr ""
 
 #. translators: 1: times played, 2: shows
-#: includes/class-lamtdp-songbook.php:551
+#: includes/class-lamtdp-songbook.php:678
 #, php-format
 msgid "Played at %1$d of %2$d shows"
 msgstr ""
 
-#: includes/class-lamtdp-songbook.php:582
+#: includes/class-lamtdp-songbook.php:709
 msgid "From"
 msgstr ""
 
 #. translators: 1: plays, 2: shows
-#: includes/class-lamtdp-songbook.php:589
-#: includes/class-lamtdp-songbook.php:783
+#: includes/class-lamtdp-songbook.php:716
+#: includes/class-lamtdp-songbook.php:940
 msgid "Played"
 msgstr ""
 
-#. translators: 1: plays, 2: shows
-#: includes/class-lamtdp-songbook.php:589
+#: includes/class-lamtdp-songbook.php:716
 #, php-format
 msgid "%1$d of %2$d shows"
 msgstr ""
 
 #. translators: %d: times
-#: includes/class-lamtdp-songbook.php:592
+#: includes/class-lamtdp-songbook.php:719
 msgid "Opened the show"
 msgstr ""
 
-#. translators: %d: times
-#: includes/class-lamtdp-songbook.php:592
-#: includes/class-lamtdp-songbook.php:596
+#: includes/class-lamtdp-songbook.php:719
+#: includes/class-lamtdp-songbook.php:723
 #, php-format
 msgid "%d time"
 msgid_plural "%d times"
@@ -4569,193 +4581,204 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %d: times
-#: includes/class-lamtdp-songbook.php:596
+#: includes/class-lamtdp-songbook.php:723
 msgid "In the encore"
 msgstr ""
 
-#: includes/class-lamtdp-songbook.php:600
+#: includes/class-lamtdp-songbook.php:727
 msgid "First played"
 msgstr ""
 
 #. translators: %d: position in the set
-#: includes/class-lamtdp-songbook.php:603
+#: includes/class-lamtdp-songbook.php:730
 msgid "Usually comes"
 msgstr ""
 
-#. translators: %d: position in the set
-#: includes/class-lamtdp-songbook.php:603
+#: includes/class-lamtdp-songbook.php:730
 #, php-format
 msgid "Song %d of the night"
 msgstr ""
 
-#: includes/class-lamtdp-songbook.php:607
+#: includes/class-lamtdp-songbook.php:734
 msgid "Listen"
 msgstr ""
 
-#: includes/class-lamtdp-songbook.php:611
+#: includes/class-lamtdp-songbook.php:738
 msgid "Where it came in each night's set."
 msgstr ""
 
-#: includes/class-lamtdp-songbook.php:614
+#: includes/class-lamtdp-songbook.php:741
 msgid "Encore"
 msgstr ""
 
 #. translators: 1: position in the set, 2: songs in the set
-#: includes/class-lamtdp-songbook.php:614
+#: includes/class-lamtdp-songbook.php:741
 #, php-format
 msgid "Song %1$d of %2$d"
 msgstr ""
 
 #. translators: 1: position in the set, 2: songs in the set
-#: includes/class-lamtdp-songbook.php:614
+#: includes/class-lamtdp-songbook.php:741
 msgid "Not played"
 msgstr ""
 
-#: includes/class-lamtdp-songbook.php:630
+#: includes/class-lamtdp-songbook.php:757
 msgid "Vote for it here"
 msgstr ""
 
-#: includes/class-lamtdp-songbook.php:683
+#: includes/class-lamtdp-songbook.php:812
 msgid "Built from the set lists on your past shows. Add an album, cover, story and listening link to any song. Fans see how often each song is played and their chances of hearing it at the next shows."
 msgstr ""
 
-#: includes/class-lamtdp-songbook.php:694
+#: includes/class-lamtdp-songbook.php:823
 msgid "The page"
 msgstr ""
 
-#: includes/class-lamtdp-songbook.php:695
+#: includes/class-lamtdp-songbook.php:824
 msgid "Show the Songbook"
 msgstr ""
 
-#: includes/class-lamtdp-songbook.php:696
+#: includes/class-lamtdp-songbook.php:825
 msgid "Add \"Songs you might hear\" to upcoming show pages"
 msgstr ""
 
-#: includes/class-lamtdp-songbook.php:700
+#: includes/class-lamtdp-songbook.php:826
+msgid "Link the songs in set lists to the Songbook"
+msgstr ""
+
+#: includes/class-lamtdp-songbook.php:830
 msgid "Your Songbook page:"
 msgstr ""
 
-#: includes/class-lamtdp-songbook.php:702
+#: includes/class-lamtdp-songbook.php:832
 msgid "Create the Songbook page"
 msgstr ""
 
-#: includes/class-lamtdp-songbook.php:703
+#: includes/class-lamtdp-songbook.php:833
 msgid "Or put [laminate_songbook] on any page."
 msgstr ""
 
-#: includes/class-lamtdp-songbook.php:707
+#: includes/class-lamtdp-songbook.php:844
+msgid "Find it for me"
+msgstr ""
+
+#: includes/class-lamtdp-songbook.php:852
+msgid "Set list links"
+msgstr ""
+
+#: includes/class-lamtdp-songbook.php:861
+msgid "Leave a colour empty to follow your design. Songs you hide from the Songbook are not linked."
+msgstr ""
+
+#: includes/class-lamtdp-songbook.php:864
 msgid "Song thumbnails"
 msgstr ""
 
-#: includes/class-lamtdp-songbook.php:711
+#: includes/class-lamtdp-songbook.php:868
 msgid "Artwork (letter tile when a song has none)"
 msgstr ""
 
-#: includes/class-lamtdp-songbook.php:712
+#: includes/class-lamtdp-songbook.php:869
 msgid "Letter tiles in my colours"
 msgstr ""
 
-#: includes/class-lamtdp-songbook.php:713
+#: includes/class-lamtdp-songbook.php:870
 msgid "No thumbnails"
 msgstr ""
 
-#: includes/class-lamtdp-songbook.php:719
+#: includes/class-lamtdp-songbook.php:876
 msgid "Shape"
 msgstr ""
 
-#: includes/class-lamtdp-songbook.php:723
+#: includes/class-lamtdp-songbook.php:880
 msgid "Square, like a sleeve"
 msgstr ""
 
-#: includes/class-lamtdp-songbook.php:724
+#: includes/class-lamtdp-songbook.php:881
 msgid "Round, like a record"
 msgstr ""
 
-#: includes/class-lamtdp-songbook.php:748
+#: includes/class-lamtdp-songbook.php:905
 msgid "Albums, EPs and singles"
 msgstr ""
 
-#: includes/class-lamtdp-songbook.php:749
+#: includes/class-lamtdp-songbook.php:906
 msgid "Add a release once with its artwork, then pick it for each song below. Songs show the artwork on the Songbook. A cover chosen on a song wins over its release."
 msgstr ""
 
-#: includes/class-lamtdp-songbook.php:751
+#: includes/class-lamtdp-songbook.php:908
 msgid "Artwork"
 msgstr ""
 
-#: includes/class-lamtdp-songbook.php:751
+#: includes/class-lamtdp-songbook.php:908
 msgid "Title"
 msgstr ""
 
-#: includes/class-lamtdp-songbook.php:751
+#: includes/class-lamtdp-songbook.php:908
 msgid "Type"
 msgstr ""
 
-#: includes/class-lamtdp-songbook.php:751
-#: includes/class-lamtdp-songbook.php:805
+#: includes/class-lamtdp-songbook.php:908
+#: includes/class-lamtdp-songbook.php:962
 msgid "Year"
 msgstr ""
 
-#: includes/class-lamtdp-songbook.php:751
+#: includes/class-lamtdp-songbook.php:908
 msgid "Listen link"
 msgstr ""
 
-#: includes/class-lamtdp-songbook.php:759
-#: includes/class-lamtdp-songbook.php:810
+#: includes/class-lamtdp-songbook.php:916
+#: includes/class-lamtdp-songbook.php:967
 msgid "Choose"
 msgstr ""
 
-#: includes/class-lamtdp-songbook.php:761
+#: includes/class-lamtdp-songbook.php:918
 msgid "Add a release"
 msgstr ""
 
-#: includes/class-lamtdp-songbook.php:773
+#: includes/class-lamtdp-songbook.php:930
 msgid "To remove a release, clear its title and save."
 msgstr ""
 
 #. translators: 1: songs, 2: shows
-#: includes/class-lamtdp-songbook.php:779
+#: includes/class-lamtdp-songbook.php:936
 #, php-format
 msgid "%1$d songs from %2$d shows"
 msgstr ""
 
-#: includes/class-lamtdp-songbook.php:783
-msgid "Song"
-msgstr ""
-
-#: includes/class-lamtdp-songbook.php:783
+#: includes/class-lamtdp-songbook.php:940
 msgid "Release"
 msgstr ""
 
-#: includes/class-lamtdp-songbook.php:783
+#: includes/class-lamtdp-songbook.php:940
 msgid "Own cover"
 msgstr ""
 
-#: includes/class-lamtdp-songbook.php:783
+#: includes/class-lamtdp-songbook.php:940
 msgid "Listen link and story"
 msgstr ""
 
-#: includes/class-lamtdp-songbook.php:800
+#: includes/class-lamtdp-songbook.php:957
 msgid "None, or type one"
 msgstr ""
 
-#: includes/class-lamtdp-songbook.php:812
+#: includes/class-lamtdp-songbook.php:969
 msgid "The story behind it (optional)"
 msgstr ""
 
-#: includes/class-lamtdp-songbook.php:813
+#: includes/class-lamtdp-songbook.php:970
 msgid "Hide from the Songbook"
 msgstr ""
 
-#: includes/class-lamtdp-songbook.php:818
+#: includes/class-lamtdp-songbook.php:975
 msgid "Songs not played yet"
 msgstr ""
 
-#: includes/class-lamtdp-songbook.php:818
+#: includes/class-lamtdp-songbook.php:975
 msgid "One per line. They show as \"Not played yet\", so fans can hope."
 msgstr ""
 
-#: includes/class-lamtdp-songbook.php:820
+#: includes/class-lamtdp-songbook.php:977
 msgid "Save the Songbook"
 msgstr ""
 
@@ -5124,12 +5147,10 @@ msgstr ""
 msgid "Show %d more cities"
 msgstr ""
 
-#. translators: %d: number of cities
 #: includes/class-lamtdp-votes.php:197
 msgid "Show the top cities only"
 msgstr ""
 
-#. translators: %d: number of cities
 #: includes/class-lamtdp-votes.php:197
 #, php-format
 msgid "Show %d more city"

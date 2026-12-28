@@ -654,11 +654,11 @@ class LAMTD_Settings {
 					'off' => __( 'Off', 'laminate-tour-dates' ),
 				),
 			),
-			'sc_fit'       => array(
+			'sc_crop'      => array(
 				__( 'Showcase: upright photos', 'laminate-tour-dates' ),
 				array(
+					'fill' => __( 'Full width: fill the frame, cropped around the part you choose', 'laminate-tour-dates' ),
 					'blur' => __( 'Whole photo over a soft blur of itself', 'laminate-tour-dates' ),
-					'fill' => __( 'Fill the frame (crops the top and bottom)', 'laminate-tour-dates' ),
 				),
 			),
 			'play_in'      => array(
@@ -815,7 +815,7 @@ class LAMTD_Settings {
 			'sc_auto'      => 'on',
 			'sc_fx'        => 'wipe',
 			'sc_zoom'      => 'on',
-			'sc_fit'       => 'blur',
+			'sc_crop'      => 'fill',
 			'ig_look'      => 'theme',
 			'play_in'      => 'on',
 			'merch_buy'    => 'photo',
@@ -996,7 +996,7 @@ class LAMTD_Settings {
 	 */
 	public static function style_classes() {
 		$st = wp_parse_args( (array) self::value( 'style' ), self::style_defaults() );
-		return 'lamtd--line-' . $st['btn_line'] . ' lamtd--hover-' . $st['btn_hover'] . ' lamtd--badge-' . $st['badge_fill'] . ' lamtd--fill-' . $st['btn_fill'] . ' lamtd--fade-' . $st['scroll_fade'] . ' lamtd--leftline-' . $st['left_line'] . ' lamtd--leftanim-' . $st['left_anim'] . ' lamtd--nt-' . $st['notice_look'] . ' lamtd--arrive-' . $st['arrive'] . ' lamtd--ntwrite-' . $st['notice_write'] . ' lamtd--gallery-' . $st['gallery'] . ' lamtd--sc-' . $st['sc_fx'] . ' lamtd--sczoom-' . $st['sc_zoom'] . ' lamtd--scfit-' . $st['sc_fit'] . ' lamtd--ig-' . $st['ig_look'] . ' lamtd--playin-' . $st['play_in'] . ' lamtd--tixhint-' . $st['tix_hint'] . ( self::$use ? ' lamtd-s-' . self::$use[0] : '' );
+		return 'lamtd--line-' . $st['btn_line'] . ' lamtd--hover-' . $st['btn_hover'] . ' lamtd--badge-' . $st['badge_fill'] . ' lamtd--fill-' . $st['btn_fill'] . ' lamtd--fade-' . $st['scroll_fade'] . ' lamtd--leftline-' . $st['left_line'] . ' lamtd--leftanim-' . $st['left_anim'] . ' lamtd--nt-' . $st['notice_look'] . ' lamtd--arrive-' . $st['arrive'] . ' lamtd--ntwrite-' . $st['notice_write'] . ' lamtd--gallery-' . $st['gallery'] . ' lamtd--sc-' . $st['sc_fx'] . ' lamtd--sczoom-' . $st['sc_zoom'] . ' lamtd--scfit-' . $st['sc_crop'] . ' lamtd--ig-' . $st['ig_look'] . ' lamtd--playin-' . $st['play_in'] . ' lamtd--tixhint-' . $st['tix_hint'] . ( self::$use ? ' lamtd-s-' . self::$use[0] : '' );
 	}
 
 	/**

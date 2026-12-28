@@ -248,15 +248,8 @@
 		} );
 
 		// Open a song: the panel unfolds and its rings fill; one song open at a time.
-		list.addEventListener( 'click', function ( e ) {
-			if ( e.target.closest( '[data-sb-vote]' ) ) {
-				return;
-			}
-			var row = e.target.closest( '.lamtdp-sb__row' );
-			if ( ! row ) {
-				return;
-			}
-			var li = row.parentNode, open = ! li.classList.contains( 'is-open' );
+		var toggle = function ( li, open ) {
+			var row = li.querySelector( '.lamtdp-sb__row' );
 			items.forEach( function ( x ) {
 				if ( x !== li && x.classList.contains( 'is-open' ) ) {
 					x.classList.remove( 'is-open' );
@@ -270,6 +263,17 @@
 					countPct( b, 250 );
 				} );
 			}
+		};
+		list.addEventListener( 'click', function ( e ) {
+			if ( e.target.closest( '[data-sb-vote]' ) ) {
+				return;
+			}
+			var row = e.target.closest( '.lamtdp-sb__row' );
+			if ( ! row ) {
+				return;
+			}
+			var li = row.parentNode, open = ! li.classList.contains( 'is-open' );
+			toggle( li, open );
 			if ( open && ! reduce ) {
 				setTimeout( function () {
 					var r = li.getBoundingClientRect();
@@ -279,6 +283,56 @@
 				}, 380 );
 			}
 		} );
+
+		// A link from a set list (#song-key) opens that song and brings it into view,
+		// clear of any sticky header.
+		var place = function ( li ) {
+			window.scrollTo( { top: li.getBoundingClientRect().top + window.pageYOffset - Math.min( 220, window.innerHeight * 0.24 ), behavior: 'instant' } );
+		};
+		var linked = function () {
+			var m = /^#song-([a-z0-9]+)$/.exec( window.location.hash );
+			var li = m && items.filter( function ( x ) {
+				return x.getAttribute( 'data-key' ) === m[ 1 ];
+			} )[ 0 ];
+			if ( ! li ) {
+				return null;
+			}
+			if ( li.hidden ) {
+				q = '';
+				if ( search ) {
+					search.value = '';
+				}
+				var all = root.querySelector( '[data-sb-filter=""]' );
+				if ( all ) {
+					all.click();
+				} else {
+					filter = '';
+					apply();
+				}
+			}
+			if ( ! li.classList.contains( 'is-open' ) ) {
+				toggle( li, true );
+			}
+			place( li );
+			li.querySelector( '.lamtdp-sb__row' ).focus( { preventScroll: true, focusVisible: false } );
+			return li;
+		};
+		window.addEventListener( 'hashchange', linked );
+		var first = linked();
+		if ( first && 'complete' !== document.readyState ) {
+			// Fonts and pictures above the list can still move it; settle once, unless the fan has moved on.
+			var moved = false, on = function () {
+				moved = true;
+			};
+			[ 'wheel', 'touchstart', 'keydown', 'pointerdown' ].forEach( function ( t ) {
+				window.addEventListener( t, on, { once: true, passive: true } );
+			} );
+			window.addEventListener( 'load', function () {
+				if ( ! moved ) {
+					place( first );
+				}
+			} );
+		}
 	}
 
 	function start() {

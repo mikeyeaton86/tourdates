@@ -25,6 +25,8 @@ class LAMTDP_Songbook {
 		add_action( 'admin_post_lamtdp_songbook', array( __CLASS__, 'handle' ) );
 		add_action( 'admin_enqueue_scripts', array( __CLASS__, 'admin_assets' ) );
 		add_action( 'save_post_' . LAMTD_Post_Types::SHOW, array( __CLASS__, 'flush' ) );
+		add_action( 'save_post_page', array( __CLASS__, 'flush_page' ) );
+		add_filter( 'lamtd_single_sections', array( __CLASS__, 'link_setlist' ), 20, 2 );
 		self::section();
 	}
 
@@ -48,12 +50,17 @@ class LAMTDP_Songbook {
 		return wp_parse_args(
 			is_array( $o ) ? $o : array(),
 			array(
-				'on'     => 1,
-				'teaser' => 1,
-				'page'   => 0,
-				'extra'  => '',
-				'thumb'  => 'art',
-				'shape'  => 'square',
+				'on'         => 1,
+				'teaser'     => 1,
+				'links'      => 1,
+				'link_look'  => 'line',
+				'link_text'  => '',
+				'link_line'  => '',
+				'link_hover' => '',
+				'page'       => 0,
+				'extra'      => '',
+				'thumb'      => 'art',
+				'shape'      => 'square',
 			)
 		);
 	}
@@ -119,6 +126,14 @@ class LAMTDP_Songbook {
 	 */
 	public static function flush() {
 		delete_transient( 'lamtdp_songbook' );
+		delete_transient( 'lamtdp_songbook_open' );
+	}
+
+	/**
+	 * Look for the Songbook page again after a page is saved.
+	 */
+	public static function flush_page() {
+		delete_transient( 'lamtdp_songbook_page' );
 	}
 
 	/**
@@ -127,7 +142,9 @@ class LAMTDP_Songbook {
 	 * @return array { shows, songs, tours, next }
 	 */
 	public static function data() {
-		$cached = get_transient( 'lamtdp_songbook' );
+		// Fans with the passcode see secret shows too, so their numbers are kept apart from everyone else's.
+		$store  = LAMTD_Show::unlocked() ? 'lamtdp_songbook_open' : 'lamtdp_songbook';
+		$cached = get_transient( $store );
 		if ( is_array( $cached ) && isset( $cached['v'] ) && 2 === $cached['v'] ) {
 			return self::odds( $cached );
 		}
@@ -243,7 +260,7 @@ class LAMTDP_Songbook {
 				$next
 			),
 		);
-		set_transient( 'lamtdp_songbook', $out, HOUR_IN_SECONDS );
+		set_transient( $store, $out, HOUR_IN_SECONDS );
 		return self::odds( $out );
 	}
 
@@ -417,12 +434,122 @@ class LAMTDP_Songbook {
 	}
 
 	/**
-	 * The Songbook page's address, if the artist made one.
+	 * How set list links can look: key => label.
+	 *
+	 * @return array
+	 */
+	public static function link_looks() {
+		return array(
+			'line'  => __( 'Underlined', 'laminate-tour-dates-pro' ),
+			'hover' => __( 'Underlined on hover', 'laminate-tour-dates-pro' ),
+			'plain' => __( 'No underline', 'laminate-tour-dates-pro' ),
+		);
+	}
+
+	/**
+	 * The colours of set list links: key => label. Empty means "use my design colours".
+	 *
+	 * @return array
+	 */
+	public static function link_colours() {
+		return array(
+			'link_text'  => __( 'Song', 'laminate-tour-dates-pro' ),
+			'link_line'  => __( 'Underline', 'laminate-tour-dates-pro' ),
+			'link_hover' => __( 'Song on hover', 'laminate-tour-dates-pro' ),
+		);
+	}
+
+	/**
+	 * Link each song in a show page's set list to its place in the Songbook. Songs that
+	 * aren't in the Songbook (hidden ones, for example) stay plain text.
+	 *
+	 * @param array $parts Show page sections: id => HTML.
+	 * @param array $s     Show.
+	 * @return array
+	 */
+	public static function link_setlist( $parts, $s ) {
+		$set = self::settings();
+		if ( empty( $parts['setlist'] ) || ! $set['on'] || ! $set['links'] || ( class_exists( 'LAMTD_Elements' ) && ! LAMTD_Elements::on( 'page_songbook' ) ) ) {
+			return $parts;
+		}
+		$page = self::page_url();
+		if ( ! $page ) {
+			return $parts;
+		}
+		$known = array_flip( wp_list_pluck( self::data()['songs'], 'key' ) );
+		$list  = LAMTD_Show::setlist( $s['setlist'] );
+		$names = array_merge( $list['main'], $list['encore'] );
+		$i     = 0;
+		$n     = 0;
+		$html  = preg_replace_callback(
+			'#(<span class="lamtd-sl__t">)(.*?)(</span>)#s',
+			function ( $m ) use ( $names, $known, $page, &$i, &$n ) {
+				$name = isset( $names[ $i ] ) ? $names[ $i ] : '';
+				++$i;
+				$key = self::key( $name );
+				if ( '' === $name || ! isset( $known[ $key ] ) ) {
+					return $m[0];
+				}
+				++$n;
+				return $m[1] . '<a class="lamtdp-songlink" href="' . esc_url( $page . '#song-' . $key ) . '">' . $m[2] . '</a>' . $m[3];
+			},
+			$parts['setlist']
+		);
+		if ( ! $n || null === $html ) {
+			return $parts;
+		}
+		$look = isset( self::link_looks()[ $set['link_look'] ] ) ? $set['link_look'] : 'line';
+		$vars = '';
+		foreach ( array_keys( self::link_colours() ) as $k ) {
+			$c     = LAMTDP_Map::clean_colour( $set[ $k ] );
+			$vars .= $c ? '--' . str_replace( '_', '-', $k ) . ':' . $c . ';' : '';
+		}
+		wp_enqueue_style( 'lamtdp-songbook' );
+		$parts['setlist'] = '<div class="lamtdp-songlinks lamtdp-songlinks--' . esc_attr( $look ) . '"' . ( $vars ? ' style="' . esc_attr( $vars ) . '"' : '' ) . '>' . $html . '</div>';
+		return $parts;
+	}
+
+	/**
+	 * The page holding [laminate_songbook], for artists who added it to a page themselves.
+	 *
+	 * @return int Page ID or 0.
+	 */
+	private static function find_page() {
+		$id = get_transient( 'lamtdp_songbook_page' );
+		if ( false !== $id ) {
+			return (int) $id;
+		}
+		$id    = 0;
+		$pages = get_posts(
+			array(
+				'post_type'      => 'page',
+				'post_status'    => 'publish',
+				'posts_per_page' => 20,
+				's'              => 'laminate_songbook',
+				'orderby'        => 'ID',
+				'order'          => 'ASC',
+				'no_found_rows'  => true,
+			)
+		);
+		foreach ( $pages as $p ) {
+			// Skip pages that only write about the shortcode, such as "[[laminate_songbook]]".
+			if ( has_shortcode( $p->post_content, 'laminate_songbook' ) && false === strpos( $p->post_content, '[[laminate_songbook' ) && '' === $p->post_password ) {
+				$id = (int) $p->ID;
+				break;
+			}
+		}
+		set_transient( 'lamtdp_songbook_page', $id, DAY_IN_SECONDS );
+		return $id;
+	}
+
+	/**
+	 * The Songbook page's address: the page the artist picked, or the one holding the shortcode.
 	 *
 	 * @return string
 	 */
 	public static function page_url() {
 		$id = (int) self::settings()['page'];
+		$id = $id && 'publish' === get_post_status( $id ) ? $id : self::find_page();
 		return $id && 'publish' === get_post_status( $id ) ? (string) get_permalink( $id ) : '';
 	}
 
@@ -653,6 +780,8 @@ class LAMTDP_Songbook {
 			return;
 		}
 		wp_enqueue_media();
+		wp_enqueue_style( 'wp-color-picker' );
+		wp_enqueue_script( 'wp-color-picker' );
 		wp_enqueue_style( 'lamtdp-songbook-admin', LAMTDP_URL . 'assets/css/songbook.css', array(), LAMTDP_VERSION );
 	}
 
@@ -693,7 +822,8 @@ class LAMTDP_Songbook {
 				<div class="lamtdp-sba__card">
 					<h2><?php esc_html_e( 'The page', 'laminate-tour-dates-pro' ); ?></h2>
 					<p><label><input type="checkbox" name="on" value="1" <?php checked( $set['on'] ); ?>> <?php esc_html_e( 'Show the Songbook', 'laminate-tour-dates-pro' ); ?></label><br>
-					<label><input type="checkbox" name="teaser" value="1" <?php checked( $set['teaser'] ); ?>> <?php esc_html_e( 'Add "Songs you might hear" to upcoming show pages', 'laminate-tour-dates-pro' ); ?></label></p>
+					<label><input type="checkbox" name="teaser" value="1" <?php checked( $set['teaser'] ); ?>> <?php esc_html_e( 'Add "Songs you might hear" to upcoming show pages', 'laminate-tour-dates-pro' ); ?></label><br>
+					<label><input type="checkbox" name="links" value="1" <?php checked( $set['links'] ); ?>> <?php esc_html_e( 'Link the songs in set lists to the Songbook', 'laminate-tour-dates-pro' ); ?></label></p>
 					<?php $url = self::page_url(); ?>
 					<p>
 						<?php if ( $url ) : ?>
@@ -703,6 +833,33 @@ class LAMTDP_Songbook {
 							<span class="description"><?php esc_html_e( 'Or put [laminate_songbook] on any page.', 'laminate-tour-dates-pro' ); ?></span>
 						<?php endif; ?>
 					</p>
+					<p>
+						<label><b><?php esc_html_e( 'Songbook page', 'laminate-tour-dates-pro' ); ?></b>
+						<?php
+						wp_dropdown_pages(
+							array(
+								'name'              => 'page',
+								'id'                => 'lamtdp-sb-page',
+								'selected'          => (int) $set['page'],
+								'show_option_none'  => esc_html__( 'Find it for me', 'laminate-tour-dates-pro' ),
+								'option_none_value' => '0',
+							)
+						);
+						?>
+						</label>
+					</p>
+					<div class="lamtdp-sba__links">
+						<label><b><?php esc_html_e( 'Set list links', 'laminate-tour-dates-pro' ); ?></b>
+						<select name="link_look">
+							<?php foreach ( self::link_looks() as $v => $l ) : ?>
+								<option value="<?php echo esc_attr( $v ); ?>" <?php selected( $set['link_look'], $v ); ?>><?php echo esc_html( $l ); ?></option>
+							<?php endforeach; ?>
+						</select></label>
+						<?php foreach ( self::link_colours() as $k => $l ) : ?>
+							<div><label for="lamtdp-sb-<?php echo esc_attr( $k ); ?>"><b><?php echo esc_html( $l ); ?></b></label> <input type="text" id="lamtdp-sb-<?php echo esc_attr( $k ); ?>" name="<?php echo esc_attr( $k ); ?>" value="<?php echo esc_attr( $set[ $k ] ); ?>" data-colour></div>
+						<?php endforeach; ?>
+						<p class="description"><?php esc_html_e( 'Leave a colour empty to follow your design. Songs you hide from the Songbook are not linked.', 'laminate-tour-dates-pro' ); ?></p>
+					</div>
 					<p>
 						<label><b><?php esc_html_e( 'Song thumbnails', 'laminate-tour-dates-pro' ); ?></b>
 						<select name="thumb">
@@ -821,6 +978,9 @@ class LAMTDP_Songbook {
 			</form>
 		</div>
 		<script>
+		jQuery( function ( $ ) {
+			$( '.lamtdp-sba [data-colour]' ).wpColorPicker();
+		} );
 		document.addEventListener( 'click', function ( e ) {
 			var b = e.target.closest( '[data-pick]' );
 			if ( ! b || ! window.wp || ! wp.media ) {
@@ -850,14 +1010,21 @@ class LAMTDP_Songbook {
 			wp_die( esc_html__( 'Sorry, you are not allowed to do that.', 'laminate-tour-dates-pro' ) );
 		}
 		check_admin_referer( 'lamtdp_songbook' );
-		$set           = self::settings();
-		$set['on']     = empty( $_POST['on'] ) ? 0 : 1;
-		$set['teaser'] = empty( $_POST['teaser'] ) ? 0 : 1;
-		$set['extra']  = isset( $_POST['extra'] ) ? sanitize_textarea_field( wp_unslash( $_POST['extra'] ) ) : '';
-		$set['thumb']  = isset( $_POST['thumb'] ) && in_array( $_POST['thumb'], array( 'art', 'tile', 'none' ), true ) ? sanitize_key( $_POST['thumb'] ) : 'art';
-		$set['shape']  = isset( $_POST['shape'] ) && 'round' === $_POST['shape'] ? 'round' : 'square';
-		$rels          = array();
-		$rin           = isset( $_POST['rel'] ) && is_array( $_POST['rel'] ) ? wp_unslash( $_POST['rel'] ) : array(); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- each field is sanitized below.
+		$set              = self::settings();
+		$set['on']        = empty( $_POST['on'] ) ? 0 : 1;
+		$set['teaser']    = empty( $_POST['teaser'] ) ? 0 : 1;
+		$set['links']     = empty( $_POST['links'] ) ? 0 : 1;
+		$look             = isset( $_POST['link_look'] ) ? sanitize_key( $_POST['link_look'] ) : '';
+		$set['link_look'] = isset( self::link_looks()[ $look ] ) ? $look : 'line';
+		foreach ( array_keys( self::link_colours() ) as $k ) {
+			$set[ $k ] = isset( $_POST[ $k ] ) ? LAMTDP_Map::clean_colour( sanitize_text_field( wp_unslash( $_POST[ $k ] ) ) ) : '';
+		}
+		$set['page']  = isset( $_POST['page'] ) ? absint( $_POST['page'] ) : (int) $set['page'];
+		$set['extra'] = isset( $_POST['extra'] ) ? sanitize_textarea_field( wp_unslash( $_POST['extra'] ) ) : '';
+		$set['thumb'] = isset( $_POST['thumb'] ) && in_array( $_POST['thumb'], array( 'art', 'tile', 'none' ), true ) ? sanitize_key( $_POST['thumb'] ) : 'art';
+		$set['shape'] = isset( $_POST['shape'] ) && 'round' === $_POST['shape'] ? 'round' : 'square';
+		$rels         = array();
+		$rin          = isset( $_POST['rel'] ) && is_array( $_POST['rel'] ) ? wp_unslash( $_POST['rel'] ) : array(); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- each field is sanitized below.
 		foreach ( $rin as $rid => $r ) {
 			$name = is_array( $r ) ? sanitize_text_field( isset( $r['name'] ) ? $r['name'] : '' ) : '';
 			if ( '' === $name ) {
@@ -914,6 +1081,7 @@ class LAMTDP_Songbook {
 		}
 		update_option( self::OPTION, $set );
 		self::flush();
+		self::flush_page();
 		wp_safe_redirect( add_query_arg( 'saved', 1, admin_url( 'edit.php?post_type=' . LAMTD_Post_Types::SHOW . '&page=lamtdp-songbook' ) ) );
 		exit;
 	}
