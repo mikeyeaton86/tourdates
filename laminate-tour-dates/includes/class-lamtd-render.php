@@ -443,9 +443,9 @@ class LAMTD_Render {
 		}
 		$html = '<div class="lamtd-chips" role="group" aria-label="' . esc_attr__( 'Tours', 'laminate-tour-dates' ) . '">';
 		foreach ( $buttons as $slug => $name ) {
-			$all  = 'all' === $slug;
-			$dot  = '__fest' === $slug ? 'var(--lamtd-fest)' : ( $all || ! $tours[ $slug ]['color'] ? 'var(--lamtd-accent)' : $tours[ $slug ]['color'] );
-			$n    = $all ? count( $shows ) : ( '__fest' === $slug ? $fest : $tours[ $slug ]['n'] );
+			$all   = 'all' === $slug;
+			$dot   = '__fest' === $slug ? 'var(--lamtd-fest)' : ( $all || ! $tours[ $slug ]['color'] ? 'var(--lamtd-accent)' : $tours[ $slug ]['color'] );
+			$n     = $all ? count( $shows ) : ( '__fest' === $slug ? $fest : $tours[ $slug ]['n'] );
 			$html .= '<button type="button" class="lamtd-chip' . ( $all ? ' is-on' : '' ) . '" data-lamtd-chip="' . esc_attr( $all ? '' : $slug ) . '" aria-pressed="' . ( $all ? 'true' : 'false' ) . '">' . ( $all ? '' : '<i style="background:' . esc_attr( $dot ) . '"></i>' ) . esc_html( $name ) . ' <span>' . (int) $n . '</span></button>';
 		}
 		return $html . '</div>';
@@ -527,7 +527,7 @@ class LAMTD_Render {
 			$where .= '</div></div>';
 		}
 
-		$panel  = '';
+		$panel = '';
 		foreach ( $titles as $g => $title ) {
 			if ( empty( $groups[ $g ] ) || count( $groups[ $g ] ) < 2 ) {
 				continue;

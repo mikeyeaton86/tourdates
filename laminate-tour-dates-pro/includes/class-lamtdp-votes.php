@@ -307,7 +307,7 @@ class LAMTDP_Votes {
 	public static function admin_section() {
 		$top = self::top( 100 );
 		?>
-		<div class="lamtdp-card">
+		<div class="lamtdp-card" data-lamtd-key="votes" data-lamtd-tab="<?php esc_attr_e( 'City votes', 'laminate-tour-dates-pro' ); ?>">
 			<h2><?php esc_html_e( 'City votes', 'laminate-tour-dates-pro' ); ?></h2>
 			<?php if ( $top ) : ?>
 				<table class="widefat striped"><thead><tr><th><?php esc_html_e( 'City', 'laminate-tour-dates-pro' ); ?></th><th><?php esc_html_e( 'Votes', 'laminate-tour-dates-pro' ); ?></th></tr></thead><tbody>
@@ -318,7 +318,7 @@ class LAMTDP_Votes {
 				<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" style="margin-top:10px">
 					<input type="hidden" name="action" value="lamtdp_votes_reset">
 					<?php wp_nonce_field( 'lamtdp_votes_reset' ); ?>
-					<button class="button" onclick="return confirm(this.getAttribute('data-q'))" data-q="<?php esc_attr_e( 'Clear every city vote? This can\'t be undone.', 'laminate-tour-dates-pro' ); ?>"><?php esc_html_e( 'Clear votes', 'laminate-tour-dates-pro' ); ?></button>
+					<button class="button" data-lamtd-ask="<?php esc_attr_e( 'Clear every city vote?', 'laminate-tour-dates-pro' ); ?>" data-lamtd-text="<?php esc_attr_e( 'This can\'t be undone.', 'laminate-tour-dates-pro' ); ?>"><?php esc_html_e( 'Clear votes', 'laminate-tour-dates-pro' ); ?></button>
 				</form>
 			<?php else : ?>
 				<p class="description"><?php esc_html_e( 'No votes yet. Fans vote under your tour list.', 'laminate-tour-dates-pro' ); ?></p>

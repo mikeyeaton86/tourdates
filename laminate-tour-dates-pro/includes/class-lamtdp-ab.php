@@ -610,7 +610,7 @@ class LAMTDP_AB {
 									<?php if ( ! $r['gone'] ) : ?>
 										<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
 											<input type="hidden" name="action" value="lamtdp_ab"><?php wp_nonce_field( 'lamtdp_ab' ); ?>
-											<button class="button<?php echo 'winner' === $res['verdict'] && $r['id'] === $res['leader'] ? ' button-primary' : ''; ?>" name="do" value="apply:<?php echo esc_attr( $slug . ':' . $r['id'] ); ?>" onclick="return confirm(this.dataset.q)" data-q="<?php esc_attr_e( 'Use this style for your whole site and pause the test?', 'laminate-tour-dates-pro' ); ?>"><?php esc_html_e( 'Use on whole site', 'laminate-tour-dates-pro' ); ?></button>
+											<button class="button<?php echo 'winner' === $res['verdict'] && $r['id'] === $res['leader'] ? ' button-primary' : ''; ?>" name="do" value="apply:<?php echo esc_attr( $slug . ':' . $r['id'] ); ?>" data-lamtd-ask="<?php esc_attr_e( 'Use this style for your whole site and pause the test?', 'laminate-tour-dates-pro' ); ?>"><?php esc_html_e( 'Use on whole site', 'laminate-tour-dates-pro' ); ?></button>
 										</form>
 									<?php endif; ?>
 								</td>
@@ -625,8 +625,8 @@ class LAMTDP_AB {
 						<?php else : ?>
 							<button class="button" name="do" value="resume:<?php echo esc_attr( $slug ); ?>"><?php esc_html_e( 'Resume', 'laminate-tour-dates-pro' ); ?></button>
 						<?php endif; ?>
-						<button class="button" name="do" value="reset:<?php echo esc_attr( $slug ); ?>" onclick="return confirm(this.dataset.q)" data-q="<?php esc_attr_e( 'Clear all results and start again?', 'laminate-tour-dates-pro' ); ?>"><?php esc_html_e( 'Reset results', 'laminate-tour-dates-pro' ); ?></button>
-						<button class="button-link button-link-delete" name="do" value="delete:<?php echo esc_attr( $slug ); ?>" onclick="return confirm(this.dataset.q)" data-q="<?php esc_attr_e( 'Delete this test and its results?', 'laminate-tour-dates-pro' ); ?>"><?php esc_html_e( 'Delete test', 'laminate-tour-dates-pro' ); ?></button>
+						<button class="button" name="do" value="reset:<?php echo esc_attr( $slug ); ?>" data-lamtd-ask="<?php esc_attr_e( 'Clear all results and start again?', 'laminate-tour-dates-pro' ); ?>"><?php esc_html_e( 'Reset results', 'laminate-tour-dates-pro' ); ?></button>
+						<button class="button-link button-link-delete" name="do" value="delete:<?php echo esc_attr( $slug ); ?>" data-lamtd-ask="<?php esc_attr_e( 'Delete this test and its results?', 'laminate-tour-dates-pro' ); ?>"><?php esc_html_e( 'Delete test', 'laminate-tour-dates-pro' ); ?></button>
 						<?php /* translators: %s: date */ ?>
 						<span class="lamtdp-since"><?php printf( esc_html__( 'Started %s', 'laminate-tour-dates-pro' ), esc_html( date_i18n( get_option( 'date_format' ), (int) $t['started'] ) ) ); ?></span>
 					</form>

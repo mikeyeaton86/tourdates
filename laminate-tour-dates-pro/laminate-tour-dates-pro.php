@@ -49,6 +49,7 @@ require_once LAMTDP_DIR . 'includes/class-lamtdp-profile.php';
 require_once LAMTDP_DIR . 'includes/class-lamtdp-elements.php';
 require_once LAMTDP_DIR . 'includes/class-lamtdp-backstage.php';
 require_once LAMTDP_DIR . 'includes/class-lamtdp-look.php';
+require_once LAMTDP_DIR . 'includes/class-lamtdp-mail.php';
 
 register_activation_hook( __FILE__, array( 'LAMTDP_AB', 'install' ) );
 register_activation_hook( __FILE__, array( 'LAMTDP_Alerts', 'install' ) );
@@ -100,6 +101,7 @@ function lamtdp_boot() {
 	LAMTDP_Elements::init();
 	LAMTDP_Backstage::init();
 	LAMTDP_Look::init();
+	LAMTDP_Mail::init();
 }
 add_action( 'plugins_loaded', 'lamtdp_boot', 20 );
 

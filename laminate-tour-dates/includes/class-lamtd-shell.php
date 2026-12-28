@@ -55,11 +55,11 @@ class LAMTD_Shell {
 	 */
 	private static function map() {
 		$map = array(
-			self::parent()   => 'shows',
+			self::parent()                            => 'shows',
 			'edit-tags.php?taxonomy=' . LAMTD_Post_Types::TOUR . '&amp;post_type=' . LAMTD_Post_Types::SHOW => 'shows',
 			'edit.php?post_type=' . LAMTD_Merch::TYPE => 'merch',
-			'lamtd-settings' => 'prefs',
-			'lamtd-pro'      => 'prefs',
+			'lamtd-settings'                          => 'prefs',
+			'lamtd-pro'                               => 'prefs',
 		);
 		/**
 		 * Filters which place in the side rail a Laminate screen belongs to. The order is the order of the tabs.
@@ -160,10 +160,12 @@ class LAMTD_Shell {
 	}
 
 	/**
-	 * Styles for the frame.
+	 * Styles and helpers for the frame.
 	 */
 	public static function assets() {
 		if ( self::here() ) {
+			wp_enqueue_script( 'lamtd-shell', LAMTD_URL . 'assets/js/shell.js', array(), LAMTD_VERSION, true );
+			wp_localize_script( 'lamtd-shell', 'lamtdShell', array( 'no' => __( 'Cancel', 'laminate-tour-dates' ) ) );
 			wp_enqueue_style( 'lamtd-shell', LAMTD_URL . 'assets/css/shell.css', array( 'common', 'forms' ), LAMTD_VERSION );
 		}
 	}

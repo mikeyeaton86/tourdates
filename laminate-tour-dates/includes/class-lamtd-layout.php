@@ -100,7 +100,7 @@ class LAMTD_Layout {
 		if ( null !== $out ) {
 			return $out;
 		}
-		$out = array(
+		$out   = array(
 			'tour' => array(
 				'tours'   => array(
 					'label' => __( 'Tour buttons', 'laminate-tour-dates' ),
@@ -123,10 +123,10 @@ class LAMTD_Layout {
 					'bits'  => array( 'row_month', 'row_weekday', 'row_tag', 'row_place', 'row_time', 'row_price', 'row_days', 'row_notice', 'row_badge', 'row_tickets', 'row_going', 'row_calendar', 'passcode' ),
 				),
 				'merch'   => array(
-					'label' => __( 'Merch', 'laminate-tour-dates' ),
-					'name'  => __( 'Merch', 'laminate-tour-dates' ),
-					'outer' => true,
-					'on'    => array( 'page.on_merch' ),
+					'label'  => __( 'Merch', 'laminate-tour-dates' ),
+					'name'   => __( 'Merch', 'laminate-tour-dates' ),
+					'outer'  => true,
+					'on'     => array( 'page.on_merch' ),
 					'fields' => array(
 						array(
 							'scope'   => 'page',
@@ -142,7 +142,7 @@ class LAMTD_Layout {
 							),
 						),
 					),
-					'bits'  => array( 'merch_title', 'merch_label', 'merch_off', 'merch_price', 'merch_buy' ),
+					'bits'   => array( 'merch_title', 'merch_label', 'merch_off', 'merch_price', 'merch_buy' ),
 				),
 			),
 			'show' => array(),
@@ -426,8 +426,8 @@ class LAMTD_Layout {
 			}
 		}
 		foreach ( array( 'show', 'past' ) as $page ) {
-			$past                 = 'past' === $page;
-			$off                  = $past && null !== $l['past'] ? (array) $l['past_off'] : (array) $set['sections_off'];
+			$past                = 'past' === $page;
+			$off                 = $past && null !== $l['past'] ? (array) $l['past_off'] : (array) $set['sections_off'];
 			$out[ 'o_' . $page ] = implode( ',', array_values( array_intersect( LAMTD_Settings::section_order( $past, true ), array_keys( $parts[ $page ] ) ) ) );
 			foreach ( array_keys( $parts[ $page ] ) as $id ) {
 				$out[ $page . '_' . $id ] = in_array( $id, $off, true ) ? '0' : '1';
@@ -444,11 +444,11 @@ class LAMTD_Layout {
 			'tours'   => array_map( 'strval', array_keys( self::tour_buttons() ) ),
 			'filters' => array_keys( LAMTD_Settings::filter_list() ),
 		) as $which => $keys ) {
-			$m                     = (array) $l[ $which ];
+			$m                    = (array) $l[ $which ];
 			$out[ 'o_' . $which ] = implode( ',', self::arrange( isset( $m['order'] ) ? $m['order'] : array(), $keys ) );
 			foreach ( $keys as $k ) {
-				$out[ $which . '_n_' . $k ] = isset( $m['names'][ $k ] ) ? (string) $m['names'][ $k ] : '';
-				$on                         = 'filters' === $which ? in_array( $k, (array) $set['filters'], true ) : ! in_array( $k, isset( $m['off'] ) ? (array) $m['off'] : array(), true );
+				$out[ $which . '_n_' . $k ]  = isset( $m['names'][ $k ] ) ? (string) $m['names'][ $k ] : '';
+				$on                          = 'filters' === $which ? in_array( $k, (array) $set['filters'], true ) : ! in_array( $k, isset( $m['off'] ) ? (array) $m['off'] : array(), true );
 				$out[ $which . '_on_' . $k ] = $on ? '1' : '0';
 			}
 		}

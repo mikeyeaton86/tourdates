@@ -120,7 +120,6 @@ class LAMTD_Admin {
 				wp_enqueue_style( 'lamtd', LAMTD_URL . 'assets/css/laminate.css', array(), LAMTD_VERSION );
 				wp_add_inline_style( 'lamtd', wp_strip_all_tags( LAMTD_Settings::font_face_css() ) );
 			}
-
 		}
 	}
 

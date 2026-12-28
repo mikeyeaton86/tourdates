@@ -533,9 +533,10 @@ class LAMTDP_Alerts {
 	 * @param array  $btn   Optional [ label, url ].
 	 * @param string $code  Optional code to show big (presale codes).
 	 * @param string $note  Optional footer line (why the fan got this email).
+	 * @param string $more  Optional HTML after the message, already escaped.
 	 * @return string
 	 */
-	public static function render( $fan, $head, $body, $show = null, $btn = null, $code = '', $note = '' ) {
+	public static function render( $fan, $head, $body, $show = null, $btn = null, $code = '', $note = '', $more = '' ) {
 		$p      = LAMTD_Settings::palette();
 		$set    = self::settings();
 		$artist = self::sender()['name'];
@@ -584,7 +585,7 @@ class LAMTDP_Alerts {
 			. $bar
 			. '<tr><td style="padding:22px 4px 6px">' . $top
 			. '<h1 style="margin:0 0 14px;font-size:28px;line-height:1.15;font-weight:800;letter-spacing:-.02em;color:' . esc_attr( $p['text'] ) . '">' . esc_html( $head ) . '</h1>'
-			. $paras . $card . $button
+			. $paras . $more . $card . $button
 			. '</td></tr><tr><td style="padding:18px 4px;border-top:1px solid ' . esc_attr( $p['line'] ) . ';font-size:12px;line-height:1.5;color:' . esc_attr( $p['muted'] ) . '">' . $foot . '</td></tr>'
 			. '</table></td></tr></table></body></html>';
 	}
@@ -794,7 +795,7 @@ class LAMTDP_Alerts {
 				if ( ! $fan ) {
 					continue;
 				}
-				if ( self::mail( $fan, $job['subject'], self::render( $fan, $job['head'], $job['body'], $show, empty( $job['btn'] ) ? null : $job['btn'], isset( $job['code'] ) ? (string) $job['code'] : '' ) ) ) {
+				if ( self::mail( $fan, LAMTDP_Mail::words( $job['subject'], $fan ), LAMTDP_Mail::build( $fan, $job, $show ) ) ) {
 					++$job['sent'];
 				}
 				if ( 'onsale' === $job['kind'] && $show ) {
@@ -1086,7 +1087,7 @@ class LAMTDP_Alerts {
 	 * Menu.
 	 */
 	public static function menu() {
-		add_submenu_page( 'edit.php?post_type=' . LAMTD_Post_Types::SHOW, __( 'Fans & alerts', 'laminate-tour-dates-pro' ), __( 'Fans & alerts', 'laminate-tour-dates-pro' ), 'manage_options', self::PAGE, array( __CLASS__, 'page' ) );
+		add_submenu_page( 'edit.php?post_type=' . LAMTD_Post_Types::SHOW, __( 'Fans', 'laminate-tour-dates-pro' ), __( 'Your list', 'laminate-tour-dates-pro' ), 'manage_options', self::PAGE, array( __CLASS__, 'page' ) );
 	}
 
 	/**
@@ -1132,37 +1133,26 @@ class LAMTDP_Alerts {
 		if ( ! current_user_can( 'manage_options' ) ) {
 			return;
 		}
-		$t     = self::tables();
-		$set   = self::settings();
-		$c     = self::counts();
-		$fans  = $wpdb->get_results( "SELECT * FROM {$t['fans']} WHERE status != 'unsubscribed' ORDER BY created DESC LIMIT 12" ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress.DB.DirectDatabaseQuery
-		$log   = get_option( self::LOG, array() );
-		$jobs  = get_option( self::JOBS, array() );
-		$shows = LAMTD_Show::query( array( 'when' => 'upcoming' ) );
-		$top   = $wpdb->get_results( "SELECT city, COUNT(*) n FROM {$t['fans']} WHERE status = 'confirmed' AND city != '' GROUP BY city ORDER BY n DESC LIMIT 8" ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress.DB.DirectDatabaseQuery
+		$t    = self::tables();
+		$set  = self::settings();
+		$c    = self::counts();
+		$fans = $wpdb->get_results( "SELECT * FROM {$t['fans']} WHERE status != 'unsubscribed' ORDER BY created DESC LIMIT 12" ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress.DB.DirectDatabaseQuery
+		$log  = get_option( self::LOG, array() );
+		$jobs = get_option( self::JOBS, array() );
+		$top  = $wpdb->get_results( "SELECT city, COUNT(*) n FROM {$t['fans']} WHERE status = 'confirmed' AND city != '' GROUP BY city ORDER BY n DESC LIMIT 8" ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress.DB.DirectDatabaseQuery
 		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- display only.
 		$done = isset( $_GET['done'] ) ? sanitize_key( wp_unslash( $_GET['done'] ) ) : '';
-		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- display only.
-		$n = isset( $_GET['n'] ) ? absint( $_GET['n'] ) : 0;
 		?>
 		<div class="wrap lamtdp-wrap">
-			<h1><?php esc_html_e( 'Fans & alerts', 'laminate-tour-dates-pro' ); ?></h1>
+			<h1><?php esc_html_e( 'Fans', 'laminate-tour-dates-pro' ); ?></h1>
 			<p class="lamtdp-lede"><?php esc_html_e( 'Fans who signed up for tour alerts. Everyone here confirmed their email, and every alert has an unsubscribe link. The list stays in your own WordPress site.', 'laminate-tour-dates-pro' ); ?></p>
-			<?php if ( 'sent' === $done ) : ?>
-				<div class="notice notice-success is-dismissible"><p>
-					<?php
-					/* translators: %s: number of fans */
-					echo esc_html( sprintf( _n( 'Sending to %s fan now.', 'Sending to %s fans now. Big lists go out in batches over a few minutes.', $n, 'laminate-tour-dates-pro' ), number_format_i18n( $n ) ) );
-					?>
-				</p></div>
-			<?php elseif ( 'nobody' === $done ) : ?>
-				<div class="notice notice-warning is-dismissible"><p><?php esc_html_e( 'No confirmed fans matched, so nothing was sent.', 'laminate-tour-dates-pro' ); ?></p></div>
-			<?php elseif ( 'settings' === $done ) : ?>
+			<?php if ( 'settings' === $done ) : ?>
 				<div class="notice notice-success is-dismissible"><p><?php esc_html_e( 'Settings saved.', 'laminate-tour-dates-pro' ); ?></p></div>
 			<?php elseif ( 'test' === $done ) : ?>
 				<div class="notice notice-success is-dismissible"><p><?php esc_html_e( 'Test email sent to you.', 'laminate-tour-dates-pro' ); ?></p></div>
 			<?php endif; ?>
 
+			<div data-lamtd-key="list" data-lamtd-tab="<?php esc_attr_e( 'Your list', 'laminate-tour-dates-pro' ); ?>">
 			<div class="lamtdp-stats">
 				<div class="lamtdp-stat"><b><?php echo esc_html( number_format_i18n( $c['confirmed'] ) ); ?></b><span><?php esc_html_e( 'Fans on your list', 'laminate-tour-dates-pro' ); ?></span></div>
 				<div class="lamtdp-stat"><b><?php echo esc_html( '+' . number_format_i18n( $c['week'] ) ); ?></b><span><?php esc_html_e( 'New this week', 'laminate-tour-dates-pro' ); ?></span></div>
@@ -1170,78 +1160,19 @@ class LAMTDP_Alerts {
 				<div class="lamtdp-stat"><b><?php echo esc_html( number_format_i18n( $c['pending'] ) ); ?></b><span><?php esc_html_e( 'Still to confirm', 'laminate-tour-dates-pro' ); ?></span></div>
 			</div>
 
-			<div class="lamtdp-cols">
-				<form class="lamtdp-card lamtdp-send" method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
-					<h2><?php esc_html_e( 'Send an alert', 'laminate-tour-dates-pro' ); ?></h2>
-					<input type="hidden" name="action" value="lamtdp_alerts">
-					<input type="hidden" name="do" value="send">
-					<?php wp_nonce_field( 'lamtdp_alerts' ); ?>
-					<label><span><?php esc_html_e( 'Who to send it to', 'laminate-tour-dates-pro' ); ?></span>
-						<select name="show">
-							<option value="0"><?php esc_html_e( 'Everyone on the list', 'laminate-tour-dates-pro' ); ?></option>
-							<?php foreach ( $shows as $s ) : ?>
-								<?php if ( get_post_meta( $s['id'], '_lamtdp_lat', true ) ) : ?>
-									<option value="<?php echo esc_attr( $s['id'] ); ?>">
-										<?php
-										/* translators: 1: city, 2: date */
-										echo esc_html( sprintf( __( 'Fans near %1$s (%2$s)', 'laminate-tour-dates-pro' ), $s['city'], date_i18n( 'j M', strtotime( $s['date'] ) ) ) );
-										?>
-									</option>
-								<?php endif; ?>
-							<?php endforeach; ?>
-						</select>
-					</label>
-					<label class="lamtdp-send__km"><span><?php esc_html_e( 'Within', 'laminate-tour-dates-pro' ); ?></span> <input type="number" name="km" min="5" max="2000" value="<?php echo esc_attr( $set['alerts_km'] ); ?>" class="small-text"> km</label>
-					<label><span><?php esc_html_e( 'Subject', 'laminate-tour-dates-pro' ); ?></span><input type="text" name="subject" class="widefat" required placeholder="<?php esc_attr_e( 'Extra date added in Manchester', 'laminate-tour-dates-pro' ); ?>"></label>
-					<label><span><?php esc_html_e( 'Message', 'laminate-tour-dates-pro' ); ?></span><textarea name="body" rows="5" class="widefat" required placeholder="<?php esc_attr_e( 'Tickets go on sale Friday at 10am.', 'laminate-tour-dates-pro' ); ?>"></textarea></label>
-					<p class="lamtdp-send__acts">
-						<button class="button button-primary" name="go" value="send"><?php esc_html_e( 'Send alert', 'laminate-tour-dates-pro' ); ?></button>
-						<button class="button" name="go" value="test"><?php esc_html_e( 'Send me a test', 'laminate-tour-dates-pro' ); ?></button>
-					</p>
-					<p class="description"><?php esc_html_e( 'Picking a show adds its date and a button to the show page.', 'laminate-tour-dates-pro' ); ?></p>
-				</form>
-
-				<div class="lamtdp-card">
-					<h2><?php esc_html_e( 'Where your fans are', 'laminate-tour-dates-pro' ); ?></h2>
-					<?php if ( $top ) : ?>
-						<?php $max = (int) $top[0]->n; ?>
-						<ul class="lamtdp-cities">
-							<?php foreach ( $top as $row ) : ?>
-								<li><span><?php echo esc_html( $row->city ); ?></span><i style="--w:<?php echo esc_attr( round( 100 * $row->n / max( 1, $max ) ) ); ?>%"></i><b><?php echo esc_html( number_format_i18n( $row->n ) ); ?></b></li>
-							<?php endforeach; ?>
-						</ul>
-					<?php else : ?>
-						<p class="description"><?php esc_html_e( 'Cities appear here as fans sign up.', 'laminate-tour-dates-pro' ); ?></p>
-					<?php endif; ?>
-					<h2 class="lamtdp-mt"><?php esc_html_e( 'Recent alerts', 'laminate-tour-dates-pro' ); ?></h2>
-					<?php if ( is_array( $jobs ) && $jobs ) : ?>
-						<?php foreach ( $jobs as $j ) : ?>
-							<p class="lamtdp-log is-going"><b><?php echo esc_html( $j['subject'] ); ?></b>
-								<?php
-								/* translators: 1: sent, 2: total */
-								echo esc_html( sprintf( __( 'Sending: %1$s of %2$s', 'laminate-tour-dates-pro' ), number_format_i18n( $j['sent'] ), number_format_i18n( $j['total'] ) ) );
-								?>
-							</p>
+			<div class="lamtdp-card">
+				<h2><?php esc_html_e( 'Where your fans are', 'laminate-tour-dates-pro' ); ?></h2>
+				<?php if ( $top ) : ?>
+					<?php $max = (int) $top[0]->n; ?>
+					<ul class="lamtdp-cities">
+						<?php foreach ( $top as $row ) : ?>
+							<li><span><?php echo esc_html( $row->city ); ?></span><i style="--w:<?php echo esc_attr( round( 100 * $row->n / max( 1, $max ) ) ); ?>%"></i><b><?php echo esc_html( number_format_i18n( $row->n ) ); ?></b></li>
 						<?php endforeach; ?>
-					<?php endif; ?>
-					<?php if ( is_array( $log ) && $log ) : ?>
-						<?php foreach ( array_slice( $log, 0, 6 ) as $l ) : ?>
-							<p class="lamtdp-log"><b><?php echo esc_html( $l['subject'] ); ?></b>
-								<?php
-								echo esc_html(
-									'nobody' === $l['state'] ? __( 'Nobody matched', 'laminate-tour-dates-pro' ) :
-									/* translators: 1: count, 2: audience, 3: time ago */
-									sprintf( __( '%1$s sent · %2$s · %3$s ago', 'laminate-tour-dates-pro' ), number_format_i18n( $l['count'] ), $l['label'], human_time_diff( $l['time'] ) )
-								);
-								?>
-							</p>
-						<?php endforeach; ?>
-					<?php elseif ( ! $jobs ) : ?>
-						<p class="description"><?php esc_html_e( 'Nothing sent yet.', 'laminate-tour-dates-pro' ); ?></p>
-					<?php endif; ?>
-				</div>
+					</ul>
+				<?php else : ?>
+					<p class="description"><?php esc_html_e( 'Cities appear here as fans sign up.', 'laminate-tour-dates-pro' ); ?></p>
+				<?php endif; ?>
 			</div>
-
 			<div class="lamtdp-card">
 				<div class="lamtdp-card__head">
 					<h2><?php esc_html_e( 'Newest fans', 'laminate-tour-dates-pro' ); ?></h2>
@@ -1306,31 +1237,56 @@ class LAMTDP_Alerts {
 				<?php endif; ?>
 			</div>
 
-			<form class="lamtdp-card lamtdp-fanset" method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
-				<h2><?php esc_html_e( 'Settings', 'laminate-tour-dates-pro' ); ?></h2>
+			</div>
+
+			<div data-lamtd-key="email" data-lamtd-tab="<?php esc_attr_e( 'Email fans', 'laminate-tour-dates-pro' ); ?>">
+				<?php LAMTDP_Mail::screen(); ?>
+				<div class="lamtdp-card" data-mail-log>
+					<h2><?php esc_html_e( 'Sent', 'laminate-tour-dates-pro' ); ?></h2>
+					<?php if ( is_array( $jobs ) && $jobs ) : ?>
+						<?php foreach ( $jobs as $j ) : ?>
+							<p class="lamtdp-log is-going"><b><?php echo esc_html( $j['subject'] ); ?></b>
+								<?php
+								/* translators: 1: sent, 2: total */
+								echo esc_html( sprintf( __( 'Sending: %1$s of %2$s', 'laminate-tour-dates-pro' ), number_format_i18n( $j['sent'] ), number_format_i18n( $j['total'] ) ) );
+								?>
+							</p>
+						<?php endforeach; ?>
+					<?php endif; ?>
+					<?php if ( is_array( $log ) && $log ) : ?>
+						<?php foreach ( array_slice( $log, 0, 6 ) as $l ) : ?>
+							<p class="lamtdp-log"><b><?php echo esc_html( $l['subject'] ); ?></b>
+								<?php
+								echo esc_html(
+									'nobody' === $l['state'] ? __( 'Nobody matched', 'laminate-tour-dates-pro' ) :
+									/* translators: 1: count, 2: audience, 3: time ago */
+									sprintf( __( '%1$s sent · %2$s · %3$s ago', 'laminate-tour-dates-pro' ), number_format_i18n( $l['count'] ), $l['label'], human_time_diff( $l['time'] ) )
+								);
+								?>
+							</p>
+						<?php endforeach; ?>
+					<?php elseif ( ! $jobs ) : ?>
+						<p class="description lamtdp-empty-line"><?php esc_html_e( 'Nothing sent yet.', 'laminate-tour-dates-pro' ); ?></p>
+					<?php endif; ?>
+				</div>
+			</div>
+
+			<form class="lamtdp-fanset" method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
 				<input type="hidden" name="action" value="lamtdp_alerts">
 				<input type="hidden" name="do" value="settings">
 				<?php wp_nonce_field( 'lamtdp_alerts' ); ?>
-				<label><input type="checkbox" name="alerts" value="1" <?php checked( $set['alerts'] ); ?>> <?php esc_html_e( 'Turn on tour alerts', 'laminate-tour-dates-pro' ); ?></label>
-				<label><input type="checkbox" name="alerts_list" value="1" <?php checked( $set['alerts_list'] ); ?>> <?php esc_html_e( 'Offer tour alerts under the tour list (or anywhere with [laminate_alerts])', 'laminate-tour-dates-pro' ); ?></label>
-				<label class="lamtdp-fanset__sub"><?php esc_html_e( 'Look', 'laminate-tour-dates-pro' ); ?> <select name="alerts_look"><option value="popup" <?php selected( $set['alerts_look'], 'popup' ); ?>><?php esc_html_e( 'A slim strip with a button that opens the sign-up as a pop-up', 'laminate-tour-dates-pro' ); ?></option><option value="box" <?php selected( $set['alerts_look'], 'box' ); ?>><?php esc_html_e( 'The full sign-up box', 'laminate-tour-dates-pro' ); ?></option></select> <em><?php esc_html_e( 'A menu link to #laminate-alerts opens the pop-up from anywhere on the page. Button only: [laminate_alerts look="button"]', 'laminate-tour-dates-pro' ); ?></em></label>
-				<label><input type="checkbox" name="votes" value="1" <?php checked( $set['votes'] ); ?>> <?php esc_html_e( 'Let fans vote for their city under the tour list (or anywhere with [laminate_city_votes])', 'laminate-tour-dates-pro' ); ?></label>
-				<label class="lamtdp-fanset__sub"><?php esc_html_e( 'Show the top', 'laminate-tour-dates-pro' ); ?> <input type="number" name="votes_top" min="3" max="100" class="small-text" value="<?php echo esc_attr( $set['votes_top'] ); ?>"> <?php esc_html_e( 'cities, and a button for', 'laminate-tour-dates-pro' ); ?> <input type="number" name="votes_more" min="0" max="200" class="small-text" value="<?php echo esc_attr( $set['votes_more'] ); ?>"> <?php esc_html_e( 'more (0 for no button)', 'laminate-tour-dates-pro' ); ?></label>
-				<label><input type="checkbox" name="f_near" value="1" <?php checked( $set['f_near'] ); ?>> <?php esc_html_e( 'Add a "Near me" filter to the tour list', 'laminate-tour-dates-pro' ); ?></label>
-				<label><input type="checkbox" name="f_mine" value="1" <?php checked( $set['f_mine'] ); ?>> <?php esc_html_e( 'Add a "My shows" filter (the shows a fan said they\'re going to)', 'laminate-tour-dates-pro' ); ?></label>
-				<label><input type="checkbox" name="sv" value="1" <?php checked( $set['sv'] ); ?>> <?php esc_html_e( 'Let fans vote for songs on upcoming show pages', 'laminate-tour-dates-pro' ); ?></label>
-				<label><input type="checkbox" name="sv_live" value="1" <?php checked( $set['sv_live'] ); ?>> <?php esc_html_e( 'Show fans the song vote results after they vote', 'laminate-tour-dates-pro' ); ?></label>
-				<div class="lamtdp-fanset__row">
-					<label class="lamtdp-fanset__wide"><?php esc_html_e( 'Songs fans can vote for, one per line (a show can have its own list)', 'laminate-tour-dates-pro' ); ?><br><textarea name="sv_songs" rows="5" class="large-text"><?php echo esc_textarea( $set['sv_songs'] ); ?></textarea></label>
-					<label><?php esc_html_e( 'Picks per fan', 'laminate-tour-dates-pro' ); ?> <input type="number" name="sv_picks" min="1" max="10" value="<?php echo esc_attr( $set['sv_picks'] ); ?>" class="small-text"></label>
-				</div>
+				<div data-lamtd-key="emails" data-lamtd-tab="<?php esc_attr_e( 'Automatic emails', 'laminate-tour-dates-pro' ); ?>">
+				<div class="lamtdp-card">
+					<h2><?php esc_html_e( 'Sent for you', 'laminate-tour-dates-pro' ); ?></h2>
 				<label><input type="checkbox" name="alerts_new" value="1" <?php checked( $set['alerts_new'] ); ?>> <?php esc_html_e( 'Email fans nearby when I add a show', 'laminate-tour-dates-pro' ); ?></label>
 				<label><input type="checkbox" name="alerts_onsale" value="1" <?php checked( $set['alerts_onsale'] ); ?>> <?php esc_html_e( 'Email fans who asked when tickets go on sale', 'laminate-tour-dates-pro' ); ?></label>
 				<div class="lamtdp-fanset__row">
 					<label><?php esc_html_e( '"Nearby" means within', 'laminate-tour-dates-pro' ); ?> <input type="number" name="alerts_km" min="5" max="2000" value="<?php echo esc_attr( $set['alerts_km'] ); ?>" class="small-text"> km</label>
 				</div>
+				</div>
+				<div class="lamtdp-card">
 				<?php $lamtdp_sender = self::sender(); ?>
-				<h3 class="lamtdp-fanset__h"><?php esc_html_e( 'Emails to fans', 'laminate-tour-dates-pro' ); ?></h3>
+				<h2><?php esc_html_e( 'Emails to fans', 'laminate-tour-dates-pro' ); ?></h2>
 				<p class="description"><?php esc_html_e( 'Sign-in links, alert confirmations, new show, on-sale and presale emails all use this sender and your style colours.', 'laminate-tour-dates-pro' ); ?></p>
 				<div class="lamtdp-fanset__row">
 					<label><?php esc_html_e( 'From name', 'laminate-tour-dates-pro' ); ?> <input type="text" name="mail_name" maxlength="80" value="<?php echo esc_attr( $set['mail_name'] ); ?>" placeholder="<?php echo esc_attr( $lamtdp_sender['name'] ); ?>"></label>
@@ -1347,6 +1303,29 @@ class LAMTDP_Alerts {
 					<button class="button" name="mail_test" value="1"><?php esc_html_e( 'Save and send me a test email', 'laminate-tour-dates-pro' ); ?></button>
 				</p>
 				<p class="description"><?php esc_html_e( 'For big lists, use an email sending plugin (such as an SMTP plugin) so alerts land in inboxes. Fans can be exported and erased with WordPress\'s privacy tools.', 'laminate-tour-dates-pro' ); ?></p>
+				</div>
+				</div>
+				<div data-lamtd-key="pages" data-lamtd-tab="<?php esc_attr_e( 'On your pages', 'laminate-tour-dates-pro' ); ?>">
+				<div class="lamtdp-card">
+					<h2><?php esc_html_e( 'Alerts, votes and filters', 'laminate-tour-dates-pro' ); ?></h2>
+				<label><input type="checkbox" name="alerts" value="1" <?php checked( $set['alerts'] ); ?>> <?php esc_html_e( 'Turn on tour alerts', 'laminate-tour-dates-pro' ); ?></label>
+				<label><input type="checkbox" name="alerts_list" value="1" <?php checked( $set['alerts_list'] ); ?>> <?php esc_html_e( 'Offer tour alerts under the tour list (or anywhere with [laminate_alerts])', 'laminate-tour-dates-pro' ); ?></label>
+				<label class="lamtdp-fanset__sub"><?php esc_html_e( 'Look', 'laminate-tour-dates-pro' ); ?> <select name="alerts_look"><option value="popup" <?php selected( $set['alerts_look'], 'popup' ); ?>><?php esc_html_e( 'A slim strip with a button that opens the sign-up as a pop-up', 'laminate-tour-dates-pro' ); ?></option><option value="box" <?php selected( $set['alerts_look'], 'box' ); ?>><?php esc_html_e( 'The full sign-up box', 'laminate-tour-dates-pro' ); ?></option></select> <em><?php esc_html_e( 'A menu link to #laminate-alerts opens the pop-up from anywhere on the page. Button only: [laminate_alerts look="button"]', 'laminate-tour-dates-pro' ); ?></em></label>
+				<label><input type="checkbox" name="votes" value="1" <?php checked( $set['votes'] ); ?>> <?php esc_html_e( 'Let fans vote for their city under the tour list (or anywhere with [laminate_city_votes])', 'laminate-tour-dates-pro' ); ?></label>
+				<label class="lamtdp-fanset__sub"><?php esc_html_e( 'Show the top', 'laminate-tour-dates-pro' ); ?> <input type="number" name="votes_top" min="3" max="100" class="small-text" value="<?php echo esc_attr( $set['votes_top'] ); ?>"> <?php esc_html_e( 'cities, and a button for', 'laminate-tour-dates-pro' ); ?> <input type="number" name="votes_more" min="0" max="200" class="small-text" value="<?php echo esc_attr( $set['votes_more'] ); ?>"> <?php esc_html_e( 'more (0 for no button)', 'laminate-tour-dates-pro' ); ?></label>
+				<label><input type="checkbox" name="f_near" value="1" <?php checked( $set['f_near'] ); ?>> <?php esc_html_e( 'Add a "Near me" filter to the tour list', 'laminate-tour-dates-pro' ); ?></label>
+				<label><input type="checkbox" name="f_mine" value="1" <?php checked( $set['f_mine'] ); ?>> <?php esc_html_e( 'Add a "My shows" filter (the shows a fan said they\'re going to)', 'laminate-tour-dates-pro' ); ?></label>
+				</div>
+				<div class="lamtdp-card">
+					<h2><?php esc_html_e( 'Set list vote', 'laminate-tour-dates-pro' ); ?></h2>
+				<label><input type="checkbox" name="sv" value="1" <?php checked( $set['sv'] ); ?>> <?php esc_html_e( 'Let fans vote for songs on upcoming show pages', 'laminate-tour-dates-pro' ); ?></label>
+				<label><input type="checkbox" name="sv_live" value="1" <?php checked( $set['sv_live'] ); ?>> <?php esc_html_e( 'Show fans the song vote results after they vote', 'laminate-tour-dates-pro' ); ?></label>
+				<div class="lamtdp-fanset__row">
+					<label class="lamtdp-fanset__wide"><?php esc_html_e( 'Songs fans can vote for, one per line (a show can have its own list)', 'laminate-tour-dates-pro' ); ?><br><textarea name="sv_songs" rows="5" class="large-text"><?php echo esc_textarea( $set['sv_songs'] ); ?></textarea></label>
+					<label><?php esc_html_e( 'Picks per fan', 'laminate-tour-dates-pro' ); ?> <input type="number" name="sv_picks" min="1" max="10" value="<?php echo esc_attr( $set['sv_picks'] ); ?>" class="small-text"></label>
+				</div>
+				</div>
+				</div>
 				<p><button class="button button-primary"><?php esc_html_e( 'Save settings', 'laminate-tour-dates-pro' ); ?></button></p>
 			</form>
 			<?php
@@ -1372,43 +1351,7 @@ class LAMTDP_Alerts {
 		// phpcs:disable WordPress.Security.NonceVerification -- checked above.
 		$do   = isset( $_REQUEST['do'] ) ? sanitize_key( wp_unslash( $_REQUEST['do'] ) ) : '';
 		$args = array();
-		if ( 'send' === $do ) {
-			$show    = isset( $_POST['show'] ) ? absint( $_POST['show'] ) : 0;
-			$km      = isset( $_POST['km'] ) ? min( 2000, max( 5, absint( $_POST['km'] ) ) ) : 100;
-			$subject = isset( $_POST['subject'] ) ? sanitize_text_field( wp_unslash( $_POST['subject'] ) ) : '';
-			$body    = isset( $_POST['body'] ) ? sanitize_textarea_field( wp_unslash( $_POST['body'] ) ) : '';
-			$s       = $show ? LAMTD_Show::get( $show ) : null;
-			$btn     = $s ? array( __( 'See the show', 'laminate-tour-dates-pro' ), $s['url'] ) : null;
-			if ( $subject && $body ) {
-				if ( isset( $_POST['go'] ) && 'test' === $_POST['go'] ) {
-					$me = (object) array(
-						'email'  => wp_get_current_user()->user_email,
-						'token'  => 'test',
-						'status' => 'test',
-					);
-					self::mail( $me, '[Test] ' . $subject, self::render( $me, $subject, $body, $s, $btn ) );
-					$args['done'] = 'test';
-				} else {
-					$n    = self::queue(
-						array(
-							'kind'    => 'manual',
-							'subject' => $subject,
-							'head'    => $subject,
-							'body'    => $body,
-							'show'    => $show,
-							'btn'     => $btn,
-							'fans'    => self::audience( $show, $km ),
-							/* translators: 1: km, 2: city */
-							'label'   => $s ? sprintf( __( 'within %1$d km of %2$s', 'laminate-tour-dates-pro' ), $km, $s['city'] ) : __( 'everyone', 'laminate-tour-dates-pro' ),
-						)
-					);
-					$args = array(
-						'done' => $n ? 'sent' : 'nobody',
-						'n'    => $n,
-					);
-				}
-			}
-		} elseif ( 'remove' === $do ) {
+		if ( 'remove' === $do ) {
 			$id = isset( $_GET['id'] ) ? absint( $_GET['id'] ) : 0;
 			$wpdb->delete( $t['watch'], array( 'fan_id' => $id ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
 			$wpdb->delete( $t['fans'], array( 'id' => $id ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery

@@ -54,10 +54,10 @@ class LAMTDP_Look {
 	public static function parts( $pages ) {
 		$map  = array(
 			'map' => array(
-				'label' => __( 'Tour map', 'laminate-tour-dates-pro' ),
-				'outer' => true,
-				'on'    => array( 'pro.map', 'parts.map' ),
-				'bits'  => array( 'map_stats', 'map_play', 'map_zoom', 'map_rows', 'map_top' ),
+				'label'  => __( 'Tour map', 'laminate-tour-dates-pro' ),
+				'outer'  => true,
+				'on'     => array( 'pro.map', 'parts.map' ),
+				'bits'   => array( 'map_stats', 'map_play', 'map_zoom', 'map_rows', 'map_top' ),
 				'fields' => array(
 					array(
 						'scope'   => 'pro',
@@ -82,10 +82,10 @@ class LAMTDP_Look {
 				'on'    => array( 'pro.votes', 'parts.city_votes' ),
 			),
 			'alerts' => array(
-				'label' => __( 'Tour alerts sign-up', 'laminate-tour-dates-pro' ),
-				'name'  => __( 'Never miss a show near you', 'laminate-tour-dates-pro' ),
-				'outer' => true,
-				'on'    => array( 'pro.alerts_list', 'pro.alerts', 'parts.alerts' ),
+				'label'  => __( 'Tour alerts sign-up', 'laminate-tour-dates-pro' ),
+				'name'   => __( 'Never miss a show near you', 'laminate-tour-dates-pro' ),
+				'outer'  => true,
+				'on'     => array( 'pro.alerts_list', 'pro.alerts', 'parts.alerts' ),
 				'fields' => array(
 					array(
 						'scope'   => 'pro',

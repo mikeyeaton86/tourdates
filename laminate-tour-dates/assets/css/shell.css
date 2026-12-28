@@ -119,6 +119,35 @@ html:has(> body.lamtd-shell) { padding-top: 0 !important; background: #f5f6fb; }
 .lamtd-shell .nav-tab:hover { background: none; color: var(--night); }
 .lamtd-shell .nav-tab-active, .lamtd-shell .nav-tab-active:hover { background: #fff; color: var(--night); box-shadow: 0 1px 4px rgba(10, 16, 51, .14); }
 
+/* In a card, a setting reads across the line with its switch at the end, as in Settings. */
+.lamtd-shell #wpbody :is(.lamtdp-card, .lamtdp-set, .card) label:has(> input[type=checkbox]):not(.lamtd-switch, .screen-reader-text) { display: flex; flex: 1 1 100%; flex-direction: row-reverse; justify-content: space-between; gap: 20px; min-height: 56px; margin: 0; padding: 8px 0; box-sizing: border-box; border-bottom: 1px solid var(--soft); font-size: 16px; line-height: 1.4; }
+.lamtd-shell #wpbody :is(.lamtdp-card, .lamtdp-set, .card) label > input[type=checkbox] { margin: 0; }
+.lamtd-shell #wpbody .lamtdp-fanset label:has(> :is(select, textarea, input[type=text], input[type=url], input[type=email])) { display: grid; gap: 6px; margin: 14px 0; font-weight: 600; }
+.lamtd-shell #wpbody .lamtdp-fanset label > :is(select, textarea, input[type=text], input[type=url], input[type=email]) { width: 100%; max-width: 560px; }
+.lamtd-shell #wpbody .lamtdp-fanset label > .button { justify-self: start; }
+.lamtd-shell #wpbody .lamtdp-fanset label > em { font-weight: 400; font-style: normal; color: var(--quiet); font-size: 14px; }
+.lamtd-shell #wpbody .lamtdp-fanset label:has(> input[type=number]) { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 10px 18px 6px 0; }
+.lamtd-shell #wpbody .lamtdp-fanset__row { gap: 0 24px; margin: 0; }
+.lamtd-shell #wpbody .lamtdp-fanset__row > label:has(> input:not([type=checkbox], [type=number])) { flex: 1 1 240px; }
+
+/* Tabs inside a screen */
+.lamtd-shell .lamtd-tabs { display: flex; gap: 4px; padding: 4px; border-radius: 26px; background: var(--soft); width: fit-content; max-width: 100%; box-sizing: border-box; overflow-x: auto; scrollbar-width: none; margin: 20px 0; }
+.lamtd-shell .lamtd-tabs::-webkit-scrollbar { display: none; }
+.lamtd-shell .lamtd-tabs button { flex: none; min-height: 44px; padding: 0 18px; border: 0; border-radius: 22px; background: none; color: var(--quiet); font: 600 15px/1 Inter, sans-serif; cursor: pointer; }
+.lamtd-shell .lamtd-tabs button:hover { color: var(--night); }
+.lamtd-shell .lamtd-tabs button[aria-pressed="true"] { background: #fff; color: var(--night); box-shadow: 0 1px 4px rgba(10, 16, 51, .14); }
+.lamtd-shell .lamtd-tabs button:focus-visible { outline: 3px solid var(--sky); outline-offset: -1px; }
+.lamtd-shell .lamtd-tabs.is-full { width: 100%; }
+.lamtd-shell .lamtd-tabs.is-full button { flex: 1; }
+.lamtd-shell [hidden] { display: none !important; }
+
+/* A question before something that can't be undone */
+.lamtd-ask { width: min(420px, calc(100vw - 32px)); box-sizing: border-box; padding: 26px; border: 0; border-radius: 28px; color: var(--night); box-shadow: 0 24px 80px rgba(10, 16, 51, .4); }
+.lamtd-ask::backdrop { background: rgba(10, 16, 51, .5); }
+.lamtd-ask h2 { margin: 0 0 8px; }
+.lamtd-ask p { margin: 0 0 20px; color: var(--quiet); }
+.lamtd-ask div { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 10px; }
+
 /* Lists */
 .lamtd-shell .wp-list-table, .lamtd-shell table.widefat { border: 0; border-radius: 24px; overflow: hidden; background: #fff; box-shadow: 0 1px 2px rgba(10, 16, 51, .05), 0 8px 24px rgba(10, 16, 51, .05); }
 .lamtd-shell .widefat :is(thead, tfoot) :is(th, td) { border: 0; background: none; padding: 14px 12px; font: 600 14px/1.3 Inter, sans-serif; color: var(--quiet); }
