@@ -1376,7 +1376,7 @@
 		After( s ) {
 			const ids = idsOf( s.gallery );
 			return `<h2 class="q">${ __( 'How did it go?', 'laminate-tour-dates' ) }</h2><label class="f"><b>${ __( 'Set list', 'laminate-tour-dates' ) }</b><textarea class="in" id="f-setlist" rows="9" data-i="f" data-v="setlist" placeholder="${ __( 'One song on each line, or paste the lot', 'laminate-tour-dates' ) }">${ h( s.setlist ) }</textarea><small>${ __( 'A line that says Encore starts the encore. Add a note after a | sign, like “Kites | Live debut”.', 'laminate-tour-dates' ) }</small></label><div class="chips under"><button class="btn" data-a="encore">${ __( 'Add “Encore”', 'laminate-tour-dates' ) }</button></div>
-				<div class="f"><b>${ __( 'Photos', 'laminate-tour-dates' ) }</b><div class="photos">${ ids.map( ( id, i ) => `<div class="photo">${ photos[ id ] ? `<img src="${ h( photos[ id ] ) }" alt="">` : '<span class="nopic"></span>' }${ photoTools( i, ids.length ) }</div>` ).join( '' ) }${ B.can.upload ? `<button class="photo addp" data-a="gadd">${ ico( 'plus' ) }${ __( 'Add photos', 'laminate-tour-dates' ) }</button>` : '' }</div></div>${ fin( 'playlist', __( 'Playlist link', 'laminate-tour-dates' ), 'https://', 'type="url" inputmode="url"', __( 'Spotify, Apple Music or any other', 'laminate-tour-dates' ) ) }`;
+				<div class="f"><b>${ __( 'Photos', 'laminate-tour-dates' ) }</b><div class="photos">${ ids.map( ( id, i ) => `<div class="photo"><button class="pshow" data-a="shotpic" data-v="${ id }" aria-label="${ h( sprintf( /* translators: %d: the photo's place in the list */ __( 'Photo %d: crop and credit', 'laminate-tour-dates' ), i + 1 ) ) }">${ photos[ id ] ? `<img src="${ h( photos[ id ] ) }" alt="">` : '<span class="nopic"></span>' }<span>${ __( 'Crop and credit', 'laminate-tour-dates' ) }</span></button>${ photoTools( i, ids.length ) }</div>` ).join( '' ) }${ B.can.upload ? `<button class="photo addp" data-a="gadd">${ ico( 'plus' ) }${ __( 'Add photos', 'laminate-tour-dates' ) }</button>` : '' }</div></div>${ fin( 'playlist', __( 'Playlist link', 'laminate-tour-dates' ), 'https://', 'type="url" inputmode="url"', __( 'Spotify, Apple Music or any other', 'laminate-tour-dates' ) ) }`;
 		},
 		When( s, f ) {
 			const two = window.innerWidth > 1200, on = [ s.date, s.end_date ], range = { from: s.date, to: s.end_date }, fest = s.type === 'festival';
@@ -1582,6 +1582,65 @@
 		gallery( l );
 		$( `.photo:nth-child(${ to + 1 }) [data-s="${ el.dataset.s }"]` )?.focus( { preventScroll: true } );
 	};
+	/* One photo: the part that always stays in view, and who took it */
+	let shot = null;
+	const cropSpot = () => ( shot.focus || shot.auto ).split( ',' ).map( Number );
+	const drawSpot = () => {
+		const [ x, y ] = cropSpot(), d = $( '#pop .pdot' );
+		d.style.left = x + '%';
+		d.style.top = y + '%';
+		$$( '#pop .pviews img' ).forEach( ( i ) => {
+			i.style.objectPosition = `${ x }% ${ y }%`;
+		} );
+	};
+	const setSpot = ( x, y ) => {
+		shot.focus = [ x, y ].map( ( n ) => Math.round( Math.max( 0, Math.min( 100, n ) ) ) ).join( ',' );
+		drawSpot();
+	};
+	A.shotpic = ( el ) => {
+		const id = +el.dataset.v;
+		api( { path: 'laminate/v1/backstage/photo/' + id } ).then( ( r ) => {
+			shot = { id, ...r };
+			const img = `<img src="${ h( r.url ) }" alt="">`;
+			pop( el, `<h2>${ __( 'This photo', 'laminate-tour-dates' ) }</h2><p class="quiet">${ __( 'Photos fill the full width, so some of a photo can be cropped away. Tap the part that should always stay in view.', 'laminate-tour-dates' ) }</p>
+				<form data-f="shotpic"><div class="pcrop"><div class="ppick">${ img }<button type="button" class="pdot" aria-label="${ __( 'The part that stays in view. Move it with the arrow keys.', 'laminate-tour-dates' ) }"></button></div>
+				<div class="pviews"><figure><div>${ img }</div><figcaption>${ __( 'Computers and tablets', 'laminate-tour-dates' ) }</figcaption></figure><figure class="tall"><div>${ img }</div><figcaption>${ __( 'Phones', 'laminate-tour-dates' ) }</figcaption></figure></div></div>
+				<label class="f"><b>${ __( 'Photographer’s Instagram', 'laminate-tour-dates' ) }</b><input class="in" id="pig" value="${ h( r.ig ) }" placeholder="@anaruiz.photo" autocapitalize="none" autocomplete="off" spellcheck="false"></label>
+				<label class="f"><b>${ __( 'Credit or caption', 'laminate-tour-dates' ) }</b><input class="in" id="pcap" value="${ h( r.caption ) }"></label>
+				<div class="end"><button type="button" class="btn" data-a="shotauto">${ __( 'Automatic crop', 'laminate-tour-dates' ) }</button><button class="btn go">${ __( 'Save', 'laminate-tour-dates' ) }</button></div></form>`, { wide: 1, label: __( 'This photo', 'laminate-tour-dates' ) } );
+			drawSpot();
+			const box = $( '#pop .ppick' );
+			const move = ( e ) => {
+				if ( e.type === 'pointermove' && ! ( e.buttons & 1 ) ) {
+					return;
+				}
+				e.preventDefault();
+				const q = box.getBoundingClientRect();
+				setSpot( ( e.clientX - q.left ) / q.width * 100, ( e.clientY - q.top ) / q.height * 100 );
+			};
+			box.addEventListener( 'pointerdown', ( e ) => {
+				box.setPointerCapture( e.pointerId );
+				move( e );
+			} );
+			box.addEventListener( 'pointermove', move );
+			$( '.pdot', box ).addEventListener( 'keydown', ( e ) => {
+				const by = { ArrowLeft: [ -2, 0 ], ArrowRight: [ 2, 0 ], ArrowUp: [ 0, -2 ], ArrowDown: [ 0, 2 ] }[ e.key ];
+				if ( by ) {
+					e.preventDefault();
+					const [ x, y ] = cropSpot();
+					setSpot( x + by[ 0 ], y + by[ 1 ] );
+				}
+			} );
+		} ).catch( ( e ) => toast( e.message ) );
+	};
+	A.shotauto = () => {
+		shot.focus = '';
+		drawSpot();
+	};
+	F.shotpic = () => api( { path: 'laminate/v1/backstage/photo/' + shot.id, method: 'POST', data: { focus: shot.focus, ig: $( '#pig' ).value, caption: $( '#pcap' ).value } } ).then( () => {
+		unpop();
+		toast( __( 'Photo saved', 'laminate-tour-dates' ) );
+	} ).catch( ( e ) => toast( e.message ) );
 	/* Closing and saving */
 	A.fshut = () => {
 		const f = U.f, s = f.s, on = onPage( f.was );

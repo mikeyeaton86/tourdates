@@ -462,6 +462,83 @@ class LAMTD_Backstage {
 				),
 			)
 		);
+		register_rest_route(
+			'laminate/v1',
+			'/backstage/photo/(?P<id>\d+)',
+			array(
+				array(
+					'methods'             => 'GET',
+					'callback'            => array( __CLASS__, 'rest_photo' ),
+					'permission_callback' => array( __CLASS__, 'can_photo' ),
+				),
+				array(
+					'methods'             => 'POST',
+					'callback'            => array( __CLASS__, 'rest_photo_save' ),
+					'permission_callback' => array( __CLASS__, 'can_photo' ),
+				),
+			)
+		);
+	}
+
+	/**
+	 * Only people who can edit the photo in WordPress can change its details.
+	 *
+	 * @param WP_REST_Request $req Request.
+	 * @return bool
+	 */
+	public static function can_photo( $req ) {
+		return wp_attachment_is_image( (int) $req['id'] ) && current_user_can( 'edit_post', (int) $req['id'] );
+	}
+
+	/**
+	 * One photo: what stays in view when it's cropped, and who took it.
+	 *
+	 * @param WP_REST_Request $req Request.
+	 * @return array
+	 */
+	public static function rest_photo( $req ) {
+		$id   = (int) $req['id'];
+		$img  = wp_get_attachment_image_src( $id, 'large' );
+		$auto = LAMTD_Render::photo_focus( 0, $img ? $img[1] : 0, $img ? $img[2] : 0 );
+		return array(
+			'url'     => $img ? $img[0] : '',
+			'focus'   => LAMTD_Admin::focus( get_post_meta( $id, '_lamtd_focus', true ) ),
+			'auto'    => $auto['x'] . ',' . $auto['y'],
+			'ig'      => LAMTD_Admin::ig( get_post_meta( $id, '_lamtd_ig', true ) ),
+			'caption' => (string) wp_get_attachment_caption( $id ),
+		);
+	}
+
+	/**
+	 * Save a photo's details.
+	 *
+	 * @param WP_REST_Request $req Request.
+	 * @return array
+	 */
+	public static function rest_photo_save( $req ) {
+		$id   = (int) $req['id'];
+		$meta = array(
+			'_lamtd_focus' => LAMTD_Admin::focus( $req['focus'] ),
+			'_lamtd_ig'    => is_string( $req['ig'] ) ? LAMTD_Admin::ig( $req['ig'] ) : '',
+		);
+		foreach ( $meta as $k => $v ) {
+			if ( '' === $v ) {
+				delete_post_meta( $id, $k );
+			} else {
+				update_post_meta( $id, $k, $v );
+			}
+		}
+		if ( is_string( $req['caption'] ) && wp_get_attachment_caption( $id ) !== $req['caption'] ) {
+			wp_update_post(
+				wp_slash(
+					array(
+						'ID'           => $id,
+						'post_excerpt' => sanitize_text_field( $req['caption'] ),
+					)
+				)
+			);
+		}
+		return self::rest_photo( $req );
 	}
 
 	/**
