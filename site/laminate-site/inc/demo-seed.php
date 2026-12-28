@@ -599,6 +599,47 @@ function lamsite_seed_demo( $say ) {
 		}
 	}
 
+	// "Listen on" buttons in the Songbook (Pro 0.1.17). The band is made up, so they open each
+	// service's home page. Links added by hand are kept, and a sample link that was taken off stays off.
+	if ( class_exists( 'LAMTDP_Streaming' ) ) {
+		$home = array(
+			'spotify'    => 'https://open.spotify.com/',
+			'apple'      => 'https://music.apple.com/',
+			'youtube'    => 'https://www.youtube.com/',
+			'tidal'      => 'https://tidal.com/',
+			'bandcamp'   => 'https://bandcamp.com/',
+			'amazon'     => 'https://music.amazon.com/',
+			'soundcloud' => 'https://soundcloud.com/',
+		);
+		// Every song is on the big three; the extra one or two change from song to song.
+		$more  = array( array( 'tidal' ), array( 'bandcamp', 'soundcloud' ), array(), array( 'amazon' ) );
+		$book  = get_option( LAMTDP_Songbook::OPTION, array() );
+		$book  = is_array( $book ) ? $book : array();
+		$mine  = isset( $seed['listen'] ) ? (array) $seed['listen'] : array();
+		$added = 0;
+		$i     = 0;
+		foreach ( wp_list_pluck( LAMTDP_Songbook::data()['songs'], 'name', 'key' ) as $key => $name ) {
+			$extra = $more[ $i++ % count( $more ) ];
+			if ( isset( $mine[ $key ] ) ) {
+				continue;
+			}
+			$row   = isset( $book['songs'][ $key ] ) && is_array( $book['songs'][ $key ] ) ? $book['songs'][ $key ] : array( 'name' => $name );
+			$have  = LAMTDP_Streaming::saved( $row );
+			$links = array_diff_key( array_intersect_key( $home, array_flip( array_merge( array( 'spotify', 'apple', 'youtube' ), $extra ) ) ), $have );
+
+			$row['links']          = $have + $links;
+			$book['songs'][ $key ] = $row;
+			$mine[ $key ]          = $links;
+			++$added;
+		}
+		if ( $added ) {
+			update_option( LAMTDP_Songbook::OPTION, $book );
+			LAMTDP_Songbook::flush();
+			$seed['listen'] = $mine;
+			$say( sprintf( 'Added sample "Listen on" buttons to %d songs.', $added ) );
+		}
+	}
+
 	update_option( LAMSITE_SEED, $seed, false );
 }
 
@@ -639,6 +680,17 @@ function lamsite_unseed_demo() {
 	}
 	foreach ( isset( $seed['running'] ) ? (array) $seed['running'] : array() as $id ) {
 		delete_post_meta( (int) $id, '_lamtd_running' );
+	}
+	if ( ! empty( $seed['listen'] ) && class_exists( 'LAMTDP_Streaming' ) ) {
+		$book = get_option( LAMTDP_Songbook::OPTION, array() );
+		foreach ( (array) $seed['listen'] as $key => $links ) {
+			if ( isset( $book['songs'][ $key ]['links'] ) ) {
+				// Only the sample links go; one that was changed by hand stays.
+				$book['songs'][ $key ]['links'] = array_diff_assoc( (array) $book['songs'][ $key ]['links'], (array) $links );
+			}
+		}
+		update_option( LAMTDP_Songbook::OPTION, $book );
+		LAMTDP_Songbook::flush();
 	}
 	unset( $seed['social'] );
 	// Keep the photos in the media library; they are reused on the next setup.
