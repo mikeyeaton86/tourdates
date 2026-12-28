@@ -116,7 +116,7 @@
 	const S = { shows: B.shows, tours: B.tours };
 	const U = { place: 'shows', tab: 'up', view: 'list', sel: null, fresh: [], ym: '', add: null, f: null, cal: null, bit: null };
 	const BLANK = {
-		id: 0, post: 'draft', type: 'show', title: '', date: '', end_date: '', play_days: [], doors: '', time: '', city: '', country: '', stage: '', status: 'on', left: 0, near_mode: 'text', near_text: '', near_fill: '',
+		id: 0, post: 'draft', type: 'show', title: '', date: '', end_date: '', play_days: [], doors: '', time: '', city: '', country: '', region: '', stage: '', status: 'on', left: 0, near_mode: 'text', near_text: '', near_fill: '',
 		ticket_url: '', outlet: '', outlet_note: '', outlets: [], price: '', price_from: '', onsale: '', size: '', access: [], age: 'all', secret: false, tour: 0, photo: 0, running: [], run_show: '', run_times: '', run_past: '',
 		notice: '', notice_text: '', notice_tone: 'new', notice_note: '', notice_until: '', old_date: '', old_venue: '', setlist: '', gallery: '', playlist: ''
 	};
@@ -1383,15 +1383,15 @@
 			return `<h2 class="q">${ __( 'When is it?', 'laminate-tour-dates' ) }</h2><div class="seg full" role="group" aria-label="${ __( 'Kind of date', 'laminate-tour-dates' ) }"><button id="k-show" data-a="ftype" data-v="show" aria-pressed="${ ! fest }">${ __( 'Show', 'laminate-tour-dates' ) }</button><button id="k-fest" data-a="ftype" data-v="festival" aria-pressed="${ fest }">${ __( 'Festival', 'laminate-tour-dates' ) }</button></div><div class="card"><div class="cals">${ cal( f.ym, on, 'fday', { nav: two ? 1 : 0, ...range } ) }${ two ? cal( ymAdd( f.ym, 1 ), on, 'fday', { nav: 2, ...range } ) : '' }</div></div>${ fest ? `<p class="help">${ __( 'Tap the first day, then the last.', 'laminate-tour-dates' ) }</p>${ s.end_date > s.date ? `<div class="f"><b>${ __( 'Which days do you play?', 'laminate-tour-dates' ) }</b><div class="chips">${ days( s ).map( ( d ) => `<button class="chip" id="pd-${ d }" data-a="fplay" data-v="${ d }" aria-pressed="${ s.play_days.includes( d ) }">${ h( nice( d ) ) }</button>` ).join( '' ) }</div></div>` : '' }` : '' }<div class="two">${ fin( 'doors', __( 'Doors', 'laminate-tour-dates' ), '', 'type="time"' ) }${ fin( 'time', __( 'Show time', 'laminate-tour-dates' ), '', 'type="time"' ) }</div>${ fest ? fin( 'stage', __( 'Stage', 'laminate-tour-dates' ), __( 'Main stage', 'laminate-tour-dates' ) ) : '' }`;
 		},
 		Where( s ) {
-			return `<h2 class="q">${ __( 'Where is it?', 'laminate-tour-dates' ) }</h2><label class="sr" for="fv">${ __( 'Venue or festival', 'laminate-tour-dates' ) }</label><input class="in big" id="fv" data-i="fv" value="${ h( s.title ) }" placeholder="${ s.type === 'festival' ? __( 'Festival', 'laminate-tour-dates' ) : __( 'Venue', 'laminate-tour-dates' ) }" autocomplete="off"><div id="vs"></div><label class="f"><b>${ __( 'City', 'laminate-tour-dates' ) }</b><input class="in" id="fc" data-i="fc" value="${ h( placeLong( s ) ) }" placeholder="${ __( 'Start typing a city', 'laminate-tour-dates' ) }" autocomplete="off"></label><div id="cs"></div>`;
+			return `<h2 class="q">${ __( 'Where is it?', 'laminate-tour-dates' ) }</h2><label class="sr" for="fv">${ __( 'Venue or festival', 'laminate-tour-dates' ) }</label><input class="in big" id="fv" data-i="fv" value="${ h( s.title ) }" placeholder="${ s.type === 'festival' ? __( 'Festival', 'laminate-tour-dates' ) : __( 'Venue', 'laminate-tour-dates' ) }" autocomplete="off"><div id="vs"></div><label class="f"><b>${ __( 'City', 'laminate-tour-dates' ) }</b><input class="in" id="fc" data-i="fc" value="${ h( placeLong( s ) ) }" placeholder="${ __( 'Start typing a city', 'laminate-tour-dates' ) }" autocomplete="off"></label><div id="cs"></div>${ pick( 'region', __( 'Region, for the location menu', 'laminate-tour-dates' ), [ [ '', __( 'Work it out from the country', 'laminate-tour-dates' ) ], ...Object.entries( B.regions ) ] ) }`;
 		},
 		Tickets( s ) {
-			const near = s.status === 'near', main = B.outlets[ s.outlet ] || B.outlets[ spot( s.ticket_url ) ];
+			const near = s.status === 'near', auto = B.outlets[ spot( s.ticket_url ) ];
 			return `<h2 class="q">${ __( 'How are tickets looking?', 'laminate-tour-dates' ) }</h2><div class="pick">${ Object.keys( STAT ).filter( ( k ) => k !== 'cancelled' || s.status === k ).map( ( k ) => `<button id="fst-${ k }" data-a="fst" data-v="${ k }" aria-pressed="${ s.status === k }" style="${ paint( k ) }"><i></i>${ h( B.status[ k ] ) }</button>` ).join( '' ) }</div>
 				${ near ? chips( 'near_mode', __( 'What the badge says', 'laminate-tour-dates' ), [ [ 'text', __( 'Your words', 'laminate-tour-dates' ) ], [ 'pct', __( '% left', 'laminate-tour-dates' ) ] ] ) + ( s.near_mode === 'text' ? fin( 'near_text', __( 'Your words', 'laminate-tour-dates' ), B.status.near, 'maxlength="40"' ) : '' ) + `<label class="f"><b>${ s.near_mode === 'text' ? __( 'How full it looks', 'laminate-tour-dates' ) : __( 'How much has sold', 'laminate-tour-dates' ) }</b>${ slider( fill( s ), 'ffull' ) }</label>` : '' }
 				${ s.status === 'cancelled' ? fin( 'notice_note', __( 'A note for fans', 'laminate-tour-dates' ), __( 'Refunds from your ticket seller', 'laminate-tour-dates' ), 'maxlength="120"' ) : '' }
-				${ fin( 'ticket_url', __( 'Ticket link', 'laminate-tour-dates' ), 'https://', 'type="url" inputmode="url"' ) }<div class="two">${ fin( 'price', __( 'Price', 'laminate-tour-dates' ), '£32' ) }${ [ 'soon', 'pre' ].includes( s.status ) ? fin( 'onsale', __( 'On sale from', 'laminate-tour-dates' ), '', 'type="datetime-local"', __( 'Shows a countdown', 'laminate-tour-dates' ) ) : '' }</div>
-				<div class="f"><b>${ __( 'Other places to buy', 'laminate-tour-dates' ) }</b><small>${ __( 'Add more and the Tickets button opens a menu of sellers.', 'laminate-tour-dates' ) }</small>${ s.outlets.length ? `<p class="mainsell">${ /* translators: %s: ticket seller */ h( sprintf( __( 'First in the menu: %s', 'laminate-tour-dates' ), main ? main[ 0 ] : __( 'your ticket link', 'laminate-tour-dates' ) ) ) }</p>` : '' }${ s.outlets.map( ( r, i ) => `<div class="line"><div class="lg"><input class="in" type="url" inputmode="url" value="${ h( r.url ) }" placeholder="https://" data-i="lrow" data-v="outlets" data-n="${ i }" data-s="url" aria-label="${ __( 'Ticket link', 'laminate-tour-dates' ) }"><select class="in" id="sn${ i }" data-i="lrow" data-v="outlets" data-n="${ i }" data-s="o" aria-label="${ __( 'Seller', 'laminate-tour-dates' ) }"><option value="">${ __( 'Spot it from the link', 'laminate-tour-dates' ) }</option>${ Object.entries( B.outlets ).map( ( [ k, o ] ) => `<option value="${ h( k ) }" ${ r.o === k ? 'selected' : '' }>${ h( o[ 0 ] ) }</option>` ).join( '' ) }</select><input class="in" maxlength="40" value="${ h( r.note ) }" placeholder="${ __( 'Note, like Resale', 'laminate-tour-dates' ) }" data-i="lrow" data-v="outlets" data-n="${ i }" data-s="note" aria-label="${ __( 'Note', 'laminate-tour-dates' ) }">${ sw( r.out, 'lout', __( 'Sold out here', 'laminate-tour-dates' ) ).replace( 'id="sw-lout"', `id="lo${ i }" data-n="${ i }"` ) }</div><button class="ic" data-a="ldel" data-v="outlets" data-n="${ i }" aria-label="${ __( 'Remove this seller', 'laminate-tour-dates' ) }">${ ico( 'x' ) }</button></div>` ).join( '' ) }<button class="btn" data-a="ladd" data-v="outlets">${ ico( 'plus' ) }${ __( 'Add a seller', 'laminate-tour-dates' ) }</button></div>`;
+				${ fin( 'ticket_url', __( 'Ticket link', 'laminate-tour-dates' ), 'https://', 'type="url" inputmode="url"' ) }${ s.outlets.length || s.outlet || s.outlet_note ? `<div class="two">${ pick( 'outlet', __( 'Who this link sells through', 'laminate-tour-dates' ), [ [ '', auto ? /* translators: %s: ticket seller */ sprintf( __( 'Spotted: %s', 'laminate-tour-dates' ), auto[ 0 ] ) : __( 'Spot it from the link', 'laminate-tour-dates' ) ], ...Object.entries( B.outlets ).map( ( [ k, o ] ) => [ k, o[ 0 ] ] ) ] ) }${ fin( 'outlet_note', __( 'Note', 'laminate-tour-dates' ), __( 'Like Official or VIP', 'laminate-tour-dates' ), 'maxlength="40"' ) }</div>` : '' }<div class="two">${ fin( 'price', __( 'Price', 'laminate-tour-dates' ), '£32' ) }${ [ 'soon', 'pre' ].includes( s.status ) ? fin( 'onsale', __( 'On sale from', 'laminate-tour-dates' ), '', 'type="datetime-local"', __( 'Shows a countdown', 'laminate-tour-dates' ) ) : '' }</div>
+				<div class="f"><b>${ __( 'Other places to buy', 'laminate-tour-dates' ) }</b><small>${ __( 'Add more and the Tickets button opens a menu of sellers.', 'laminate-tour-dates' ) }</small>${ s.outlets.map( ( r, i ) => `<div class="line"><div class="lg"><input class="in" type="url" inputmode="url" value="${ h( r.url ) }" placeholder="https://" data-i="lrow" data-v="outlets" data-n="${ i }" data-s="url" aria-label="${ __( 'Ticket link', 'laminate-tour-dates' ) }"><select class="in" id="sn${ i }" data-i="lrow" data-v="outlets" data-n="${ i }" data-s="o" aria-label="${ __( 'Seller', 'laminate-tour-dates' ) }"><option value="">${ __( 'Spot it from the link', 'laminate-tour-dates' ) }</option>${ Object.entries( B.outlets ).map( ( [ k, o ] ) => `<option value="${ h( k ) }" ${ r.o === k ? 'selected' : '' }>${ h( o[ 0 ] ) }</option>` ).join( '' ) }</select><input class="in" maxlength="40" value="${ h( r.note ) }" placeholder="${ __( 'Note, like Resale', 'laminate-tour-dates' ) }" data-i="lrow" data-v="outlets" data-n="${ i }" data-s="note" aria-label="${ __( 'Note', 'laminate-tour-dates' ) }">${ sw( r.out, 'lout', __( 'Sold out here', 'laminate-tour-dates' ) ).replace( 'id="sw-lout"', `id="lo${ i }" data-n="${ i }"` ) }</div><button class="ic" data-a="ldel" data-v="outlets" data-n="${ i }" aria-label="${ __( 'Remove this seller', 'laminate-tour-dates' ) }">${ ico( 'x' ) }</button></div>` ).join( '' ) }<button class="btn" data-a="ladd" data-v="outlets">${ ico( 'plus' ) }${ __( 'Add a seller', 'laminate-tour-dates' ) }</button></div>`;
 		},
 		News( s ) {
 			const k = s.notice, moved = [ 'rescheduled', 'venue', 'bigger' ].includes( k );
@@ -1500,19 +1500,33 @@
 		suggest( '#vs', venueList( el.value, 'fven' ) );
 		fsee();
 	};
+	/* A region belongs to its country: in another country it is worked out again */
+	const moveTo = ( o ) => {
+		const { s, was } = U.f, from = s.country;
+		Object.assign( s, o );
+		if ( s.country !== from ) {
+			s.region = s.country === was.country ? was.region : '';
+			const list = $( '[data-v="region"]' );
+			if ( list ) {
+				list.value = s.region;
+			}
+		}
+	};
 	I.fc = ( el ) => {
-		Object.assign( U.f.s, cityWords( el.value.trim(), U.f.s ) );
+		moveTo( cityWords( el.value.trim(), U.f.s ) );
 		suggest( '#cs', el.value.includes( ',' ) ? '' : cityList( el.value, 'fcity' ) );
 		fsee();
 	};
 	A.fven = ( el ) => {
 		const o = get( el.dataset.v );
-		set( { title: o.title, city: o.city, country: o.country } );
+		moveTo( { title: o.title, city: o.city, country: o.country } );
+		drawStep();
 		$( '#fv' ).focus();
 	};
 	A.fcity = ( el ) => {
 		const [ city, cc ] = el.dataset.v.split( '|' );
-		set( { city, country: stored( cc ) } );
+		moveTo( { city, country: stored( cc ) } );
+		drawStep();
 		$( '#fc' ).focus();
 	};
 	/* Lists inside the form: sellers and the running order */

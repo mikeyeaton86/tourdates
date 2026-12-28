@@ -242,6 +242,7 @@ class LAMTD_Backstage {
 			'access'  => LAMTD_Show::access(),
 			'ages'    => LAMTD_Show::ages(),
 			'sizes'   => LAMTD_Show::sizes(),
+			'regions' => LAMTD_Show::regions(),
 			'when'    => LAMTD_Running::when(),
 			'past'    => LAMTD_Running::past(),
 			'usual'   => array(
@@ -644,7 +645,7 @@ class LAMTD_Backstage {
 			$in['play_date'] = $days ? $days[0] : '';
 			$in['play_more'] = array_slice( $days, 1 );
 		}
-		if ( isset( $in['country'] ) && is_scalar( $in['country'] ) && ! isset( $in['region'] ) ) {
+		if ( isset( $in['country'] ) && is_scalar( $in['country'] ) && empty( $in['region'] ) ) {
 			// The place filter groups countries by region. Keep whatever was there when the country isn't one we know.
 			$region = self::region( (string) $in['country'] );
 			if ( $region ) {
@@ -778,6 +779,9 @@ class LAMTD_Backstage {
 		$post = $new ? null : self::mine( $id );
 		if ( is_wp_error( $post ) ) {
 			return $post;
+		}
+		if ( $post && isset( $in['region'] ) && '' === $in['region'] && ! isset( $in['country'] ) ) {
+			$in['country'] = get_post_meta( $id, '_lamtd_country', true ); // To work the region out again.
 		}
 		$title  = isset( $in['title'] ) && is_scalar( $in['title'] ) ? trim( sanitize_text_field( $in['title'] ) ) : null;
 		$fields = self::fields( $in );

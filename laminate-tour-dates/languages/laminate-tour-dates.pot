@@ -8,8 +8,8 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2026-12-28T08:34:18+00:00\n"
-"Project-Id-Version: Laminate Tour Dates 0.1.21\n"
+"POT-Creation-Date: 2026-12-28T14:46:47+00:00\n"
+"Project-Id-Version: Laminate Tour Dates 0.1.22\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/laminate-tour-dates\n"
 "X-Domain: laminate-tour-dates\n"
 "X-Generator: WP-CLI 3.0.1\n"
@@ -77,7 +77,7 @@ msgstr ""
 
 #: includes/class-lamtd-admin.php:111
 #: includes/class-lamtd-render.php:856
-#: assets/js/backstage.js:1558
+#: assets/js/backstage.js:1572
 msgid "Encore"
 msgstr ""
 
@@ -93,7 +93,7 @@ msgstr ""
 
 #: includes/class-lamtd-admin.php:133
 #: includes/class-lamtd-admin.php:563
-#: includes/class-lamtd-backstage.php:295
+#: includes/class-lamtd-backstage.php:296
 #: assets/js/backstage-prefs.js:110
 #: assets/js/backstage-prefs.js:167
 #: assets/js/backstage-prefs.js:177
@@ -208,7 +208,7 @@ msgstr ""
 #: assets/js/backstage.js:1174
 #: assets/js/backstage.js:1204
 #: assets/js/backstage.js:1383
-#: assets/js/backstage.js:1554
+#: assets/js/backstage.js:1568
 msgid "Doors"
 msgstr ""
 
@@ -367,12 +367,12 @@ msgid "Focus point. Move it with the arrow keys."
 msgstr ""
 
 #: includes/class-lamtd-admin.php:379
-#: assets/js/backstage.js:1607
+#: assets/js/backstage.js:1621
 msgid "Computers and tablets"
 msgstr ""
 
 #: includes/class-lamtd-admin.php:380
-#: assets/js/backstage.js:1607
+#: assets/js/backstage.js:1621
 msgid "Phones"
 msgstr ""
 
@@ -392,7 +392,7 @@ msgid "Saved when you update the show."
 msgstr ""
 
 #: includes/class-lamtd-admin.php:386
-#: assets/js/backstage.js:1577
+#: assets/js/backstage.js:1591
 msgid "Photos from the night (best size: 2400 × 1350 pixels, landscape)"
 msgstr ""
 
@@ -576,7 +576,7 @@ msgstr ""
 
 #: includes/class-lamtd-backstage.php:66
 #: includes/class-lamtd-backstage.php:174
-#: includes/class-lamtd-backstage.php:283
+#: includes/class-lamtd-backstage.php:284
 #: includes/class-lamtd-post-types.php:89
 #: assets/js/backstage.js:560
 #: assets/js/backstage.js:580
@@ -603,7 +603,7 @@ msgstr ""
 msgid "Write my own"
 msgstr ""
 
-#: includes/class-lamtd-backstage.php:287
+#: includes/class-lamtd-backstage.php:288
 #: includes/class-lamtd-elements.php:49
 #: includes/class-lamtd-goods.php:274
 #: includes/class-lamtd-goods.php:282
@@ -622,7 +622,7 @@ msgstr ""
 msgid "Merch"
 msgstr ""
 
-#: includes/class-lamtd-backstage.php:294
+#: includes/class-lamtd-backstage.php:295
 #: includes/class-lamtd-shell.php:253
 #: assets/js/backstage-look.js:1048
 #: assets/js/backstage-look.js:1053
@@ -630,49 +630,49 @@ msgstr ""
 msgid "Look"
 msgstr ""
 
-#: includes/class-lamtd-backstage.php:618
+#: includes/class-lamtd-backstage.php:619
 #: includes/class-lamtd-more.php:112
 #: assets/js/backstage.js:516
 #: assets/js/backstage.js:655
 msgid "Venue to come"
 msgstr ""
 
-#: includes/class-lamtd-backstage.php:728
+#: includes/class-lamtd-backstage.php:729
 msgid "That change isn't one Laminate knows."
 msgstr ""
 
-#: includes/class-lamtd-backstage.php:760
+#: includes/class-lamtd-backstage.php:761
 msgid "That show isn't there any more."
 msgstr ""
 
-#: includes/class-lamtd-backstage.php:763
+#: includes/class-lamtd-backstage.php:764
 msgid "You aren't allowed to change that show."
 msgstr ""
 
-#: includes/class-lamtd-backstage.php:789
-#: assets/js/backstage.js:1702
+#: includes/class-lamtd-backstage.php:793
+#: assets/js/backstage.js:1716
 msgid "A show needs a date and a venue before fans can see it."
 msgstr ""
 
-#: includes/class-lamtd-backstage.php:882
+#: includes/class-lamtd-backstage.php:886
 msgid "That show wouldn't go in the bin."
 msgstr ""
 
-#: includes/class-lamtd-backstage.php:899
+#: includes/class-lamtd-backstage.php:903
 msgid "That show isn't in the bin any more."
 msgstr ""
 
-#: includes/class-lamtd-backstage.php:911
-#: includes/class-lamtd-backstage.php:945
+#: includes/class-lamtd-backstage.php:915
+#: includes/class-lamtd-backstage.php:949
 msgid "You aren't allowed to change tours."
 msgstr ""
 
-#: includes/class-lamtd-backstage.php:915
+#: includes/class-lamtd-backstage.php:919
 msgid "The tour needs a name."
 msgstr ""
 
-#: includes/class-lamtd-backstage.php:925
-#: includes/class-lamtd-backstage.php:948
+#: includes/class-lamtd-backstage.php:929
+#: includes/class-lamtd-backstage.php:952
 msgid "That tour isn't there any more."
 msgstr ""
 
@@ -859,7 +859,7 @@ msgstr ""
 #: assets/js/backstage-look.js:668
 #: assets/js/backstage-look.js:1053
 #: assets/js/backstage.js:1362
-#: assets/js/backstage.js:1610
+#: assets/js/backstage.js:1624
 msgid "Save"
 msgstr ""
 
@@ -1773,6 +1773,7 @@ msgid "Sold out"
 msgstr ""
 
 #: includes/class-lamtd-outlets.php:266
+#: assets/js/backstage.js:1393
 #: assets/js/backstage.js:1394
 msgid "Spot it from the link"
 msgstr ""
@@ -1783,6 +1784,7 @@ msgstr ""
 
 #: includes/class-lamtd-outlets.php:277
 #: includes/class-lamtd-outlets.php:297
+#: assets/js/backstage.js:1393
 #: assets/js/backstage.js:1394
 msgid "Note"
 msgstr ""
@@ -2356,7 +2358,7 @@ msgstr ""
 #: assets/js/backstage.js:1198
 #: assets/js/backstage.js:1204
 #: assets/js/backstage.js:1402
-#: assets/js/backstage.js:1553
+#: assets/js/backstage.js:1567
 msgid "Support"
 msgstr ""
 
@@ -2367,7 +2369,7 @@ msgstr ""
 
 #: includes/class-lamtd-running.php:312
 #: assets/js/backstage.js:1402
-#: assets/js/backstage.js:1554
+#: assets/js/backstage.js:1568
 msgid "Headliner"
 msgstr ""
 
@@ -2383,7 +2385,7 @@ msgstr ""
 
 #: includes/class-lamtd-running.php:318
 #: includes/class-lamtd-sample.php:283
-#: assets/js/backstage.js:1554
+#: assets/js/backstage.js:1568
 msgid "Curfew"
 msgstr ""
 
@@ -3877,7 +3879,7 @@ msgstr ""
 #: assets/js/backstage-merch.js:41
 #: assets/js/backstage-prefs.js:45
 #: assets/js/backstage.js:1315
-#: assets/js/backstage.js:1689
+#: assets/js/backstage.js:1703
 msgid "Saved"
 msgstr ""
 
@@ -5106,12 +5108,12 @@ msgid "Save as drafts"
 msgstr ""
 
 #: assets/js/backstage.js:889
-#: assets/js/backstage.js:1651
+#: assets/js/backstage.js:1665
 msgid "Keep going"
 msgstr ""
 
 #: assets/js/backstage.js:889
-#: assets/js/backstage.js:1651
+#: assets/js/backstage.js:1665
 msgid "Don’t keep them"
 msgstr ""
 
@@ -5386,7 +5388,7 @@ msgid "New show"
 msgstr ""
 
 #: assets/js/backstage.js:1362
-#: assets/js/backstage.js:1651
+#: assets/js/backstage.js:1665
 msgid "Save as draft"
 msgstr ""
 
@@ -5456,6 +5458,14 @@ msgstr ""
 msgid "Where is it?"
 msgstr ""
 
+#: assets/js/backstage.js:1386
+msgid "Region, for the location menu"
+msgstr ""
+
+#: assets/js/backstage.js:1386
+msgid "Work it out from the country"
+msgstr ""
+
 #: assets/js/backstage.js:1390
 msgid "How are tickets looking?"
 msgstr ""
@@ -5477,6 +5487,20 @@ msgid "How much has sold"
 msgstr ""
 
 #: assets/js/backstage.js:1393
+msgid "Who this link sells through"
+msgstr ""
+
+#. translators: %s: ticket seller
+#: assets/js/backstage.js:1393
+#, js-format
+msgid "Spotted: %s"
+msgstr ""
+
+#: assets/js/backstage.js:1393
+msgid "Like Official or VIP"
+msgstr ""
+
+#: assets/js/backstage.js:1393
 msgid "On sale from"
 msgstr ""
 
@@ -5490,16 +5514,6 @@ msgstr ""
 
 #: assets/js/backstage.js:1394
 msgid "Add more and the Tickets button opens a menu of sellers."
-msgstr ""
-
-#. translators: %s: ticket seller
-#: assets/js/backstage.js:1394
-#, js-format
-msgid "First in the menu: %s"
-msgstr ""
-
-#: assets/js/backstage.js:1394
-msgid "your ticket link"
 msgstr ""
 
 #: assets/js/backstage.js:1394
@@ -5599,7 +5613,7 @@ msgid "Only fans with your passcode can see it"
 msgstr ""
 
 #: assets/js/backstage.js:1408
-#: assets/js/backstage.js:1574
+#: assets/js/backstage.js:1588
 msgid "Photo for this show"
 msgstr ""
 
@@ -5635,48 +5649,48 @@ msgstr ""
 msgid "Next: %s"
 msgstr ""
 
-#: assets/js/backstage.js:1605
-#: assets/js/backstage.js:1610
+#: assets/js/backstage.js:1619
+#: assets/js/backstage.js:1624
 msgid "This photo"
 msgstr ""
 
-#: assets/js/backstage.js:1605
+#: assets/js/backstage.js:1619
 msgid "Photos fill the full width, so some of a photo can be cropped away. Tap the part that should always stay in view."
 msgstr ""
 
-#: assets/js/backstage.js:1606
+#: assets/js/backstage.js:1620
 msgid "The part that stays in view. Move it with the arrow keys."
 msgstr ""
 
-#: assets/js/backstage.js:1608
+#: assets/js/backstage.js:1622
 msgid "Photographer’s Instagram"
 msgstr ""
 
-#: assets/js/backstage.js:1609
+#: assets/js/backstage.js:1623
 msgid "Credit or caption"
 msgstr ""
 
-#: assets/js/backstage.js:1610
+#: assets/js/backstage.js:1624
 msgid "Automatic crop"
 msgstr ""
 
-#: assets/js/backstage.js:1642
+#: assets/js/backstage.js:1656
 msgid "Photo saved"
 msgstr ""
 
-#: assets/js/backstage.js:1651
+#: assets/js/backstage.js:1665
 msgid "Keep your changes?"
 msgstr ""
 
-#: assets/js/backstage.js:1651
+#: assets/js/backstage.js:1665
 msgid "Save them"
 msgstr ""
 
-#: assets/js/backstage.js:1689
+#: assets/js/backstage.js:1703
 msgid "Draft saved"
 msgstr ""
 
-#: assets/js/backstage.js:1735
+#: assets/js/backstage.js:1749
 msgid "Pasted, without the numbers and times"
 msgstr ""
 
