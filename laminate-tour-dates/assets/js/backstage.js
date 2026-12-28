@@ -1715,6 +1715,26 @@
 	host.addEventListener( 'input', ( e ) => {
 		I[ e.target.dataset?.i ]?.( e.target );
 	} );
+	/* A set list pasted from notes or a website loses its numbers, times and bullets */
+	host.addEventListener( 'paste', ( e ) => {
+		const raw = e.target.id === 'f-setlist' ? e.clipboardData.getData( 'text' ) : '';
+		if ( ! raw.trim().includes( '\n' ) ) {
+			return;
+		}
+		e.preventDefault();
+		const t = e.target, from = t.selectionStart, to = t.selectionEnd, old = t.value;
+		const put = ( v, at ) => {
+			t.value = v;
+			t.setSelectionRange( at, at );
+			I.f( t );
+		};
+		const drop = ( v ) => put( old.slice( 0, from ) + v + old.slice( to ), from + v.length );
+		const tidy = window.lamtdCleanSetlist( raw );
+		drop( tidy );
+		if ( tidy !== raw.trim() ) {
+			toast( __( 'Pasted, without the numbers and times', 'laminate-tour-dates' ), () => $( '#f-setlist' ) === t && drop( raw ) );
+		}
+	} );
 	host.addEventListener( 'submit', ( e ) => {
 		e.preventDefault();
 		F[ e.target.dataset.f ]?.( e.target );

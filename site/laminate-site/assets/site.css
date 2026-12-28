@@ -200,6 +200,8 @@ a { color: inherit; }
 .gs-prose summary::after { content: '+'; font-size: 26px; line-height: 1; transition: transform .2s; }
 .gs-prose details[open] summary::after { transform: rotate(45deg); }
 .gs-prose details > :not(summary) { margin: 12px 0 0; opacity: .85; }
+.gs-shot { margin: 28px 0; }
+.gs-shot img { display: block; width: 100%; height: auto; border-radius: 18px; box-shadow: 0 2px 4px rgba(10, 16, 51, .06), 0 18px 50px rgba(10, 16, 51, .16); }
 .gs-note { padding: 16px 20px; border-radius: 14px; background: #fff; box-shadow: inset 4px 0 0 var(--gs-sky); }
 .gs-steps { counter-reset: s; list-style: none; padding: 0; }
 .gs-steps > li { counter-increment: s; position: relative; padding: 0 0 18px 50px; }

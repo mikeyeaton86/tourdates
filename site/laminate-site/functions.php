@@ -140,6 +140,27 @@ add_filter(
 add_filter( 'lamtd_home_url', fn() => home_url( '/' ) );
 
 /**
+ * [lamsite_shot name="shows" alt="..."]: a picture of a Laminate screen, from assets/docs.
+ */
+add_shortcode(
+	'lamsite_shot',
+	function ( $atts ) {
+		$a = shortcode_atts(
+			array(
+				'name' => '',
+				'alt'  => '',
+			),
+			$atts
+		);
+		$n = sanitize_file_name( $a['name'] );
+		if ( ! $n || ! is_readable( get_theme_file_path( "assets/docs/$n.webp" ) ) ) {
+			return '';
+		}
+		return '<figure class="gs-shot"><img src="' . esc_url( get_theme_file_uri( "assets/docs/$n.webp" ) ) . '" width="1600" height="1075" loading="lazy" decoding="async" alt="' . esc_attr( $a['alt'] ) . '"></figure>';
+	}
+);
+
+/**
  * [lamsite_support_email]: the support address from the Customizer, or support@ this domain.
  */
 add_shortcode(

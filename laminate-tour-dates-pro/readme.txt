@@ -3,7 +3,7 @@ Requires at least: 6.5
 Tested up to: 7.2
 Requires PHP: 7.4
 Requires Plugins: laminate-tour-dates
-Stable tag: 0.1.23
+Stable tag: 0.1.24
 License: GPLv2 or later
 
 Pro add-on for Laminate Tour Dates. Needs the free Laminate Tour Dates plugin.
@@ -12,7 +12,7 @@ Pro add-on for Laminate Tour Dates. Needs the free Laminate Tour Dates plugin.
 
 = A/B tests of your saved styles =
 
-Find out which look sells more tickets. Save two or three styles in Laminate > Settings > Saved styles, then start a test in Laminate > A/B tests. Visitors are split at random between the styles and keep seeing the same one. Laminate counts how many people in each group click a ticket button, tells you when one style is clearly ahead, and switches your whole site to the winner in one click.
+Find out which look sells more tickets. Save two or three styles in Laminate > Look, then start a test in Laminate > Look > A/B tests. Visitors are split at random between the styles and keep seeing the same one. Laminate counts how many people in each group click a ticket button, tells you when one style is clearly ahead, and switches your whole site to the winner in one click.
 
 * Works with page caching: the style is picked in the visitor's browser.
 * Logged-in visitors (you) are not counted.
@@ -37,11 +37,11 @@ Laminate then sends alerts on its own:
 * When you add a show, fans within 100 km of it hear about it (you set the distance).
 * On show pages where tickets aren't on sale yet, fans can tap "Notify me" and get an email the moment tickets go on sale.
 
-Under Tour dates > Fans & alerts you can see your list, which cities your fans are in and what's been sent. You can send your own alert to everyone or to fans near one show, send yourself a test, and download the list as a CSV. Emails use your Laminate colours. The list stays in your own WordPress database, and WordPress's privacy export and erase tools include it. For big lists, use an SMTP or email sending plugin so alerts reach inboxes.
+Under Laminate > Fans you can see your list, which cities your fans are in and what's been sent. You can write to everyone, to fans near one show or to a super-fan level, use your own HTML, see the email as fans will, send yourself a test, and download the list as a CSV. Emails use your Laminate colours. The list stays in your own WordPress database, and WordPress's privacy export and erase tools include it. For big lists, use an SMTP or email sending plugin so alerts reach inboxes.
 
 = Fan photos, memories and "I was there" =
 
-From show day, a show page asks "Were you there?". Fans can tap "I was there" and add their photos and a memory of the night. Nothing goes on your site until you approve it under Tour dates > Fan uploads, where a bubble shows how many are waiting. You choose how long uploads stay open after a show (30 days to start), how many photos a fan can add at once, and the largest file size. You can also get an email when new photos arrive.
+From show day, a show page asks "Were you there?". Fans can tap "I was there" and add their photos and a memory of the night. Nothing goes on your site until you approve it under Laminate > Fans > Fan uploads, where a bubble shows how many are waiting. You choose how long uploads stay open after a show (30 days to start), how many photos a fan can add at once, and the largest file size. You can also get an email when new photos arrive.
 
 Photos are resized to 2400px and saved without hidden location data. Fans give only a first name, their IP address isn't kept, and they tick a box to confirm the photos are theirs. Memories are stored as WordPress comments of their own type, so WordPress's privacy export and erase tools include them.
 
@@ -49,7 +49,7 @@ Photos are resized to 2400px and saved without hidden location data. Fans give o
 
 Give each song links to Spotify, Apple Music, YouTube, YouTube Music, Amazon Music, TIDAL, Deezer, SoundCloud, Bandcamp or any other site. Fans get a slim "Listen on" row right under the song title, or pick text links, one Listen button or big buttons instead, in your own colours. They are plain links: nothing plays on your site and nothing loads from those services.
 
-To add many at once, use "Add lots of links at once" in Laminate > Songbook. An Apple Music album link fills in every song on the album. When you press "Match links to songs", your site sends the links you pasted to the service they belong to (Spotify, YouTube, SoundCloud, Deezer, TIDAL, or Apple's iTunes lookup) to get each title. Nothing about you or your fans is sent.
+To add many at once, use "Add lots of links at once" in Laminate > Music. An Apple Music album link fills in every song on the album. When you press "Match links to songs", your site sends the links you pasted to the service they belong to (Spotify, YouTube, SoundCloud, Deezer, TIDAL, or Apple's iTunes lookup) to get each title. Nothing about you or your fans is sent.
 
 = No Laminate branding =
 
@@ -62,6 +62,15 @@ More Pro features (map, alerts, fan features, merch shop sync, fan insights) are
 The files in assets/logos are the services' own artwork, made smaller. They belong to their owners and are not covered by this plugin's licence. Follow each service's brand rules when you use them. Apple and Apple Music are trademarks of Apple Inc., registered in the U.S. and other countries and regions.
 
 == Changelog ==
+
+= 0.1.24 =
+* Every Pro screen now has the new Laminate design and sits in the same menu. Fans holds your list, emails, uploads, insights, social wall, squads and giveaways. Music holds the Songbook. The tour map and A/B tests are under Look. Needs Laminate Tour Dates 0.1.21.
+* New: write to your fans with a live preview on a phone or a computer. Send to everyone, to fans near one show, or to a super-fan level.
+* New: use your own HTML for an email. Laminate takes out anything unsafe and adds the unsubscribe link if there isn't one.
+* Drop in each fan's first name or city, and your next three dates.
+* VIP packages, presale codes, show day, set list votes, hashtags and map spots are edited on a Laminate screen, opened from the show.
+* The Songbook has a card for each song, a search box and its own colour picker.
+* Move, rename or hide the Pro sections too, in Look > Layout.
 
 = 0.1.23 =
 * Fans and Music have a place in the new Shows screen (Laminate Tour Dates 0.1.20), with a count of fan photos and memories waiting for you.

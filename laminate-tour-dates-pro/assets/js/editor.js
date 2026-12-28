@@ -52,14 +52,14 @@
 						tests.length > 1
 							? el( c.SelectControl, {
 								label: __( 'Test', 'laminate-tour-dates-pro' ),
-								help: __( 'Visitors are split between the test\'s styles. Results are under Laminate > A/B tests.', 'laminate-tour-dates-pro' ),
+								help: __( 'Visitors are split between the test\'s styles. Results are under Laminate > Look > A/B tests.', 'laminate-tour-dates-pro' ),
 								value: props.attributes.abTest || '',
 								options: tests,
 								onChange: function ( v ) {
 									props.setAttributes( { abTest: v } );
 								},
 							} )
-							: el( 'p', null, __( 'Create a test under Laminate > A/B tests first.', 'laminate-tour-dates-pro' ) )
+							: el( 'p', null, __( 'Create a test under Laminate > Look > A/B tests first.', 'laminate-tour-dates-pro' ) )
 					)
 				)
 			);

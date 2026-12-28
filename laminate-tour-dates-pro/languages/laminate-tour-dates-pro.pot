@@ -8,8 +8,8 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2026-12-28T05:38:31+00:00\n"
-"Project-Id-Version: Laminate Tour Dates Pro 0.1.23\n"
+"POT-Creation-Date: 2026-12-28T08:34:22+00:00\n"
+"Project-Id-Version: Laminate Tour Dates Pro 0.1.24\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/laminate-tour-dates-pro\n"
 "X-Domain: laminate-tour-dates-pro\n"
 "X-Generator: WP-CLI 3.0.1\n"
@@ -33,200 +33,201 @@ msgstr ""
 msgid "No test"
 msgstr ""
 
-#: includes/class-lamtdp-ab.php:401
-#: includes/class-lamtdp-ab.php:518
+#: includes/class-lamtdp-ab.php:403
+#: includes/class-lamtdp-ab.php:520
+#: includes/class-lamtdp-look.php:274
 msgid "A/B tests"
 msgstr ""
 
-#: includes/class-lamtdp-ab.php:419
-#: includes/class-lamtdp-club.php:686
+#: includes/class-lamtdp-ab.php:421
+#: includes/class-lamtdp-club.php:698
 #: includes/class-lamtdp-giveaways.php:806
 #: includes/class-lamtdp-import.php:749
 #: includes/class-lamtdp-import.php:847
 #: includes/class-lamtdp-insights.php:585
-#: includes/class-lamtdp-map.php:708
-#: includes/class-lamtdp-map.php:944
-#: includes/class-lamtdp-merch-sync.php:453
+#: includes/class-lamtdp-map.php:728
+#: includes/class-lamtdp-map.php:973
+#: includes/class-lamtdp-merch-sync.php:463
 #: includes/class-lamtdp-profile.php:1200
 #: includes/class-lamtdp-profile.php:1351
 #: includes/class-lamtdp-social.php:1238
-#: includes/class-lamtdp-songbook.php:1066
+#: includes/class-lamtdp-songbook.php:1122
 #: includes/class-lamtdp-squads.php:834
 #: includes/class-lamtdp-votes.php:335
 msgid "Sorry, you are not allowed to do that."
 msgstr ""
 
 #. translators: %d: test number
-#: includes/class-lamtdp-ab.php:442
+#: includes/class-lamtdp-ab.php:444
 #, php-format
 msgid "Test %d"
 msgstr ""
 
-#: includes/class-lamtdp-ab.php:507
+#: includes/class-lamtdp-ab.php:509
 msgid "Test started. Add it to a page with the block's \"A/B test\" setting or the shortcode below."
 msgstr ""
 
-#: includes/class-lamtdp-ab.php:508
+#: includes/class-lamtdp-ab.php:510
 msgid "Pick at least two different saved styles."
 msgstr ""
 
-#: includes/class-lamtdp-ab.php:509
+#: includes/class-lamtdp-ab.php:511
 msgid "Test paused. Everyone sees the first style until you resume it."
 msgstr ""
 
-#: includes/class-lamtdp-ab.php:510
+#: includes/class-lamtdp-ab.php:512
 msgid "Test running again."
 msgstr ""
 
-#: includes/class-lamtdp-ab.php:511
+#: includes/class-lamtdp-ab.php:513
 msgid "Results cleared. The test starts again from zero."
 msgstr ""
 
-#: includes/class-lamtdp-ab.php:512
+#: includes/class-lamtdp-ab.php:514
 msgid "Test deleted."
 msgstr ""
 
-#: includes/class-lamtdp-ab.php:513
+#: includes/class-lamtdp-ab.php:515
 msgid "Done: that style is now the look of your whole site, and the test is paused."
 msgstr ""
 
-#: includes/class-lamtdp-ab.php:522
+#: includes/class-lamtdp-ab.php:524
 msgid "Find out which look sells more tickets. Visitors are split at random between your saved styles, and each keeps seeing the same one. Laminate counts how many people in each group click a ticket button."
 msgstr ""
 
-#: includes/class-lamtdp-ab.php:526
+#: includes/class-lamtdp-ab.php:528
 msgid "First, save two styles"
 msgstr ""
 
 #. translators: %s: link to settings
-#: includes/class-lamtdp-ab.php:528
+#: includes/class-lamtdp-ab.php:530
 #, php-format
 msgid "Go to %s, make a look and save it as Style A, change it and save it as Style B. Then come back here."
 msgstr ""
 
-#: includes/class-lamtdp-ab.php:528
-msgid "Settings > Saved styles"
+#: includes/class-lamtdp-ab.php:530
+msgid "Look > Style"
 msgstr ""
 
-#: includes/class-lamtdp-ab.php:534
+#: includes/class-lamtdp-ab.php:536
 msgid "New test"
 msgstr ""
 
-#: includes/class-lamtdp-ab.php:536
+#: includes/class-lamtdp-ab.php:538
 #: includes/class-lamtdp-giveaways.php:786
 #: includes/class-lamtdp-presale.php:128
 #: includes/class-lamtdp-profile.php:812
-#: includes/class-lamtdp-vip.php:131
+#: includes/class-lamtdp-vip.php:132
 msgid "Name"
 msgstr ""
 
-#: includes/class-lamtdp-ab.php:536
+#: includes/class-lamtdp-ab.php:538
 msgid "e.g. Summer tour page"
 msgstr ""
 
 #. translators: %s: A, B or C
-#: includes/class-lamtdp-ab.php:544
+#: includes/class-lamtdp-ab.php:546
 #, php-format
 msgid "Style %s"
 msgstr ""
 
-#: includes/class-lamtdp-ab.php:545
+#: includes/class-lamtdp-ab.php:547
 #: includes/class-lamtdp-fans.php:219
 msgid "(optional)"
 msgstr ""
 
-#: includes/class-lamtdp-ab.php:550
+#: includes/class-lamtdp-ab.php:552
 msgid "None"
 msgstr ""
 
-#: includes/class-lamtdp-ab.php:558
+#: includes/class-lamtdp-ab.php:560
 msgid "Start test"
 msgstr ""
 
-#: includes/class-lamtdp-ab.php:575
+#: includes/class-lamtdp-ab.php:577
 msgid "Running"
 msgstr ""
 
-#: includes/class-lamtdp-ab.php:575
+#: includes/class-lamtdp-ab.php:577
 msgid "Paused"
 msgstr ""
 
 #. translators: 1: style name, 2: percent
-#: includes/class-lamtdp-ab.php:588
+#: includes/class-lamtdp-ab.php:590
 #, php-format
 msgid "%1$s sells better (%2$s sure)."
 msgstr ""
 
 #. translators: 1: style name, 2: percent
-#: includes/class-lamtdp-ab.php:591
+#: includes/class-lamtdp-ab.php:593
 #, php-format
 msgid "%1$s is ahead, but it's too close to call (%2$s sure). Keep it running."
 msgstr ""
 
-#: includes/class-lamtdp-ab.php:593
+#: includes/class-lamtdp-ab.php:595
 msgid "Collecting results. Laminate needs at least 100 visitors on each style before it calls a winner."
 msgstr ""
 
-#: includes/class-lamtdp-ab.php:599
+#: includes/class-lamtdp-ab.php:601
 msgid "Style"
 msgstr ""
 
-#: includes/class-lamtdp-ab.php:599
+#: includes/class-lamtdp-ab.php:601
 msgid "Visitors"
 msgstr ""
 
-#: includes/class-lamtdp-ab.php:599
+#: includes/class-lamtdp-ab.php:601
 msgid "Clicked tickets"
 msgstr ""
 
-#: includes/class-lamtdp-ab.php:599
+#: includes/class-lamtdp-ab.php:601
 msgid "Ticket click rate"
 msgstr ""
 
-#: includes/class-lamtdp-ab.php:603
+#: includes/class-lamtdp-ab.php:605
 msgid "(style deleted)"
 msgstr ""
 
-#: includes/class-lamtdp-ab.php:611
+#: includes/class-lamtdp-ab.php:613
 msgid "Use this style for your whole site and pause the test?"
 msgstr ""
 
-#: includes/class-lamtdp-ab.php:611
+#: includes/class-lamtdp-ab.php:613
 msgid "Use on whole site"
 msgstr ""
 
-#: includes/class-lamtdp-ab.php:622
+#: includes/class-lamtdp-ab.php:624
 #: includes/class-lamtdp-social.php:815
 msgid "Pause"
 msgstr ""
 
-#: includes/class-lamtdp-ab.php:624
+#: includes/class-lamtdp-ab.php:626
 msgid "Resume"
 msgstr ""
 
-#: includes/class-lamtdp-ab.php:626
+#: includes/class-lamtdp-ab.php:628
 msgid "Clear all results and start again?"
 msgstr ""
 
-#: includes/class-lamtdp-ab.php:626
+#: includes/class-lamtdp-ab.php:628
 msgid "Reset results"
 msgstr ""
 
-#: includes/class-lamtdp-ab.php:627
+#: includes/class-lamtdp-ab.php:629
 msgid "Delete this test and its results?"
 msgstr ""
 
-#: includes/class-lamtdp-ab.php:627
+#: includes/class-lamtdp-ab.php:629
 msgid "Delete test"
 msgstr ""
 
 #. translators: %s: date
-#: includes/class-lamtdp-ab.php:629
+#: includes/class-lamtdp-ab.php:631
 #, php-format
 msgid "Started %s"
 msgstr ""
 
-#: includes/class-lamtdp-ab.php:633
+#: includes/class-lamtdp-ab.php:635
 msgid "Visitors who are logged in to your site aren't counted, so checking the page yourself doesn't change the results. A style keeps its saved look during the test; changes to labels and the sold-out stamp follow your main style."
 msgstr ""
 
@@ -241,6 +242,7 @@ msgid "Get tour alerts"
 msgstr ""
 
 #: includes/class-lamtdp-alerts.php:247
+#: includes/class-lamtdp-look.php:86
 msgid "Never miss a show near you"
 msgstr ""
 
@@ -249,7 +251,7 @@ msgid "One email when we announce a date nearby, and when tickets go on sale."
 msgstr ""
 
 #: includes/class-lamtdp-alerts.php:248
-#: includes/class-lamtdp-map.php:1040
+#: includes/class-lamtdp-map.php:1070
 #: includes/class-lamtdp-social.php:810
 #: includes/class-lamtdp-squads.php:163
 msgid "Close"
@@ -292,8 +294,8 @@ msgid "You're on the waitlist. If tickets come back, you'll hear first."
 msgstr ""
 
 #: includes/class-lamtdp-alerts.php:309
-#: includes/class-lamtdp-alerts.php:1004
-#: includes/class-lamtdp-alerts.php:1267
+#: includes/class-lamtdp-alerts.php:1005
+#: includes/class-lamtdp-alerts.php:1198
 #: includes/class-lamtdp-club.php:560
 #: includes/class-lamtdp-giveaways.php:395
 #: includes/class-lamtdp-giveaways.php:786
@@ -316,7 +318,7 @@ msgid "Your city"
 msgstr ""
 
 #: includes/class-lamtdp-alerts.php:313
-#: includes/class-lamtdp-alerts.php:924
+#: includes/class-lamtdp-alerts.php:925
 msgid "Join waitlist"
 msgstr ""
 
@@ -385,302 +387,222 @@ msgstr ""
 msgid "Please wait a few minutes."
 msgstr ""
 
-#: includes/class-lamtdp-alerts.php:560
+#: includes/class-lamtdp-alerts.php:561
 #: includes/class-lamtdp-club.php:450
 #: includes/class-lamtdp-profile.php:1256
 msgid "Your code"
 msgstr ""
 
 #. translators: %s: site name
-#: includes/class-lamtdp-alerts.php:570
+#: includes/class-lamtdp-alerts.php:571
 #, php-format
 msgid "You're getting this because you signed up for alerts on %s."
 msgstr ""
 
-#: includes/class-lamtdp-alerts.php:579
+#: includes/class-lamtdp-alerts.php:580
+#: includes/class-lamtdp-mail.php:252
 msgid "Unsubscribe"
 msgstr ""
 
-#: includes/class-lamtdp-alerts.php:626
-#: includes/class-lamtdp-alerts.php:1000
+#: includes/class-lamtdp-alerts.php:627
+#: includes/class-lamtdp-alerts.php:1001
 msgid "Tour alerts"
 msgstr ""
 
 #. translators: %s: artist
-#: includes/class-lamtdp-alerts.php:692
+#: includes/class-lamtdp-alerts.php:693
 #, php-format
 msgid "Confirm your %s tour alerts"
 msgstr ""
 
-#: includes/class-lamtdp-alerts.php:693
+#: includes/class-lamtdp-alerts.php:694
 msgid "Tap the button to confirm your email, and we'll let you know when we play near you and when tickets go on sale."
 msgstr ""
 
-#: includes/class-lamtdp-alerts.php:693
+#: includes/class-lamtdp-alerts.php:694
 msgid "If you didn't sign up, ignore this email and you won't hear from us."
 msgstr ""
 
 #. translators: %s: site address
-#: includes/class-lamtdp-alerts.php:695
+#: includes/class-lamtdp-alerts.php:696
 #, php-format
 msgid "Someone entered this email on %s."
 msgstr ""
 
-#: includes/class-lamtdp-alerts.php:696
+#: includes/class-lamtdp-alerts.php:697
 msgid "One tap and you're in"
 msgstr ""
 
-#: includes/class-lamtdp-alerts.php:696
+#: includes/class-lamtdp-alerts.php:697
 msgid "Confirm my email"
 msgstr ""
 
 #. translators: 1: artist, 2: city
-#: includes/class-lamtdp-alerts.php:885
+#: includes/class-lamtdp-alerts.php:886
 #, php-format
 msgid "%1$s: new show in %2$s"
 msgstr ""
 
 #. translators: %s: city
-#: includes/class-lamtdp-alerts.php:892
+#: includes/class-lamtdp-alerts.php:893
 #, php-format
 msgid "We're playing near you in %s"
 msgstr ""
 
-#: includes/class-lamtdp-alerts.php:893
+#: includes/class-lamtdp-alerts.php:894
 msgid "Tickets are on sale now."
 msgstr ""
 
-#: includes/class-lamtdp-alerts.php:893
+#: includes/class-lamtdp-alerts.php:894
 msgid "Tickets aren't on sale yet. Tap below and choose \"Notify me\" to hear the moment they are."
 msgstr ""
 
-#: includes/class-lamtdp-alerts.php:895
-#: includes/class-lamtdp-alerts.php:964
-#: includes/class-lamtdp-alerts.php:1464
+#: includes/class-lamtdp-alerts.php:896
+#: includes/class-lamtdp-alerts.php:965
+#: includes/class-lamtdp-alerts.php:1407
 msgid "Get tickets"
 msgstr ""
 
-#: includes/class-lamtdp-alerts.php:895
-#: includes/class-lamtdp-alerts.php:1381
+#: includes/class-lamtdp-alerts.php:896
+#: includes/class-lamtdp-mail.php:142
 msgid "See the show"
 msgstr ""
 
 #. translators: %d: km
-#: includes/class-lamtdp-alerts.php:898
+#: includes/class-lamtdp-alerts.php:899
 #, php-format
 msgid "New show, fans within %d km"
 msgstr ""
 
 #. translators: %s: city
-#: includes/class-lamtdp-alerts.php:956
+#: includes/class-lamtdp-alerts.php:957
 #, php-format
 msgid "Tickets are back: %s"
 msgstr ""
 
-#: includes/class-lamtdp-alerts.php:956
+#: includes/class-lamtdp-alerts.php:957
 #, php-format
 msgid "Tickets are on sale: %s"
 msgstr ""
 
-#: includes/class-lamtdp-alerts.php:961
+#: includes/class-lamtdp-alerts.php:962
 msgid "Tickets are back"
 msgstr ""
 
-#: includes/class-lamtdp-alerts.php:961
+#: includes/class-lamtdp-alerts.php:962
 msgid "Tickets are on sale now"
 msgstr ""
 
-#: includes/class-lamtdp-alerts.php:962
+#: includes/class-lamtdp-alerts.php:963
 msgid "You were on the waitlist, so you're hearing first. More tickets have just been released. Be quick."
 msgstr ""
 
-#: includes/class-lamtdp-alerts.php:962
+#: includes/class-lamtdp-alerts.php:963
 msgid "You asked us to tell you. Be quick, they won't last."
 msgstr ""
 
-#: includes/class-lamtdp-alerts.php:966
+#: includes/class-lamtdp-alerts.php:967
 msgid "On sale, fans who asked"
 msgstr ""
 
-#: includes/class-lamtdp-alerts.php:982
-#: includes/class-lamtdp-alerts.php:1036
+#: includes/class-lamtdp-alerts.php:983
+#: includes/class-lamtdp-alerts.php:1037
 msgid "Laminate tour alerts"
 msgstr ""
 
-#: includes/class-lamtdp-alerts.php:1008
-#: includes/class-lamtdp-alerts.php:1267
-#: includes/class-lamtdp-club.php:669
+#: includes/class-lamtdp-alerts.php:1009
+#: includes/class-lamtdp-alerts.php:1198
+#: includes/class-lamtdp-club.php:668
 #: includes/class-lamtdp-giveaways.php:786
 #: includes/class-lamtdp-import.php:960
-#: includes/class-lamtdp-map.php:864
+#: includes/class-lamtdp-map.php:893
 #: includes/class-lamtdp-profile.php:990
 #: includes/class-lamtdp-votes.php:313
 msgid "City"
 msgstr ""
 
-#: includes/class-lamtdp-alerts.php:1012
-#: includes/class-lamtdp-alerts.php:1267
-#: includes/class-lamtdp-vip.php:134
+#: includes/class-lamtdp-alerts.php:1013
+#: includes/class-lamtdp-alerts.php:1198
+#: includes/class-lamtdp-vip.php:135
 msgid "Status"
 msgstr ""
 
-#: includes/class-lamtdp-alerts.php:1016
+#: includes/class-lamtdp-alerts.php:1017
 msgid "Signed up"
 msgstr ""
 
-#: includes/class-lamtdp-alerts.php:1089
-#: includes/class-lamtdp-alerts.php:1149
-#: includes/class-lamtdp-profile.php:966
-msgid "Fans & alerts"
+#: includes/class-lamtdp-alerts.php:1090
+#: includes/class-lamtdp-alerts.php:1147
+#: includes/class-lamtdp-backstage.php:52
+#: includes/class-lamtdp-insights.php:417
+msgid "Fans"
 msgstr ""
 
-#: includes/class-lamtdp-alerts.php:1150
+#: includes/class-lamtdp-alerts.php:1090
+#: includes/class-lamtdp-alerts.php:1155
+msgid "Your list"
+msgstr ""
+
+#: includes/class-lamtdp-alerts.php:1148
 msgid "Fans who signed up for tour alerts. Everyone here confirmed their email, and every alert has an unsubscribe link. The list stays in your own WordPress site."
 msgstr ""
 
-#. translators: %s: number of fans
-#: includes/class-lamtdp-alerts.php:1155
-#, php-format
-msgid "Sending to %s fan now."
-msgid_plural "Sending to %s fans now. Big lists go out in batches over a few minutes."
-msgstr[0] ""
-msgstr[1] ""
-
-#: includes/class-lamtdp-alerts.php:1159
-msgid "No confirmed fans matched, so nothing was sent."
-msgstr ""
-
-#: includes/class-lamtdp-alerts.php:1161
+#: includes/class-lamtdp-alerts.php:1150
 #: includes/class-lamtdp-fans.php:691
 msgid "Settings saved."
 msgstr ""
 
-#: includes/class-lamtdp-alerts.php:1163
+#: includes/class-lamtdp-alerts.php:1152
 msgid "Test email sent to you."
 msgstr ""
 
-#: includes/class-lamtdp-alerts.php:1167
+#: includes/class-lamtdp-alerts.php:1157
 #: includes/class-lamtdp-insights.php:402
 msgid "Fans on your list"
 msgstr ""
 
-#: includes/class-lamtdp-alerts.php:1168
+#: includes/class-lamtdp-alerts.php:1158
 msgid "New this week"
 msgstr ""
 
-#: includes/class-lamtdp-alerts.php:1169
+#: includes/class-lamtdp-alerts.php:1159
 msgid "Told us their city"
 msgstr ""
 
-#: includes/class-lamtdp-alerts.php:1170
+#: includes/class-lamtdp-alerts.php:1160
 msgid "Still to confirm"
 msgstr ""
 
-#: includes/class-lamtdp-alerts.php:1175
-msgid "Send an alert"
-msgstr ""
-
-#: includes/class-lamtdp-alerts.php:1179
-msgid "Who to send it to"
-msgstr ""
-
-#: includes/class-lamtdp-alerts.php:1181
-#: includes/class-lamtdp-presale.php:130
-msgid "Everyone on the list"
-msgstr ""
-
-#. translators: 1: city, 2: date
-#: includes/class-lamtdp-alerts.php:1187
-#, php-format
-msgid "Fans near %1$s (%2$s)"
-msgstr ""
-
-#: includes/class-lamtdp-alerts.php:1194
-msgid "Within"
-msgstr ""
-
-#: includes/class-lamtdp-alerts.php:1195
-msgid "Subject"
-msgstr ""
-
-#: includes/class-lamtdp-alerts.php:1195
-msgid "Extra date added in Manchester"
-msgstr ""
-
-#: includes/class-lamtdp-alerts.php:1196
-msgid "Message"
-msgstr ""
-
-#: includes/class-lamtdp-alerts.php:1196
-msgid "Tickets go on sale Friday at 10am."
-msgstr ""
-
-#: includes/class-lamtdp-alerts.php:1198
-msgid "Send alert"
-msgstr ""
-
-#: includes/class-lamtdp-alerts.php:1199
-msgid "Send me a test"
-msgstr ""
-
-#: includes/class-lamtdp-alerts.php:1201
-msgid "Picking a show adds its date and a button to the show page."
-msgstr ""
-
-#: includes/class-lamtdp-alerts.php:1205
+#: includes/class-lamtdp-alerts.php:1164
 msgid "Where your fans are"
 msgstr ""
 
-#: includes/class-lamtdp-alerts.php:1214
+#: includes/class-lamtdp-alerts.php:1173
 msgid "Cities appear here as fans sign up."
 msgstr ""
 
-#: includes/class-lamtdp-alerts.php:1216
-msgid "Recent alerts"
-msgstr ""
-
-#. translators: 1: sent, 2: total
-#: includes/class-lamtdp-alerts.php:1222
-#, php-format
-msgid "Sending: %1$s of %2$s"
-msgstr ""
-
-#: includes/class-lamtdp-alerts.php:1232
-msgid "Nobody matched"
-msgstr ""
-
-#. translators: 1: count, 2: audience, 3: time ago
-#: includes/class-lamtdp-alerts.php:1234
-#, php-format
-msgid "%1$s sent · %2$s · %3$s ago"
-msgstr ""
-
-#: includes/class-lamtdp-alerts.php:1240
-msgid "Nothing sent yet."
-msgstr ""
-
-#: includes/class-lamtdp-alerts.php:1247
+#: includes/class-lamtdp-alerts.php:1178
 msgid "Newest fans"
 msgstr ""
 
-#: includes/class-lamtdp-alerts.php:1263
+#: includes/class-lamtdp-alerts.php:1194
 #: includes/class-lamtdp-giveaways.php:781
 msgid "Download CSV"
 msgstr ""
 
-#: includes/class-lamtdp-alerts.php:1267
+#: includes/class-lamtdp-alerts.php:1198
 msgid "Joined"
 msgstr ""
 
-#: includes/class-lamtdp-alerts.php:1273
+#: includes/class-lamtdp-alerts.php:1204
 msgid "Confirmed"
 msgstr ""
 
-#: includes/class-lamtdp-alerts.php:1273
+#: includes/class-lamtdp-alerts.php:1204
 msgid "To confirm"
 msgstr ""
 
-#: includes/class-lamtdp-alerts.php:1291
+#: includes/class-lamtdp-alerts.php:1222
 #: includes/class-lamtdp-fans.php:736
 #: includes/class-lamtdp-fans.php:742
 #: includes/class-lamtdp-squads.php:795
@@ -690,71 +612,172 @@ msgid "Remove"
 msgstr ""
 
 #. translators: 1: shown, 2: total
-#: includes/class-lamtdp-alerts.php:1300
+#: includes/class-lamtdp-alerts.php:1231
 #, php-format
 msgid "Showing the newest %1$s of %2$s. Download the CSV for everyone."
 msgstr ""
 
-#: includes/class-lamtdp-alerts.php:1305
+#: includes/class-lamtdp-alerts.php:1236
 msgid "No sign-ups yet. The sign-up box appears under your tour list."
 msgstr ""
 
-#: includes/class-lamtdp-alerts.php:1310
-#: includes/class-lamtdp-fans.php:762
-#: includes/class-lamtdp-giveaways.php:689
-#: includes/class-lamtdp-social.php:1305
-#: includes/class-lamtdp-squads.php:820
-msgid "Settings"
+#: includes/class-lamtdp-alerts.php:1242
+msgid "Email fans"
 msgstr ""
 
-#: includes/class-lamtdp-alerts.php:1314
+#: includes/class-lamtdp-alerts.php:1245
+msgid "Sent"
+msgstr ""
+
+#. translators: 1: sent, 2: total
+#: includes/class-lamtdp-alerts.php:1251
+#, php-format
+msgid "Sending: %1$s of %2$s"
+msgstr ""
+
+#: includes/class-lamtdp-alerts.php:1261
+msgid "Nobody matched"
+msgstr ""
+
+#. translators: 1: count, 2: audience, 3: time ago
+#: includes/class-lamtdp-alerts.php:1263
+#, php-format
+msgid "%1$s sent · %2$s · %3$s ago"
+msgstr ""
+
+#: includes/class-lamtdp-alerts.php:1269
+msgid "Nothing sent yet."
+msgstr ""
+
+#: includes/class-lamtdp-alerts.php:1278
+msgid "Automatic emails"
+msgstr ""
+
+#: includes/class-lamtdp-alerts.php:1280
+msgid "Sent for you"
+msgstr ""
+
+#: includes/class-lamtdp-alerts.php:1281
+msgid "Email fans nearby when I add a show"
+msgstr ""
+
+#: includes/class-lamtdp-alerts.php:1282
+msgid "Email fans who asked when tickets go on sale"
+msgstr ""
+
+#: includes/class-lamtdp-alerts.php:1284
+msgid "\"Nearby\" means within"
+msgstr ""
+
+#: includes/class-lamtdp-alerts.php:1289
+msgid "Emails to fans"
+msgstr ""
+
+#: includes/class-lamtdp-alerts.php:1290
+msgid "Sign-in links, alert confirmations, new show, on-sale and presale emails all use this sender and your style colours."
+msgstr ""
+
+#: includes/class-lamtdp-alerts.php:1292
+msgid "From name"
+msgstr ""
+
+#: includes/class-lamtdp-alerts.php:1293
+msgid "From address"
+msgstr ""
+
+#: includes/class-lamtdp-alerts.php:1294
+msgid "Replies go to"
+msgstr ""
+
+#: includes/class-lamtdp-alerts.php:1296
+msgid "Use an address on your own domain (like hello@yourband.com) so emails don't land in spam. Leave a box empty to use the grey suggestion."
+msgstr ""
+
+#: includes/class-lamtdp-alerts.php:1298
+msgid "Logo at the top of emails (leave empty to use your site logo, if you have one)"
+msgstr ""
+
+#: includes/class-lamtdp-alerts.php:1298
+msgid "Choose image"
+msgstr ""
+
+#: includes/class-lamtdp-alerts.php:1300
+msgid "Show the name at the top of emails (when there is no logo)"
+msgstr ""
+
+#: includes/class-lamtdp-alerts.php:1301
+msgid "Show the gradient strip at the top of emails"
+msgstr ""
+
+#: includes/class-lamtdp-alerts.php:1303
+msgid "Save and send me a test email"
+msgstr ""
+
+#: includes/class-lamtdp-alerts.php:1305
+msgid "For big lists, use an email sending plugin (such as an SMTP plugin) so alerts land in inboxes. Fans can be exported and erased with WordPress's privacy tools."
+msgstr ""
+
+#: includes/class-lamtdp-alerts.php:1308
+msgid "On your pages"
+msgstr ""
+
+#: includes/class-lamtdp-alerts.php:1310
+msgid "Alerts, votes and filters"
+msgstr ""
+
+#: includes/class-lamtdp-alerts.php:1311
 msgid "Turn on tour alerts"
 msgstr ""
 
-#: includes/class-lamtdp-alerts.php:1315
+#: includes/class-lamtdp-alerts.php:1312
 msgid "Offer tour alerts under the tour list (or anywhere with [laminate_alerts])"
 msgstr ""
 
-#: includes/class-lamtdp-alerts.php:1316
-#: includes/class-lamtdp-map.php:979
+#: includes/class-lamtdp-alerts.php:1313
 #: includes/class-lamtdp-streaming.php:613
 msgid "Look"
 msgstr ""
 
-#: includes/class-lamtdp-alerts.php:1316
+#: includes/class-lamtdp-alerts.php:1313
 msgid "A slim strip with a button that opens the sign-up as a pop-up"
 msgstr ""
 
-#: includes/class-lamtdp-alerts.php:1316
+#: includes/class-lamtdp-alerts.php:1313
 msgid "The full sign-up box"
 msgstr ""
 
-#: includes/class-lamtdp-alerts.php:1316
+#: includes/class-lamtdp-alerts.php:1313
 msgid "A menu link to #laminate-alerts opens the pop-up from anywhere on the page. Button only: [laminate_alerts look=\"button\"]"
 msgstr ""
 
-#: includes/class-lamtdp-alerts.php:1317
+#: includes/class-lamtdp-alerts.php:1314
 msgid "Let fans vote for their city under the tour list (or anywhere with [laminate_city_votes])"
 msgstr ""
 
-#: includes/class-lamtdp-alerts.php:1318
+#: includes/class-lamtdp-alerts.php:1315
 msgid "Show the top"
 msgstr ""
 
-#: includes/class-lamtdp-alerts.php:1318
+#: includes/class-lamtdp-alerts.php:1315
 msgid "cities, and a button for"
 msgstr ""
 
-#: includes/class-lamtdp-alerts.php:1318
+#: includes/class-lamtdp-alerts.php:1315
 msgid "more (0 for no button)"
 msgstr ""
 
-#: includes/class-lamtdp-alerts.php:1319
+#: includes/class-lamtdp-alerts.php:1316
 msgid "Add a \"Near me\" filter to the tour list"
 msgstr ""
 
-#: includes/class-lamtdp-alerts.php:1320
+#: includes/class-lamtdp-alerts.php:1317
 msgid "Add a \"My shows\" filter (the shows a fan said they're going to)"
+msgstr ""
+
+#: includes/class-lamtdp-alerts.php:1320
+#: includes/class-lamtdp-backstage.php:133
+#: includes/class-lamtdp-setlist.php:154
+msgid "Set list vote"
 msgstr ""
 
 #: includes/class-lamtdp-alerts.php:1321
@@ -773,67 +796,7 @@ msgstr ""
 msgid "Picks per fan"
 msgstr ""
 
-#: includes/class-lamtdp-alerts.php:1327
-msgid "Email fans nearby when I add a show"
-msgstr ""
-
-#: includes/class-lamtdp-alerts.php:1328
-msgid "Email fans who asked when tickets go on sale"
-msgstr ""
-
-#: includes/class-lamtdp-alerts.php:1330
-msgid "\"Nearby\" means within"
-msgstr ""
-
-#: includes/class-lamtdp-alerts.php:1333
-msgid "Emails to fans"
-msgstr ""
-
-#: includes/class-lamtdp-alerts.php:1334
-msgid "Sign-in links, alert confirmations, new show, on-sale and presale emails all use this sender and your style colours."
-msgstr ""
-
-#: includes/class-lamtdp-alerts.php:1336
-msgid "From name"
-msgstr ""
-
-#: includes/class-lamtdp-alerts.php:1337
-msgid "From address"
-msgstr ""
-
-#: includes/class-lamtdp-alerts.php:1338
-msgid "Replies go to"
-msgstr ""
-
-#: includes/class-lamtdp-alerts.php:1340
-msgid "Use an address on your own domain (like hello@yourband.com) so emails don't land in spam. Leave a box empty to use the grey suggestion."
-msgstr ""
-
-#: includes/class-lamtdp-alerts.php:1342
-msgid "Logo at the top of emails (leave empty to use your site logo, if you have one)"
-msgstr ""
-
-#: includes/class-lamtdp-alerts.php:1342
-msgid "Choose image"
-msgstr ""
-
-#: includes/class-lamtdp-alerts.php:1344
-msgid "Show the name at the top of emails (when there is no logo)"
-msgstr ""
-
-#: includes/class-lamtdp-alerts.php:1345
-msgid "Show the gradient strip at the top of emails"
-msgstr ""
-
-#: includes/class-lamtdp-alerts.php:1347
-msgid "Save and send me a test email"
-msgstr ""
-
-#: includes/class-lamtdp-alerts.php:1349
-msgid "For big lists, use an email sending plugin (such as an SMTP plugin) so alerts land in inboxes. Fans can be exported and erased with WordPress's privacy tools."
-msgstr ""
-
-#: includes/class-lamtdp-alerts.php:1350
+#: includes/class-lamtdp-alerts.php:1329
 #: includes/class-lamtdp-fans.php:775
 #: includes/class-lamtdp-giveaways.php:696
 #: includes/class-lamtdp-import.php:1085
@@ -842,57 +805,154 @@ msgstr ""
 msgid "Save settings"
 msgstr ""
 
-#: includes/class-lamtdp-alerts.php:1368
+#: includes/class-lamtdp-alerts.php:1347
 #: includes/class-lamtdp-fans.php:807
 #: includes/class-lamtdp-fans.php:850
 msgid "Sorry, you can't do that."
 msgstr ""
 
-#. translators: 1: km, 2: city
-#: includes/class-lamtdp-alerts.php:1402
-#, php-format
-msgid "within %1$d km of %2$s"
-msgstr ""
-
-#: includes/class-lamtdp-alerts.php:1402
-msgid "everyone"
-msgstr ""
-
-#: includes/class-lamtdp-alerts.php:1463
+#: includes/class-lamtdp-alerts.php:1406
 msgid "How your emails look"
 msgstr ""
 
-#: includes/class-lamtdp-alerts.php:1464
+#: includes/class-lamtdp-alerts.php:1407
 msgid "Tickets are on sale"
 msgstr ""
 
-#: includes/class-lamtdp-alerts.php:1464
+#: includes/class-lamtdp-alerts.php:1407
 msgid "This is how emails to your fans look: sign-in links, alerts and presale codes all use this design."
 msgstr ""
 
-#: includes/class-lamtdp-alerts.php:1464
+#: includes/class-lamtdp-alerts.php:1407
 msgid "This is a test email from your site."
 msgstr ""
 
-#: includes/class-lamtdp-backstage.php:46
-#: includes/class-lamtdp-insights.php:417
-msgid "Fans"
-msgstr ""
-
-#: includes/class-lamtdp-backstage.php:54
+#: includes/class-lamtdp-backstage.php:60
 msgid "Music"
 msgstr ""
 
-#: includes/class-lamtdp-backstage.php:71
+#: includes/class-lamtdp-backstage.php:103
 msgid "Import a file"
 msgstr ""
 
-#: includes/class-lamtdp-backstage.php:74
-msgid "VIP packages, presale code, show day, set list vote, hashtag, map spot and your own text"
+#: includes/class-lamtdp-backstage.php:107
+msgid "Connect your shop"
+msgstr ""
+
+#: includes/class-lamtdp-backstage.php:130
+#: includes/class-lamtdp-elements.php:48
+#: includes/class-lamtdp-look.php:145
+#: includes/class-lamtdp-look.php:146
+#: includes/class-lamtdp-vip.php:105
+#: includes/class-lamtdp-vip.php:199
+#: includes/class-lamtdp-vip.php:220
+msgid "VIP packages"
+msgstr ""
+
+#: includes/class-lamtdp-backstage.php:130
+msgid "Tiers, what’s included and where to buy them"
+msgstr ""
+
+#: includes/class-lamtdp-backstage.php:131
+msgid "Presale code"
+msgstr ""
+
+#: includes/class-lamtdp-backstage.php:131
+msgid "Emailed to your fans when it opens"
+msgstr ""
+
+#: includes/class-lamtdp-backstage.php:132
+#: includes/class-lamtdp-showday.php:170
+msgid "Show day"
+msgstr ""
+
+#: includes/class-lamtdp-backstage.php:132
+msgid "A guide for the night: address, bags, travel, merch"
+msgstr ""
+
+#: includes/class-lamtdp-backstage.php:133
+msgid "Songs fans can pick for this show"
+msgstr ""
+
+#: includes/class-lamtdp-backstage.php:134
+#: includes/class-lamtdp-social.php:264
+#: includes/class-lamtdp-social.php:1408
+msgid "Hashtag"
+msgstr ""
+
+#: includes/class-lamtdp-backstage.php:134
+msgid "For the social wall"
+msgstr ""
+
+#: includes/class-lamtdp-backstage.php:135
+msgid "Map spot"
+msgstr ""
+
+#: includes/class-lamtdp-backstage.php:135
+msgid "If the map put it in the wrong place"
+msgstr ""
+
+#: includes/class-lamtdp-backstage.php:162
+#: includes/class-lamtdp-backstage.php:166
+#: includes/class-lamtdp-songbook.php:578
+#: includes/class-lamtdp-songbook.php:782
+#: includes/class-lamtdp-songbook.php:886
+#: includes/class-lamtdp-songbook.php:1207
+msgid "Songbook"
+msgstr ""
+
+#: includes/class-lamtdp-backstage.php:163
+msgid "Every song you play, and when you last played it."
+msgstr ""
+
+#: includes/class-lamtdp-backstage.php:170
+#: includes/class-lamtdp-backstage.php:174
+#: includes/class-lamtdp-giveaways.php:65
+#: includes/class-lamtdp-giveaways.php:254
+#: includes/class-lamtdp-giveaways.php:306
+#: includes/class-lamtdp-giveaways.php:603
+#: includes/class-lamtdp-giveaways.php:639
+#: includes/class-lamtdp-giveaways.php:823
+#: includes/class-lamtdp-look.php:151
+#: includes/class-lamtdp-profile.php:1160
+msgid "Giveaways"
+msgstr ""
+
+#: includes/class-lamtdp-backstage.php:171
+msgid "Tickets and prizes your fans can enter for."
+msgstr ""
+
+#: includes/class-lamtdp-backstage.php:178
+#: includes/class-lamtdp-backstage.php:182
+#: includes/class-lamtdp-look.php:161
+#: includes/class-lamtdp-look.php:162
+#: includes/class-lamtdp-squads.php:291
+#: includes/class-lamtdp-squads.php:313
+#: includes/class-lamtdp-squads.php:867
+msgid "Squad up"
+msgstr ""
+
+#: includes/class-lamtdp-backstage.php:179
+msgid "Fans find people to go to shows with."
+msgstr ""
+
+#: includes/class-lamtdp-backstage.php:186
+#: includes/class-lamtdp-backstage.php:190
+#: includes/class-lamtdp-profile.php:808
+#: includes/class-lamtdp-profile.php:1268
+msgid "Fan profile"
+msgstr ""
+
+#: includes/class-lamtdp-backstage.php:187
+msgid "Where fans sign in and see their shows and points."
+msgstr ""
+
+#: includes/class-lamtdp-backstage.php:230
+msgid "Your Pro licence"
 msgstr ""
 
 #: includes/class-lamtdp-club.php:86
-#: includes/class-lamtdp-club.php:669
+#: includes/class-lamtdp-club.php:668
 #: includes/class-lamtdp-profile.php:989
 msgid "Fan"
 msgstr ""
@@ -1018,10 +1078,12 @@ msgid "That didn't go through. Please try again."
 msgstr ""
 
 #: includes/class-lamtdp-club.php:542
+#: includes/class-lamtdp-look.php:105
 msgid "Fan club"
 msgstr ""
 
 #: includes/class-lamtdp-club.php:542
+#: includes/class-lamtdp-look.php:106
 msgid "Become a super-fan"
 msgstr ""
 
@@ -1094,6 +1156,10 @@ msgstr ""
 msgid "Your fan pass link"
 msgstr ""
 
+#: includes/class-lamtdp-club.php:640
+msgid "Super-fans"
+msgstr ""
+
 #: includes/class-lamtdp-club.php:641
 msgid "Super-fan tiers"
 msgstr ""
@@ -1102,20 +1168,20 @@ msgstr ""
 msgid "Give fans on the list points and tiers (shown under the tour list, or anywhere with [laminate_fan_pass]). On a page with the fan profile, the profile shows them instead, so they never appear twice"
 msgstr ""
 
-#: includes/class-lamtdp-club.php:646
-#: includes/class-lamtdp-club.php:669
+#: includes/class-lamtdp-club.php:649
+#: includes/class-lamtdp-club.php:668
 msgid "Tier"
 msgstr ""
 
-#: includes/class-lamtdp-club.php:646
-msgid "From (points)"
+#: includes/class-lamtdp-club.php:650
+msgid "From points"
 msgstr ""
 
-#: includes/class-lamtdp-club.php:646
+#: includes/class-lamtdp-club.php:652
 msgid "Perks, one per line"
 msgstr ""
 
-#: includes/class-lamtdp-club.php:646
+#: includes/class-lamtdp-club.php:653
 msgid "Code shown to this tier (optional)"
 msgstr ""
 
@@ -1123,21 +1189,21 @@ msgstr ""
 msgid "e.g. MERCH15"
 msgstr ""
 
-#: includes/class-lamtdp-club.php:658
-#: includes/class-lamtdp-club.php:669
+#: includes/class-lamtdp-club.php:657
+#: includes/class-lamtdp-club.php:668
 #: includes/class-lamtdp-profile.php:1123
 msgid "Points"
 msgstr ""
 
-#: includes/class-lamtdp-club.php:664
+#: includes/class-lamtdp-club.php:663
 msgid "Fans are recognised on their device once they confirm their email, or by a pass link they can email themselves. Each show, memory or vote counts once."
 msgstr ""
 
-#: includes/class-lamtdp-club.php:665
+#: includes/class-lamtdp-club.php:664
 msgid "Save tiers"
 msgstr ""
 
-#: includes/class-lamtdp-club.php:667
+#: includes/class-lamtdp-club.php:666
 msgid "Top fans"
 msgstr ""
 
@@ -1158,11 +1224,12 @@ msgid "Songbook (Pro)"
 msgstr ""
 
 #: includes/class-lamtdp-elements.php:34
+#: includes/class-lamtdp-look.php:57
 #: includes/class-lamtdp-map.php:60
-#: includes/class-lamtdp-map.php:152
-#: includes/class-lamtdp-map.php:850
-#: includes/class-lamtdp-map.php:936
-#: includes/class-lamtdp-map.php:1058
+#: includes/class-lamtdp-map.php:172
+#: includes/class-lamtdp-map.php:879
+#: includes/class-lamtdp-map.php:965
+#: includes/class-lamtdp-map.php:1088
 msgid "Tour map"
 msgstr ""
 
@@ -1171,12 +1238,12 @@ msgid "Big numbers beside the map"
 msgstr ""
 
 #: includes/class-lamtdp-elements.php:36
-#: includes/class-lamtdp-map.php:236
+#: includes/class-lamtdp-map.php:256
 msgid "Play the tour button"
 msgstr ""
 
 #: includes/class-lamtdp-elements.php:37
-#: includes/class-lamtdp-map.php:237
+#: includes/class-lamtdp-map.php:257
 msgid "Zoom buttons"
 msgstr ""
 
@@ -1197,6 +1264,7 @@ msgid "My shows filter"
 msgstr ""
 
 #: includes/class-lamtdp-elements.php:42
+#: includes/class-lamtdp-look.php:85
 msgid "Tour alerts sign-up"
 msgstr ""
 
@@ -1221,13 +1289,6 @@ msgstr ""
 msgid "Fan presale box"
 msgstr ""
 
-#: includes/class-lamtdp-elements.php:48
-#: includes/class-lamtdp-vip.php:105
-#: includes/class-lamtdp-vip.php:198
-#: includes/class-lamtdp-vip.php:219
-msgid "VIP packages"
-msgstr ""
-
 #: includes/class-lamtdp-elements.php:49
 msgid "Show day card"
 msgstr ""
@@ -1241,6 +1302,7 @@ msgid "Fan memories"
 msgstr ""
 
 #: includes/class-lamtdp-elements.php:52
+#: includes/class-lamtdp-look.php:178
 #: includes/class-lamtdp-social.php:1214
 #: includes/class-lamtdp-social.php:1215
 #: includes/class-lamtdp-social.php:1321
@@ -1256,7 +1318,7 @@ msgid "\"What they've been playing\" on show pages"
 msgstr ""
 
 #: includes/class-lamtdp-elements.php:55
-#: includes/class-lamtdp-songbook.php:885
+#: includes/class-lamtdp-songbook.php:1028
 msgid "Songbook page"
 msgstr ""
 
@@ -1327,6 +1389,7 @@ msgid "At the show?"
 msgstr ""
 
 #: includes/class-lamtdp-fans.php:195
+#: includes/class-lamtdp-look.php:184
 msgid "Were you there?"
 msgstr ""
 
@@ -1375,6 +1438,7 @@ msgid "I took these photos, and %s can show them and my first name on this site.
 msgstr ""
 
 #: includes/class-lamtdp-fans.php:224
+#: includes/class-lamtdp-mail.php:407
 #: includes/class-lamtdp-squads.php:149
 msgid "Send"
 msgstr ""
@@ -1423,6 +1487,8 @@ msgid "Please tick the box to say these are your photos."
 msgstr ""
 
 #: includes/class-lamtdp-fans.php:257
+#: assets/js/mail.js:141
+#: assets/js/mail.js:154
 msgid "Sending…"
 msgstr ""
 
@@ -1540,8 +1606,14 @@ msgstr ""
 
 #: includes/class-lamtdp-fans.php:741
 #: includes/class-lamtdp-social.php:1395
-#: includes/class-lamtdp-songbook.php:990
 msgid "Hide"
+msgstr ""
+
+#: includes/class-lamtdp-fans.php:762
+#: includes/class-lamtdp-giveaways.php:689
+#: includes/class-lamtdp-social.php:1305
+#: includes/class-lamtdp-squads.php:820
+msgid "Settings"
 msgstr ""
 
 #: includes/class-lamtdp-fans.php:766
@@ -1562,7 +1634,7 @@ msgstr ""
 
 #: includes/class-lamtdp-fans.php:770
 #: includes/class-lamtdp-fans.php:771
-#: includes/class-lamtdp-merch-sync.php:552
+#: includes/class-lamtdp-merch-sync.php:562
 msgid "Up to"
 msgstr ""
 
@@ -1584,16 +1656,6 @@ msgstr ""
 
 #: includes/class-lamtdp-giveaways.php:35
 msgid "Giveaways for this show (Pro)"
-msgstr ""
-
-#: includes/class-lamtdp-giveaways.php:65
-#: includes/class-lamtdp-giveaways.php:254
-#: includes/class-lamtdp-giveaways.php:306
-#: includes/class-lamtdp-giveaways.php:603
-#: includes/class-lamtdp-giveaways.php:639
-#: includes/class-lamtdp-giveaways.php:823
-#: includes/class-lamtdp-profile.php:1160
-msgid "Giveaways"
 msgstr ""
 
 #: includes/class-lamtdp-giveaways.php:214
@@ -1703,6 +1765,7 @@ msgid "Enter to win"
 msgstr ""
 
 #: includes/class-lamtdp-giveaways.php:393
+#: includes/class-lamtdp-mail.php:62
 msgid "First name"
 msgstr ""
 
@@ -1768,7 +1831,7 @@ msgstr ""
 
 #: includes/class-lamtdp-giveaways.php:645
 #: includes/class-lamtdp-social.php:1313
-#: includes/class-lamtdp-songbook.php:865
+#: includes/class-lamtdp-songbook.php:892
 msgid "Saved."
 msgstr ""
 
@@ -1793,7 +1856,7 @@ msgstr ""
 #: includes/class-lamtdp-giveaways.php:729
 #: includes/class-lamtdp-insights.php:387
 #: includes/class-lamtdp-insights.php:521
-#: includes/class-lamtdp-map.php:851
+#: includes/class-lamtdp-map.php:880
 #: includes/class-lamtdp-showday.php:280
 #: includes/class-lamtdp-social.php:1408
 #: includes/class-lamtdp-songbook.php:651
@@ -1906,6 +1969,7 @@ msgid "Who can enter, how winners are picked and told, and anything else the law
 msgstr ""
 
 #: includes/class-lamtdp-giveaways.php:739
+#: includes/class-lamtdp-songbook.php:857
 msgid "Choose a picture"
 msgstr ""
 
@@ -2289,11 +2353,13 @@ msgid "Demand map"
 msgstr ""
 
 #: includes/class-lamtdp-insights.php:416
-#: includes/class-lamtdp-map.php:1015
+#: includes/class-lamtdp-map.php:1044
 msgid "Show on the map"
 msgstr ""
 
 #: includes/class-lamtdp-insights.php:418
+#: includes/class-lamtdp-look.php:79
+#: includes/class-lamtdp-votes.php:310
 #: includes/class-lamtdp-votes.php:311
 msgid "City votes"
 msgstr ""
@@ -2304,13 +2370,13 @@ msgid "Upcoming shows"
 msgstr ""
 
 #: includes/class-lamtdp-insights.php:426
-#: includes/class-lamtdp-map.php:840
+#: includes/class-lamtdp-map.php:869
 msgid "Zoom in"
 msgstr ""
 
 #: includes/class-lamtdp-insights.php:427
-#: includes/class-lamtdp-map.php:841
-#: includes/class-lamtdp-map.php:869
+#: includes/class-lamtdp-map.php:870
+#: includes/class-lamtdp-map.php:898
 msgid "Zoom out"
 msgstr ""
 
@@ -2482,179 +2548,457 @@ msgstr ""
 msgid "Made %s from the artist's own fan list. Fans opted in to hear about shows. Counts only: no names or contact details are shared."
 msgstr ""
 
-#: includes/class-lamtdp-map.php:102
-#: includes/class-lamtdp-map.php:991
+#: includes/class-lamtdp-look.php:66
+msgid "On wide screens"
+msgstr ""
+
+#: includes/class-lamtdp-look.php:69
+msgid "In its place in this list"
+msgstr ""
+
+#: includes/class-lamtdp-look.php:70
+msgid "Beside the dates"
+msgstr ""
+
+#: includes/class-lamtdp-look.php:80
+#: includes/class-lamtdp-votes.php:187
+msgid "Bring us to your city"
+msgstr ""
+
+#: includes/class-lamtdp-look.php:94
+msgid "How it opens"
+msgstr ""
+
+#: includes/class-lamtdp-look.php:97
+msgid "A button that opens a pop-up"
+msgstr ""
+
+#: includes/class-lamtdp-look.php:98
+msgid "The form, right on the page"
+msgstr ""
+
+#: includes/class-lamtdp-look.php:135
+msgid "Show day panel"
+msgstr ""
+
+#: includes/class-lamtdp-look.php:140
+#: includes/class-lamtdp-presale.php:108
+msgid "Fan presale code"
+msgstr ""
+
+#: includes/class-lamtdp-look.php:155
+#: includes/class-lamtdp-look.php:156
+#: includes/class-lamtdp-setlist.php:235
+msgid "Pick the songs"
+msgstr ""
+
+#: includes/class-lamtdp-look.php:167
+msgid "Alerts and waitlist"
+msgstr ""
+
+#: includes/class-lamtdp-look.php:172
+#: includes/class-lamtdp-look.php:173
+#: includes/class-lamtdp-songbook.php:435
+msgid "Songs you might hear"
+msgstr ""
+
+#: includes/class-lamtdp-look.php:179
+#: includes/class-lamtdp-social.php:875
+#: includes/class-lamtdp-social.php:949
+msgid "From the night"
+msgstr ""
+
+#: includes/class-lamtdp-look.php:183
+msgid "Fan photos and memories"
+msgstr ""
+
+#: includes/class-lamtdp-look.php:206
+msgid "Pro features"
+msgstr ""
+
+#: includes/class-lamtdp-look.php:273
+msgid "Map settings"
+msgstr ""
+
+#: includes/class-lamtdp-mail.php:63
+msgid "Their city"
+msgstr ""
+
+#: includes/class-lamtdp-mail.php:64
+msgid "Your next dates"
+msgstr ""
+
+#: includes/class-lamtdp-mail.php:65
+msgid "Unsubscribe link"
+msgstr ""
+
+#: includes/class-lamtdp-mail.php:75
+msgid "Everyone on your list"
+msgstr ""
+
+#. translators: 1: city, 2: date
+#: includes/class-lamtdp-mail.php:79
+#, php-format
+msgid "Fans near %1$s, %2$s"
+msgstr ""
+
+#. translators: %s: name of a super-fan tier
+#: includes/class-lamtdp-mail.php:87
+#, php-format
+msgid "%s and above"
+msgstr ""
+
+#: includes/class-lamtdp-mail.php:125
+msgid "everyone"
+msgstr ""
+
+#. translators: 1: km, 2: city
+#: includes/class-lamtdp-mail.php:128
+#, php-format
+msgid "within %1$d km of %2$s"
+msgstr ""
+
+#. translators: in place of a fan's first name, as in "Hi there"
+#: includes/class-lamtdp-mail.php:177
+msgid "there"
+msgstr ""
+
+#: includes/class-lamtdp-mail.php:193
+#: includes/class-lamtdp-mail.php:256
+msgid "your city"
+msgstr ""
+
+#: includes/class-lamtdp-mail.php:273
+msgid "There’s no unsubscribe link in there, so one goes at the bottom. Every fan email needs it."
+msgstr ""
+
+#: includes/class-lamtdp-mail.php:276
+msgid "Email apps block scripts, so yours is taken out."
+msgstr ""
+
+#: includes/class-lamtdp-mail.php:279
+msgid "Forms, videos and embeds don’t work in most email apps. Link to them instead."
+msgstr ""
+
+#: includes/class-lamtdp-mail.php:282
+msgid "One of your pictures has no full web address, so fans won’t see it. Use a link that starts with https://"
+msgstr ""
+
+#: includes/class-lamtdp-mail.php:285
+msgid "Gmail cuts off emails this long. Shorter is safer."
+msgstr ""
+
+#. translators: %s: a word in curly brackets
+#: includes/class-lamtdp-mail.php:291
+#, php-format
+msgid "We don’t know %s, so it shows as it is."
+msgstr ""
+
+#: includes/class-lamtdp-mail.php:339
+msgid "Write a subject and a message first."
+msgstr ""
+
+#. translators: %s: subject of an email
+#: includes/class-lamtdp-mail.php:344
+#, php-format
+msgid "[Test] %s"
+msgstr ""
+
+#. translators: %s: email address
+#: includes/class-lamtdp-mail.php:346
+#, php-format
+msgid "Test sent to %s"
+msgstr ""
+
+#: includes/class-lamtdp-mail.php:346
+msgid "Your site couldn’t send the email. An email sending plugin (SMTP) usually fixes this."
+msgstr ""
+
+#: includes/class-lamtdp-mail.php:349
+msgid "Your list just changed. Check the number of fans and press Send again."
+msgstr ""
+
+#. translators: %s: number of fans
+#: includes/class-lamtdp-mail.php:356
+#, php-format
+msgid "On its way to %s fan"
+msgid_plural "On its way to %s fans. Big lists go out over a few minutes"
+msgstr[0] ""
+msgstr[1] ""
+
+#: includes/class-lamtdp-mail.php:356
+msgid "Nobody matched, so nothing was sent."
+msgstr ""
+
+#: includes/class-lamtdp-mail.php:371
+msgid "Write to your fans"
+msgstr ""
+
+#: includes/class-lamtdp-mail.php:373
+msgid "Who gets it?"
+msgstr ""
+
+#: includes/class-lamtdp-mail.php:380
+msgid "Within, in km"
+msgstr ""
+
+#: includes/class-lamtdp-mail.php:382
+msgid "Subject"
+msgstr ""
+
+#: includes/class-lamtdp-mail.php:382
+msgid "We just added a night"
+msgstr ""
+
+#: includes/class-lamtdp-mail.php:383
+msgid "How to write it"
+msgstr ""
+
+#: includes/class-lamtdp-mail.php:384
+msgid "Write it"
+msgstr ""
+
+#: includes/class-lamtdp-mail.php:385
+msgid "Use HTML"
+msgstr ""
+
+#: includes/class-lamtdp-mail.php:388
+msgid "Message"
+msgstr ""
+
+#: includes/class-lamtdp-mail.php:388
+msgid "Hi {first_name},"
+msgstr ""
+
+#: includes/class-lamtdp-mail.php:388
+msgid "You asked, so we’re coming back. Tickets go on sale Friday at 10."
+msgstr ""
+
+#: includes/class-lamtdp-mail.php:389
+msgid "Add your next three dates"
+msgstr ""
+
+#: includes/class-lamtdp-mail.php:392
+msgid "Your HTML"
+msgstr ""
+
+#: includes/class-lamtdp-mail.php:392
+msgid "Paste your HTML here"
+msgstr ""
+
+#: includes/class-lamtdp-mail.php:394
+msgid "Open an .html file"
+msgstr ""
+
+#: includes/class-lamtdp-mail.php:395
+msgid "Start from my written email"
+msgstr ""
+
+#: includes/class-lamtdp-mail.php:398
+msgid "Drop in"
+msgstr ""
+
+#: includes/class-lamtdp-mail.php:406
+msgid "Send me a test"
+msgstr ""
+
+#: includes/class-lamtdp-mail.php:411
+msgid "What fans get"
+msgstr ""
+
+#: includes/class-lamtdp-mail.php:412
+msgid "Preview size"
+msgstr ""
+
+#: includes/class-lamtdp-mail.php:413
+msgid "Phone"
+msgstr ""
+
+#: includes/class-lamtdp-mail.php:414
+msgid "Computer"
+msgstr ""
+
+#: includes/class-lamtdp-mail.php:417
+msgid "Email preview"
+msgstr ""
+
+#: includes/class-lamtdp-map.php:121
+#: includes/class-lamtdp-map.php:1020
 msgid "Terrain"
 msgstr ""
 
-#: includes/class-lamtdp-map.php:108
-#: includes/class-lamtdp-map.php:996
+#: includes/class-lamtdp-map.php:127
+#: includes/class-lamtdp-map.php:1025
 msgid "Lines of latitude and longitude"
 msgstr ""
 
-#: includes/class-lamtdp-map.php:109
+#: includes/class-lamtdp-map.php:128
 #: includes/class-lamtdp-profile.php:1027
 msgid "Off"
 msgstr ""
 
-#: includes/class-lamtdp-map.php:109
+#: includes/class-lamtdp-map.php:128
 #: includes/class-lamtdp-profile.php:1027
 msgid "On"
 msgstr ""
 
-#: includes/class-lamtdp-map.php:113
-#: includes/class-lamtdp-map.php:974
+#: includes/class-lamtdp-map.php:132
+#: includes/class-lamtdp-map.php:1003
 msgid "Land strength"
 msgstr ""
 
-#: includes/class-lamtdp-map.php:114
-#: includes/class-lamtdp-map.php:975
+#: includes/class-lamtdp-map.php:133
+#: includes/class-lamtdp-map.php:1004
 msgid "Dot size"
 msgstr ""
 
-#: includes/class-lamtdp-map.php:115
-#: includes/class-lamtdp-map.php:976
+#: includes/class-lamtdp-map.php:134
+#: includes/class-lamtdp-map.php:1005
 msgid "Glow strength"
 msgstr ""
 
-#: includes/class-lamtdp-map.php:196
-msgid "Dots"
-msgstr ""
-
-#: includes/class-lamtdp-map.php:197
-msgid "Round dots"
-msgstr ""
-
-#: includes/class-lamtdp-map.php:198
-msgid "Scan lines"
-msgstr ""
-
-#: includes/class-lamtdp-map.php:199
-msgid "Crosses"
-msgstr ""
-
-#: includes/class-lamtdp-map.php:200
-msgid "Solid land"
-msgstr ""
-
-#: includes/class-lamtdp-map.php:201
-msgid "Realistic"
-msgstr ""
-
-#: includes/class-lamtdp-map.php:212
-msgid "Land"
-msgstr ""
-
-#: includes/class-lamtdp-map.php:213
-msgid "Land near your dates"
-msgstr ""
-
-#: includes/class-lamtdp-map.php:214
-msgid "Globe"
-msgstr ""
-
-#: includes/class-lamtdp-map.php:215
-#: includes/class-lamtdp-map.php:240
-msgid "Glow"
+#: includes/class-lamtdp-map.php:171
+msgid "The map isn’t on your page. It shows once it’s switched on in Layout and Laminate has found your cities, which can take a few minutes after you add shows."
 msgstr ""
 
 #: includes/class-lamtdp-map.php:216
-#: includes/class-lamtdp-map.php:238
-msgid "City names"
+msgid "Dots"
 msgstr ""
 
 #: includes/class-lamtdp-map.php:217
-msgid "Route start"
+msgid "Round dots"
 msgstr ""
 
 #: includes/class-lamtdp-map.php:218
-msgid "Route 2"
+msgid "Scan lines"
 msgstr ""
 
 #: includes/class-lamtdp-map.php:219
-msgid "Route 3"
+msgid "Crosses"
 msgstr ""
 
 #: includes/class-lamtdp-map.php:220
-msgid "Route end"
+msgid "Solid land"
 msgstr ""
 
-#: includes/class-lamtdp-map.php:231
-msgid "Big numbers"
+#: includes/class-lamtdp-map.php:221
+msgid "Realistic"
 msgstr ""
 
 #: includes/class-lamtdp-map.php:232
-msgid "Number of dates"
+msgid "Land"
 msgstr ""
 
 #: includes/class-lamtdp-map.php:233
-msgid "Number of countries or cities"
+msgid "Land near your dates"
 msgstr ""
 
 #: includes/class-lamtdp-map.php:234
-msgid "Distance travelled"
+msgid "Globe"
 msgstr ""
 
 #: includes/class-lamtdp-map.php:235
-#: includes/class-lamtdp-map.php:856
-#: includes/class-lamtdp-map.php:859
-msgid "Next show"
+#: includes/class-lamtdp-map.php:260
+msgid "Glow"
+msgstr ""
+
+#: includes/class-lamtdp-map.php:236
+#: includes/class-lamtdp-map.php:258
+msgid "City names"
+msgstr ""
+
+#: includes/class-lamtdp-map.php:237
+msgid "Route start"
+msgstr ""
+
+#: includes/class-lamtdp-map.php:238
+msgid "Route 2"
 msgstr ""
 
 #: includes/class-lamtdp-map.php:239
+msgid "Route 3"
+msgstr ""
+
+#: includes/class-lamtdp-map.php:240
+msgid "Route end"
+msgstr ""
+
+#: includes/class-lamtdp-map.php:251
+msgid "Big numbers"
+msgstr ""
+
+#: includes/class-lamtdp-map.php:252
+msgid "Number of dates"
+msgstr ""
+
+#: includes/class-lamtdp-map.php:253
+msgid "Number of countries or cities"
+msgstr ""
+
+#: includes/class-lamtdp-map.php:254
+msgid "Distance travelled"
+msgstr ""
+
+#: includes/class-lamtdp-map.php:255
+#: includes/class-lamtdp-map.php:885
+#: includes/class-lamtdp-map.php:888
+msgid "Next show"
+msgstr ""
+
+#: includes/class-lamtdp-map.php:259
 msgid "Route lines"
 msgstr ""
 
-#: includes/class-lamtdp-map.php:310
+#: includes/class-lamtdp-map.php:330
 msgid "OpenStreetMap"
 msgstr ""
 
-#: includes/class-lamtdp-map.php:311
+#: includes/class-lamtdp-map.php:331
 msgid "CARTO (light or dark to suit your colours)"
 msgstr ""
 
-#: includes/class-lamtdp-map.php:312
+#: includes/class-lamtdp-map.php:332
 msgid "Mapbox (needs an access token)"
 msgstr ""
 
-#: includes/class-lamtdp-map.php:313
+#: includes/class-lamtdp-map.php:333
 msgid "Custom tile address"
 msgstr ""
 
-#: includes/class-lamtdp-map.php:314
+#: includes/class-lamtdp-map.php:334
 msgid "Off: row maps stop at the globe"
 msgstr ""
 
-#: includes/class-lamtdp-map.php:346
+#: includes/class-lamtdp-map.php:366
 msgid "© OpenStreetMap contributors"
 msgstr ""
 
-#: includes/class-lamtdp-map.php:485
+#: includes/class-lamtdp-map.php:505
 msgid "the UK"
 msgstr ""
 
-#: includes/class-lamtdp-map.php:485
+#: includes/class-lamtdp-map.php:505
 msgid "the USA"
 msgstr ""
 
-#: includes/class-lamtdp-map.php:544
+#: includes/class-lamtdp-map.php:564
 msgid "Map location"
 msgstr ""
 
-#: includes/class-lamtdp-map.php:557
+#: includes/class-lamtdp-map.php:577
 msgid "Latitude"
 msgstr ""
 
-#: includes/class-lamtdp-map.php:558
+#: includes/class-lamtdp-map.php:578
 msgid "Longitude"
 msgstr ""
 
-#: includes/class-lamtdp-map.php:559
+#: includes/class-lamtdp-map.php:579
 msgid "Leave both empty and Laminate finds the venue from its name, city and country when you save."
 msgstr ""
 
 #. translators: %d: number of shows
-#: includes/class-lamtdp-map.php:692
+#: includes/class-lamtdp-map.php:712
 #, php-format
 msgid "%d show added to the map."
 msgid_plural "%d shows added to the map."
@@ -2662,450 +3006,455 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %d: number of shows
-#: includes/class-lamtdp-map.php:700
+#: includes/class-lamtdp-map.php:720
 #, php-format
 msgid "%d show isn't on the tour map yet."
 msgid_plural "%d shows aren't on the tour map yet."
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/class-lamtdp-map.php:700
+#: includes/class-lamtdp-map.php:720
 msgid "Find them on the map"
 msgstr ""
 
 #. translators: %d: number of dates on the map
-#: includes/class-lamtdp-map.php:832
+#: includes/class-lamtdp-map.php:861
 #, php-format
 msgid "Tour map with %d date. It comes to life on your live page."
 msgid_plural "Tour map with %d dates. It comes to life on your live page."
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/class-lamtdp-map.php:838
+#: includes/class-lamtdp-map.php:867
 msgid "Play the tour"
 msgstr ""
 
-#: includes/class-lamtdp-map.php:839
+#: includes/class-lamtdp-map.php:868
 msgid "Stop"
 msgstr ""
 
-#: includes/class-lamtdp-map.php:842
+#: includes/class-lamtdp-map.php:871
 msgid "Show all dates"
 msgstr ""
 
-#: includes/class-lamtdp-map.php:843
+#: includes/class-lamtdp-map.php:872
 msgid "Click the globe, then scroll or pinch to zoom"
 msgstr ""
 
-#: includes/class-lamtdp-map.php:844
+#: includes/class-lamtdp-map.php:873
 msgid "See show"
 msgstr ""
 
-#: includes/class-lamtdp-map.php:845
+#: includes/class-lamtdp-map.php:874
 msgid "See this date"
 msgstr ""
 
-#: includes/class-lamtdp-map.php:846
+#: includes/class-lamtdp-map.php:875
 msgid "Back to top"
 msgstr ""
 
 #. translators: %d: number of dates in one map bubble
-#: includes/class-lamtdp-map.php:848
+#: includes/class-lamtdp-map.php:877
 #, php-format
 msgid "%d dates"
 msgstr ""
 
-#: includes/class-lamtdp-map.php:849
+#: includes/class-lamtdp-map.php:878
 msgid "Tap to see them"
 msgstr ""
 
-#: includes/class-lamtdp-map.php:852
+#: includes/class-lamtdp-map.php:881
 #: includes/class-lamtdp-profile.php:1131
 #: includes/class-lamtdp-songbook.php:639
 msgid "Shows"
 msgstr ""
 
-#: includes/class-lamtdp-map.php:853
-#: includes/class-lamtdp-map.php:1045
+#: includes/class-lamtdp-map.php:882
+#: includes/class-lamtdp-map.php:1075
 msgid "Country"
 msgstr ""
 
-#: includes/class-lamtdp-map.php:854
-#: includes/class-lamtdp-map.php:1041
+#: includes/class-lamtdp-map.php:883
+#: includes/class-lamtdp-map.php:1071
 msgid "World and continents"
 msgstr ""
 
-#: includes/class-lamtdp-map.php:855
-#: includes/class-lamtdp-map.php:928
-#: includes/class-lamtdp-map.php:1042
+#: includes/class-lamtdp-map.php:884
+#: includes/class-lamtdp-map.php:957
+#: includes/class-lamtdp-map.php:1072
 msgid "Countries"
 msgstr ""
 
-#: includes/class-lamtdp-map.php:857
+#: includes/class-lamtdp-map.php:886
 msgid "Map"
 msgstr ""
 
-#: includes/class-lamtdp-map.php:858
+#: includes/class-lamtdp-map.php:887
 msgid "Previous show"
 msgstr ""
 
 #. translators: %s: country or continent
-#: includes/class-lamtdp-map.php:861
+#: includes/class-lamtdp-map.php:890
 #, php-format
 msgid "Dates in %s"
 msgstr ""
 
 #. translators: %s: country or continent
-#: includes/class-lamtdp-map.php:863
+#: includes/class-lamtdp-map.php:892
 #, php-format
 msgid "Date in %s"
 msgstr ""
 
-#: includes/class-lamtdp-map.php:865
+#: includes/class-lamtdp-map.php:894
 msgid "Cities"
 msgstr ""
 
-#: includes/class-lamtdp-map.php:866
+#: includes/class-lamtdp-map.php:895
 msgid "km travelled"
 msgstr ""
 
-#: includes/class-lamtdp-map.php:867
+#: includes/class-lamtdp-map.php:896
 msgid "miles travelled"
 msgstr ""
 
-#: includes/class-lamtdp-map.php:868
-#: includes/class-lamtdp-map.php:1089
+#: includes/class-lamtdp-map.php:897
+#: includes/class-lamtdp-map.php:1125
+#: includes/class-lamtdp-map.php:1128
 msgid "Street map"
 msgstr ""
 
-#: includes/class-lamtdp-map.php:894
+#: includes/class-lamtdp-map.php:923
 msgid "Same as Tour map settings"
 msgstr ""
 
-#: includes/class-lamtdp-map.php:915
+#: includes/class-lamtdp-map.php:944
 msgid "The world (3D globe)"
 msgstr ""
 
-#: includes/class-lamtdp-map.php:926
-#: includes/class-lamtdp-map.php:1044
+#: includes/class-lamtdp-map.php:955
+#: includes/class-lamtdp-map.php:1074
 msgid "World"
 msgstr ""
 
-#: includes/class-lamtdp-map.php:927
+#: includes/class-lamtdp-map.php:956
 msgid "Continents"
 msgstr ""
 
-#: includes/class-lamtdp-map.php:982
+#: includes/class-lamtdp-map.php:1010
 msgid "Hue"
 msgstr ""
 
-#: includes/class-lamtdp-map.php:983
+#: includes/class-lamtdp-map.php:1011
 msgid "Saturation"
 msgstr ""
 
-#: includes/class-lamtdp-map.php:984
+#: includes/class-lamtdp-map.php:1012
 msgid "Lightness"
 msgstr ""
 
-#: includes/class-lamtdp-map.php:985
+#: includes/class-lamtdp-map.php:1013
 msgid "Opacity"
 msgstr ""
 
-#: includes/class-lamtdp-map.php:986
+#: includes/class-lamtdp-map.php:1014
 msgid "Use my design colour"
 msgstr ""
 
-#: includes/class-lamtdp-map.php:987
+#: includes/class-lamtdp-map.php:1015
 msgid "Design colour"
 msgstr ""
 
-#: includes/class-lamtdp-map.php:998
+#: includes/class-lamtdp-map.php:1018
+msgid "Colours and parts"
+msgstr ""
+
+#: includes/class-lamtdp-map.php:1027
 msgid "Strength"
 msgstr ""
 
-#: includes/class-lamtdp-map.php:1003
+#: includes/class-lamtdp-map.php:1032
 msgid "Colours"
 msgstr ""
 
-#: includes/class-lamtdp-map.php:1004
+#: includes/class-lamtdp-map.php:1033
 msgid "Each colour follows your design settings until you change it. Drag the sliders to set hue, saturation, lightness and opacity."
 msgstr ""
 
-#: includes/class-lamtdp-map.php:1019
+#: includes/class-lamtdp-map.php:1048
 msgid "A number with nothing to count, like 0 dates in a country, is always hidden."
 msgstr ""
 
-#: includes/class-lamtdp-map.php:1039
+#: includes/class-lamtdp-map.php:1069
 msgid "Search countries and continents"
 msgstr ""
 
-#: includes/class-lamtdp-map.php:1043
+#: includes/class-lamtdp-map.php:1073
 msgid "No matches"
 msgstr ""
 
-#: includes/class-lamtdp-map.php:1046
+#: includes/class-lamtdp-map.php:1076
 msgid "Continent"
 msgstr ""
 
-#: includes/class-lamtdp-map.php:1047
+#: includes/class-lamtdp-map.php:1077
 msgid "3D globe"
 msgstr ""
 
-#: includes/class-lamtdp-map.php:1060
+#: includes/class-lamtdp-map.php:1090
 msgid "Map settings saved."
 msgstr ""
 
-#: includes/class-lamtdp-map.php:1066
+#: includes/class-lamtdp-map.php:1093
+msgid "Add an upcoming show with a map location to see the preview."
+msgstr ""
+
+#: includes/class-lamtdp-map.php:1098
+msgid "On your page"
+msgstr ""
+
+#: includes/class-lamtdp-map.php:1100
 msgid "Show the map"
 msgstr ""
 
-#: includes/class-lamtdp-map.php:1066
+#: includes/class-lamtdp-map.php:1100
 msgid "With upcoming tour lists"
 msgstr ""
 
-#: includes/class-lamtdp-map.php:1067
+#: includes/class-lamtdp-map.php:1101
 msgid "Where the map sits"
 msgstr ""
 
-#: includes/class-lamtdp-map.php:1068
+#: includes/class-lamtdp-map.php:1102
 msgid "Above the list"
 msgstr ""
 
-#: includes/class-lamtdp-map.php:1069
+#: includes/class-lamtdp-map.php:1103
 msgid "Beside the list on wide screens (stays in view as fans scroll)"
 msgstr ""
 
-#: includes/class-lamtdp-map.php:1070
+#: includes/class-lamtdp-map.php:1104
 msgid "Below the list"
 msgstr ""
 
-#: includes/class-lamtdp-map.php:1072
+#: includes/class-lamtdp-map.php:1106
 msgid "One list: [laminate_tour_dates map_pos=\"side\"]"
 msgstr ""
 
-#: includes/class-lamtdp-map.php:1073
+#: includes/class-lamtdp-map.php:1107
 msgid "Fans can open a date in the list to see its own map underneath"
 msgstr ""
 
-#: includes/class-lamtdp-map.php:1074
+#: includes/class-lamtdp-map.php:1108
 msgid "Back to top button: glides up to the map, lighting up each date on the way"
 msgstr ""
 
-#: includes/class-lamtdp-map.php:1075
+#: includes/class-lamtdp-map.php:1109
 msgid "On computers, pointing at a date in the list also turns the map to it."
 msgstr ""
 
-#: includes/class-lamtdp-map.php:1076
+#: includes/class-lamtdp-map.php:1110
 #: assets/js/editor.js:33
 msgid "Map area"
 msgstr ""
 
-#: includes/class-lamtdp-map.php:1086
+#: includes/class-lamtdp-map.php:1120
 msgid "The world shows as a 3D globe. A continent or a single country shows on its own, tilted in 3D, with nothing else around it. You can set a different area on one list with [laminate_tour_dates map_area=\"GB\"] or map_area=\"europe\", or in the block settings."
 msgstr ""
 
-#: includes/class-lamtdp-map.php:1095
-msgid "Fans can keep zooming into a date's own map until they see the streets around the venue. Map pictures load from the provider you pick, which sees the fan's IP address, so mention it in your privacy policy. OpenStreetMap is free for light use; for a busy site pick CARTO, Mapbox or your own tile service."
-msgstr ""
-
-#: includes/class-lamtdp-map.php:1096
-msgid "Mapbox access token"
-msgstr ""
-
-#: includes/class-lamtdp-map.php:1097
-msgid "Mapbox style (optional, e.g. mapbox/dark-v11)"
-msgstr ""
-
-#: includes/class-lamtdp-map.php:1098
-msgid "Custom tile address, with {z}, {x} and {y}"
-msgstr ""
-
-#: includes/class-lamtdp-map.php:1099
-msgid "Credit line for the custom tiles"
-msgstr ""
-
-#: includes/class-lamtdp-map.php:1100
-msgid "Tint OpenStreetMap and custom tiles to match your colours"
-msgstr ""
-
-#: includes/class-lamtdp-map.php:1102
+#: includes/class-lamtdp-map.php:1122
 #: includes/class-lamtdp-near.php:107
 msgid "Distance"
 msgstr ""
 
-#: includes/class-lamtdp-map.php:1102
+#: includes/class-lamtdp-map.php:1122
 msgid "Kilometres"
 msgstr ""
 
-#: includes/class-lamtdp-map.php:1102
+#: includes/class-lamtdp-map.php:1122
 msgid "Miles"
 msgstr ""
 
-#: includes/class-lamtdp-map.php:1102
+#: includes/class-lamtdp-map.php:1122
 msgid "The map shows how far the tour travels between the dates on it."
 msgstr ""
 
-#: includes/class-lamtdp-map.php:1107
-msgid "Preview"
+#: includes/class-lamtdp-map.php:1134
+msgid "Fans can keep zooming into a date's own map until they see the streets around the venue. Map pictures load from the provider you pick, which sees the fan's IP address, so mention it in your privacy policy. OpenStreetMap is free for light use; for a busy site pick CARTO, Mapbox or your own tile service."
 msgstr ""
 
-#: includes/class-lamtdp-map.php:1109
-msgid "Add an upcoming show with a map location to see the preview."
+#: includes/class-lamtdp-map.php:1135
+msgid "Mapbox access token"
 msgstr ""
 
-#: includes/class-lamtdp-merch-sync.php:70
-#: includes/class-lamtdp-merch-sync.php:503
+#: includes/class-lamtdp-map.php:1136
+msgid "Mapbox style (optional, e.g. mapbox/dark-v11)"
+msgstr ""
+
+#: includes/class-lamtdp-map.php:1137
+msgid "Custom tile address, with {z}, {x} and {y}"
+msgstr ""
+
+#: includes/class-lamtdp-map.php:1138
+msgid "Credit line for the custom tiles"
+msgstr ""
+
+#: includes/class-lamtdp-map.php:1139
+msgid "Tint OpenStreetMap and custom tiles to match your colours"
+msgstr ""
+
+#: includes/class-lamtdp-merch-sync.php:80
+#: includes/class-lamtdp-merch-sync.php:513
 msgid "Merch sync"
 msgstr ""
 
-#: includes/class-lamtdp-merch-sync.php:107
+#: includes/class-lamtdp-merch-sync.php:117
 msgid "Add your store address and Storefront access token first."
 msgstr ""
 
-#: includes/class-lamtdp-merch-sync.php:150
+#: includes/class-lamtdp-merch-sync.php:160
 msgid "Shopify did not accept that store address or token."
 msgstr ""
 
-#: includes/class-lamtdp-merch-sync.php:182
+#: includes/class-lamtdp-merch-sync.php:192
 msgid "WooCommerce is not active on this site. Add your shop address to sync from another site."
 msgstr ""
 
-#: includes/class-lamtdp-merch-sync.php:227
+#: includes/class-lamtdp-merch-sync.php:237
 msgid "That shop did not answer. Check the address and that WooCommerce is up to date."
 msgstr ""
 
-#: includes/class-lamtdp-merch-sync.php:344
+#: includes/class-lamtdp-merch-sync.php:354
 msgid "Choose a store first."
 msgstr ""
 
-#: includes/class-lamtdp-merch-sync.php:362
-#: includes/class-lamtdp-merch-sync.php:550
+#: includes/class-lamtdp-merch-sync.php:372
+#: includes/class-lamtdp-merch-sync.php:560
 #: includes/class-lamtdp-vip.php:94
 msgid "Sold out"
 msgstr ""
 
-#: includes/class-lamtdp-merch-sync.php:504
+#: includes/class-lamtdp-merch-sync.php:514
 msgid "Show your store's products in the merch grid, kept up to date: photos, prices, sale prices and stock. Fans buy on your store's own page, so checkout, shipping and stock stay where they are."
 msgstr ""
 
 #. translators: 1: total products, 2: added, 3: hidden
-#: includes/class-lamtdp-merch-sync.php:509
+#: includes/class-lamtdp-merch-sync.php:519
 #, php-format
 msgid "Synced %1$s products: %2$s new, %3$s hidden because they left the store."
 msgstr ""
 
-#: includes/class-lamtdp-merch-sync.php:520
+#: includes/class-lamtdp-merch-sync.php:530
 msgid "Store"
 msgstr ""
 
-#: includes/class-lamtdp-merch-sync.php:521
+#: includes/class-lamtdp-merch-sync.php:531
 msgid "Storefront API"
 msgstr ""
 
-#: includes/class-lamtdp-merch-sync.php:522
+#: includes/class-lamtdp-merch-sync.php:532
 msgid "On this site, or another shop"
 msgstr ""
 
-#: includes/class-lamtdp-merch-sync.php:522
+#: includes/class-lamtdp-merch-sync.php:532
 msgid "Another WooCommerce shop"
 msgstr ""
 
-#: includes/class-lamtdp-merch-sync.php:523
+#: includes/class-lamtdp-merch-sync.php:533
 msgid "No store"
 msgstr ""
 
-#: includes/class-lamtdp-merch-sync.php:523
+#: includes/class-lamtdp-merch-sync.php:533
 msgid "Add merch by hand"
 msgstr ""
 
-#: includes/class-lamtdp-merch-sync.php:528
+#: includes/class-lamtdp-merch-sync.php:538
 msgid "In Shopify, open Settings > Apps > Develop apps (or install the Headless channel), create a Storefront access token with \"Read products\", and paste it here. It is a public, read-only token."
 msgstr ""
 
-#: includes/class-lamtdp-merch-sync.php:530
+#: includes/class-lamtdp-merch-sync.php:540
 msgid "Store address"
 msgstr ""
 
-#: includes/class-lamtdp-merch-sync.php:531
+#: includes/class-lamtdp-merch-sync.php:541
 msgid "Storefront access token"
 msgstr ""
 
-#: includes/class-lamtdp-merch-sync.php:532
+#: includes/class-lamtdp-merch-sync.php:542
 msgid "Which products"
 msgstr ""
 
-#: includes/class-lamtdp-merch-sync.php:534
+#: includes/class-lamtdp-merch-sync.php:544
 msgid "Leave \"Which products\" empty for best sellers, use collection:handle for one collection, or a Shopify search such as tag:tour."
 msgstr ""
 
-#: includes/class-lamtdp-merch-sync.php:539
+#: includes/class-lamtdp-merch-sync.php:549
 msgid "Leave the shop address empty to use the products on this site."
 msgstr ""
 
-#: includes/class-lamtdp-merch-sync.php:539
+#: includes/class-lamtdp-merch-sync.php:549
 msgid "Add the address of your WooCommerce shop. No key is needed: products are read from its public Store API."
 msgstr ""
 
-#: includes/class-lamtdp-merch-sync.php:541
+#: includes/class-lamtdp-merch-sync.php:551
 msgid "Shop address"
 msgstr ""
 
-#: includes/class-lamtdp-merch-sync.php:541
+#: includes/class-lamtdp-merch-sync.php:551
 msgid "This site"
 msgstr ""
 
-#: includes/class-lamtdp-merch-sync.php:542
+#: includes/class-lamtdp-merch-sync.php:552
 msgid "Category"
 msgstr ""
 
-#: includes/class-lamtdp-merch-sync.php:542
+#: includes/class-lamtdp-merch-sync.php:552
 msgid "Optional, e.g. tour-merch"
 msgstr ""
 
-#: includes/class-lamtdp-merch-sync.php:547
+#: includes/class-lamtdp-merch-sync.php:557
 msgid "How it shows"
 msgstr ""
 
-#: includes/class-lamtdp-merch-sync.php:549
+#: includes/class-lamtdp-merch-sync.php:559
 msgid "Show sale prices as a discount (uses your merch discount style)"
 msgstr ""
 
-#: includes/class-lamtdp-merch-sync.php:550
+#: includes/class-lamtdp-merch-sync.php:560
 msgid "Label sold-out items"
 msgstr ""
 
-#: includes/class-lamtdp-merch-sync.php:551
+#: includes/class-lamtdp-merch-sync.php:561
 msgid "Sync every hour"
 msgstr ""
 
-#: includes/class-lamtdp-merch-sync.php:552
+#: includes/class-lamtdp-merch-sync.php:562
 msgid "products"
 msgstr ""
 
-#: includes/class-lamtdp-merch-sync.php:555
+#: includes/class-lamtdp-merch-sync.php:565
 msgid "Save and sync now"
 msgstr ""
 
-#: includes/class-lamtdp-merch-sync.php:556
+#: includes/class-lamtdp-merch-sync.php:566
 #: includes/class-lamtdp-profile.php:1232
 msgid "Save"
 msgstr ""
 
 #. translators: %s: time ago
-#: includes/class-lamtdp-merch-sync.php:561
+#: includes/class-lamtdp-merch-sync.php:571
 #, php-format
 msgid "Last synced %s ago"
 msgstr ""
 
-#: includes/class-lamtdp-merch-sync.php:571
+#: includes/class-lamtdp-merch-sync.php:581
 msgid "From your store"
 msgstr ""
 
-#: includes/class-lamtdp-merch-sync.php:571
+#: includes/class-lamtdp-merch-sync.php:581
 msgid "Edit the order, label or photo background on each merch item. Prices follow the store."
 msgstr ""
 
-#: includes/class-lamtdp-merch-sync.php:585
+#: includes/class-lamtdp-merch-sync.php:595
 msgid "Not in store"
 msgstr ""
 
@@ -3182,10 +3531,6 @@ msgstr ""
 msgid "Fan presale"
 msgstr ""
 
-#: includes/class-lamtdp-presale.php:108
-msgid "Fan presale code"
-msgstr ""
-
 #: includes/class-lamtdp-presale.php:123
 msgid "Got a presale code from your ticket company? Add it here. Laminate emails it to your fan list when the presale opens, and fans can ask for it on the show page. The code never appears on your site."
 msgstr ""
@@ -3210,6 +3555,10 @@ msgstr ""
 msgid "Email it to"
 msgstr ""
 
+#: includes/class-lamtdp-presale.php:130
+msgid "Everyone on the list"
+msgstr ""
+
 #. translators: %d: km
 #: includes/class-lamtdp-presale.php:132
 #, php-format
@@ -3221,6 +3570,7 @@ msgid "Fans who ask for the code on the show page always get it."
 msgstr ""
 
 #: includes/class-lamtdp-presale.php:135
+#: assets/js/mail.js:148
 msgid "Send it"
 msgstr ""
 
@@ -3432,11 +3782,6 @@ msgstr ""
 msgid "Laminate fan profile"
 msgstr ""
 
-#: includes/class-lamtdp-profile.php:808
-#: includes/class-lamtdp-profile.php:1268
-msgid "Fan profile"
-msgstr ""
-
 #: includes/class-lamtdp-profile.php:816
 #: includes/class-lamtdp-social.php:1458
 msgid "Instagram"
@@ -3463,6 +3808,10 @@ msgstr ""
 #: includes/class-lamtdp-profile.php:965
 #, php-format
 msgid "Fan profiles are off. Turn them on in %s so fans can sign in with an emailed link."
+msgstr ""
+
+#: includes/class-lamtdp-profile.php:966
+msgid "Fans > Profiles"
 msgstr ""
 
 #: includes/class-lamtdp-profile.php:975
@@ -3553,7 +3902,11 @@ msgid "Export their data"
 msgstr ""
 
 #: includes/class-lamtdp-profile.php:1116
-msgid "Delete this profile? Their name, Instagram, shows, squads list and points are removed. They stay on your email list until they unsubscribe."
+msgid "Delete this profile?"
+msgstr ""
+
+#: includes/class-lamtdp-profile.php:1116
+msgid "Their name, Instagram, shows, squads list and points are removed. They stay on your email list until they unsubscribe."
 msgstr ""
 
 #: includes/class-lamtdp-profile.php:1116
@@ -3726,6 +4079,10 @@ msgstr ""
 msgid "My profile"
 msgstr ""
 
+#: includes/class-lamtdp-profile.php:1324
+msgid "Profiles"
+msgstr ""
+
 #. translators: %d: number of profiles
 #: includes/class-lamtdp-profile.php:1326
 #, php-format
@@ -3791,16 +4148,12 @@ msgid_plural "%d votes"
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/class-lamtdp-setlist.php:154
-msgid "Set list vote"
-msgstr ""
-
 #: includes/class-lamtdp-setlist.php:166
 msgid "No song vote for this show"
 msgstr ""
 
 #: includes/class-lamtdp-setlist.php:167
-msgid "Songs for this show only (leave empty to use the list in Fans & alerts)"
+msgid "Songs for this show only (leave empty to use the list in Fans > On your pages)"
 msgstr ""
 
 #. translators: %d: fans
@@ -3819,10 +4172,6 @@ msgstr ""
 msgid "No votes yet. Voting closes when doors open."
 msgstr ""
 
-#: includes/class-lamtdp-setlist.php:235
-msgid "Pick the songs"
-msgstr ""
-
 #. translators: %d: number of songs
 #: includes/class-lamtdp-setlist.php:237
 #, php-format
@@ -3832,6 +4181,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #: includes/class-lamtdp-setlist.php:238
+#: includes/class-lamtdp-songbook.php:912
 #: includes/class-lamtdp-streaming.php:712
 msgid "Songs"
 msgstr ""
@@ -3899,10 +4249,6 @@ msgstr ""
 msgid "Show-day panel (Pro)"
 msgstr ""
 
-#: includes/class-lamtdp-showday.php:170
-msgid "Show day"
-msgstr ""
-
 #: includes/class-lamtdp-showday.php:181
 msgid "See you tonight! Doors are at 6:30."
 msgstr ""
@@ -3932,7 +4278,7 @@ msgid "On the day of the show, its page turns into a guide for the night: a live
 msgstr ""
 
 #: includes/class-lamtdp-showday.php:191
-msgid "Stage times come from the Running order box. Without them, Laminate uses the doors and show times."
+msgid "Stage times come from the show’s running order. Without them, Laminate uses the doors and show times."
 msgstr ""
 
 #: includes/class-lamtdp-showday.php:205
@@ -4091,11 +4437,6 @@ msgstr ""
 
 #: includes/class-lamtdp-social.php:875
 #: includes/class-lamtdp-social.php:949
-msgid "From the night"
-msgstr ""
-
-#: includes/class-lamtdp-social.php:875
-#: includes/class-lamtdp-social.php:949
 #: includes/class-lamtdp-social.php:1438
 msgid "Going? Share it"
 msgstr ""
@@ -4187,6 +4528,7 @@ msgid "On the wall"
 msgstr ""
 
 #: includes/class-lamtdp-social.php:1303
+#: includes/class-lamtdp-songbook.php:951
 msgid "Hidden"
 msgstr ""
 
@@ -4248,10 +4590,6 @@ msgstr ""
 
 #: includes/class-lamtdp-social.php:1406
 msgid "Hashtags come from the pattern in Settings. Change one on its show's edit screen. Instagram is checked for shows from a few days before to a few days after the date."
-msgstr ""
-
-#: includes/class-lamtdp-social.php:1408
-msgid "Hashtag"
 msgstr ""
 
 #: includes/class-lamtdp-social.php:1416
@@ -4327,7 +4665,7 @@ msgid "Past shows"
 msgstr ""
 
 #: includes/class-lamtdp-social.php:1447
-msgid "After a show, its wall becomes the place for everything fans posted with the show's hashtag. Your own photos stay in the Showcase above it (Settings > Style > Past show photos)."
+msgid "After a show, its wall becomes the place for everything fans posted with the show's hashtag. Your own photos stay in the Showcase above it (Look > After a show)."
 msgstr ""
 
 #: includes/class-lamtdp-social.php:1449
@@ -4347,7 +4685,7 @@ msgid "Straight after your photos"
 msgstr ""
 
 #: includes/class-lamtdp-social.php:1453
-msgid "Where it sits in Settings > Show pages"
+msgid "Where it sits in Look > Layout"
 msgstr ""
 
 #: includes/class-lamtdp-social.php:1455
@@ -4411,7 +4749,7 @@ msgid "From %1$s%2$s"
 msgstr ""
 
 #: includes/class-lamtdp-songbook.php:120
-#: includes/class-lamtdp-songbook.php:1012
+#: includes/class-lamtdp-songbook.php:965
 msgid "Album"
 msgstr ""
 
@@ -4446,6 +4784,7 @@ msgstr ""
 
 #: includes/class-lamtdp-songbook.php:366
 #: includes/class-lamtdp-songbook.php:656
+#: includes/class-lamtdp-songbook.php:936
 msgid "Not played yet"
 msgstr ""
 
@@ -4463,10 +4802,6 @@ msgstr ""
 
 #: includes/class-lamtdp-songbook.php:396
 msgid "Songs you might hear, from the Songbook (Pro)"
-msgstr ""
-
-#: includes/class-lamtdp-songbook.php:435
-msgid "Songs you might hear"
 msgstr ""
 
 #. translators: %d: shows
@@ -4498,7 +4833,6 @@ msgid "No underline"
 msgstr ""
 
 #: includes/class-lamtdp-songbook.php:468
-#: includes/class-lamtdp-songbook.php:990
 msgid "Song"
 msgstr ""
 
@@ -4508,13 +4842,6 @@ msgstr ""
 
 #: includes/class-lamtdp-songbook.php:470
 msgid "Song on hover"
-msgstr ""
-
-#: includes/class-lamtdp-songbook.php:578
-#: includes/class-lamtdp-songbook.php:782
-#: includes/class-lamtdp-songbook.php:859
-#: includes/class-lamtdp-songbook.php:1148
-msgid "Songbook"
 msgstr ""
 
 #: includes/class-lamtdp-songbook.php:636
@@ -4547,6 +4874,7 @@ msgid "Rarities"
 msgstr ""
 
 #: includes/class-lamtdp-songbook.php:660
+#: includes/class-lamtdp-songbook.php:922
 msgid "Find a song"
 msgstr ""
 
@@ -4584,7 +4912,6 @@ msgstr ""
 
 #. translators: 1: plays, 2: shows
 #: includes/class-lamtdp-songbook.php:731
-#: includes/class-lamtdp-songbook.php:990
 msgid "Played"
 msgstr ""
 
@@ -4649,174 +4976,207 @@ msgid "Vote for it here"
 msgstr ""
 
 #. translators: %s: song or release
-#: includes/class-lamtdp-songbook.php:830
+#: includes/class-lamtdp-songbook.php:828
 #, php-format
 msgid "Streaming links for %s, one per line"
 msgstr ""
 
-#: includes/class-lamtdp-songbook.php:830
+#: includes/class-lamtdp-songbook.php:828
 msgid "Streaming links, one per line"
 msgstr ""
 
-#: includes/class-lamtdp-songbook.php:832
+#: includes/class-lamtdp-songbook.php:830
 msgid "Spotify, Apple Music or any link, one per line"
 msgstr ""
 
-#: includes/class-lamtdp-songbook.php:860
+#: includes/class-lamtdp-songbook.php:858
+msgid "Take it away"
+msgstr ""
+
+#: includes/class-lamtdp-songbook.php:887
 msgid "Built from the set lists on your past shows. Add an album, cover, story and streaming links to any song. Fans see how often each song is played and their chances of hearing it at the next shows."
 msgstr ""
 
-#: includes/class-lamtdp-songbook.php:871
-msgid "The page"
-msgstr ""
-
-#: includes/class-lamtdp-songbook.php:872
-msgid "Show the Songbook"
-msgstr ""
-
-#: includes/class-lamtdp-songbook.php:873
-msgid "Add \"Songs you might hear\" to upcoming show pages"
-msgstr ""
-
-#: includes/class-lamtdp-songbook.php:874
-msgid "Link the songs in set lists to the Songbook"
-msgstr ""
-
-#: includes/class-lamtdp-songbook.php:878
-msgid "Your Songbook page:"
-msgstr ""
-
-#: includes/class-lamtdp-songbook.php:880
-msgid "Create the Songbook page"
-msgstr ""
-
-#: includes/class-lamtdp-songbook.php:881
-msgid "Or put [laminate_songbook] on any page."
-msgstr ""
-
-#: includes/class-lamtdp-songbook.php:892
-msgid "Find it for me"
-msgstr ""
-
-#: includes/class-lamtdp-songbook.php:900
-msgid "Set list links"
-msgstr ""
-
-#: includes/class-lamtdp-songbook.php:909
-msgid "Leave a colour empty to follow your design. Songs you hide from the Songbook are not linked."
-msgstr ""
-
-#: includes/class-lamtdp-songbook.php:912
-msgid "Song thumbnails"
-msgstr ""
-
-#: includes/class-lamtdp-songbook.php:916
-msgid "Artwork (letter tile when a song has none)"
-msgstr ""
-
+#. translators: %d: songs
 #: includes/class-lamtdp-songbook.php:917
-msgid "Letter tiles in my colours"
+#, php-format
+msgid "%d song"
+msgid_plural "%d songs"
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: 1: "12 songs", 2: shows
+#: includes/class-lamtdp-songbook.php:919
+#, php-format
+msgid "%1$s from %2$d show"
+msgid_plural "%1$s from %2$d shows"
+msgstr[0] ""
+msgstr[1] ""
+
+#: includes/class-lamtdp-songbook.php:925
+msgid "Songs arrive here by themselves. Add a set list to a past show, or type songs you haven’t played yet below."
 msgstr ""
 
-#: includes/class-lamtdp-songbook.php:918
-msgid "No thumbnails"
+#. translators: 1: shows where a song was played, 2: all shows
+#: includes/class-lamtdp-songbook.php:936
+#, php-format
+msgid "Played at %1$d of %2$d"
 msgstr ""
 
-#: includes/class-lamtdp-songbook.php:924
-msgid "Shape"
+#. translators: %d: streaming links
+#: includes/class-lamtdp-songbook.php:942
+#, php-format
+msgid "%d link"
+msgid_plural "%d links"
+msgstr[0] ""
+msgstr[1] ""
+
+#: includes/class-lamtdp-songbook.php:959
+msgid "Release"
 msgstr ""
 
-#: includes/class-lamtdp-songbook.php:928
-msgid "Square, like a sleeve"
+#: includes/class-lamtdp-songbook.php:960
+msgid "None, or type one"
 msgstr ""
 
-#: includes/class-lamtdp-songbook.php:929
-msgid "Round, like a record"
-msgstr ""
-
-#: includes/class-lamtdp-songbook.php:954
-msgid "Albums, EPs and singles"
-msgstr ""
-
-#: includes/class-lamtdp-songbook.php:955
-msgid "Add a release once with its artwork, then pick it for each song below. Songs show the artwork on the Songbook. A cover chosen on a song wins over its release."
-msgstr ""
-
-#: includes/class-lamtdp-songbook.php:957
-msgid "Artwork"
-msgstr ""
-
-#: includes/class-lamtdp-songbook.php:957
-msgid "Title"
-msgstr ""
-
-#: includes/class-lamtdp-songbook.php:957
-msgid "Type"
-msgstr ""
-
-#: includes/class-lamtdp-songbook.php:957
-#: includes/class-lamtdp-songbook.php:1012
+#: includes/class-lamtdp-songbook.php:966
+#: includes/class-lamtdp-songbook.php:1001
 msgid "Year"
 msgstr ""
 
-#: includes/class-lamtdp-songbook.php:957
+#: includes/class-lamtdp-songbook.php:968
+msgid "Its own cover"
+msgstr ""
+
+#: includes/class-lamtdp-songbook.php:969
+#: includes/class-lamtdp-songbook.php:1004
+#: includes/class-lamtdp-songbook.php:1081
 #: includes/class-lamtdp-streaming.php:600
 msgid "Streaming links"
 msgstr ""
 
-#: includes/class-lamtdp-songbook.php:965
-#: includes/class-lamtdp-songbook.php:1017
-#: includes/class-lamtdp-streaming.php:648
-msgid "Choose"
-msgstr ""
-
-#: includes/class-lamtdp-songbook.php:967
-msgid "Add a release"
-msgstr ""
-
-#: includes/class-lamtdp-songbook.php:979
-msgid "To remove a release, clear its title and save."
-msgstr ""
-
-#. translators: 1: songs, 2: shows
-#: includes/class-lamtdp-songbook.php:986
-#, php-format
-msgid "%1$d songs from %2$d shows"
-msgstr ""
-
-#: includes/class-lamtdp-songbook.php:990
-msgid "Release"
-msgstr ""
-
-#: includes/class-lamtdp-songbook.php:990
-msgid "Own cover"
-msgstr ""
-
-#: includes/class-lamtdp-songbook.php:990
-msgid "Streaming links and story"
-msgstr ""
-
-#: includes/class-lamtdp-songbook.php:1007
-msgid "None, or type one"
-msgstr ""
-
-#: includes/class-lamtdp-songbook.php:1019
+#: includes/class-lamtdp-songbook.php:970
 msgid "The story behind it (optional)"
 msgstr ""
 
-#: includes/class-lamtdp-songbook.php:1020
+#: includes/class-lamtdp-songbook.php:971
 msgid "Hide from the Songbook"
 msgstr ""
 
-#: includes/class-lamtdp-songbook.php:1025
+#: includes/class-lamtdp-songbook.php:976
 msgid "Songs not played yet"
 msgstr ""
 
-#: includes/class-lamtdp-songbook.php:1025
+#: includes/class-lamtdp-songbook.php:977
 msgid "One per line. They show as \"Not played yet\", so fans can hope."
 msgstr ""
 
-#: includes/class-lamtdp-songbook.php:1027
+#: includes/class-lamtdp-songbook.php:980
+msgid "Albums"
+msgstr ""
+
+#: includes/class-lamtdp-songbook.php:981
+msgid "Add a release once with its artwork, then pick it for each of its songs. A cover chosen on a song wins over its release."
+msgstr ""
+
+#: includes/class-lamtdp-songbook.php:990
+msgid "Add a release"
+msgstr ""
+
+#: includes/class-lamtdp-songbook.php:991
+msgid "Album, EP or single"
+msgstr ""
+
+#: includes/class-lamtdp-songbook.php:995
+msgid "Title"
+msgstr ""
+
+#: includes/class-lamtdp-songbook.php:996
+msgid "Type"
+msgstr ""
+
+#: includes/class-lamtdp-songbook.php:1003
+msgid "Artwork"
+msgstr ""
+
+#: includes/class-lamtdp-songbook.php:1006
+msgid "To remove a release, clear its title and save."
+msgstr ""
+
+#: includes/class-lamtdp-songbook.php:1013
+#: includes/class-lamtdp-songbook.php:1014
+msgid "The page"
+msgstr ""
+
+#: includes/class-lamtdp-songbook.php:1015
+msgid "Show the Songbook"
+msgstr ""
+
+#: includes/class-lamtdp-songbook.php:1016
+msgid "Add \"Songs you might hear\" to upcoming show pages"
+msgstr ""
+
+#: includes/class-lamtdp-songbook.php:1017
+msgid "Link the songs in set lists to the Songbook"
+msgstr ""
+
+#: includes/class-lamtdp-songbook.php:1021
+msgid "Your Songbook page:"
+msgstr ""
+
+#: includes/class-lamtdp-songbook.php:1023
+msgid "Create the Songbook page"
+msgstr ""
+
+#: includes/class-lamtdp-songbook.php:1024
+msgid "Or put [laminate_songbook] on any page."
+msgstr ""
+
+#: includes/class-lamtdp-songbook.php:1035
+msgid "Find it for me"
+msgstr ""
+
+#: includes/class-lamtdp-songbook.php:1043
+msgid "Set list links"
+msgstr ""
+
+#: includes/class-lamtdp-songbook.php:1052
+msgid "Leave a colour empty to follow your design. Songs you hide from the Songbook are not linked."
+msgstr ""
+
+#: includes/class-lamtdp-songbook.php:1055
+msgid "Song thumbnails"
+msgstr ""
+
+#: includes/class-lamtdp-songbook.php:1059
+msgid "Artwork (letter tile when a song has none)"
+msgstr ""
+
+#: includes/class-lamtdp-songbook.php:1060
+msgid "Letter tiles in my colours"
+msgstr ""
+
+#: includes/class-lamtdp-songbook.php:1061
+msgid "No thumbnails"
+msgstr ""
+
+#: includes/class-lamtdp-songbook.php:1067
+msgid "Shape"
+msgstr ""
+
+#: includes/class-lamtdp-songbook.php:1071
+msgid "Square, like a sleeve"
+msgstr ""
+
+#: includes/class-lamtdp-songbook.php:1072
+msgid "Round, like a record"
+msgstr ""
+
+#: includes/class-lamtdp-songbook.php:1080
+msgid "Listen links"
+msgstr ""
+
+#: includes/class-lamtdp-songbook.php:1084
 msgid "Save the Songbook"
 msgstr ""
 
@@ -4938,12 +5298,6 @@ msgstr ""
 
 #: includes/class-lamtdp-squads.php:224
 msgid "Start the squad"
-msgstr ""
-
-#: includes/class-lamtdp-squads.php:291
-#: includes/class-lamtdp-squads.php:313
-#: includes/class-lamtdp-squads.php:867
-msgid "Squad up"
 msgstr ""
 
 #: includes/class-lamtdp-squads.php:292
@@ -5178,7 +5532,7 @@ msgid "Logos"
 msgstr ""
 
 #: includes/class-lamtdp-streaming.php:640
-msgid "They open the song in the fan's own app or a new tab. Nothing plays on your site. Leave a colour empty to follow your design. Big buttons use your button style from Laminate > Settings, not these colours and corners."
+msgid "They open the song in the fan's own app or a new tab. Nothing plays on your site. Leave a colour empty to follow your design. Big buttons use your button style from Look, not these colours and corners."
 msgstr ""
 
 #: includes/class-lamtdp-streaming.php:642
@@ -5195,10 +5549,18 @@ msgstr ""
 msgid "Choose a logo for %s"
 msgstr ""
 
+#: includes/class-lamtdp-streaming.php:648
+msgid "Choose"
+msgstr ""
+
 #. translators: %s: streaming service
 #: includes/class-lamtdp-streaming.php:649
 #, php-format
 msgid "Remove my logo for %s"
+msgstr ""
+
+#: includes/class-lamtdp-streaming.php:661
+msgid "Add links"
 msgstr ""
 
 #: includes/class-lamtdp-streaming.php:662
@@ -5323,43 +5685,43 @@ msgstr ""
 msgid "Tier %d"
 msgstr ""
 
-#: includes/class-lamtdp-vip.php:131
+#: includes/class-lamtdp-vip.php:132
 msgid "Soundcheck VIP"
 msgstr ""
 
-#: includes/class-lamtdp-vip.php:132
+#: includes/class-lamtdp-vip.php:133
 msgid "Price"
 msgstr ""
 
-#: includes/class-lamtdp-vip.php:133
+#: includes/class-lamtdp-vip.php:134
 msgid "Highlight"
 msgstr ""
 
-#: includes/class-lamtdp-vip.php:133
+#: includes/class-lamtdp-vip.php:134
 msgid "Most popular"
 msgstr ""
 
-#: includes/class-lamtdp-vip.php:139
+#: includes/class-lamtdp-vip.php:140
 msgid "What's included (one per line)"
 msgstr ""
 
-#: includes/class-lamtdp-vip.php:140
+#: includes/class-lamtdp-vip.php:141
 msgid "Link to buy"
 msgstr ""
 
-#: includes/class-lamtdp-vip.php:140
+#: includes/class-lamtdp-vip.php:141
 msgid "The VIP page on your ticket company's site"
 msgstr ""
 
-#: includes/class-lamtdp-vip.php:142
+#: includes/class-lamtdp-vip.php:143
 msgid "Or a WooCommerce product ID"
 msgstr ""
 
-#: includes/class-lamtdp-vip.php:245
+#: includes/class-lamtdp-vip.php:246
 msgid "Add to basket"
 msgstr ""
 
-#: includes/class-lamtdp-vip.php:245
+#: includes/class-lamtdp-vip.php:246
 msgid "Get VIP"
 msgstr ""
 
@@ -5391,10 +5753,6 @@ msgstr ""
 #: includes/class-lamtdp-votes.php:215
 #, php-format
 msgid "Vote for %s"
-msgstr ""
-
-#: includes/class-lamtdp-votes.php:187
-msgid "Bring us to your city"
 msgstr ""
 
 #: includes/class-lamtdp-votes.php:187
@@ -5431,7 +5789,11 @@ msgid "Votes"
 msgstr ""
 
 #: includes/class-lamtdp-votes.php:321
-msgid "Clear every city vote? This can't be undone."
+msgid "Clear every city vote?"
+msgstr ""
+
+#: includes/class-lamtdp-votes.php:321
+msgid "This can't be undone."
 msgstr ""
 
 #: includes/class-lamtdp-votes.php:321
@@ -5471,7 +5833,7 @@ msgstr ""
 msgid "Your key is in your purchase email."
 msgstr ""
 
-#: laminate-tour-dates-pro.php:120
+#: laminate-tour-dates-pro.php:124
 msgid "Laminate Tour Dates Pro needs the free Laminate Tour Dates plugin. Install and activate it, and Pro switches on."
 msgstr ""
 
@@ -5500,9 +5862,57 @@ msgid "Test"
 msgstr ""
 
 #: assets/js/editor.js:55
-msgid "Visitors are split between the test's styles. Results are under Laminate > A/B tests."
+msgid "Visitors are split between the test's styles. Results are under Laminate > Look > A/B tests."
 msgstr ""
 
 #: assets/js/editor.js:62
-msgid "Create a test under Laminate > A/B tests first."
+msgid "Create a test under Laminate > Look > A/B tests first."
+msgstr ""
+
+#: assets/js/mail.js:30
+msgid "That didn’t work. Check your connection and try again."
+msgstr ""
+
+#. translators: %s: number of fans
+#: assets/js/mail.js:43
+#, js-format
+msgid "Send to %s fan"
+msgid_plural "Send to %s fans"
+msgstr[0] ""
+msgstr[1] ""
+
+#: assets/js/mail.js:43
+msgid "No fans to send to yet"
+msgstr ""
+
+#: assets/js/mail.js:52
+msgid "Your subject"
+msgstr ""
+
+#: assets/js/mail.js:53
+msgid "Your email shows here as you write it."
+msgstr ""
+
+#: assets/js/mail.js:96
+msgid "Replace the HTML that’s there?"
+msgstr ""
+
+#: assets/js/mail.js:96
+msgid "Replace it"
+msgstr ""
+
+#: assets/js/mail.js:96
+msgid "Keep it"
+msgstr ""
+
+#: assets/js/mail.js:112
+msgid "That file is too big for an email. Keep it under 1 MB."
+msgstr ""
+
+#: assets/js/mail.js:148
+msgid "An email can’t be undone once it’s gone. Send yourself a test first if you haven’t yet."
+msgstr ""
+
+#: assets/js/mail.js:148
+msgid "Not yet"
 msgstr ""

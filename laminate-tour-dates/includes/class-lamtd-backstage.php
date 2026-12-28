@@ -142,7 +142,8 @@ class LAMTD_Backstage {
 		wp_enqueue_style( 'lamtd-backstage', LAMTD_URL . 'assets/css/backstage.css', array(), LAMTD_VERSION );
 		wp_enqueue_script( 'lamtd-cities', LAMTD_URL . 'assets/js/backstage-cities.js', array(), LAMTD_VERSION, true );
 		wp_enqueue_script( 'lamtd-reader', LAMTD_URL . 'assets/js/backstage-reader.js', array( 'lamtd-cities' ), LAMTD_VERSION, true );
-		wp_enqueue_script( 'lamtd-backstage', LAMTD_URL . 'assets/js/backstage.js', array( 'lamtd-reader', 'wp-api-fetch', 'wp-i18n' ), LAMTD_VERSION, true );
+		wp_enqueue_script( 'lamtd-setlist-paste', LAMTD_URL . 'assets/js/setlist-paste.js', array(), LAMTD_VERSION, true );
+		wp_enqueue_script( 'lamtd-backstage', LAMTD_URL . 'assets/js/backstage.js', array( 'lamtd-reader', 'lamtd-setlist-paste', 'wp-api-fetch', 'wp-i18n' ), LAMTD_VERSION, true );
 		wp_set_script_translations( 'lamtd-backstage', 'laminate-tour-dates', LAMTD_DIR . 'languages' );
 		wp_enqueue_script( 'lamtd-backstage-merch', LAMTD_URL . 'assets/js/backstage-merch.js', array( 'lamtd-backstage' ), LAMTD_VERSION, true );
 		wp_set_script_translations( 'lamtd-backstage-merch', 'laminate-tour-dates', LAMTD_DIR . 'languages' );
