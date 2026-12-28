@@ -53,7 +53,7 @@ class LAMTD_Customize {
 	 * @return bool
 	 */
 	private static function here() {
-		if ( ! is_user_logged_in() || ! self::can() || ! LAMTD_Settings::value( 'customize' ) ) {
+		if ( ! is_user_logged_in() || ! self::can() || LAMTD_Look::is_stage() || ! LAMTD_Settings::value( 'customize' ) ) {
 			return false;
 		}
 		if ( is_admin() || wp_doing_ajax() || ( defined( 'REST_REQUEST' ) && REST_REQUEST ) || is_feed() || is_embed() || is_customize_preview() ) {
@@ -114,7 +114,7 @@ class LAMTD_Customize {
 	 * @param array $changes Flat values that changed. An empty colour goes back to the preset's.
 	 * @return array Look settings.
 	 */
-	private static function apply( $look, $changes ) {
+	public static function apply( $look, $changes ) {
 		$all = array_merge( LAMTD_Settings::get(), $look );
 		foreach ( $changes as $k => $v ) {
 			$v = is_scalar( $v ) ? (string) $v : '';
@@ -137,7 +137,7 @@ class LAMTD_Customize {
 	 * @param string[]|null $styles Only these saved styles; null for all of them.
 	 * @return array id => [ label, values, save ].
 	 */
-	private static function scopes( $styles = null ) {
+	public static function scopes( $styles = null ) {
 		$set                  = LAMTD_Settings::get();
 		$main                 = self::flatten( $set );
 		$main['google_fonts'] = (string) $set['google_fonts'];
@@ -250,13 +250,14 @@ class LAMTD_Customize {
 	/**
 	 * Save what was changed, and remember how it looked before.
 	 *
-	 * @param WP_REST_Request $req Request.
-	 * @return WP_REST_Response|WP_Error
+	 * @param array    $wanted Scope => flat values that changed.
+	 * @param callable $scopes_of Gives the scopes that can be changed.
+	 * @return array|WP_Error The scopes as they are now.
 	 */
-	public static function save( $req ) {
-		$scopes = self::scopes();
+	public static function store( $wanted, $scopes_of ) {
+		$scopes = call_user_func( $scopes_of );
 		$before = array();
-		foreach ( (array) $req->get_param( 'changes' ) as $id => $changes ) {
+		foreach ( $wanted as $id => $changes ) {
 			if ( ! isset( $scopes[ $id ] ) ) {
 				return new WP_Error( 'lamtd_no_style', __( 'That style is no longer there. Reload the page and try again.', 'laminate-tour-dates' ), array( 'status' => 404 ) );
 			}
@@ -268,7 +269,7 @@ class LAMTD_Customize {
 			call_user_func( $scopes[ $id ]['save'], $changes );
 			$before[ $id ] = $scopes[ $id ]['values'];
 		}
-		$now = self::scopes();
+		$now = call_user_func( $scopes_of );
 		// Changes that came to nothing, such as a colour that was already set, are not worth remembering.
 		$before = array_filter(
 			$before,
@@ -293,6 +294,20 @@ class LAMTD_Customize {
 			 */
 			$length = max( 1, (int) apply_filters( 'lamtd_look_history_length', 10 ) );
 			update_option( self::OPTION, array_slice( $all, 0, $length ), false );
+		}
+		return $now;
+	}
+
+	/**
+	 * Save from the panel.
+	 *
+	 * @param WP_REST_Request $req Request.
+	 * @return WP_REST_Response|WP_Error
+	 */
+	public static function save( $req ) {
+		$now = self::store( (array) $req->get_param( 'changes' ), array( __CLASS__, 'scopes' ) );
+		if ( is_wp_error( $now ) ) {
+			return $now;
 		}
 		$values = array();
 		foreach ( (array) $req->get_param( 'changes' ) as $id => $changes ) {
@@ -323,7 +338,7 @@ class LAMTD_Customize {
 	 *
 	 * @return array
 	 */
-	private static function earlier_list() {
+	public static function earlier_list() {
 		$out = array();
 		foreach ( self::earlier() as $e ) {
 			$out[] = array(
@@ -382,7 +397,7 @@ class LAMTD_Customize {
 			'draft'    => wp_create_nonce( 'lamtd_draft' ),
 			'css'      => LAMTD_URL . 'assets/css/customize.css?ver=' . LAMTD_VERSION,
 			'fonts'    => LAMTD_Fonts::list_url(),
-			'settings' => admin_url( 'edit.php?post_type=' . LAMTD_Post_Types::SHOW . '&page=lamtd-settings' ),
+			'settings' => LAMTD_Backstage::url( 'look' ),
 			'list'     => LAMTD_Render::list_url(),
 			'presets'  => $presets,
 			'maps'     => LAMTD_Settings::css_maps(),
@@ -658,7 +673,7 @@ class LAMTD_Customize {
 			'fontOff'     => __( 'Google fonts are off, so fans would see your theme\'s font instead. Choose how to load them below.', 'laminate-tour-dates' ),
 			'fontResults' => __( 'Google fonts', 'laminate-tour-dates' ),
 			'fontNone'    => __( 'No Google font matches. You can still use this name for a theme or uploaded font.', 'laminate-tour-dates' ),
-			'more'        => __( 'More in Laminate settings', 'laminate-tour-dates' ),
+			'more'        => __( 'Every choice, in Backstage', 'laminate-tour-dates' ),
 			'close'       => __( 'Close', 'laminate-tour-dates' ),
 			'shrink'      => __( 'Shrink the panel', 'laminate-tour-dates' ),
 			'grow'        => __( 'Show the settings', 'laminate-tour-dates' ),

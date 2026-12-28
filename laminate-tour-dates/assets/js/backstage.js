@@ -16,6 +16,8 @@
 
 	/* What a tap does, what typing does, what sending a small form does: looked up by data-a, data-i and data-f. */
 	const A = {}, I = {}, F = {};
+	/* Other places on this screen, such as Look: { title, draw( part ), leave(), unsaved() } */
+	const P = {};
 
 	/* ---------- Icons and colours ---------- */
 	const PATHS = {
@@ -112,7 +114,7 @@
 
 	/* ---------- Everything on the site, and where we are ---------- */
 	const S = { shows: B.shows, tours: B.tours };
-	const U = { tab: 'up', view: 'list', sel: null, fresh: [], ym: '', add: null, f: null, cal: null, bit: null };
+	const U = { place: 'shows', tab: 'up', view: 'list', sel: null, fresh: [], ym: '', add: null, f: null, cal: null, bit: null };
 	const BLANK = {
 		id: 0, post: 'draft', type: 'show', title: '', date: '', end_date: '', play_days: [], doors: '', time: '', city: '', country: '', stage: '', status: 'on', left: 0, near_mode: 'text', near_text: '', near_fill: '',
 		ticket_url: '', outlet: '', outlet_note: '', outlets: [], price: '', price_from: '', onsale: '', size: '', access: [], age: 'all', secret: false, tour: 0, photo: 0, running: [], run_show: '', run_times: '', run_past: '',
@@ -232,7 +234,7 @@
 	}
 	const change = ( say, id, fields, o ) => commit( say, [ { do: 'save', id, fields } ], o );
 	window.addEventListener( 'beforeunload', ( e ) => {
-		if ( waiting || unsaved() ) {
+		if ( waiting || unsaved() || Object.values( P ).some( ( p ) => p.unsaved?.() ) ) {
 			e.preventDefault();
 			e.returnValue = '';
 		}
@@ -251,7 +253,10 @@
 	const hideToast = () => $( '#lbs-toast' ).classList.remove( 'on' );
 	A.undo = () => {
 		const back = undo;
-		if ( back ) {
+		if ( typeof back === 'function' ) {
+			hideToast();
+			back();
+		} else if ( back ) {
 			hideToast();
 			U.fresh = [];
 			commit( __( 'Undone', 'laminate-tour-dates' ), back, { undo: false } );
@@ -329,7 +334,7 @@
 		if ( ! keep ) {
 			U.f = null;
 			U.add = null;
-			window.history.replaceState( null, '', window.location.pathname + window.location.search );
+			window.history.replaceState( null, '', window.location.pathname + window.location.search + ( U.place === 'shows' ? '' : '#/' + U.place ) );
 		}
 	}
 	const unsaved = () => U.f ? changed( U.f ) : U.add ? !! U.add.text.trim() && !! ( U.add.res?.length || U.add.ch?.length ) : false;
@@ -346,10 +351,31 @@
 			if ( what === 'show' ) {
 				toast( __( 'That show isn’t there any more.', 'laminate-tour-dates' ) );
 			}
-			shut();
-			render();
+			const was = U.place;
+			U.place = P[ what ] ? what : 'shows';
+			if ( was !== U.place ) {
+				P[ was ]?.leave?.();
+				$( '#lbs-main' ).innerHTML = '';
+				$( '#lbs-main' ).scrollTop = 0;
+			}
+			if ( U.place === 'shows' ) {
+				shut();
+			} else {
+				shut( true );
+				U.f = U.add = null;
+			}
+			document.title = `${ P[ U.place ]?.title || B.nav[ 0 ].label } ‹ ${ B.site }`;
+			drawNav();
+			render( P[ U.place ] ? id || '' : '' );
 		}
 	}
+	/* To another place, or to one part of it: "look", "look/layout" */
+	A.go = ( el ) => {
+		const to = el.dataset.v;
+		unpop( true );
+		window.history.pushState( null, '', window.location.pathname + window.location.search + ( to === 'shows' ? '' : '#/' + to ) );
+		route();
+	};
 	window.addEventListener( 'popstate', () => {
 		if ( $( '#ov' ) && unsaved() ) {
 			// Stay, and ask first.
@@ -457,7 +483,7 @@
 	/* ---------- Around the page ---------- */
 	function drawNav() {
 		const one = ( n ) => `${ ico( n.key ) }<span>${ h( n.label ) }</span>${ n.count ? `<b class="n">${ +n.count }</b>` : '' }`;
-		const link = ( n ) => n.url ? `<a href="${ h( n.url ) }">${ one( n ) }</a>` : `<button data-a="home" aria-current="page">${ one( n ) }</button>`;
+		const link = ( n ) => n.key === U.place ? `<button data-a="home" aria-current="page">${ one( n ) }</button>` : n.here || n.key === 'shows' ? `<button data-a="go" data-v="${ n.key }">${ one( n ) }</button>` : `<a href="${ h( n.url ) }">${ one( n ) }</a>`;
 		$( '#lbs-rail' ).innerHTML = `<span class="logo">${ B.mark }</span>${ B.nav.map( link ).join( '' ) }<span class="gap"></span><button id="helpb" data-a="help">${ ico( 'help' ) }<span>${ __( 'Help', 'laminate-tour-dates' ) }</span></button><a href="${ h( B.urls.wp ) }">${ ico( 'back' ) }<span>WordPress</span></a>`;
 		const look = B.nav.find( ( n ) => n.key === 'look' ), second = B.nav.find( ( n ) => n.key !== 'shows' && n.key !== 'look' );
 		$( '#lbs-mob' ).innerHTML = link( B.nav[ 0 ] ) + ( second ? link( second ) : '<i></i>' ) + `<button class="add" data-a="add" aria-label="${ __( 'Add shows', 'laminate-tour-dates' ) }"><span>${ ico( 'plus' ) }</span></button>` + ( look ? link( look ) : '<i></i>' ) + `<button data-a="mobmore" id="mobm">${ ico( 'dots' ) }<span>${ __( 'More', 'laminate-tour-dates' ) }</span></button>`;
@@ -465,8 +491,8 @@
 	const helpItems = () => `<a class="mi" href="${ h( B.urls.help ) }" target="_blank" rel="noopener">${ ico( 'help' ) }<span>${ __( 'Read the guide', 'laminate-tour-dates' ) }</span></a><a class="mi" href="${ h( B.urls.classic ) }">${ ico( 'select' ) }<span>${ __( 'WordPress list', 'laminate-tour-dates' ) }<small>${ __( 'The plain list of shows, with WordPress’s own tools', 'laminate-tour-dates' ) }</small></span></a>${ B.binned ? `<a class="mi" href="${ h( B.urls.bin ) }">${ ico( 'bin' ) }<span>${ __( 'Open the bin', 'laminate-tour-dates' ) }</span></a>` : '' }`;
 	A.help = ( el ) => pop( el, `<h2>${ __( 'Help', 'laminate-tour-dates' ) }</h2>${ helpItems() }`, { label: __( 'Help', 'laminate-tour-dates' ) } );
 	A.mobmore = ( el ) => {
-		const seen = $$( '#lbs-mob a' ).map( ( a ) => a.getAttribute( 'href' ) );
-		pop( el, B.nav.filter( ( n ) => n.url && ! seen.includes( n.url ) ).map( ( n ) => `<a class="mi" href="${ h( n.url ) }">${ ico( n.key ) }<span>${ h( n.label ) }</span></a>` ).join( '' ) + `<hr>${ helpItems() }<hr><a class="mi" href="${ h( B.urls.wp ) }">${ ico( 'back' ) }<span>WordPress</span></a>`, { label: __( 'More', 'laminate-tour-dates' ) } );
+		const second = B.nav.find( ( n ) => n.key !== 'shows' && n.key !== 'look' );
+		pop( el, B.nav.filter( ( n ) => n.key !== 'shows' && n.key !== 'look' && n !== second ).map( ( n ) => n.here ? item( 'go', n.key, n.key, h( n.label ) ) : `<a class="mi" href="${ h( n.url ) }">${ ico( n.key ) }<span>${ h( n.label ) }</span></a>` ).join( '' ) + `<hr>${ helpItems() }<hr><a class="mi" href="${ h( B.urls.wp ) }">${ ico( 'back' ) }<span>WordPress</span></a>`, { label: __( 'More', 'laminate-tour-dates' ) } );
 	};
 	A.home = () => {
 		$( '#lbs-main' ).scrollTo( { top: 0, behavior: calm() ? 'auto' : 'smooth' } );
@@ -554,7 +580,11 @@
 		return `<div class="page"><div class="ph1"><h1 tabindex="-1">${ __( 'Shows', 'laminate-tour-dates' ) }</h1></div><div class="empty"><h2>${ __( 'Your first show', 'laminate-tour-dates' ) }</h2><p class="quiet">${ __( 'Type it the way you’d text it, or paste your whole tour.', 'laminate-tour-dates' ) }</p><button class="btn rb" data-a="add">${ ico( 'plus' ) }${ __( 'Add shows', 'laminate-tour-dates' ) }</button>${ B.urls.sample ? `<p class="quiet or"><a href="${ h( B.urls.sample ) }">${ __( 'Or try it with a sample tour', 'laminate-tour-dates' ) }</a></p>` : '' }</div></div>`;
 	}
 	let drawn = '';
-	function render() {
+	function render( part ) {
+		if ( U.place !== 'shows' ) {
+			P[ U.place ].draw( part );
+			return;
+		}
 		const m = $( '#lbs-main' ), y = m.scrollTop, x = $( '.road' )?.scrollLeft || 0, was = drawn, held = document.activeElement?.id;
 		const l = lists(), up = l.up;
 		drawn = U.tab + U.view;
@@ -1658,7 +1688,7 @@
 		}
 	} );
 
-	drawNav();
-	render();
-	route();
+	/* Shared with the other places, which are files of their own */
+	window.lamtdBackstageKit = { A, I, F, P, $, $$, h, clone, calm, ico, api, post, toast, pop, unpop, item, B, S, at: () => U.place, nav: drawNav, draw: render };
+	document.addEventListener( 'DOMContentLoaded', route );
 } )();

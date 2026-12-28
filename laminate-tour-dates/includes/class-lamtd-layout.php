@@ -89,6 +89,7 @@ class LAMTD_Layout {
 	 * on:    the switches that must all be on for it to show, as "scope.key" (see LAMTD_Look::scopes()).
 	 *        The first one is turned off when the artist hides it.
 	 * bits:  element switches for the smaller things inside it.
+	 * fields: more choices, described like the fields of lamtd_customize_sections.
 	 * outer: true when it is a block of its own, before or after the list.
 	 * keep:  true when it can't be hidden.
 	 *
@@ -108,7 +109,7 @@ class LAMTD_Layout {
 				'filters' => array(
 					'label' => __( 'Filters', 'laminate-tour-dates' ),
 					'on'    => array( 'page.on_filters' ),
-					'bits'  => array( 'location', 'filters', 'count' ),
+					'bits'  => array( 'filters', 'count' ),
 				),
 				'prompt'  => array(
 					'label' => __( '"I\'m going" banner', 'laminate-tour-dates' ),
@@ -126,6 +127,21 @@ class LAMTD_Layout {
 					'name'  => __( 'Merch', 'laminate-tour-dates' ),
 					'outer' => true,
 					'on'    => array( 'page.on_merch' ),
+					'fields' => array(
+						array(
+							'scope'   => 'page',
+							'key'     => 'merch_discount',
+							'type'    => 'choice',
+							'label'   => __( 'Show a discount as', 'laminate-tour-dates' ),
+							'choices' => LAMTD_Customize::pairs(
+								array(
+									'percent' => __( 'Percent off', 'laminate-tour-dates' ),
+									'amount'  => __( 'Amount saved', 'laminate-tour-dates' ),
+									'off'     => __( 'Old price crossed out', 'laminate-tour-dates' ),
+								)
+							),
+						),
+					),
 					'bits'  => array( 'merch_title', 'merch_label', 'merch_off', 'merch_price', 'merch_buy' ),
 				),
 			),
@@ -260,6 +276,17 @@ class LAMTD_Layout {
 	/* ---------- Parts that add-ons draw ---------- */
 
 	/**
+	 * Note where a part starts and ends, so the Look screen can find it. Normal pages get the part as it is.
+	 *
+	 * @param string $id   Part.
+	 * @param string $html The part.
+	 * @return string
+	 */
+	public static function mark( $id, $html ) {
+		return LAMTD_Look::is_stage() && '' !== trim( $html ) ? '<!--lamtd-part ' . $id . '-->' . $html . '<!--lamtd-part end-->' : $html;
+	}
+
+	/**
 	 * A mark on the page that says where a part goes.
 	 *
 	 * @param string $id Part.
@@ -289,7 +316,7 @@ class LAMTD_Layout {
 		foreach ( $order as $i => $id ) {
 			$html = '';
 			if ( isset( $inner[ $id ] ) ) {
-				$html = $inner[ $id ];
+				$html = self::mark( $id, $inner[ $id ] );
 			} elseif ( ! empty( $all[ $id ]['outer'] ) ) {
 				$html = self::slot( $id );
 			}
@@ -309,6 +336,7 @@ class LAMTD_Layout {
 	 */
 	public static function place( $page, $id, $html, $top = false ) {
 		$slot = self::slot( $id );
+		$html = self::mark( $id, $html );
 		$at   = strpos( $page, $slot );
 		if ( false === $at ) {
 			return $top ? $html . $page : $page . $html;
@@ -330,6 +358,15 @@ class LAMTD_Layout {
 	}
 
 	/* ---------- For the Look screen ---------- */
+
+	/**
+	 * Settings that are part of the layout, from before it had an option of its own.
+	 *
+	 * @return array
+	 */
+	public static function settings_used() {
+		return array( 'sections', 'sections_off', 'filters', 'going_text', 'going_prompt', 'photos_title', 'running_title', 'merch_discount' );
+	}
 
 	/**
 	 * Settings that hold a heading older versions already let artists change.
@@ -523,6 +560,6 @@ class LAMTD_Layout {
 	public static function preview( $changes ) {
 		list( $layout, $set ) = self::apply( $changes );
 		self::use_draft( $layout );
-		return array_intersect_key( $set, array_flip( array( 'sections', 'sections_off', 'filters', 'going_text', 'going_prompt', 'photos_title', 'running_title', 'merch_discount' ) ) );
+		return array_intersect_key( $set, array_flip( self::settings_used() ) );
 	}
 }

@@ -144,6 +144,36 @@ class LAMTD_Styles {
 	}
 
 	/**
+	 * Rename a style.
+	 *
+	 * @param string $id   Style id.
+	 * @param string $name New name.
+	 * @return bool False when the name is empty or taken.
+	 */
+	public static function rename( $id, $name ) {
+		$all   = self::all();
+		$name  = mb_substr( sanitize_text_field( $name ), 0, 40 );
+		$other = self::find( $name );
+		if ( '' === $name || ! isset( $all[ $id ] ) || ( $other && $other['id'] !== $id ) ) {
+			return false;
+		}
+		$all[ $id ]['name'] = $name;
+		update_option( self::OPTION, $all, false );
+		return true;
+	}
+
+	/**
+	 * Delete a style. Lists that used it show the main style.
+	 *
+	 * @param string $id Style id.
+	 */
+	public static function delete( $id ) {
+		$all = self::all();
+		unset( $all[ $id ] );
+		update_option( self::OPTION, $all, false );
+	}
+
+	/**
 	 * When fonts are hosted on the site, download this style's Google fonts now,
 	 * so a page using the style needs nothing from Google.
 	 *

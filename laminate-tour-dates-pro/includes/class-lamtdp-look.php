@@ -58,6 +58,20 @@ class LAMTDP_Look {
 				'outer' => true,
 				'on'    => array( 'pro.map', 'parts.map' ),
 				'bits'  => array( 'map_stats', 'map_play', 'map_zoom', 'map_rows', 'map_top' ),
+				'fields' => array(
+					array(
+						'scope'   => 'pro',
+						'key'     => 'map_pos',
+						'type'    => 'choice',
+						'label'   => __( 'On wide screens', 'laminate-tour-dates-pro' ),
+						'choices' => LAMTD_Customize::pairs(
+							array(
+								'above' => __( 'In its place in this list', 'laminate-tour-dates-pro' ),
+								'side'  => __( 'Beside the dates', 'laminate-tour-dates-pro' ),
+							)
+						),
+					),
+				),
 			),
 		);
 		$rest = array(
@@ -72,6 +86,20 @@ class LAMTDP_Look {
 				'name'  => __( 'Never miss a show near you', 'laminate-tour-dates-pro' ),
 				'outer' => true,
 				'on'    => array( 'pro.alerts_list', 'pro.alerts', 'parts.alerts' ),
+				'fields' => array(
+					array(
+						'scope'   => 'pro',
+						'key'     => 'alerts_look',
+						'type'    => 'choice',
+						'label'   => __( 'How it opens', 'laminate-tour-dates-pro' ),
+						'choices' => LAMTD_Customize::pairs(
+							array(
+								'popup' => __( 'A button that opens a pop-up', 'laminate-tour-dates-pro' ),
+								'box'   => __( 'The form, right on the page', 'laminate-tour-dates-pro' ),
+							)
+						),
+					),
+				),
 			),
 			'club'   => array(
 				'label' => __( 'Fan club', 'laminate-tour-dates-pro' ),

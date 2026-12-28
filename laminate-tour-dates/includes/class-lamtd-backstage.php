@@ -144,6 +144,13 @@ class LAMTD_Backstage {
 		wp_enqueue_script( 'lamtd-reader', LAMTD_URL . 'assets/js/backstage-reader.js', array( 'lamtd-cities' ), LAMTD_VERSION, true );
 		wp_enqueue_script( 'lamtd-backstage', LAMTD_URL . 'assets/js/backstage.js', array( 'lamtd-reader', 'wp-api-fetch', 'wp-i18n' ), LAMTD_VERSION, true );
 		wp_set_script_translations( 'lamtd-backstage', 'laminate-tour-dates', LAMTD_DIR . 'languages' );
+		if ( LAMTD_Customize::can() ) {
+			wp_enqueue_script( 'lamtd-font-picker', LAMTD_URL . 'assets/js/font-picker.js', array(), LAMTD_VERSION, true );
+			foreach ( array( 'look', 'prefs' ) as $place ) {
+				wp_enqueue_script( 'lamtd-backstage-' . $place, LAMTD_URL . 'assets/js/backstage-' . $place . '.js', array( 'lamtd-backstage', 'lamtd-font-picker' ), LAMTD_VERSION, true );
+				wp_set_script_translations( 'lamtd-backstage-' . $place, 'laminate-tour-dates', LAMTD_DIR . 'languages' );
+			}
+		}
 		wp_add_inline_script( 'lamtd-backstage', 'window.lamtdBackstage=' . wp_json_encode( self::data(), JSON_HEX_TAG | JSON_HEX_AMP ) . ';', 'before' );
 		/**
 		 * The Backstage screen is being printed. Add-ons enqueue their own files here.
@@ -211,6 +218,7 @@ class LAMTD_Backstage {
 			'shows'   => self::all(),
 			'tours'   => self::tours(),
 			'artist'  => (string) $set['artist'],
+			'site'    => html_entity_decode( get_bloginfo( 'name' ), ENT_QUOTES, 'UTF-8' ),
 			'photo'   => LAMTD_Render::card_photo(),
 			'mark'    => LAMTD_Render::logomark( 48 ),
 			'today'   => LAMTD_Show::today(),
@@ -262,7 +270,7 @@ class LAMTD_Backstage {
 	/**
 	 * The places in the side rail.
 	 *
-	 * @return array List of [ key, label, url, icon, count ].
+	 * @return array List of [ key, label, url, here, count ].
 	 */
 	public static function nav() {
 		$base = 'edit.php?post_type=';
@@ -278,18 +286,18 @@ class LAMTD_Backstage {
 			),
 		);
 		if ( current_user_can( 'manage_options' ) ) {
-			$settings = admin_url( $base . LAMTD_Post_Types::SHOW . '&page=lamtd-settings' );
-			$page     = LAMTD_Settings::value( 'customize' ) ? LAMTD_Render::list_url() : '';
-			$nav[]    = array(
-				'key'   => 'look',
-				'label' => __( 'Look', 'laminate-tour-dates' ),
-				'url'   => $page ? add_query_arg( 'lamtd_customize', '1', $page ) : $settings,
-			);
-			$nav[]    = array(
-				'key'   => 'prefs',
-				'label' => __( 'Settings', 'laminate-tour-dates' ),
-				'url'   => $settings,
-			);
+			foreach ( array(
+				'look'  => __( 'Look', 'laminate-tour-dates' ),
+				'prefs' => __( 'Settings', 'laminate-tour-dates' ),
+			) as $key => $label ) {
+				$nav[] = array(
+					'key'   => $key,
+					'label' => $label,
+					'url'   => self::url( $key ),
+					// Part of this screen: no page load needed.
+					'here'  => true,
+				);
+			}
 		}
 		/**
 		 * Filters the places in the Backstage side rail.

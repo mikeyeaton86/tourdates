@@ -1208,7 +1208,7 @@ class LAMTD_Render {
 			$parts = apply_filters( 'lamtd_single_sections', $parts, $s );
 			foreach ( LAMTD_Settings::section_order( (bool) $s['past'] ) as $lamtd_part ) {
 				if ( ! empty( $parts[ $lamtd_part ] ) ) {
-					LAMTD_Kses::out( $parts[ $lamtd_part ] );
+					LAMTD_Kses::out( LAMTD_Layout::mark( $lamtd_part, $parts[ $lamtd_part ] ) );
 				}
 			}
 			?>
