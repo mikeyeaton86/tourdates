@@ -499,7 +499,7 @@
 						}
 					}
 					var lv = best > c1 ? 2 : ( best > c2 ? 1 : 0 ), b = Math.min( B - 1, Math.floor( z * B ) ), zk = 0.55 + 0.45 * z;
-					mark( paths[ b + B * lv ], px, py, clamp( step * 0.52, 0.8, dotCap ) * dotSize * zk, 'solid' === terrain || 'lines' === terrain ? Math.max( zk, z ) : zk, step );
+					mark( paths[ b + B * lv ], px, py, clamp( step * 0.52, 0.8, dotCap ) * dotSize * zk, 'lines' === terrain ? Math.max( zk, z ) : zk, step );
 				}
 			}
 		}
@@ -554,12 +554,19 @@
 
 			var landV = landA * ( 1 - tA );
 			// Land: one path per depth band, so the far side fades and shrinks like a real sphere.
-			if ( shapes && shaped() ) {
-				drawShapes( landV );
-			} else if ( DX ) {
-				if ( shaped() ) {
-					loadShapes();
+			var smooth = shaped(), dotStyle = smooth ? standIn() : terrain;
+			if ( smooth && shapes ) {
+				// The outlines ease in once they arrive.
+				shapeT = shapeT || now || performance.now();
+				var sA = reduce ? 1 : clamp( ( ( now || performance.now() ) - shapeT ) / 450, 0, 1 );
+				drawShapes( landV * sA );
+				if ( sA < 1 ) {
+					request();
 				}
+			} else if ( smooth ) {
+				loadShapes();
+			}
+			if ( DX && dotStyle ) {
 				var B = 5, paths = [], i, b;
 				for ( b = 0; b < B * 3 + 1; b++ ) {
 					paths.push( new Path2D() );
@@ -577,19 +584,16 @@
 				// One mark of land, in the chosen terrain style.
 				var mark = function ( path, x0, y0, d, k, st2 ) {
 					var step = st2 || stepW;
-					if ( 'round' === terrain ) {
+					if ( 'round' === dotStyle ) {
 						path.moveTo( x0 + d / 2, y0 );
 						path.arc( x0, y0, d / 2, 0, 6.2832 );
-					} else if ( 'lines' === terrain ) {
+					} else if ( 'lines' === dotStyle ) {
 						var lw = step * k * 1.04;
 						path.rect( x0 - lw / 2, y0 - Math.max( 0.6, d * 0.2 ), lw, Math.max( 1.2, d * 0.4 ) );
-					} else if ( 'cross' === terrain ) {
+					} else if ( 'cross' === dotStyle ) {
 						var th = Math.max( 0.7, d * 0.22 );
 						path.rect( x0 - d / 2, y0 - th / 2, d, th );
 						path.rect( x0 - th / 2, y0 - d / 2, th, d );
-					} else if ( 'solid' === terrain ) {
-						var sd = step * k * 1.12;
-						path.rect( x0 - sd / 2, y0 - sd / 2, sd, sd );
 					} else {
 						path.rect( x0 - d / 2, y0 - d / 2, d, d );
 					}
@@ -617,17 +621,16 @@
 					}
 					b = Math.min( B - 1, Math.floor( z * B ) );
 					var zk = 0.55 + 0.45 * z;
-					mark( paths[ b + B * lit[ i ] ], px, py, size * zk, 'solid' === terrain || 'lines' === terrain ? Math.max( zk, z ) : zk );
+					mark( paths[ b + B * lit[ i ] ], px, py, size * zk, 'lines' === dotStyle ? Math.max( zk, z ) : zk );
 				}
-				var solidK = 'solid' === terrain ? 0.55 : 1;
 				var fillBands = function ( ps, v ) {
 					for ( b = 0; b < B; b++ ) {
 						var a = 0.18 + 0.82 * Math.pow( ( b + 0.5 ) / B, 0.8 );
-						ctx.fillStyle = rgba( C.land, Math.min( 1, a * ( region ? 0.7 : 0.5 ) * v * solidK ) );
+						ctx.fillStyle = rgba( C.land, Math.min( 1, a * ( region ? 0.7 : 0.5 ) * v ) );
 						ctx.fill( ps[ b ] );
-						ctx.fillStyle = rgba( C.lit, Math.min( 1, a * 0.55 * v * solidK ) );
+						ctx.fillStyle = rgba( C.lit, Math.min( 1, a * 0.55 * v ) );
 						ctx.fill( ps[ b + B ] );
-						ctx.fillStyle = rgba( C.lit, Math.min( 1, a * v * solidK ) );
+						ctx.fillStyle = rgba( C.lit, Math.min( 1, a * v ) );
 						ctx.fill( ps[ b + B * 2 ] );
 					}
 				};
@@ -1126,27 +1129,51 @@
 
 
 		// Solid and Realistic land: smooth outlines of every country (assets/data/land.json).
-		var LANDURL = box.getAttribute( 'data-land' ), shapes = null;
+		// These two styles never fall back to squares: until the outlines arrive the map keeps the style
+		// it had (or shows no land yet), and if they can't be loaded it uses small round dots.
+		var LANDURL = box.getAttribute( 'data-land' ), shapes = null, shapeT = 0, shapeBusy = false, shapeFails = 0, lastDots = '';
 		function shaped() {
-			return ( 'solid' === terrain || 'real' === terrain ) && !! LANDURL && !! window.lamtdpGeo;
+			return 'solid' === terrain || 'real' === terrain;
+		}
+		// The dot style to draw while the outlines aren't there, or '' for none.
+		function standIn() {
+			if ( shapes ) {
+				// A few tiny places (Gibraltar, Tuvalu) have no outline of their own.
+				return landShape() ? '' : 'round';
+			}
+			return shapeFails > 2 ? 'round' : lastDots;
 		}
 		function loadShapes() {
-			if ( shapes || ! shaped() ) {
+			if ( shapes || shapeBusy || shapeFails > 2 || ! shaped() ) {
 				return;
 			}
-			var G = window.lamtdpGeo;
+			shapeBusy = true;
 			landCache[ LANDURL ] = landCache[ LANDURL ] || fetch( LANDURL ).then( function ( r ) {
+				if ( ! r.ok ) {
+					throw new Error( 'HTTP ' + r.status );
+				}
 				return r.json();
 			} ).then( function ( d ) {
-				var t = d.topo, all = t.objects.countries;
+				var G = window.lamtdpGeo, t = d.topo, all = t.objects.countries;
 				return { d: d, all: G.merge( t, all.geometries ), borders: G.mesh( t, all, function ( a, b ) {
 					return a !== b;
 				} ), areas: {} };
 			} );
 			landCache[ LANDURL ].then( function ( s ) {
 				shapes = s;
+				shapeBusy = false;
 				request();
-			} ).catch( function () {} );
+			} ).catch( function ( e ) {
+				delete landCache[ LANDURL ];
+				shapeFails++;
+				if ( shapeFails > 2 && window.console ) {
+					window.console.warn( 'Laminate: the map outlines could not be loaded, so the map shows dots.', e );
+				}
+				setTimeout( function () {
+					shapeBusy = false;
+					request();
+				}, 800 * shapeFails );
+			} );
 		}
 		// The land to fill: the whole world, or only the country or continent this map shows.
 		function landShape() {
@@ -1817,7 +1844,13 @@
 			Object.keys( o || {} ).forEach( function ( k ) {
 				LOOK[ k ] = o[ k ];
 			} );
+			if ( ! shaped() ) {
+				lastDots = terrain;
+			}
 			terrain = LOOK.style || 'dots';
+			if ( ! shaped() ) {
+				shapeT = 0;
+			}
 			loadShapes();
 			box.setAttribute( 'data-look', JSON.stringify( LOOK ) );
 			request();
