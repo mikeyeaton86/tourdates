@@ -38,6 +38,16 @@ class LAMTDP_Merch_Sync {
 	}
 
 	/**
+	 * The shop that looks after synced products, or '' when none is connected.
+	 *
+	 * @return string
+	 */
+	public static function shop() {
+		$from = self::settings()['source'];
+		return 'shopify' === $from ? 'Shopify' : ( $from ? 'WooCommerce' : '' );
+	}
+
+	/**
 	 * Saved settings.
 	 *
 	 * @return array

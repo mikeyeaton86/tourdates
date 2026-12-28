@@ -142,8 +142,18 @@ class LAMTD_Backstage {
 		wp_enqueue_style( 'lamtd-backstage', LAMTD_URL . 'assets/css/backstage.css', array(), LAMTD_VERSION );
 		wp_enqueue_script( 'lamtd-cities', LAMTD_URL . 'assets/js/backstage-cities.js', array(), LAMTD_VERSION, true );
 		wp_enqueue_script( 'lamtd-reader', LAMTD_URL . 'assets/js/backstage-reader.js', array( 'lamtd-cities' ), LAMTD_VERSION, true );
-		wp_enqueue_script( 'lamtd-backstage', LAMTD_URL . 'assets/js/backstage.js', array( 'lamtd-reader', 'wp-api-fetch', 'wp-i18n' ), LAMTD_VERSION, true );
+		wp_enqueue_script( 'lamtd-setlist-paste', LAMTD_URL . 'assets/js/setlist-paste.js', array(), LAMTD_VERSION, true );
+		wp_enqueue_script( 'lamtd-backstage', LAMTD_URL . 'assets/js/backstage.js', array( 'lamtd-reader', 'lamtd-setlist-paste', 'wp-api-fetch', 'wp-i18n' ), LAMTD_VERSION, true );
 		wp_set_script_translations( 'lamtd-backstage', 'laminate-tour-dates', LAMTD_DIR . 'languages' );
+		wp_enqueue_script( 'lamtd-backstage-merch', LAMTD_URL . 'assets/js/backstage-merch.js', array( 'lamtd-backstage' ), LAMTD_VERSION, true );
+		wp_set_script_translations( 'lamtd-backstage-merch', 'laminate-tour-dates', LAMTD_DIR . 'languages' );
+		if ( LAMTD_Customize::can() ) {
+			wp_enqueue_script( 'lamtd-font-picker', LAMTD_URL . 'assets/js/font-picker.js', array(), LAMTD_VERSION, true );
+			foreach ( array( 'look', 'prefs' ) as $place ) {
+				wp_enqueue_script( 'lamtd-backstage-' . $place, LAMTD_URL . 'assets/js/backstage-' . $place . '.js', array( 'lamtd-backstage', 'lamtd-font-picker' ), LAMTD_VERSION, true );
+				wp_set_script_translations( 'lamtd-backstage-' . $place, 'laminate-tour-dates', LAMTD_DIR . 'languages' );
+			}
+		}
 		wp_add_inline_script( 'lamtd-backstage', 'window.lamtdBackstage=' . wp_json_encode( self::data(), JSON_HEX_TAG | JSON_HEX_AMP ) . ';', 'before' );
 		/**
 		 * The Backstage screen is being printed. Add-ons enqueue their own files here.
@@ -211,6 +221,7 @@ class LAMTD_Backstage {
 			'shows'   => self::all(),
 			'tours'   => self::tours(),
 			'artist'  => (string) $set['artist'],
+			'site'    => html_entity_decode( get_bloginfo( 'name' ), ENT_QUOTES, 'UTF-8' ),
 			'photo'   => LAMTD_Render::card_photo(),
 			'mark'    => LAMTD_Render::logomark( 48 ),
 			'today'   => LAMTD_Show::today(),
@@ -218,6 +229,7 @@ class LAMTD_Backstage {
 			'clock'   => preg_match( '/[HG]/', (string) get_option( 'time_format' ) ) ? 24 : 12,
 			'week'    => (int) get_option( 'start_of_week' ),
 			'can'     => array(
+				'manage'  => current_user_can( 'manage_options' ),
 				'publish' => current_user_can( 'publish_posts' ),
 				'tours'   => current_user_can( 'manage_categories' ),
 				'upload'  => current_user_can( 'upload_files' ),
@@ -238,21 +250,21 @@ class LAMTD_Backstage {
 				'run_past'  => $set['running_past'],
 			),
 			'nav'     => self::nav(),
+			'extras'  => LAMTD_More::listed(),
 			'binned'  => isset( $count->trash ) ? (int) $count->trash : 0,
 			'urls'    => array(
 				'classic' => self::classic_url(),
 				'bin'     => admin_url( 'edit.php?post_status=trash&post_type=' . LAMTD_Post_Types::SHOW ),
 				'wp'      => admin_url(),
-				'sample'  => current_user_can( 'manage_options' ) ? admin_url( 'edit.php?post_type=' . LAMTD_Post_Types::SHOW . '&page=lamtd-settings#lamtd-sample' ) : '',
 				'help'    => 'https://laminatetourdates.com/docs/',
-				'edit'    => admin_url( 'post.php?action=edit&post=' ),
+				'more'    => LAMTD_More::url( 0 ),
 			),
 		);
 		/**
 		 * Filters what the Backstage screen starts with.
 		 *
-		 * Add-ons can add "import" (url and label: another way to add shows) and "extras" (what else
-		 * a show has in the WordPress editor, in words).
+		 * Add-ons can add "import" (url and label: another way to add shows) and "shop"
+		 * (the same for merch). What a show has besides its form is added with "lamtd_more_parts".
 		 *
 		 * @param array $data Everything the screen needs.
 		 */
@@ -262,11 +274,10 @@ class LAMTD_Backstage {
 	/**
 	 * The places in the side rail.
 	 *
-	 * @return array List of [ key, label, url, icon, count ].
+	 * @return array List of [ key, label, url, here, count ].
 	 */
-	private static function nav() {
-		$base = 'edit.php?post_type=';
-		$nav  = array(
+	public static function nav() {
+		$nav = array(
 			array(
 				'key'   => 'shows',
 				'label' => __( 'Shows', 'laminate-tour-dates' ),
@@ -274,22 +285,23 @@ class LAMTD_Backstage {
 			array(
 				'key'   => 'merch',
 				'label' => __( 'Merch', 'laminate-tour-dates' ),
-				'url'   => admin_url( $base . LAMTD_Merch::TYPE ),
+				'url'   => self::url( 'merch' ),
+				'here'  => true,
 			),
 		);
 		if ( current_user_can( 'manage_options' ) ) {
-			$settings = admin_url( $base . LAMTD_Post_Types::SHOW . '&page=lamtd-settings' );
-			$page     = LAMTD_Settings::value( 'customize' ) ? LAMTD_Render::list_url() : '';
-			$nav[]    = array(
-				'key'   => 'look',
-				'label' => __( 'Look', 'laminate-tour-dates' ),
-				'url'   => $page ? add_query_arg( 'lamtd_customize', '1', $page ) : $settings,
-			);
-			$nav[]    = array(
-				'key'   => 'prefs',
-				'label' => __( 'Settings', 'laminate-tour-dates' ),
-				'url'   => $settings,
-			);
+			foreach ( array(
+				'look'  => __( 'Look', 'laminate-tour-dates' ),
+				'prefs' => __( 'Settings', 'laminate-tour-dates' ),
+			) as $key => $label ) {
+				$nav[] = array(
+					'key'   => $key,
+					'label' => $label,
+					'url'   => self::url( $key ),
+					// Part of this screen: no page load needed.
+					'here'  => true,
+				);
+			}
 		}
 		/**
 		 * Filters the places in the Backstage side rail.
@@ -451,6 +463,83 @@ class LAMTD_Backstage {
 				),
 			)
 		);
+		register_rest_route(
+			'laminate/v1',
+			'/backstage/photo/(?P<id>\d+)',
+			array(
+				array(
+					'methods'             => 'GET',
+					'callback'            => array( __CLASS__, 'rest_photo' ),
+					'permission_callback' => array( __CLASS__, 'can_photo' ),
+				),
+				array(
+					'methods'             => 'POST',
+					'callback'            => array( __CLASS__, 'rest_photo_save' ),
+					'permission_callback' => array( __CLASS__, 'can_photo' ),
+				),
+			)
+		);
+	}
+
+	/**
+	 * Only people who can edit the photo in WordPress can change its details.
+	 *
+	 * @param WP_REST_Request $req Request.
+	 * @return bool
+	 */
+	public static function can_photo( $req ) {
+		return wp_attachment_is_image( (int) $req['id'] ) && current_user_can( 'edit_post', (int) $req['id'] );
+	}
+
+	/**
+	 * One photo: what stays in view when it's cropped, and who took it.
+	 *
+	 * @param WP_REST_Request $req Request.
+	 * @return array
+	 */
+	public static function rest_photo( $req ) {
+		$id   = (int) $req['id'];
+		$img  = wp_get_attachment_image_src( $id, 'large' );
+		$auto = LAMTD_Render::photo_focus( 0, $img ? $img[1] : 0, $img ? $img[2] : 0 );
+		return array(
+			'url'     => $img ? $img[0] : '',
+			'focus'   => LAMTD_Admin::focus( get_post_meta( $id, '_lamtd_focus', true ) ),
+			'auto'    => $auto['x'] . ',' . $auto['y'],
+			'ig'      => LAMTD_Admin::ig( get_post_meta( $id, '_lamtd_ig', true ) ),
+			'caption' => (string) wp_get_attachment_caption( $id ),
+		);
+	}
+
+	/**
+	 * Save a photo's details.
+	 *
+	 * @param WP_REST_Request $req Request.
+	 * @return array
+	 */
+	public static function rest_photo_save( $req ) {
+		$id   = (int) $req['id'];
+		$meta = array(
+			'_lamtd_focus' => LAMTD_Admin::focus( $req['focus'] ),
+			'_lamtd_ig'    => is_string( $req['ig'] ) ? LAMTD_Admin::ig( $req['ig'] ) : '',
+		);
+		foreach ( $meta as $k => $v ) {
+			if ( '' === $v ) {
+				delete_post_meta( $id, $k );
+			} else {
+				update_post_meta( $id, $k, $v );
+			}
+		}
+		if ( is_string( $req['caption'] ) && wp_get_attachment_caption( $id ) !== $req['caption'] ) {
+			wp_update_post(
+				wp_slash(
+					array(
+						'ID'           => $id,
+						'post_excerpt' => sanitize_text_field( $req['caption'] ),
+					)
+				)
+			);
+		}
+		return self::rest_photo( $req );
 	}
 
 	/**

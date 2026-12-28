@@ -7,7 +7,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'LAMSITE_VER', '1.0.31' );
+define( 'LAMSITE_VER', '1.0.32' );
 define( 'LAMSITE_DIR', get_template_directory() );
 define( 'LAMSITE_URL', get_template_directory_uri() );
 
@@ -138,6 +138,27 @@ add_filter(
  * Hide the Laminate "Made with" badge on this site's own pages: the header already says it.
  */
 add_filter( 'lamtd_home_url', fn() => home_url( '/' ) );
+
+/**
+ * [lamsite_shot name="shows" alt="..."]: a picture of a Laminate screen, from assets/docs.
+ */
+add_shortcode(
+	'lamsite_shot',
+	function ( $atts ) {
+		$a = shortcode_atts(
+			array(
+				'name' => '',
+				'alt'  => '',
+			),
+			$atts
+		);
+		$n = sanitize_file_name( $a['name'] );
+		if ( ! $n || ! is_readable( get_theme_file_path( "assets/docs/$n.webp" ) ) ) {
+			return '';
+		}
+		return '<figure class="gs-shot"><img src="' . esc_url( get_theme_file_uri( "assets/docs/$n.webp" ) ) . '" width="1600" height="1075" loading="lazy" decoding="async" alt="' . esc_attr( $a['alt'] ) . '"></figure>';
+	}
+);
 
 /**
  * [lamsite_support_email]: the support address from the Customizer, or support@ this domain.

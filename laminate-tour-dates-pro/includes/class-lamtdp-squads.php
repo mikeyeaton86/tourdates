@@ -288,7 +288,7 @@ class LAMTDP_Squads {
 		$n  = self::count_for( $s['id'] );
 		$o  = '<section class="lamtdp-sq" data-lamtdp-squad data-show="' . (int) $s['id'] . '" aria-labelledby="lamtdp-sq-' . (int) $s['id'] . '">';
 		$o .= '<div class="lamtdp-sq__card"><div class="lamtdp-sq__faces" aria-hidden="true"><i style="--h:12"></i><i style="--h:200"></i><i style="--h:280"></i><i class="is-plus">+</i></div>';
-		$o .= '<div class="lamtdp-sq__copy"><h2 class="lamtdp-sq__h" id="lamtdp-sq-' . (int) $s['id'] . '">' . esc_html__( 'Squad up', 'laminate-tour-dates-pro' ) . '</h2>';
+		$o .= '<div class="lamtdp-sq__copy"><h2 class="lamtdp-sq__h" id="lamtdp-sq-' . (int) $s['id'] . '">' . esc_html( LAMTDP_Look::name( 'squad', __( 'Squad up', 'laminate-tour-dates-pro' ) ) ) . '</h2>';
 		$o .= '<p class="lamtdp-sq__lede">' . esc_html__( 'Going with friends? Start a squad for this show: one link for everyone, a group chat, and a list of who\'s in and who has tickets.', 'laminate-tour-dates-pro' ) . '</p>';
 		if ( $n > 1 ) {
 			/* translators: %d: squads */
@@ -778,7 +778,7 @@ class LAMTDP_Squads {
 		$set  = self::settings();
 		$view = isset( $_GET['squad'] ) ? absint( $_GET['squad'] ) : 0; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- display only.
 		echo '<div class="wrap lamtdp-sqa"><h1>' . esc_html__( 'Squads', 'laminate-tour-dates-pro' ) . '</h1>';
-		echo '<p class="lamtdp-sqa__lede">' . esc_html__( 'Fans start squads for a show and chat with the friends they invite. Squads are private to people with the link. Messages with links, blocked words or two reports wait here for you.', 'laminate-tour-dates-pro' ) . '</p>';
+		echo '<p class="lamtdp-lede">' . esc_html__( 'Fans start squads for a show and chat with the friends they invite. Squads are private to people with the link. Messages with links, blocked words or two reports wait here for you.', 'laminate-tour-dates-pro' ) . '</p>';
 		$form = function ( $act, $label, $extra = '', $cls = 'button button-small' ) {
 			$o  = '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '" class="lamtdp-sqa__inline"><input type="hidden" name="action" value="lamtdp_squads"><input type="hidden" name="do" value="' . esc_attr( $act ) . '">' . $extra;
 			$o .= wp_nonce_field( 'lamtdp_squads', '_wpnonce', true, false );
@@ -786,7 +786,7 @@ class LAMTDP_Squads {
 		};
 		$held = $wpdb->get_results( "SELECT m.*, p.name AS who, s.name AS squad FROM {$t['msg']} m JOIN {$t['pp']} p ON p.id = m.person_id JOIN {$t['sq']} s ON s.id = m.squad_id WHERE m.status = 'held' ORDER BY m.id DESC LIMIT 100" ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress.DB.DirectDatabaseQuery
 		/* translators: %d: messages */
-		echo '<div class="lamtdp-sqa__card"><h2>' . esc_html( sprintf( __( 'Waiting for you (%d)', 'laminate-tour-dates-pro' ), count( (array) $held ) ) ) . '</h2>';
+		echo '<div class="lamtdp-card lamtdp-fanset"><h2>' . esc_html( sprintf( __( 'Waiting for you (%d)', 'laminate-tour-dates-pro' ), count( (array) $held ) ) ) . '</h2>';
 		if ( ! $held ) {
 			echo '<p>' . esc_html__( 'Nothing to check.', 'laminate-tour-dates-pro' ) . '</p>';
 		}
@@ -799,7 +799,7 @@ class LAMTDP_Squads {
 			$sq   = $wpdb->get_row( $wpdb->prepare( "SELECT * FROM {$t['sq']} WHERE id = %d", $view ) ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress.DB.DirectDatabaseQuery
 			$msgs = $sq ? $wpdb->get_results( $wpdb->prepare( "SELECT m.*, p.name AS who FROM {$t['msg']} m LEFT JOIN {$t['pp']} p ON p.id = m.person_id WHERE m.squad_id = %d ORDER BY m.id DESC LIMIT 200", $view ) ) : array(); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress.DB.DirectDatabaseQuery
 			if ( $sq ) {
-				echo '<div class="lamtdp-sqa__card"><p><a href="' . esc_url( self::url() ) . '">← ' . esc_html__( 'All squads', 'laminate-tour-dates-pro' ) . '</a></p><h2>' . esc_html( $sq->name ) . '</h2>';
+				echo '<div class="lamtdp-card lamtdp-fanset"><p><a href="' . esc_url( self::url() ) . '">← ' . esc_html__( 'All squads', 'laminate-tour-dates-pro' ) . '</a></p><h2>' . esc_html( $sq->name ) . '</h2>';
 				foreach ( $msgs as $m ) {
 					echo '<div class="lamtdp-sqa__msg is-' . esc_attr( $m->status ) . '"><p><b>' . esc_html( $m->who ? $m->who : __( 'Left the squad', 'laminate-tour-dates-pro' ) ) . '</b> <span>' . esc_html( $m->created ) . '</span></p><p>' . esc_html( $m->body ) . '</p>' . $form( 'remove', __( 'Remove', 'laminate-tour-dates-pro' ), '<input type="hidden" name="msg" value="' . (int) $m->id . '">' ) . '</div>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- built from escaped parts.
 				}
@@ -807,7 +807,7 @@ class LAMTDP_Squads {
 			}
 		}
 		$rows = $wpdb->get_results( "SELECT s.*, (SELECT COUNT(*) FROM {$t['pp']} p WHERE p.squad_id = s.id) AS people, (SELECT COUNT(*) FROM {$t['msg']} m WHERE m.squad_id = s.id) AS msgs FROM {$t['sq']} s ORDER BY s.active DESC LIMIT 200" ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress.DB.DirectDatabaseQuery
-		echo '<div class="lamtdp-sqa__card"><h2>' . esc_html__( 'Squads', 'laminate-tour-dates-pro' ) . '</h2><table class="widefat striped"><thead><tr><th>' . esc_html__( 'Squad', 'laminate-tour-dates-pro' ) . '</th><th>' . esc_html__( 'Show', 'laminate-tour-dates-pro' ) . '</th><th>' . esc_html__( 'People', 'laminate-tour-dates-pro' ) . '</th><th>' . esc_html__( 'Messages', 'laminate-tour-dates-pro' ) . '</th><th>' . esc_html__( 'Last active', 'laminate-tour-dates-pro' ) . '</th></tr></thead><tbody>';
+		echo '<div class="lamtdp-card lamtdp-fanset"><h2>' . esc_html__( 'Squads', 'laminate-tour-dates-pro' ) . '</h2><table class="widefat striped"><thead><tr><th>' . esc_html__( 'Squad', 'laminate-tour-dates-pro' ) . '</th><th>' . esc_html__( 'Show', 'laminate-tour-dates-pro' ) . '</th><th>' . esc_html__( 'People', 'laminate-tour-dates-pro' ) . '</th><th>' . esc_html__( 'Messages', 'laminate-tour-dates-pro' ) . '</th><th>' . esc_html__( 'Last active', 'laminate-tour-dates-pro' ) . '</th></tr></thead><tbody>';
 		if ( ! $rows ) {
 			echo '<tr><td colspan="5">' . esc_html__( 'No squads yet.', 'laminate-tour-dates-pro' ) . '</td></tr>';
 		}
@@ -815,7 +815,7 @@ class LAMTDP_Squads {
 			echo '<tr><td><a href="' . esc_url( self::url( array( 'squad' => $r->id ) ) ) . '"><b>' . esc_html( $r->name ) . '</b></a></td><td>' . esc_html( get_the_title( $r->show_id ) ) . '</td><td>' . (int) $r->people . '</td><td>' . (int) $r->msgs . '</td><td>' . esc_html( human_time_diff( strtotime( $r->active . ' UTC' ) ) ) . '</td></tr>';
 		}
 		echo '</tbody></table></div>';
-		echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '" class="lamtdp-sqa__card"><input type="hidden" name="action" value="lamtdp_squads"><input type="hidden" name="do" value="settings">';
+		echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '" class="lamtdp-card lamtdp-fanset"><input type="hidden" name="action" value="lamtdp_squads"><input type="hidden" name="do" value="settings">';
 		wp_nonce_field( 'lamtdp_squads' );
 		echo '<h2>' . esc_html__( 'Settings', 'laminate-tour-dates-pro' ) . '</h2><p><label><input type="checkbox" name="on" value="1" ' . checked( $set['on'], 1, false ) . '> ' . esc_html__( 'Fans can start squads', 'laminate-tour-dates-pro' ) . '</label></p>';
 		echo '<p><label>' . esc_html__( 'Most people in a squad', 'laminate-tour-dates-pro' ) . ' <input type="number" min="2" max="100" class="small-text" name="max" value="' . (int) $set['max'] . '"></label></p>';

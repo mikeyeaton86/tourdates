@@ -127,11 +127,12 @@ class LAMTDP_Vip {
 			);
 			$n = 'lamtdp_vip[' . $i . ']';
 			/* translators: %d: tier number */
-			echo '<fieldset class="lamtdp-vip-tier" style="margin:14px 0;padding:10px 14px;border:1px solid #dcdcde;border-radius:8px"><legend><b>' . esc_html( sprintf( __( 'Tier %d', 'laminate-tour-dates-pro' ), $i + 1 ) ) . '</b></legend>';
+			$title = sprintf( __( 'Tier %d', 'laminate-tour-dates-pro' ), $i + 1 );
+			echo '<details class="lamtdp-vip-tier"' . ( $t['name'] || ! $i ? ' open' : '' ) . '><summary><b>' . esc_html( '' === $t['name'] ? $title : $t['name'] ) . '</b></summary><div>';
 			echo '<p><label>' . esc_html__( 'Name', 'laminate-tour-dates-pro' ) . '<br><input type="text" class="widefat" name="' . esc_attr( $n ) . '[name]" value="' . esc_attr( $t['name'] ) . '" placeholder="' . esc_attr__( 'Soundcheck VIP', 'laminate-tour-dates-pro' ) . '"></label></p>';
-			echo '<p style="display:flex;gap:10px;flex-wrap:wrap"><label style="flex:1 1 140px">' . esc_html__( 'Price', 'laminate-tour-dates-pro' ) . '<br><input type="text" class="widefat" name="' . esc_attr( $n ) . '[price]" value="' . esc_attr( $t['price'] ) . '" placeholder="£249"></label>';
-			echo '<label style="flex:1 1 140px">' . esc_html__( 'Highlight', 'laminate-tour-dates-pro' ) . '<br><input type="text" class="widefat" name="' . esc_attr( $n ) . '[badge]" value="' . esc_attr( $t['badge'] ) . '" placeholder="' . esc_attr__( 'Most popular', 'laminate-tour-dates-pro' ) . '"></label>';
-			echo '<label style="flex:1 1 140px">' . esc_html__( 'Status', 'laminate-tour-dates-pro' ) . '<br><select class="widefat" name="' . esc_attr( $n ) . '[status]">';
+			echo '<p class="lamtdp-vip-tier__row"><label>' . esc_html__( 'Price', 'laminate-tour-dates-pro' ) . '<br><input type="text" class="widefat" name="' . esc_attr( $n ) . '[price]" value="' . esc_attr( $t['price'] ) . '" placeholder="£249"></label>';
+			echo '<label>' . esc_html__( 'Highlight', 'laminate-tour-dates-pro' ) . '<br><input type="text" class="widefat" name="' . esc_attr( $n ) . '[badge]" value="' . esc_attr( $t['badge'] ) . '" placeholder="' . esc_attr__( 'Most popular', 'laminate-tour-dates-pro' ) . '"></label>';
+			echo '<label>' . esc_html__( 'Status', 'laminate-tour-dates-pro' ) . '<br><select class="widefat" name="' . esc_attr( $n ) . '[status]">';
 			foreach ( self::statuses() as $k => $label ) {
 				echo '<option value="' . esc_attr( $k ) . '"' . selected( $t['status'], $k, false ) . '>' . esc_html( $label ) . '</option>';
 			}
@@ -141,7 +142,7 @@ class LAMTDP_Vip {
 			if ( $woo ) {
 				echo '<p><label>' . esc_html__( 'Or a WooCommerce product ID', 'laminate-tour-dates-pro' ) . '<br><input type="number" min="0" name="' . esc_attr( $n ) . '[product]" value="' . esc_attr( $t['product'] ? $t['product'] : '' ) . '"></label></p>';
 			}
-			echo '</fieldset>';
+			echo '</div></details>';
 		}
 	}
 
@@ -216,7 +217,7 @@ class LAMTDP_Vip {
 		wp_enqueue_style( 'lamtdp-vip' );
 		$st   = self::statuses();
 		$out  = '<section class="lamtdp-vip" id="lamtdp-vip" aria-labelledby="lamtdp-vip-' . (int) $s['id'] . '">';
-		$out .= '<h2 class="lamtdp-vip__h" id="lamtdp-vip-' . (int) $s['id'] . '">' . esc_html__( 'VIP packages', 'laminate-tour-dates-pro' ) . '</h2>';
+		$out .= '<h2 class="lamtdp-vip__h" id="lamtdp-vip-' . (int) $s['id'] . '">' . esc_html( LAMTDP_Look::name( 'vip', __( 'VIP packages', 'laminate-tour-dates-pro' ) ) ) . '</h2>';
 		$out .= '<div class="lamtdp-vip__grid">';
 		foreach ( $tiers as $i => $t ) {
 			$url   = self::buy_url( $t, $s );

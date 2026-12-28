@@ -473,7 +473,7 @@ class LAMTDP_Club {
 			return $html;
 		}
 		$cls = preg_match( '/<div class="lamtd lamtd-list([^"]*)"/', $html, $m ) ? $m[1] : '';
-		return $html . self::box( $cls );
+		return LAMTDP_Look::place( $html, 'club', self::box( $cls ) );
 	}
 
 	/**
@@ -539,7 +539,7 @@ class LAMTDP_Club {
 		}
 		$out      = '<div class="lamtd lamtdp-club-wrap' . esc_attr( $cls ) . '"><section class="lamtdp-club" id="lamtdp-pass" data-lamtdp-club data-tiers="' . esc_attr( wp_json_encode( $names ) ) . '" aria-labelledby="lamtdp-club-h">';
 		$out     .= '<div class="lamtdp-club__out" data-out>';
-		$out     .= '<div class="lamtdp-club__intro"><p class="lamtdp-club__kick">' . esc_html__( 'Fan club', 'laminate-tour-dates-pro' ) . '</p><h2 class="lamtdp-club__h" id="lamtdp-club-h">' . esc_html__( 'Become a super-fan', 'laminate-tour-dates-pro' ) . '</h2>';
+		$out     .= '<div class="lamtdp-club__intro"><p class="lamtdp-club__kick">' . esc_html__( 'Fan club', 'laminate-tour-dates-pro' ) . '</p><h2 class="lamtdp-club__h" id="lamtdp-club-h">' . esc_html( LAMTDP_Look::name( 'club', __( 'Become a super-fan', 'laminate-tour-dates-pro' ) ) ) . '</h2>';
 		$profiles = class_exists( 'LAMTDP_Profile' ) && LAMTDP_Profile::settings()['on'];
 		$out     .= '<p class="lamtdp-club__s">' . ( $profiles ? esc_html__( 'Join with your email, then earn points every time you say you\'re going, vote or share a memory. Higher tiers unlock presale codes, merch discounts and more. No password needed.', 'laminate-tour-dates-pro' ) : esc_html__( 'Join our tour alerts, then earn points every time you say you\'re going, vote or share a memory. Higher tiers unlock presale codes, merch discounts and more.', 'laminate-tour-dates-pro' ) ) . '</p></div>';
 		$out     .= '<ol class="lamtdp-club__ladder">';
@@ -637,24 +637,23 @@ class LAMTDP_Club {
 		$t   = self::table();
 		$top = $wpdb->get_results( "SELECT p.fan_id, SUM(p.pts) AS pts, f.email, f.city FROM {$t} p JOIN {$wpdb->prefix}lamtdp_fans f ON f.id = p.fan_id WHERE f.status = 'confirmed' GROUP BY p.fan_id, f.email, f.city ORDER BY pts DESC LIMIT 10" ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress.DB.DirectDatabaseQuery
 		?>
-		<form class="lamtdp-card lamtdp-fanset" method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
+		<form class="lamtdp-card lamtdp-fanset" data-lamtd-key="super" data-lamtd-tab="<?php esc_attr_e( 'Super-fans', 'laminate-tour-dates-pro' ); ?>" method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
 			<h2><?php esc_html_e( 'Super-fan tiers', 'laminate-tour-dates-pro' ); ?></h2>
 			<input type="hidden" name="action" value="lamtdp_club">
 			<?php wp_nonce_field( 'lamtdp_club' ); ?>
 			<label><input type="checkbox" name="club[on]" value="1" <?php checked( $set['on'] ); ?>> <?php esc_html_e( 'Give fans on the list points and tiers (shown under the tour list, or anywhere with [laminate_fan_pass]). On a page with the fan profile, the profile shows them instead, so they never appear twice', 'laminate-tour-dates-pro' ); ?></label>
-			<table class="widefat striped lamtdp-club-tiers">
-				<thead><tr><th><?php esc_html_e( 'Tier', 'laminate-tour-dates-pro' ); ?></th><th><?php esc_html_e( 'From (points)', 'laminate-tour-dates-pro' ); ?></th><th><?php esc_html_e( 'Perks, one per line', 'laminate-tour-dates-pro' ); ?></th><th><?php esc_html_e( 'Code shown to this tier (optional)', 'laminate-tour-dates-pro' ); ?></th></tr></thead>
-				<tbody>
+			<div class="lamtdp-tiers">
 				<?php foreach ( $set['tiers'] as $i => $tier ) : ?>
-					<tr>
-						<td><input type="text" name="club[tiers][<?php echo (int) $i; ?>][name]" value="<?php echo esc_attr( $tier['name'] ); ?>"></td>
-						<td><input type="number" min="0" class="small-text" name="club[tiers][<?php echo (int) $i; ?>][at]" value="<?php echo esc_attr( $tier['at'] ); ?>" <?php disabled( 0 === $i ); ?>></td>
-						<td><textarea rows="3" class="large-text" name="club[tiers][<?php echo (int) $i; ?>][perks]"><?php echo esc_textarea( $tier['perks'] ); ?></textarea></td>
-						<td><input type="text" name="club[tiers][<?php echo (int) $i; ?>][code]" value="<?php echo esc_attr( $tier['code'] ); ?>" placeholder="<?php esc_attr_e( 'e.g. MERCH15', 'laminate-tour-dates-pro' ); ?>"></td>
-					</tr>
+					<div class="lamtdp-tier">
+						<div class="lamtdp-tier__top">
+							<label><span><?php esc_html_e( 'Tier', 'laminate-tour-dates-pro' ); ?></span><input type="text" name="club[tiers][<?php echo (int) $i; ?>][name]" value="<?php echo esc_attr( $tier['name'] ); ?>"></label>
+							<label><span><?php esc_html_e( 'From points', 'laminate-tour-dates-pro' ); ?></span><input type="number" min="0" name="club[tiers][<?php echo (int) $i; ?>][at]" value="<?php echo esc_attr( $tier['at'] ); ?>" <?php disabled( 0 === $i ); ?>></label>
+						</div>
+						<label><span><?php esc_html_e( 'Perks, one per line', 'laminate-tour-dates-pro' ); ?></span><textarea rows="4" name="club[tiers][<?php echo (int) $i; ?>][perks]"><?php echo esc_textarea( $tier['perks'] ); ?></textarea></label>
+						<label><span><?php esc_html_e( 'Code shown to this tier (optional)', 'laminate-tour-dates-pro' ); ?></span><input type="text" name="club[tiers][<?php echo (int) $i; ?>][code]" value="<?php echo esc_attr( $tier['code'] ); ?>" placeholder="<?php esc_attr_e( 'e.g. MERCH15', 'laminate-tour-dates-pro' ); ?>"></label>
+					</div>
 				<?php endforeach; ?>
-				</tbody>
-			</table>
+			</div>
 			<h3><?php esc_html_e( 'Points', 'laminate-tour-dates-pro' ); ?></h3>
 			<div class="lamtdp-fanset__row">
 				<?php foreach ( self::kinds() as $k => $label ) : ?>
@@ -676,6 +675,19 @@ class LAMTDP_Club {
 			<?php endif; ?>
 		</form>
 		<?php
+	}
+
+	/**
+	 * Fans who have reached a tier.
+	 *
+	 * @param int $i Tier number.
+	 * @return int[] Fan IDs.
+	 */
+	public static function above( $i ) {
+		global $wpdb;
+		$tiers = self::settings()['tiers'];
+		$t     = self::table();
+		return isset( $tiers[ $i ] ) ? array_map( 'intval', $wpdb->get_col( $wpdb->prepare( "SELECT fan_id FROM {$t} GROUP BY fan_id HAVING SUM(pts) >= %d", (int) $tiers[ $i ]['at'] ) ) ) : array(); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress.DB.DirectDatabaseQuery
 	}
 
 	/**

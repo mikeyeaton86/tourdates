@@ -673,7 +673,7 @@ class LAMTDP_Giveaways {
 				'fields'         => 'ids',
 			)
 		);
-		echo '<p class="lamtdp-gva__lede">' . esc_html__( 'Run competitions for the whole tour or one show. Fans enter with their email, and every friend who enters through their link gives them an extra entry. When it closes, draw the winners here.', 'laminate-tour-dates-pro' ) . '</p>';
+		echo '<p class="lamtdp-lede">' . esc_html__( 'Run competitions for the whole tour or one show. Fans enter with their email, and every friend who enters through their link gives them an extra entry. When it closes, draw the winners here.', 'laminate-tour-dates-pro' ) . '</p>';
 		echo '<table class="widefat striped lamtdp-gva__table"><thead><tr><th>' . esc_html__( 'Prize', 'laminate-tour-dates-pro' ) . '</th><th>' . esc_html__( 'Show', 'laminate-tour-dates-pro' ) . '</th><th>' . esc_html__( 'Closes', 'laminate-tour-dates-pro' ) . '</th><th>' . esc_html__( 'Entries', 'laminate-tour-dates-pro' ) . '</th><th>' . esc_html__( 'State', 'laminate-tour-dates-pro' ) . '</th><th></th></tr></thead><tbody>';
 		if ( ! $ids ) {
 			echo '<tr><td colspan="6">' . esc_html__( 'No giveaways yet.', 'laminate-tour-dates-pro' ) . '</td></tr>';
@@ -684,7 +684,7 @@ class LAMTDP_Giveaways {
 			echo '<tr><td><b><a href="' . esc_url( self::url( array( 'edit' => $id ) ) ) . '">' . esc_html( $g['title'] ) . '</a></b></td><td>' . esc_html( $g['show'] ? $g['show']['title'] . ', ' . $g['show']['city'] : __( 'Whole tour', 'laminate-tour-dates-pro' ) ) . '</td><td>' . esc_html( $g['closes'] ? $g['closes'] : '–' ) . '</td><td>' . (int) $g['count'] . '</td><td><span class="lamtdp-gva__state is-' . esc_attr( $g['drawn'] ? 'drawn' : ( $g['open'] ? 'open' : 'closed' ) ) . '">' . esc_html( $state ) . '</span></td><td><a class="button button-small" href="' . esc_url( self::url( array( 'entries' => $id ) ) ) . '">' . esc_html__( 'Entries and draw', 'laminate-tour-dates-pro' ) . '</a></td></tr>';
 		}
 		echo '</tbody></table>';
-		echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '" class="lamtdp-gva__card"><input type="hidden" name="action" value="lamtdp_give"><input type="hidden" name="do" value="settings">';
+		echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '" class="lamtdp-card lamtdp-fanset lamtdp-gva__card"><input type="hidden" name="action" value="lamtdp_give"><input type="hidden" name="do" value="settings">';
 		wp_nonce_field( 'lamtdp_give' );
 		echo '<h2>' . esc_html__( 'Settings', 'laminate-tour-dates-pro' ) . '</h2><p>';
 		echo '<label><input type="checkbox" name="on" value="1" ' . checked( $set['on'], 1, false ) . '> ' . esc_html__( 'Show giveaways on the site', 'laminate-tour-dates-pro' ) . '</label><br>';
@@ -721,7 +721,7 @@ class LAMTDP_Giveaways {
 			)
 		);
 		$img   = $id ? (int) get_post_thumbnail_id( $id ) : 0;
-		echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '" class="lamtdp-gva__card lamtdp-gva__form"><input type="hidden" name="action" value="lamtdp_give"><input type="hidden" name="do" value="save"><input type="hidden" name="id" value="' . (int) $id . '">';
+		echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '" class="lamtdp-card lamtdp-fanset lamtdp-gva__card lamtdp-gva__form"><input type="hidden" name="action" value="lamtdp_give"><input type="hidden" name="do" value="save"><input type="hidden" name="id" value="' . (int) $id . '">';
 		wp_nonce_field( 'lamtdp_give' );
 		echo '<h2>' . esc_html( $id ? __( 'Edit giveaway', 'laminate-tour-dates-pro' ) : __( 'New giveaway', 'laminate-tour-dates-pro' ) ) . '</h2>';
 		echo '<p><label>' . esc_html__( 'Prize', 'laminate-tour-dates-pro' ) . '<br><input type="text" name="title" class="large-text" required value="' . esc_attr( $g ? $g['title'] : '' ) . '" placeholder="' . esc_attr__( 'Win 2 tickets and a meet and greet', 'laminate-tour-dates-pro' ) . '"></label></p>';

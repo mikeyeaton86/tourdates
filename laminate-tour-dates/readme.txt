@@ -4,7 +4,7 @@ Tags: tour dates, gigs, events, concerts, bands
 Requires at least: 6.5
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 0.1.20
+Stable tag: 0.1.21
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -46,9 +46,9 @@ Laminate Pro is a separate add-on, sold on the Laminate website. It adds an anim
 2. Open Laminate in the WordPress menu and press Add shows.
 3. Write your shows like you'd text them, one on each line, or press "Use a form". Publish when they look right.
 4. Add the "Laminate tour dates" block to a page, or use `[laminate_tour_dates]`.
-5. Pick a preset in Laminate → Settings.
+5. Pick a style in Laminate → Look, and tap anything on the page to change it.
 
-Want to see it first? Click "Load sample tour" in Laminate → Settings. It adds dates, a festival and merch for a made-up band. "Remove sample tour" deletes only that sample content.
+Want to see it first? Open Laminate and choose "Or try it with a sample tour". It adds dates, a festival and merch for a made-up band. "Remove the sample tour" in Laminate → Settings deletes only that sample content.
 
 == Frequently Asked Questions ==
 
@@ -58,7 +58,7 @@ Any of the 1,900+ Google fonts, picked from a searchable list, plus your theme's
 
 = Can I try it before adding my own dates? =
 
-Yes. Use the Live Preview button on this page to try it in your browser, or click "Load sample tour" in Laminate → Settings on your own site.
+Yes. Use the Live Preview button on this page to try it in your browser, or open Laminate on your own site and choose "Or try it with a sample tour".
 
 = How do I show past shows? =
 
@@ -66,15 +66,15 @@ Use the block and choose "Past shows", or `[laminate_tour_dates when="past"]`.
 
 = Can I save more than one style, or compare two? =
 
-Yes. In Laminate > Settings > Saved styles, save your look under a name (Style A, Style B and so on). Switch your whole site to any saved style, or give one list its own style with the block's or Elementor widget's Style setting, or `[laminate_tour_dates style="Style B"]`.
+Yes. In Laminate > Look, save your look under a name (Style A, Style B and so on). Switch your whole site to any saved style, or give one list its own style with the block's or Elementor widget's Style setting, or `[laminate_tour_dates style="Style B"]`.
 
 = Can I change how dates are written? =
 
-Yes. Laminate > Settings > Dates has 12 ready-made formats, such as September 29, 2026, 29.09.26, 09.29.26 and 29 Sept 26, or type your own. You also choose the separator, the weekday, the year, capitals or lower case, and whether the tour list stacks the date, writes it above the venue or gives it its own column.
+Yes. Laminate > Look > Details > Dates has 12 ready-made formats, such as September 29, 2026, 29.09.26, 09.29.26 and 29 Sept 26, or type your own. You also choose the separator, the weekday, the year, capitals or lower case, and whether the tour list stacks the date, writes it above the venue or gives it its own column.
 
 = Can the dates fade as fans scroll? =
 
-Yes. Dates fade back as they leave the top of the screen and rise in at the bottom. It is on for phones and tablets by default; choose "On all screens" or "Off" under Buttons, badges and headlines. Visitors who ask their device to reduce motion never see it.
+Yes. Dates fade back as they leave the top of the screen and rise in at the bottom. It is on for phones and tablets by default; change it in Laminate > Look > Details > Movement. Visitors who ask their device to reduce motion never see it.
 
 = Can I restyle my dates without going into the admin? =
 
@@ -90,7 +90,7 @@ Only if you switch on the "Made with Laminate" badge in Laminate → Settings. I
 
 = Does Laminate contact other services? =
 
-Not by default. Google fonts are off until you choose how to load them in Laminate → Settings. If you choose "Download Google fonts once and host them on my site", your server fetches the font files from Google when you save, and visitors never contact Google. If you choose "Load Google fonts from Google", visitors' browsers load them from fonts.googleapis.com ([Google privacy policy](https://policies.google.com/privacy)). Once either is on, the font picker in the admin also previews font names from Google. The "Google Calendar" button only opens Google Calendar when a fan clicks it.
+Not by default. Google fonts are off until you choose where they load from in Laminate → Settings. If you choose "From your own site", your server fetches the font files from Google when you save, and visitors never contact Google. If you choose "From Google", visitors' browsers load them from fonts.googleapis.com ([Google privacy policy](https://policies.google.com/privacy)). Once either is on, the font picker in the admin also previews font names from Google. The "Google Calendar" button only opens Google Calendar when a fan clicks it.
 
 = What does Laminate store about fans? =
 
@@ -100,7 +100,7 @@ Not by default. Google fonts are off until you choose how to load them in Lamina
 
 Laminate works without any outside service. It only connects to these when you choose to use them:
 
-* **Google Fonts** (fonts.googleapis.com and fonts.gstatic.com), only after you switch Google fonts on in Laminate → Settings (off by default). With "Download Google fonts once and host them on my site", the files are downloaded to your own site when you save your settings, and visitors never contact Google. If you choose "Load Google fonts from Google", visitors' browsers load the fonts from Google, which receives their IP address and browser details. [Terms](https://developers.google.com/fonts/terms), [privacy policy](https://policies.google.com/privacy).
+* **Google Fonts** (fonts.googleapis.com and fonts.gstatic.com), only after you switch Google fonts on in Laminate → Settings (off by default). With "From your own site", the files are downloaded to your own site when you save your settings, and visitors never contact Google. If you choose "From Google", visitors' browsers load the fonts from Google, which receives their IP address and browser details. [Terms](https://developers.google.com/fonts/terms), [privacy policy](https://policies.google.com/privacy).
 * **Google Calendar** (calendar.google.com), only when a fan clicks a "Google Calendar" button. The show's name, date, time and venue are sent in the link so Google Calendar can fill in the event. [Terms](https://policies.google.com/terms), [privacy policy](https://policies.google.com/privacy).
 
 Links you add yourself (tickets, playlists, merch shops, Instagram handles) open those sites only when a fan clicks them.
@@ -112,6 +112,9 @@ Links you add yourself (tickets, playlists, merch shops, Instagram handles) open
 3. A show page with countdown, details and share.
 4. Past shows with set list, notes and a photo gallery with photographer credits.
 5. Merch cards with sale prices and a Buy button on the photo.
+6. Add shows by writing them like you'd text them.
+7. Look: your real page, with every style, colour and font beside it.
+8. The Shows screen, with your next show at the top.
 
 == Upgrade Notice ==
 
@@ -137,6 +140,18 @@ Tidier list rows on phones and smoother buttons as rows appear.
 First version.
 
 == Changelog ==
+
+= 0.1.21 =
+* Every Laminate screen now has the new design, with one menu: Shows, Merch, Look and Settings.
+* New: Look puts your real tour page, show pages and past shows on the screen while you change them. Tap anything on the page to change that part.
+* New: Layout. Drag sections into any order, rename them or hide them, on the tour page, on show pages and after a show. The tour buttons and filters can be moved, renamed and hidden too.
+* New: Merch in one place. Add a product, change its price or link, reorder and hide it without leaving the screen.
+* New Settings, in plain words, that save as you make a change. Laminate can make your merch page for you.
+* New: a short set-up the first time you open Laminate.
+* After a show: crop a photo and credit its photographer right where you add it.
+* Your own text for a show has its own screen instead of the WordPress editor.
+* Fixed: merch pictures with their background removed keep working after a site moves to a new address.
+* Your shows, tours, colours and settings carry over as they are.
 
 = 0.1.20 =
 * New: a full-screen Shows screen, made for iPads, laptops and phones. Your next show is at the top, with every date, past show and draft below it, as a list or a calendar.

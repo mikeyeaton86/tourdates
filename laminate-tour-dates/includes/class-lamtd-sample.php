@@ -87,7 +87,7 @@ class LAMTD_Sample {
 		}
 		check_admin_referer( 'lamtd_sample_load' );
 		self::load();
-		wp_safe_redirect( admin_url( 'edit.php?post_type=' . LAMTD_Post_Types::SHOW . '&lamtd_sample=loaded' ) );
+		wp_safe_redirect( admin_url( 'edit.php?post_type=' . LAMTD_Post_Types::SHOW . '&all_posts=1&lamtd_sample=loaded' ) );
 		exit;
 	}
 
@@ -100,7 +100,7 @@ class LAMTD_Sample {
 		}
 		check_admin_referer( 'lamtd_sample_remove' );
 		self::remove();
-		wp_safe_redirect( admin_url( 'edit.php?post_type=' . LAMTD_Post_Types::SHOW . '&lamtd_sample=removed' ) );
+		wp_safe_redirect( admin_url( 'edit.php?post_type=' . LAMTD_Post_Types::SHOW . '&all_posts=1&lamtd_sample=removed' ) );
 		exit;
 	}
 
@@ -143,7 +143,7 @@ class LAMTD_Sample {
 			return gmdate( 'Y-m-d', strtotime( sprintf( '%+d days', (int) $days ), current_time( 'timestamp' ) ) ); // phpcs:ignore WordPress.DateTime.CurrentTimeTimestamp.Requested -- local date wanted.
 		};
 		// venue, tour, type, start, end, play, city, country, region, status, left, price, from, size, access, age, other play days.
-		$shows  = array(
+		$shows = array(
 			array( 'Wembley Stadium', 'skyline', 'show', 40, 0, 0, 'London', 'UK', 'eu', 'near', 8, '£85', 85, 'stadium', array( 'stepfree', 'captions' ), 'all' ),
 			array( 'Croke Park', 'skyline', 'show', 44, 0, 0, 'Dublin', 'IE', 'eu', 'on', 0, '€79', 68, 'stadium', array( 'stepfree' ), 'all' ),
 			array( 'Olympiastadion', 'skyline', 'show', 52, 0, 0, 'Berlin', 'DE', 'eu', 'out', 0, '€79', 68, 'stadium', array( 'stepfree', 'bsl' ), 'all' ),

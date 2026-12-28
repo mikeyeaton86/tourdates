@@ -78,8 +78,6 @@
 }
 
 /* Admin */
-.lamtdp-gva__lede { max-width: 760px; font-size: 14px; }
-.lamtdp-gva__card { background: #fff; border: 1px solid #dcdcde; border-radius: 12px; padding: 4px 20px 16px; margin: 16px 0; max-width: 980px; }
 .lamtdp-gva__cols { display: flex; flex-wrap: wrap; gap: 24px; }
 .lamtdp-gva__table { max-width: 1200px; margin-top: 12px; }
 .lamtdp-gva__state { display: inline-block; padding: 2px 8px; border-radius: 99px; font-size: 12px; font-weight: 600; background: #f0f0f1; }

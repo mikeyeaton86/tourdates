@@ -315,53 +315,6 @@ class LAMTD_Notices {
 	}
 
 	/**
-	 * Settings section.
-	 *
-	 * @param string $name  Field name prefix.
-	 * @param array  $s     Settings.
-	 * @param array  $style Style settings.
-	 */
-	public static function settings_section( $name, $s, $style ) {
-		$all   = LAMTD_Settings::style_options();
-		$words = (array) $s['notice_words'];
-		?>
-		<h2><?php esc_html_e( 'Notices', 'laminate-tour-dates' ); ?></h2>
-		<p class="description"><?php esc_html_e( 'Lines such as "Just added", "Rescheduled" or "Cancelled" on your dates. Pick one for a show on its edit screen. Their colours are under Colours.', 'laminate-tour-dates' ); ?></p>
-		<table class="form-table" role="presentation">
-			<?php foreach ( array( 'notice_look', 'arrive', 'notice_write' ) as $k ) : ?>
-			<tr><th><label for="lamtd-st-<?php echo esc_attr( $k ); ?>"><?php echo esc_html( $all[ $k ][0] ); ?></label></th><td>
-				<select id="lamtd-st-<?php echo esc_attr( $k ); ?>" data-style="<?php echo esc_attr( $k ); ?>" name="<?php echo esc_attr( $name ); ?>[style][<?php echo esc_attr( $k ); ?>]">
-					<?php foreach ( $all[ $k ][1] as $v => $l ) : ?>
-						<option value="<?php echo esc_attr( $v ); ?>" <?php selected( $style[ $k ], $v ); ?>><?php echo esc_html( $l ); ?></option>
-					<?php endforeach; ?>
-				</select>
-				<?php if ( 'arrive' === $k ) : ?>
-					<p class="description"><?php esc_html_e( 'The other dates part, and the new show drops into the gap with a glow. It works on shows with the notice Just added, Extra show added or Matinee added. Fans who ask their device for less motion see the list as normal.', 'laminate-tour-dates' ); ?></p>
-				<?php endif; ?>
-			</td></tr>
-			<?php endforeach; ?>
-			<tr><th><label for="lamtd-size_notice"><?php esc_html_e( 'Notice text size', 'laminate-tour-dates' ); ?></label></th><td><input type="number" id="lamtd-size_notice" class="small-text" data-style="size_notice" min="11" max="24" name="<?php echo esc_attr( $name ); ?>[style][size_notice]" value="<?php echo esc_attr( $style['size_notice'] ); ?>"> px</td></tr>
-			<tr><th><label for="lamtd-lines_pct"><?php esc_html_e( 'Lines on cancelled shows', 'laminate-tour-dates' ); ?></label></th><td><input type="number" id="lamtd-lines_pct" class="small-text" data-style="lines_pct" min="5" max="100" name="<?php echo esc_attr( $name ); ?>[style][lines_pct]" value="<?php echo esc_attr( $style['lines_pct'] ); ?>"> % <span class="description"><?php esc_html_e( 'How strong the diagonal lines look. Switch them off under "Show or hide anything".', 'laminate-tour-dates' ); ?></span></td></tr>
-			<tr><th><?php esc_html_e( 'My usual wording', 'laminate-tour-dates' ); ?></th><td>
-				<details><summary><?php esc_html_e( 'Change the standard words', 'laminate-tour-dates' ); ?></summary>
-					<div class="lamtd-grid lamtd-ntwords">
-						<?php foreach ( self::types() as $k => $t ) : ?>
-							<?php
-							if ( 'custom' === $k ) {
-								continue;
-							}
-							?>
-							<label><span><?php echo esc_html( $t[0] ); ?></span><input type="text" maxlength="80" name="<?php echo esc_attr( $name ); ?>[notice_words][<?php echo esc_attr( $k ); ?>]" value="<?php echo esc_attr( isset( $words[ $k ] ) ? $words[ $k ] : '' ); ?>" placeholder="<?php echo esc_attr( $t[0] ); ?>"></label>
-						<?php endforeach; ?>
-					</div>
-				</details>
-				<p class="description"><?php esc_html_e( 'Used on every show with that notice. You can still write something different on one show.', 'laminate-tour-dates' ); ?></p>
-			</td></tr>
-		</table>
-		<?php
-	}
-
-	/**
 	 * Sanitize the settings.
 	 *
 	 * @param array $in  Raw input.

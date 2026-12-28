@@ -312,20 +312,35 @@ class LAMTD_Settings {
 	/**
 	 * Show page sections in the artist's order, without the ones switched off.
 	 *
+	 * @param bool $past For a past show, which can have an order of its own.
+	 * @param bool $off  Include the ones switched off.
 	 * @return array ids.
 	 */
-	public static function section_order() {
-		$set  = self::get();
-		$all  = array_keys( self::section_list() );
-		$mine = array_values( array_intersect( (array) $set['sections'], $all ) );
-		// Sections added since the artist last saved go where they belong by default.
-		foreach ( $all as $i => $id ) {
-			if ( ! in_array( $id, $mine, true ) ) {
-				$prev = $i ? array_search( $all[ $i - 1 ], $mine, true ) : -1;
-				array_splice( $mine, false === $prev ? count( $mine ) : $prev + 1, 0, array( $id ) );
+	public static function section_order( $past = false, $off = false ) {
+		$set    = self::get();
+		$layout = LAMTD_Layout::get();
+		$own    = $past && null !== $layout['past'];
+		$mine   = LAMTD_Layout::arrange( $own ? $layout['past'] : $set['sections'], array_keys( self::section_list() ) );
+		return $off ? $mine : array_values( array_diff( $mine, (array) ( $own ? $layout['past_off'] : $set['sections_off'] ) ) );
+	}
+
+	/**
+	 * Put some entries of a list in a new order, leaving the others where they are.
+	 *
+	 * @param array $full  Whole list.
+	 * @param array $order New order of some of its entries.
+	 * @return array
+	 */
+	public static function merge_order( $full, $order ) {
+		$order = array_values( array_intersect( $order, $full ) );
+		$i     = 0;
+		foreach ( $full as $k => $id ) {
+			if ( in_array( $id, $order, true ) ) {
+				$full[ $k ] = $order[ $i ];
+				++$i;
 			}
 		}
-		return array_values( array_diff( $mine, (array) $set['sections_off'] ) );
+		return array_values( $full );
 	}
 
 	/**
@@ -537,7 +552,7 @@ class LAMTD_Settings {
 				),
 			),
 			'tix_look'     => array(
-				__( 'Tickets button with several outlets', 'laminate-tour-dates' ),
+				__( 'With several sellers', 'laminate-tour-dates' ),
 				array(
 					'reveal' => __( 'Opens out into a menu of outlets', 'laminate-tour-dates' ),
 					'popup'  => __( 'Opens a pop-up in the middle of the screen', 'laminate-tour-dates' ),
@@ -575,7 +590,7 @@ class LAMTD_Settings {
 				),
 			),
 			'tix_hint'     => array(
-				__( 'How the Tickets button shows there are several outlets', 'laminate-tour-dates' ),
+				__( 'Sellers on the button', 'laminate-tour-dates' ),
 				array(
 					'stack'   => __( 'Stacked button with a little arrow', 'laminate-tour-dates' ),
 					'chevron' => __( 'Little arrow only', 'laminate-tour-dates' ),
@@ -1189,26 +1204,16 @@ class LAMTD_Settings {
 		$out['play_pos']       = isset( $in['play_pos'] ) && 'after' === $in['play_pos'] ? 'after' : 'before';
 		$out['filters']        = isset( $in['filters'] ) ? array_values( array_intersect( array_keys( self::filter_list() ), (array) $in['filters'] ) ) : array();
 
-		$out             = LAMTD_Running::sanitize_settings( $in, $out );
-		$out             = LAMTD_Notices::sanitize_settings( $in, $out );
-		$known           = array_keys( self::section_list() );
-		$out['sections'] = isset( $in['sections'] ) ? array_values( array_intersect( array_map( 'sanitize_key', (array) $in['sections'] ), $known ) ) : array();
-		if ( ! empty( $in['sections_form'] ) ) {
-			// Settings page: the ticked boxes are the sections that stay on.
-			$on                  = isset( $in['sections_on'] ) ? array_map( 'sanitize_key', (array) $in['sections_on'] ) : array();
-			$out['sections_off'] = array_values( array_diff( $known, $on ) );
-		} else {
-			// Saved from code (badge answer, applying a style): keep the stored list.
-			$out['sections_off'] = isset( $in['sections_off'] ) ? array_values( array_intersect( array_map( 'sanitize_key', (array) $in['sections_off'] ), $known ) ) : array();
-		}
+		$out                 = LAMTD_Running::sanitize_settings( $in, $out );
+		$out                 = LAMTD_Notices::sanitize_settings( $in, $out );
+		$known               = array_keys( self::section_list() );
+		$out['sections']     = isset( $in['sections'] ) ? array_values( array_intersect( array_map( 'sanitize_key', (array) $in['sections'] ), $known ) ) : array();
+		$out['sections_off'] = isset( $in['sections_off'] ) ? array_values( array_intersect( array_map( 'sanitize_key', (array) $in['sections_off'] ), $known ) ) : array();
 
 		$out['customize'] = isset( $in['customize'] ) && ! $in['customize'] ? 0 : 1;
 		$out['list_page'] = isset( $in['list_page'] ) ? absint( $in['list_page'] ) : 0;
 		$out              = LAMTD_Outlets::sanitize( $in, $out );
 		delete_transient( 'lamtd_list_page' );
-		if ( ! empty( $in['elements_form'] ) ) {
-			LAMTD_Elements::save( isset( $in['elements_on'] ) ? (array) $in['elements_on'] : array() );
-		}
 
 		$out['font_btn'] = isset( $in['font_btn'] ) ? preg_replace( '/[^A-Za-z0-9 \-]/', '', $in['font_btn'] ) : '';
 
@@ -1235,15 +1240,6 @@ class LAMTD_Settings {
 					$out['colors'][ $k ] = sanitize_hex_color( $in['colors'][ $k ] );
 				}
 			}
-		}
-		static $stored = false; // WordPress can run this twice on the first save.
-		if ( ! $stored && ! empty( $in['_save_as'] ) && class_exists( 'LAMTD_Styles' ) ) {
-			$stored = true;
-			$name   = isset( $in['_style_name'] ) ? (string) $in['_style_name'] : '';
-			$id     = LAMTD_Styles::store( $name, $out );
-			$all    = LAMTD_Styles::all();
-			/* translators: %s: style name */
-			add_settings_error( self::OPTION, 'lamtd-style', sprintf( __( 'Settings saved, and saved as "%s".', 'laminate-tour-dates' ), $all[ $id ]['name'] ), 'success' );
 		}
 		return $out;
 	}

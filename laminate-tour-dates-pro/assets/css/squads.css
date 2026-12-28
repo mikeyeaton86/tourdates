@@ -156,9 +156,6 @@ html.lamtdp-sq-locked { overflow: hidden; }
 }
 
 /* ---------- Admin ---------- */
-.lamtdp-sqa__lede { max-width: 760px; color: #50575e; }
-.lamtdp-sqa__card { background: #fff; border: 1px solid #dcdcde; border-radius: 10px; padding: 16px 20px; margin: 16px 0; max-width: 1000px; }
-.lamtdp-sqa__card h2 { margin-top: 0; }
 .lamtdp-sqa__msg { padding: 10px 0; border-top: 1px solid #f0f0f1; }
 .lamtdp-sqa__msg p { margin: 0 0 6px; }
 .lamtdp-sqa__msg span { color: #8c8f94; font-size: 12px; }

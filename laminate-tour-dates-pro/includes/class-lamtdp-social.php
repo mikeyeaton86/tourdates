@@ -261,7 +261,7 @@ class LAMTDP_Social {
 		wp_nonce_field( 'lamtdp_tag', 'lamtdp_tag_nonce' );
 		$own  = (string) get_post_meta( $post->ID, '_lamtdp_tag', true );
 		$auto = 'auto-draft' === $post->post_status ? '' : self::auto_tag( LAMTD_Show::get( $post ) );
-		echo '<p><label>#<input type="text" name="lamtdp_tag" value="' . esc_attr( $own ) . '" placeholder="' . esc_attr( $auto ) . '" style="width:calc(100% - 14px)"></label></p>';
+		echo '<p><label><b>#</b> <input type="text" class="widefat" aria-label="' . esc_attr__( 'Hashtag', 'laminate-tour-dates-pro' ) . '" name="lamtdp_tag" value="' . esc_attr( $own ) . '" placeholder="' . esc_attr( $auto ) . '"></label></p>';
 		echo '<p class="description">' . esc_html__( 'Fans post with this tag and their photos and videos join the social wall on this show page. Leave empty to use the one shown.', 'laminate-tour-dates-pro' ) . '</p>';
 	}
 
@@ -872,7 +872,7 @@ class LAMTDP_Social {
 		$slides = self::slides( (int) $s['id'] );
 		wp_enqueue_style( 'lamtdp-social' );
 		wp_enqueue_script( 'lamtdp-social' );
-		$title = '' !== $set['title'] ? $set['title'] : ( $s['past'] ? __( 'From the night', 'laminate-tour-dates-pro' ) : __( 'Going? Share it', 'laminate-tour-dates-pro' ) );
+		$title = LAMTDP_Look::name( 'social', '' !== $set['title'] ? $set['title'] : ( $s['past'] ? __( 'From the night', 'laminate-tour-dates-pro' ) : __( 'Going? Share it', 'laminate-tour-dates-pro' ) ) );
 		$cta   = '' !== $set['cta'] ? $set['cta'] : __( 'Post yours with', 'laminate-tour-dates-pro' );
 		$tiles = '';
 		$seen  = array();
@@ -946,7 +946,7 @@ class LAMTDP_Social {
 		$slides = self::slides( (int) $s['id'] );
 		wp_enqueue_style( 'lamtdp-social' );
 		wp_enqueue_script( 'lamtdp-social' );
-		$title  = '' !== $set['title'] ? $set['title'] : ( $s['past'] ? __( 'From the night', 'laminate-tour-dates-pro' ) : __( 'Going? Share it', 'laminate-tour-dates-pro' ) );
+		$title  = LAMTDP_Look::name( 'social', '' !== $set['title'] ? $set['title'] : ( $s['past'] ? __( 'From the night', 'laminate-tour-dates-pro' ) : __( 'Going? Share it', 'laminate-tour-dates-pro' ) ) );
 		$cta    = '' !== $set['cta'] ? $set['cta'] : __( 'Post yours with', 'laminate-tour-dates-pro' );
 		$hero   = ! empty( $s['past'] ) && $set['past_hero'];
 		$big    = ! empty( $s['past'] ) && $set['past_big'];
@@ -1444,13 +1444,13 @@ class LAMTDP_Social {
 					</div>
 					<div class="lamtdp-card">
 						<h2><?php esc_html_e( 'Past shows', 'laminate-tour-dates-pro' ); ?></h2>
-						<p><?php esc_html_e( 'After a show, its wall becomes the place for everything fans posted with the show\'s hashtag. Your own photos stay in the Showcase above it (Settings > Style > Past show photos).', 'laminate-tour-dates-pro' ); ?></p>
+						<p><?php esc_html_e( 'After a show, its wall becomes the place for everything fans posted with the show\'s hashtag. Your own photos stay in the Showcase above it (Look > After a show).', 'laminate-tour-dates-pro' ); ?></p>
 						<div class="lamtdp-im__opts lamtdp-ms__opts">
 							<label><input type="checkbox" name="past_hero" value="1" <?php checked( $set['past_hero'] ); ?>> <?php esc_html_e( 'Big hashtag headline on past shows', 'laminate-tour-dates-pro' ); ?></label>
 							<label><input type="checkbox" name="past_big" value="1" <?php checked( $set['past_big'] ); ?>> <?php esc_html_e( 'First post shown large on past shows', 'laminate-tour-dates-pro' ); ?></label>
 						</div>
 						<div class="lamtdp-new__row lamtdp-mt">
-							<label><?php esc_html_e( 'Where the wall goes on past shows', 'laminate-tour-dates-pro' ); ?><select name="past_pos"><option value="photos" <?php selected( $set['past_pos'], 'photos' ); ?>><?php esc_html_e( 'Straight after your photos', 'laminate-tour-dates-pro' ); ?></option><option value="order" <?php selected( $set['past_pos'], 'order' ); ?>><?php esc_html_e( 'Where it sits in Settings > Show pages', 'laminate-tour-dates-pro' ); ?></option></select></label>
+							<label><?php esc_html_e( 'Where the wall goes on past shows', 'laminate-tour-dates-pro' ); ?><select name="past_pos"><option value="photos" <?php selected( $set['past_pos'], 'photos' ); ?>><?php esc_html_e( 'Straight after your photos', 'laminate-tour-dates-pro' ); ?></option><option value="order" <?php selected( $set['past_pos'], 'order' ); ?>><?php esc_html_e( 'Where it sits in Look > Layout', 'laminate-tour-dates-pro' ); ?></option></select></label>
 						</div>
 						<p class="description"><?php esc_html_e( 'With "Mix in approved fan photos" on, fan uploads show in the wall instead of in your photos.', 'laminate-tour-dates-pro' ); ?></p>
 					</div>

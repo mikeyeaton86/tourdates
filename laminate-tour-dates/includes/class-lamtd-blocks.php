@@ -68,6 +68,7 @@ class LAMTD_Blocks {
 						'limit'   => absint( $attrs['limit'] ),
 						'filters' => (bool) $attrs['filters'],
 						'chips'   => (bool) $attrs['chips'],
+						'parts'   => true,
 					)
 				);
 			}

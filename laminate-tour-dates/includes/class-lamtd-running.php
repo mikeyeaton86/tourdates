@@ -336,8 +336,8 @@ class LAMTD_Running {
 		<?php
 		if ( $rows ) {
 			$st = self::state( $s );
-			if ( ! in_array( 'running', LAMTD_Settings::section_order(), true ) ) {
-				$msg = __( 'Running orders are switched off for every show in Settings > Show pages.', 'laminate-tour-dates' );
+			if ( ! in_array( 'running', LAMTD_Settings::section_order( (bool) $s['past'] ), true ) ) {
+				$msg = __( 'Running orders are switched off for every show in Look > Layout.', 'laminate-tour-dates' );
 			} elseif ( ! $st['show'] ) {
 				$msg = __( 'Right now fans can\'t see this running order.', 'laminate-tour-dates' );
 			} elseif ( ! $st['times'] ) {
@@ -347,38 +347,6 @@ class LAMTD_Running {
 			}
 			echo '<p class="description">' . esc_html( $msg ) . '</p>';
 		}
-	}
-
-	/**
-	 * Rows in the settings table, under Show pages.
-	 *
-	 * @param string $name Field name prefix.
-	 * @param array  $s    Settings.
-	 */
-	public static function settings_rows( $name, $s ) {
-		$picks = array(
-			'running_show'  => array( __( 'Show running orders', 'laminate-tour-dates' ), self::when(), __( 'Support acts and who is on when. Each show can choose differently.', 'laminate-tour-dates' ) ),
-			'running_times' => array( __( 'Show stage times', 'laminate-tour-dates' ), self::when(), __( 'Times often change, so you can list the acts early and hold the times back. Doors and curfew appear with the times.', 'laminate-tour-dates' ) ),
-			'running_past'  => array( __( 'Running orders after the show', 'laminate-tour-dates' ), self::past(), '' ),
-		);
-		?>
-		<tr><th><label for="lamtd-running-title"><?php esc_html_e( 'Heading above the running order', 'laminate-tour-dates' ); ?></label></th><td>
-			<input id="lamtd-running-title" class="regular-text" maxlength="60" name="<?php echo esc_attr( $name ); ?>[running_title]" value="<?php echo esc_attr( $s['running_title'] ); ?>" placeholder="<?php esc_attr_e( 'Running order', 'laminate-tour-dates' ); ?>">
-			<p class="description"><?php esc_html_e( 'Leave empty for "Running order", or "Line-up" while the times are hidden.', 'laminate-tour-dates' ); ?></p>
-		</td></tr>
-		<?php foreach ( $picks as $key => $p ) : ?>
-			<tr><th><label for="lamtd-<?php echo esc_attr( $key ); ?>"><?php echo esc_html( $p[0] ); ?></label></th><td>
-				<select id="lamtd-<?php echo esc_attr( $key ); ?>" name="<?php echo esc_attr( $name ); ?>[<?php echo esc_attr( $key ); ?>]">
-					<?php foreach ( $p[1] as $val => $label ) : ?>
-						<option value="<?php echo esc_attr( $val ); ?>" <?php selected( $s[ $key ], $val ); ?>><?php echo esc_html( $label ); ?></option>
-					<?php endforeach; ?>
-				</select>
-				<?php if ( $p[2] ) : ?>
-					<p class="description"><?php echo esc_html( $p[2] ); ?></p>
-				<?php endif; ?>
-			</td></tr>
-			<?php
-		endforeach;
 	}
 
 	/**

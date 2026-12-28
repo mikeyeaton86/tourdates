@@ -130,6 +130,7 @@ class LAMTD_Render {
 						'limit'   => absint( $atts['limit'] ),
 						'filters' => 'no' !== $atts['filters'],
 						'chips'   => 'no' !== $atts['chips'],
+						'parts'   => true,
 					)
 				);
 			}
@@ -340,29 +341,35 @@ class LAMTD_Render {
 				'limit'   => 0,
 				'filters' => true,
 				'chips'   => true,
+				// Mark where add-ons' parts go, for the lamtd_tour_list_output filter.
+				'parts'   => false,
 			)
 		);
 		$shows = LAMTD_Show::query( $args );
 		$s     = LAMTD_Settings::get();
 		$past  = 'past' === $args['when'];
 
-		ob_start();
 		$going = $s['going'] && $s['going_list'] && ! $past;
-		echo '<div class="lamtd lamtd-list ' . esc_attr( LAMTD_Settings::style_classes() ) . '" data-lamtd-list' . ( $going ? ' data-lamtd-card-base="' . esc_attr( wp_json_encode( self::card_base() ) ) . '"' : '' ) . '>';
-
+		$parts = array(
+			'tours'   => '',
+			'filters' => '',
+			'prompt'  => '',
+			'dates'   => '',
+		);
 		if ( $args['chips'] && ! $args['tour'] && ! $past ) {
-			LAMTD_Kses::out( self::chips( $shows ) );
+			$parts['tours'] = self::chips( $shows );
 		}
-		if ( $args['filters'] && ! $past && count( $shows ) > 1 ) {
-			LAMTD_Kses::out( self::filters( $shows, (array) $s['filters'] ) );
+		if ( $args['filters'] && ! $past && count( $shows ) > 1 && LAMTD_Layout::tour_on( 'filters' ) ) {
+			$parts['filters'] = self::filters( $shows, (array) $s['filters'] );
+		}
+		if ( $shows && $going && $s['going_prompt'] ) {
+			$parts['prompt'] = '<div class="lamtd-nudge" data-lamtd-nudge hidden><span class="lamtd-nudge__dot" aria-hidden="true"></span><p>' . esc_html( $s['going_text'] ? $s['going_text'] : self::going_prompt_default() ) . '</p><button type="button" class="lamtd-nudge__x" data-lamtd-nudge-x aria-label="' . esc_attr__( 'Dismiss', 'laminate-tour-dates' ) . '">×</button></div>';
 		}
 
+		ob_start();
 		if ( ! $shows ) {
 			echo '<p class="lamtd-empty">' . esc_html( $past ? __( 'No past shows yet.', 'laminate-tour-dates' ) : __( 'No dates announced yet. Check back soon.', 'laminate-tour-dates' ) ) . '</p>';
 		} else {
-			if ( $going && $s['going_prompt'] ) {
-				echo '<div class="lamtd-nudge" data-lamtd-nudge hidden><span class="lamtd-nudge__dot" aria-hidden="true"></span><p>' . esc_html( $s['going_text'] ? $s['going_text'] : self::going_prompt_default() ) . '</p><button type="button" class="lamtd-nudge__x" data-lamtd-nudge-x aria-label="' . esc_attr__( 'Dismiss', 'laminate-tour-dates' ) . '">×</button></div>';
-			}
 			echo '<ol class="lamtd-rows">';
 			foreach ( $shows as $show ) {
 				LAMTD_Kses::out( self::row( $show ) );
@@ -370,17 +377,19 @@ class LAMTD_Render {
 			echo '</ol>';
 			echo '<p class="lamtd-empty" data-lamtd-none hidden>' . esc_html__( 'No shows match these filters.', 'laminate-tour-dates' ) . ' <button type="button" class="lamtd-link" data-lamtd-clear>' . esc_html__( 'Clear filters', 'laminate-tour-dates' ) . '</button></p>';
 		}
-
 		$hidden = $past ? 0 : LAMTD_Show::hidden_count();
 		if ( $hidden ) {
 			LAMTD_Kses::out( self::passcode_form( $hidden ) );
 		}
-		if ( $s['badge'] ) {
-			LAMTD_Kses::out( self::made_with() );
-		}
+		$parts['dates'] = ob_get_clean();
 		LAMTD_Schema::queue_list( $shows );
-		echo '</div>';
-		return ob_get_clean();
+
+		$page = LAMTD_Layout::fill( $parts );
+		$html = '<div class="lamtd lamtd-list ' . esc_attr( LAMTD_Settings::style_classes() ) . '" data-lamtd-list' . ( $going ? ' data-lamtd-card-base="' . esc_attr( wp_json_encode( self::card_base() ) ) . '"' : '' ) . '>'
+			. $page['inside'] . ( $s['badge'] ? self::made_with() : '' ) . '</div>';
+		$html = LAMTD_Kses::clean( $html );
+		// Past lists are only dates. Elsewhere, the marks say where add-ons' parts go.
+		return $args['parts'] && ! $past ? $page['before'] . $html . '<!--lamtd:end-->' . $page['after'] : preg_replace( '/<!--lamtd:[a-z_]+-->/', '', $html );
 	}
 
 	/**
@@ -427,17 +436,17 @@ class LAMTD_Render {
 				++$tours[ $k ]['n'];
 			}
 		}
-		if ( count( $tours ) + ( $fest ? 1 : 0 ) < 2 ) {
+		$buttons = array( 'all' => __( 'Everything', 'laminate-tour-dates' ) ) + wp_list_pluck( $tours, 'name' ) + ( $fest ? array( '__fest' => __( 'Festivals', 'laminate-tour-dates' ) ) : array() );
+		$buttons = LAMTD_Layout::menu( 'tours', $buttons );
+		if ( count( $buttons ) < 3 ) {
 			return '';
 		}
-		$html  = '<div class="lamtd-chips" role="group" aria-label="' . esc_attr__( 'Tours', 'laminate-tour-dates' ) . '">';
-		$html .= '<button type="button" class="lamtd-chip is-on" data-lamtd-chip="" aria-pressed="true">' . esc_html__( 'Everything', 'laminate-tour-dates' ) . ' <span>' . count( $shows ) . '</span></button>';
-		foreach ( $tours as $slug => $t ) {
-			$c     = $t['color'] ? $t['color'] : 'var(--lamtd-accent)';
-			$html .= '<button type="button" class="lamtd-chip" data-lamtd-chip="' . esc_attr( $slug ) . '" aria-pressed="false"><i style="background:' . esc_attr( $c ) . '"></i>' . esc_html( $t['name'] ) . ' <span>' . (int) $t['n'] . '</span></button>';
-		}
-		if ( $fest ) {
-			$html .= '<button type="button" class="lamtd-chip" data-lamtd-chip="__fest" aria-pressed="false"><i style="background:var(--lamtd-fest)"></i>' . esc_html__( 'Festivals', 'laminate-tour-dates' ) . ' <span>' . (int) $fest . '</span></button>';
+		$html = '<div class="lamtd-chips" role="group" aria-label="' . esc_attr__( 'Tours', 'laminate-tour-dates' ) . '">';
+		foreach ( $buttons as $slug => $name ) {
+			$all   = 'all' === $slug;
+			$dot   = '__fest' === $slug ? 'var(--lamtd-fest)' : ( $all || ! $tours[ $slug ]['color'] ? 'var(--lamtd-accent)' : $tours[ $slug ]['color'] );
+			$n     = $all ? count( $shows ) : ( '__fest' === $slug ? $fest : $tours[ $slug ]['n'] );
+			$html .= '<button type="button" class="lamtd-chip' . ( $all ? ' is-on' : '' ) . '" data-lamtd-chip="' . esc_attr( $all ? '' : $slug ) . '" aria-pressed="' . ( $all ? 'true' : 'false' ) . '">' . ( $all ? '' : '<i style="background:' . esc_attr( $dot ) . '"></i>' ) . esc_html( $name ) . ' <span>' . (int) $n . '</span></button>';
 		}
 		return $html . '</div>';
 	}
@@ -497,38 +506,30 @@ class LAMTD_Render {
 			}
 		}
 
-		$html = '<div class="lamtd-bar">';
+		$titles = array_intersect_key( LAMTD_Layout::menu( 'filters', LAMTD_Settings::filter_list() ), array_flip( $enabled ) );
+		$where  = '';
 		if ( in_array( 'location', $enabled, true ) && ( count( isset( $groups['region'] ) ? $groups['region'] : array() ) > 1 || count( isset( $groups['country'] ) ? $groups['country'] : array() ) > 1 ) ) {
-			$html .= '<div class="lamtd-dd" data-lamtd-dd><button type="button" class="lamtd-ddbtn" aria-expanded="false" data-lamtd-ddbtn><span class="lamtd-ddlbl">' . esc_html__( 'Location', 'laminate-tour-dates' ) . ': </span><b data-lamtd-ddval>' . esc_html__( 'Everywhere', 'laminate-tour-dates' ) . '</b><span aria-hidden="true">▾</span></button><div class="lamtd-ddmenu" hidden data-lamtd-ddmenu>';
-			$html .= '<button type="button" class="lamtd-opt is-on" data-lamtd-loc="">' . esc_html__( 'Everywhere', 'laminate-tour-dates' ) . ' <span>' . count( $shows ) . '</span></button>';
+			$where .= '<div class="lamtd-dd" data-lamtd-dd><button type="button" class="lamtd-ddbtn" aria-expanded="false" data-lamtd-ddbtn><span class="lamtd-ddlbl">' . esc_html( $titles['location'] ) . ': </span><b data-lamtd-ddval>' . esc_html__( 'Everywhere', 'laminate-tour-dates' ) . '</b><span aria-hidden="true">▾</span></button><div class="lamtd-ddmenu" hidden data-lamtd-ddmenu>';
+			$where .= '<button type="button" class="lamtd-opt is-on" data-lamtd-loc="">' . esc_html__( 'Everywhere', 'laminate-tour-dates' ) . ' <span>' . count( $shows ) . '</span></button>';
 			if ( ! empty( $groups['region'] ) && count( $groups['region'] ) > 1 ) {
-				$html .= '<p class="lamtd-ddhead">' . esc_html__( 'Regions', 'laminate-tour-dates' ) . '</p>';
+				$where .= '<p class="lamtd-ddhead">' . esc_html__( 'Regions', 'laminate-tour-dates' ) . '</p>';
 				foreach ( $groups['region'] as $k => $o ) {
-					$html .= '<button type="button" class="lamtd-opt" data-lamtd-loc="r:' . esc_attr( $k ) . '">' . esc_html( $o['label'] ) . ' <span>' . (int) $o['n'] . '</span></button>';
+					$where .= '<button type="button" class="lamtd-opt" data-lamtd-loc="r:' . esc_attr( $k ) . '">' . esc_html( $o['label'] ) . ' <span>' . (int) $o['n'] . '</span></button>';
 				}
 			}
 			if ( ! empty( $groups['country'] ) && count( $groups['country'] ) > 1 ) {
 				ksort( $groups['country'] );
-				$html .= '<p class="lamtd-ddhead">' . esc_html__( 'Countries', 'laminate-tour-dates' ) . '</p>';
+				$where .= '<p class="lamtd-ddhead">' . esc_html__( 'Countries', 'laminate-tour-dates' ) . '</p>';
 				foreach ( $groups['country'] as $k => $o ) {
-					$html .= '<button type="button" class="lamtd-opt" data-lamtd-loc="c:' . esc_attr( $k ) . '">' . esc_html( $o['label'] ) . ' <span>' . (int) $o['n'] . '</span></button>';
+					$where .= '<button type="button" class="lamtd-opt" data-lamtd-loc="c:' . esc_attr( $k ) . '">' . esc_html( $o['label'] ) . ' <span>' . (int) $o['n'] . '</span></button>';
 				}
 			}
-			$html .= '</div></div>';
+			$where .= '</div></div>';
 		}
 
-		$titles = array(
-			'month'  => __( 'Month', 'laminate-tour-dates' ),
-			'status' => __( 'Tickets', 'laminate-tour-dates' ),
-			'type'   => __( 'Show type', 'laminate-tour-dates' ),
-			'size'   => __( 'Venue size', 'laminate-tour-dates' ),
-			'access' => __( 'Accessibility', 'laminate-tour-dates' ),
-			'age'    => __( 'Age', 'laminate-tour-dates' ),
-			'price'  => __( 'Price', 'laminate-tour-dates' ),
-		);
-		$panel  = '';
+		$panel = '';
 		foreach ( $titles as $g => $title ) {
-			if ( ! in_array( $g, $enabled, true ) || empty( $groups[ $g ] ) || count( $groups[ $g ] ) < 2 ) {
+			if ( empty( $groups[ $g ] ) || count( $groups[ $g ] ) < 2 ) {
 				continue;
 			}
 			$panel .= '<fieldset class="lamtd-fx" data-lamtd-group="' . esc_attr( $g ) . '"><legend>' . esc_html( $title ) . '</legend>';
@@ -537,9 +538,12 @@ class LAMTD_Render {
 			}
 			$panel .= '</fieldset>';
 		}
+		$more = '';
 		if ( $panel ) {
-			$html .= '<button type="button" class="lamtd-ddbtn" data-lamtd-open aria-expanded="false"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M7 12h10M10 18h4"/></svg> ' . esc_html__( 'Filters', 'laminate-tour-dates' ) . ' <b data-lamtd-fxcount hidden></b></button>';
+			$more = '<button type="button" class="lamtd-ddbtn" data-lamtd-open aria-expanded="false"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M7 12h10M10 18h4"/></svg> ' . esc_html__( 'Filters', 'laminate-tour-dates' ) . ' <b data-lamtd-fxcount hidden></b></button>';
 		}
+		// The location menu comes first unless the artist put other filters before it.
+		$html = '<div class="lamtd-bar">' . ( 'location' === (string) key( $titles ) ? $where . $more : $more . $where );
 		/**
 		 * Extra buttons in the filter bar, from add-ons.
 		 *
@@ -842,7 +846,7 @@ class LAMTD_Render {
 			return '<li><span class="lamtd-sl__n">' . esc_html( str_pad( (string) $n, 2, '0', STR_PAD_LEFT ) ) . '</span><span class="lamtd-sl__t">' . esc_html( $it['name'] ) . '</span>' . ( '' !== $it['note'] ? '<em class="lamtd-sl__note">' . esc_html( $it['note'] ) . '</em>' : '' ) . '</li>';
 		};
 		/* translators: %d: number of songs */
-		$o  = '<section class="lamtd-setlist"><div class="lamtd-gallery__head"><h2>' . esc_html__( 'Set list', 'laminate-tour-dates' ) . '</h2><span class="lamtd-gallery__n" data-lamtd-count>' . esc_html( sprintf( _n( '%d song', '%d songs', $total, 'laminate-tour-dates' ), $total ) ) . '</span></div>';
+		$o  = '<section class="lamtd-setlist"><div class="lamtd-gallery__head"><h2>' . esc_html( LAMTD_Layout::name( 'setlist', __( 'Set list', 'laminate-tour-dates' ) ) ) . '</h2><span class="lamtd-gallery__n" data-lamtd-count>' . esc_html( sprintf( _n( '%d song', '%d songs', $total, 'laminate-tour-dates' ), $total ) ) . '</span></div>';
 		$o .= '<ol class="lamtd-sl">';
 		foreach ( $sl['main'] as $i => $it ) {
 			$o .= $row( $it, $i + 1 );
@@ -1184,7 +1188,7 @@ class LAMTD_Render {
 			<?php if ( $s['past'] ) : ?>
 				<?php ob_start(); ?>
 				<?php if ( $s['playlist'] ) : ?>
-					<p><a class="lamtd-btn lamtd-btn--line" href="<?php echo esc_url( $s['playlist'] ); ?>" target="_blank" rel="noopener"><?php esc_html_e( 'Play as playlist', 'laminate-tour-dates' ); ?></a></p>
+					<p><a class="lamtd-btn lamtd-btn--line" href="<?php echo esc_url( $s['playlist'] ); ?>" target="_blank" rel="noopener"><?php echo esc_html( LAMTD_Layout::name( 'playlist', __( 'Play as playlist', 'laminate-tour-dates' ) ) ); ?></a></p>
 				<?php endif; ?>
 				<?php $parts['playlist'] = ob_get_clean(); ?>
 			<?php endif; ?>
@@ -1196,15 +1200,15 @@ class LAMTD_Render {
 			<?php
 			/**
 			 * Filters the sections of a show page before they are put in the artist's order
-			 * (Settings > Show pages). Add a label for a new section with lamtd_section_list.
+			 * (Look > Layout). Add a label for a new section with lamtd_section_list.
 			 *
 			 * @param array $parts id => HTML.
 			 * @param array $s     Show.
 			 */
 			$parts = apply_filters( 'lamtd_single_sections', $parts, $s );
-			foreach ( LAMTD_Settings::section_order() as $lamtd_part ) {
+			foreach ( LAMTD_Settings::section_order( (bool) $s['past'] ) as $lamtd_part ) {
 				if ( ! empty( $parts[ $lamtd_part ] ) ) {
-					LAMTD_Kses::out( $parts[ $lamtd_part ] );
+					LAMTD_Kses::out( LAMTD_Layout::mark( $lamtd_part, $parts[ $lamtd_part ] ) );
 				}
 			}
 			?>

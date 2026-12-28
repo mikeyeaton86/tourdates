@@ -963,7 +963,7 @@ class LAMTDP_Profile {
 				printf(
 					/* translators: %s: link to the settings */
 					esc_html__( 'Fan profiles are off. Turn them on in %s so fans can sign in with an emailed link.', 'laminate-tour-dates-pro' ),
-					'<a href="' . esc_url( admin_url( 'edit.php?post_type=' . LAMTD_Post_Types::SHOW . '&page=lamtdp-fans#profile' ) ) . '">' . esc_html__( 'Fans & alerts', 'laminate-tour-dates-pro' ) . '</a>'
+					'<a href="' . esc_url( admin_url( 'edit.php?post_type=' . LAMTD_Post_Types::SHOW . '&page=lamtdp-alerts#profiles' ) ) . '">' . esc_html__( 'Fans > Profiles', 'laminate-tour-dates-pro' ) . '</a>'
 				);
 				?>
 				</p>
@@ -1113,7 +1113,7 @@ class LAMTDP_Profile {
 			</div>
 			<div class="lamtdp-pfd__acts">
 				<a class="button" href="<?php echo esc_url( $exp ); ?>"><?php esc_html_e( 'Export their data', 'laminate-tour-dates-pro' ); ?></a>
-				<a class="button lamtdp-pfd__del" href="<?php echo esc_url( $del ); ?>" onclick="return confirm(this.getAttribute('data-ask'));" data-ask="<?php esc_attr_e( 'Delete this profile? Their name, Instagram, shows, squads list and points are removed. They stay on your email list until they unsubscribe.', 'laminate-tour-dates-pro' ); ?>"><?php esc_html_e( 'Delete profile', 'laminate-tour-dates-pro' ); ?></a>
+				<a class="button lamtdp-pfd__del" href="<?php echo esc_url( $del ); ?>" data-lamtd-ask="<?php esc_attr_e( 'Delete this profile?', 'laminate-tour-dates-pro' ); ?>" data-lamtd-text="<?php esc_attr_e( 'Their name, Instagram, shows, squads list and points are removed. They stay on your email list until they unsubscribe.', 'laminate-tour-dates-pro' ); ?>"><?php esc_html_e( 'Delete profile', 'laminate-tour-dates-pro' ); ?></a>
 			</div>
 		</div>
 
@@ -1321,7 +1321,7 @@ class LAMTDP_Profile {
 		global $wpdb;
 		$set   = self::settings();
 		$count = (int) $wpdb->get_var( 'SELECT COUNT(*) FROM ' . self::table() ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared,WordPress.DB.DirectDatabaseQuery
-		echo '<h2>' . esc_html__( 'Fan profiles', 'laminate-tour-dates-pro' ) . '</h2>';
+		echo '<div class="lamtdp-card" data-lamtd-key="profiles" data-lamtd-tab="' . esc_attr__( 'Profiles', 'laminate-tour-dates-pro' ) . '"><h2>' . esc_html__( 'Fan profiles', 'laminate-tour-dates-pro' ) . '</h2>';
 		/* translators: %d: number of profiles */
 		echo '<p>' . esc_html( sprintf( _n( '%d fan has a profile.', '%d fans have a profile.', $count, 'laminate-tour-dates-pro' ), $count ) ) . ' ' . esc_html__( 'Fans sign in with a link sent to their email; there are no passwords. Put [laminate_fan_profile] on a page and choose it below.', 'laminate-tour-dates-pro' ) . '</p>';
 		echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '">';
@@ -1340,7 +1340,7 @@ class LAMTDP_Profile {
 		);
 		echo '<p class="description">' . esc_html__( 'Sign-in links open this page.', 'laminate-tour-dates-pro' ) . '</p></td></tr></table>';
 		submit_button( __( 'Save profile settings', 'laminate-tour-dates-pro' ) );
-		echo '</form>';
+		echo '</form></div>';
 	}
 
 	/**

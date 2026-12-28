@@ -87,7 +87,7 @@ class LAMTD_Schema {
 			);
 		}
 		$acts = array();
-		foreach ( in_array( 'running', LAMTD_Settings::section_order(), true ) ? LAMTD_Running::acts( $s ) : array() as $r ) {
+		foreach ( in_array( 'running', LAMTD_Settings::section_order( (bool) $s['past'] ), true ) ? LAMTD_Running::acts( $s ) : array() as $r ) {
 			if ( 0 !== strcasecmp( $r['name'], $artist ) ) {
 				$acts[] = array(
 					'@type' => 'PerformingGroup',

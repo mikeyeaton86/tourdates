@@ -24,18 +24,6 @@ class LAMTD_Fonts {
 	public static function init() {
 		add_action( 'add_option_' . LAMTD_Settings::OPTION, array( __CLASS__, 'on_save' ), 10, 0 );
 		add_action( 'update_option_' . LAMTD_Settings::OPTION, array( __CLASS__, 'on_save' ), 10, 0 );
-		add_action( 'admin_init', array( __CLASS__, 'retry' ) );
-	}
-
-	/**
-	 * Saving unchanged settings doesn't fire the update hook, so retry a failed download
-	 * whenever the settings page reloads after a save.
-	 */
-	public static function retry() {
-		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- only reads which page loaded.
-		if ( isset( $_GET['page'], $_GET['settings-updated'] ) && 'lamtd-settings' === $_GET['page'] && current_user_can( 'manage_options' ) ) {
-			self::on_save();
-		}
 	}
 
 	/**

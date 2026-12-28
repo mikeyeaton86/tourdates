@@ -16,6 +16,8 @@
 
 	/* What a tap does, what typing does, what sending a small form does: looked up by data-a, data-i and data-f. */
 	const A = {}, I = {}, F = {};
+	/* Other places on this screen, such as Look: { title, draw( part ), leave(), unsaved() } */
+	const P = {};
 
 	/* ---------- Icons and colours ---------- */
 	const PATHS = {
@@ -112,7 +114,7 @@
 
 	/* ---------- Everything on the site, and where we are ---------- */
 	const S = { shows: B.shows, tours: B.tours };
-	const U = { tab: 'up', view: 'list', sel: null, fresh: [], ym: '', add: null, f: null, cal: null, bit: null };
+	const U = { place: 'shows', tab: 'up', view: 'list', sel: null, fresh: [], ym: '', add: null, f: null, cal: null, bit: null };
 	const BLANK = {
 		id: 0, post: 'draft', type: 'show', title: '', date: '', end_date: '', play_days: [], doors: '', time: '', city: '', country: '', stage: '', status: 'on', left: 0, near_mode: 'text', near_text: '', near_fill: '',
 		ticket_url: '', outlet: '', outlet_note: '', outlets: [], price: '', price_from: '', onsale: '', size: '', access: [], age: 'all', secret: false, tour: 0, photo: 0, running: [], run_show: '', run_times: '', run_past: '',
@@ -232,7 +234,7 @@
 	}
 	const change = ( say, id, fields, o ) => commit( say, [ { do: 'save', id, fields } ], o );
 	window.addEventListener( 'beforeunload', ( e ) => {
-		if ( waiting || unsaved() ) {
+		if ( waiting || unsaved() || Object.values( P ).some( ( p ) => p.unsaved?.() ) ) {
 			e.preventDefault();
 			e.returnValue = '';
 		}
@@ -251,7 +253,10 @@
 	const hideToast = () => $( '#lbs-toast' ).classList.remove( 'on' );
 	A.undo = () => {
 		const back = undo;
-		if ( back ) {
+		if ( typeof back === 'function' ) {
+			hideToast();
+			back();
+		} else if ( back ) {
 			hideToast();
 			U.fresh = [];
 			commit( __( 'Undone', 'laminate-tour-dates' ), back, { undo: false } );
@@ -329,7 +334,7 @@
 		if ( ! keep ) {
 			U.f = null;
 			U.add = null;
-			window.history.replaceState( null, '', window.location.pathname + window.location.search );
+			window.history.replaceState( null, '', window.location.pathname + window.location.search + ( U.place === 'shows' ? '' : '#/' + U.place ) );
 		}
 	}
 	const unsaved = () => U.f ? changed( U.f ) : U.add ? !! U.add.text.trim() && !! ( U.add.res?.length || U.add.ch?.length ) : false;
@@ -346,10 +351,31 @@
 			if ( what === 'show' ) {
 				toast( __( 'That show isn’t there any more.', 'laminate-tour-dates' ) );
 			}
-			shut();
-			render();
+			const was = U.place;
+			U.place = P[ what ] ? what : 'shows';
+			if ( was !== U.place ) {
+				P[ was ]?.leave?.();
+				$( '#lbs-main' ).innerHTML = '';
+				$( '#lbs-main' ).scrollTop = 0;
+			}
+			if ( U.place === 'shows' ) {
+				shut();
+			} else {
+				shut( true );
+				U.f = U.add = null;
+			}
+			document.title = `${ P[ U.place ]?.title || B.nav[ 0 ].label } ‹ ${ B.site }`;
+			drawNav();
+			render( P[ U.place ] ? id || '' : '' );
 		}
 	}
+	/* To another place, or to one part of it: "look", "look/layout" */
+	A.go = ( el ) => {
+		const to = el.dataset.v;
+		unpop( true );
+		window.history.pushState( null, '', window.location.pathname + window.location.search + ( to === 'shows' ? '' : '#/' + to ) );
+		route();
+	};
 	window.addEventListener( 'popstate', () => {
 		if ( $( '#ov' ) && unsaved() ) {
 			// Stay, and ask first.
@@ -457,7 +483,7 @@
 	/* ---------- Around the page ---------- */
 	function drawNav() {
 		const one = ( n ) => `${ ico( n.key ) }<span>${ h( n.label ) }</span>${ n.count ? `<b class="n">${ +n.count }</b>` : '' }`;
-		const link = ( n ) => n.url ? `<a href="${ h( n.url ) }">${ one( n ) }</a>` : `<button data-a="home" aria-current="page">${ one( n ) }</button>`;
+		const link = ( n ) => n.key === U.place ? `<button data-a="home" aria-current="page">${ one( n ) }</button>` : n.here || n.key === 'shows' ? `<button data-a="go" data-v="${ n.key }">${ one( n ) }</button>` : `<a href="${ h( n.url ) }">${ one( n ) }</a>`;
 		$( '#lbs-rail' ).innerHTML = `<span class="logo">${ B.mark }</span>${ B.nav.map( link ).join( '' ) }<span class="gap"></span><button id="helpb" data-a="help">${ ico( 'help' ) }<span>${ __( 'Help', 'laminate-tour-dates' ) }</span></button><a href="${ h( B.urls.wp ) }">${ ico( 'back' ) }<span>WordPress</span></a>`;
 		const look = B.nav.find( ( n ) => n.key === 'look' ), second = B.nav.find( ( n ) => n.key !== 'shows' && n.key !== 'look' );
 		$( '#lbs-mob' ).innerHTML = link( B.nav[ 0 ] ) + ( second ? link( second ) : '<i></i>' ) + `<button class="add" data-a="add" aria-label="${ __( 'Add shows', 'laminate-tour-dates' ) }"><span>${ ico( 'plus' ) }</span></button>` + ( look ? link( look ) : '<i></i>' ) + `<button data-a="mobmore" id="mobm">${ ico( 'dots' ) }<span>${ __( 'More', 'laminate-tour-dates' ) }</span></button>`;
@@ -465,8 +491,8 @@
 	const helpItems = () => `<a class="mi" href="${ h( B.urls.help ) }" target="_blank" rel="noopener">${ ico( 'help' ) }<span>${ __( 'Read the guide', 'laminate-tour-dates' ) }</span></a><a class="mi" href="${ h( B.urls.classic ) }">${ ico( 'select' ) }<span>${ __( 'WordPress list', 'laminate-tour-dates' ) }<small>${ __( 'The plain list of shows, with WordPress’s own tools', 'laminate-tour-dates' ) }</small></span></a>${ B.binned ? `<a class="mi" href="${ h( B.urls.bin ) }">${ ico( 'bin' ) }<span>${ __( 'Open the bin', 'laminate-tour-dates' ) }</span></a>` : '' }`;
 	A.help = ( el ) => pop( el, `<h2>${ __( 'Help', 'laminate-tour-dates' ) }</h2>${ helpItems() }`, { label: __( 'Help', 'laminate-tour-dates' ) } );
 	A.mobmore = ( el ) => {
-		const seen = $$( '#lbs-mob a' ).map( ( a ) => a.getAttribute( 'href' ) );
-		pop( el, B.nav.filter( ( n ) => n.url && ! seen.includes( n.url ) ).map( ( n ) => `<a class="mi" href="${ h( n.url ) }">${ ico( n.key ) }<span>${ h( n.label ) }</span></a>` ).join( '' ) + `<hr>${ helpItems() }<hr><a class="mi" href="${ h( B.urls.wp ) }">${ ico( 'back' ) }<span>WordPress</span></a>`, { label: __( 'More', 'laminate-tour-dates' ) } );
+		const second = B.nav.find( ( n ) => n.key !== 'shows' && n.key !== 'look' );
+		pop( el, B.nav.filter( ( n ) => n.key !== 'shows' && n.key !== 'look' && n !== second ).map( ( n ) => n.here ? item( 'go', n.key, n.key, h( n.label ) ) : `<a class="mi" href="${ h( n.url ) }">${ ico( n.key ) }<span>${ h( n.label ) }</span></a>` ).join( '' ) + `<hr>${ helpItems() }<hr><a class="mi" href="${ h( B.urls.wp ) }">${ ico( 'back' ) }<span>WordPress</span></a>`, { label: __( 'More', 'laminate-tour-dates' ) } );
 	};
 	A.home = () => {
 		$( '#lbs-main' ).scrollTo( { top: 0, behavior: calm() ? 'auto' : 'smooth' } );
@@ -551,10 +577,14 @@
 		return o ? `<div class="nudges">${ o }</div>` : '';
 	}
 	function first() {
-		return `<div class="page"><div class="ph1"><h1 tabindex="-1">${ __( 'Shows', 'laminate-tour-dates' ) }</h1></div><div class="empty"><h2>${ __( 'Your first show', 'laminate-tour-dates' ) }</h2><p class="quiet">${ __( 'Type it the way you’d text it, or paste your whole tour.', 'laminate-tour-dates' ) }</p><button class="btn rb" data-a="add">${ ico( 'plus' ) }${ __( 'Add shows', 'laminate-tour-dates' ) }</button>${ B.urls.sample ? `<p class="quiet or"><a href="${ h( B.urls.sample ) }">${ __( 'Or try it with a sample tour', 'laminate-tour-dates' ) }</a></p>` : '' }</div></div>`;
+		return `<div class="page"><div class="ph1"><h1 tabindex="-1">${ __( 'Shows', 'laminate-tour-dates' ) }</h1></div><div class="empty"><h2>${ __( 'Your first show', 'laminate-tour-dates' ) }</h2><p class="quiet">${ __( 'Type it the way you’d text it, or paste your whole tour.', 'laminate-tour-dates' ) }</p><button class="btn rb" data-a="add">${ ico( 'plus' ) }${ __( 'Add shows', 'laminate-tour-dates' ) }</button>${ B.can.manage ? `<p class="quiet or"><button data-a="setup">${ __( 'Set up your name, look and page first', 'laminate-tour-dates' ) }</button><button data-a="sample">${ __( 'Or try it with a sample tour', 'laminate-tour-dates' ) }</button></p>` : '' }</div></div>`;
 	}
 	let drawn = '';
-	function render() {
+	function render( part ) {
+		if ( U.place !== 'shows' ) {
+			P[ U.place ].draw( part );
+			return;
+		}
 		const m = $( '#lbs-main' ), y = m.scrollTop, x = $( '.road' )?.scrollLeft || 0, was = drawn, held = document.activeElement?.id;
 		const l = lists(), up = l.up;
 		drawn = U.tab + U.view;
@@ -1346,7 +1376,7 @@
 		After( s ) {
 			const ids = idsOf( s.gallery );
 			return `<h2 class="q">${ __( 'How did it go?', 'laminate-tour-dates' ) }</h2><label class="f"><b>${ __( 'Set list', 'laminate-tour-dates' ) }</b><textarea class="in" id="f-setlist" rows="9" data-i="f" data-v="setlist" placeholder="${ __( 'One song on each line, or paste the lot', 'laminate-tour-dates' ) }">${ h( s.setlist ) }</textarea><small>${ __( 'A line that says Encore starts the encore. Add a note after a | sign, like “Kites | Live debut”.', 'laminate-tour-dates' ) }</small></label><div class="chips under"><button class="btn" data-a="encore">${ __( 'Add “Encore”', 'laminate-tour-dates' ) }</button></div>
-				<div class="f"><b>${ __( 'Photos', 'laminate-tour-dates' ) }</b><div class="photos">${ ids.map( ( id, i ) => `<div class="photo">${ photos[ id ] ? `<img src="${ h( photos[ id ] ) }" alt="">` : '<span class="nopic"></span>' }${ photoTools( i, ids.length ) }</div>` ).join( '' ) }${ B.can.upload ? `<button class="photo addp" data-a="gadd">${ ico( 'plus' ) }${ __( 'Add photos', 'laminate-tour-dates' ) }</button>` : '' }</div></div>${ fin( 'playlist', __( 'Playlist link', 'laminate-tour-dates' ), 'https://', 'type="url" inputmode="url"', __( 'Spotify, Apple Music or any other', 'laminate-tour-dates' ) ) }`;
+				<div class="f"><b>${ __( 'Photos', 'laminate-tour-dates' ) }</b><div class="photos">${ ids.map( ( id, i ) => `<div class="photo"><button class="pshow" data-a="shotpic" data-v="${ id }" aria-label="${ h( sprintf( /* translators: %d: the photo's place in the list */ __( 'Photo %d: crop and credit', 'laminate-tour-dates' ), i + 1 ) ) }">${ photos[ id ] ? `<img src="${ h( photos[ id ] ) }" alt="">` : '<span class="nopic"></span>' }<span>${ __( 'Crop and credit', 'laminate-tour-dates' ) }</span></button>${ photoTools( i, ids.length ) }</div>` ).join( '' ) }${ B.can.upload ? `<button class="photo addp" data-a="gadd">${ ico( 'plus' ) }${ __( 'Add photos', 'laminate-tour-dates' ) }</button>` : '' }</div></div>${ fin( 'playlist', __( 'Playlist link', 'laminate-tour-dates' ), 'https://', 'type="url" inputmode="url"', __( 'Spotify, Apple Music or any other', 'laminate-tour-dates' ) ) }`;
 		},
 		When( s, f ) {
 			const two = window.innerWidth > 1200, on = [ s.date, s.end_date ], range = { from: s.date, to: s.end_date }, fest = s.type === 'festival';
@@ -1377,7 +1407,7 @@
 				${ chips( 'age', __( 'Age', 'laminate-tour-dates' ), Object.entries( B.ages ).sort( ( a, b ) => ( +a[ 0 ] || 0 ) - ( +b[ 0 ] || 0 ) ) ) }<div class="card">${ sw( s.secret, 'fsecret', __( 'Secret show', 'laminate-tour-dates' ), __( 'Only fans with your passcode can see it', 'laminate-tour-dates' ) ) }</div>
 				<div class="f vimg"><b>${ __( 'Photo for this show', 'laminate-tour-dates' ) }</b><div>${ s.photo ? ( photos[ s.photo ] ? `<img src="${ h( photos[ s.photo ] ) }" alt="">` : '<span class="nopic"></span>' ) : '' }${ B.can.upload ? `<button class="btn" data-a="fphoto">${ s.photo ? __( 'Change', 'laminate-tour-dates' ) : __( 'Choose a photo', 'laminate-tour-dates' ) }</button>` : '' }${ s.photo ? `<button class="btn" data-a="fnophoto">${ __( 'Remove', 'laminate-tour-dates' ) }</button>` : '' }</div><small>${ __( 'Used on the share cards fans post.', 'laminate-tour-dates' ) }</small></div>
 				<div class="f"><b>${ __( 'Accessibility', 'laminate-tour-dates' ) }</b><div class="chips">${ Object.entries( B.access ).map( ( [ k, t ] ) => `<button class="chip" id="ac-${ k }" data-a="faccess" data-v="${ k }" aria-pressed="${ s.access.includes( k ) }">${ h( t ) }</button>` ).join( '' ) }</div></div>${ chips( 'size', __( 'Venue size', 'laminate-tour-dates' ), [ [ '', __( 'Not said', 'laminate-tour-dates' ) ], ...Object.entries( B.sizes ) ] ) }${ fin( 'price_from', __( 'Lowest price, just the number', 'laminate-tour-dates' ), '32', 'type="number" min="0" step="0.01" inputmode="decimal"', __( 'Only used by the price filter.', 'laminate-tour-dates' ) ) }
-				${ s.id ? `<div class="card deep"><button class="mi" data-a="classic">${ ico( 'out' ) }<span>${ h( B.extras || __( 'Your own text for the show page', 'laminate-tour-dates' ) ) }<small>${ __( 'Opens this show in the WordPress editor', 'laminate-tour-dates' ) }</small></span></button></div><div class="end start">${ onPage( s ) && ! been( s ) ? `<button class="btn" data-a="postpone" data-v="${ s.id }">${ __( 'Postpone or move', 'laminate-tour-dates' ) }</button>` : '' }${ s.bin ? `<button class="btn bad" data-a="bin" data-v="${ s.id }">${ ico( 'bin' ) }${ __( 'Move to the bin', 'laminate-tour-dates' ) }</button>` : '' }</div>` : `<p class="help">${ /* translators: %s: things that are set in the WordPress editor */ h( sprintf( __( 'Once it’s saved, this is also where you add: %s.', 'laminate-tour-dates' ), B.extras || __( 'Your own text for the show page', 'laminate-tour-dates' ) ) ) }</p>` }`;
+				${ s.id ? `<div class="f"><b>${ __( 'More for this show’s page', 'laminate-tour-dates' ) }</b><div class="card deep">${ B.extras.map( ( [ k, label, help ] ) => `<button class="mi" data-a="more1" data-v="${ h( k ) }"><span>${ h( label ) }<small>${ h( help ) }</small></span>${ ico( 'right' ) }</button>` ).join( '' ) }</div></div><div class="end start">${ onPage( s ) && ! been( s ) ? `<button class="btn" data-a="postpone" data-v="${ s.id }">${ __( 'Postpone or move', 'laminate-tour-dates' ) }</button>` : '' }${ s.bin ? `<button class="btn bad" data-a="bin" data-v="${ s.id }">${ ico( 'bin' ) }${ __( 'Move to the bin', 'laminate-tour-dates' ) }</button>` : '' }</div>` : `<p class="help">${ /* translators: %s: list of things, such as "VIP packages, Presale code" */ h( sprintf( __( 'Once it’s saved, this is also where you add: %s.', 'laminate-tour-dates' ), B.extras.map( ( x ) => x[ 1 ] ).join( ', ' ) ) ) }</p>` }`;
 		}
 	};
 	function drawStep( first1 ) {
@@ -1537,7 +1567,7 @@
 			l.forEach( ( p ) => {
 				photos[ p.id ] = ( p.sizes?.medium || p ).url;
 			} );
-			fn( l.map( ( p ) => p.id ) );
+			fn( l.map( ( p ) => p.id ), l );
 		} );
 		m.open();
 	}
@@ -1552,6 +1582,65 @@
 		gallery( l );
 		$( `.photo:nth-child(${ to + 1 }) [data-s="${ el.dataset.s }"]` )?.focus( { preventScroll: true } );
 	};
+	/* One photo: the part that always stays in view, and who took it */
+	let shot = null;
+	const cropSpot = () => ( shot.focus || shot.auto ).split( ',' ).map( Number );
+	const drawSpot = () => {
+		const [ x, y ] = cropSpot(), d = $( '#pop .pdot' );
+		d.style.left = x + '%';
+		d.style.top = y + '%';
+		$$( '#pop .pviews img' ).forEach( ( i ) => {
+			i.style.objectPosition = `${ x }% ${ y }%`;
+		} );
+	};
+	const setSpot = ( x, y ) => {
+		shot.focus = [ x, y ].map( ( n ) => Math.round( Math.max( 0, Math.min( 100, n ) ) ) ).join( ',' );
+		drawSpot();
+	};
+	A.shotpic = ( el ) => {
+		const id = +el.dataset.v;
+		api( { path: 'laminate/v1/backstage/photo/' + id } ).then( ( r ) => {
+			shot = { id, ...r };
+			const img = `<img src="${ h( r.url ) }" alt="">`;
+			pop( el, `<h2>${ __( 'This photo', 'laminate-tour-dates' ) }</h2><p class="quiet">${ __( 'Photos fill the full width, so some of a photo can be cropped away. Tap the part that should always stay in view.', 'laminate-tour-dates' ) }</p>
+				<form data-f="shotpic"><div class="pcrop"><div class="ppick">${ img }<button type="button" class="pdot" aria-label="${ __( 'The part that stays in view. Move it with the arrow keys.', 'laminate-tour-dates' ) }"></button></div>
+				<div class="pviews"><figure><div>${ img }</div><figcaption>${ __( 'Computers and tablets', 'laminate-tour-dates' ) }</figcaption></figure><figure class="tall"><div>${ img }</div><figcaption>${ __( 'Phones', 'laminate-tour-dates' ) }</figcaption></figure></div></div>
+				<label class="f"><b>${ __( 'Photographer’s Instagram', 'laminate-tour-dates' ) }</b><input class="in" id="pig" value="${ h( r.ig ) }" placeholder="@anaruiz.photo" autocapitalize="none" autocomplete="off" spellcheck="false"></label>
+				<label class="f"><b>${ __( 'Credit or caption', 'laminate-tour-dates' ) }</b><input class="in" id="pcap" value="${ h( r.caption ) }"></label>
+				<div class="end"><button type="button" class="btn" data-a="shotauto">${ __( 'Automatic crop', 'laminate-tour-dates' ) }</button><button class="btn go">${ __( 'Save', 'laminate-tour-dates' ) }</button></div></form>`, { wide: 1, label: __( 'This photo', 'laminate-tour-dates' ) } );
+			drawSpot();
+			const box = $( '#pop .ppick' );
+			const move = ( e ) => {
+				if ( e.type === 'pointermove' && ! ( e.buttons & 1 ) ) {
+					return;
+				}
+				e.preventDefault();
+				const q = box.getBoundingClientRect();
+				setSpot( ( e.clientX - q.left ) / q.width * 100, ( e.clientY - q.top ) / q.height * 100 );
+			};
+			box.addEventListener( 'pointerdown', ( e ) => {
+				box.setPointerCapture( e.pointerId );
+				move( e );
+			} );
+			box.addEventListener( 'pointermove', move );
+			$( '.pdot', box ).addEventListener( 'keydown', ( e ) => {
+				const by = { ArrowLeft: [ -2, 0 ], ArrowRight: [ 2, 0 ], ArrowUp: [ 0, -2 ], ArrowDown: [ 0, 2 ] }[ e.key ];
+				if ( by ) {
+					e.preventDefault();
+					const [ x, y ] = cropSpot();
+					setSpot( x + by[ 0 ], y + by[ 1 ] );
+				}
+			} );
+		} ).catch( ( e ) => toast( e.message ) );
+	};
+	A.shotauto = () => {
+		shot.focus = '';
+		drawSpot();
+	};
+	F.shotpic = () => api( { path: 'laminate/v1/backstage/photo/' + shot.id, method: 'POST', data: { focus: shot.focus, ig: $( '#pig' ).value, caption: $( '#pcap' ).value } } ).then( () => {
+		unpop();
+		toast( __( 'Photo saved', 'laminate-tour-dates' ) );
+	} ).catch( ( e ) => toast( e.message ) );
 	/* Closing and saving */
 	A.fshut = () => {
 		const f = U.f, s = f.s, on = onPage( f.was );
@@ -1600,10 +1689,10 @@
 			toast( draft ? __( 'Draft saved', 'laminate-tour-dates' ) : __( 'Saved', 'laminate-tour-dates' ), before ? [ before ] : null );
 		} );
 	};
-	A.classic = () => {
+	A.more1 = ( el ) => {
 		const f = U.f, go = () => {
 			U.f = null;
-			window.location.href = B.urls.edit + f.s.id;
+			window.location.href = B.urls.more.replace( 'show=0', 'show=' + f.s.id ) + '#' + el.dataset.v;
 		};
 		if ( ! changed( f ) ) {
 			go();
@@ -1625,6 +1714,26 @@
 	} );
 	host.addEventListener( 'input', ( e ) => {
 		I[ e.target.dataset?.i ]?.( e.target );
+	} );
+	/* A set list pasted from notes or a website loses its numbers, times and bullets */
+	host.addEventListener( 'paste', ( e ) => {
+		const raw = e.target.id === 'f-setlist' ? e.clipboardData.getData( 'text' ) : '';
+		if ( ! raw.trim().includes( '\n' ) ) {
+			return;
+		}
+		e.preventDefault();
+		const t = e.target, from = t.selectionStart, to = t.selectionEnd, old = t.value;
+		const put = ( v, at ) => {
+			t.value = v;
+			t.setSelectionRange( at, at );
+			I.f( t );
+		};
+		const drop = ( v ) => put( old.slice( 0, from ) + v + old.slice( to ), from + v.length );
+		const tidy = window.lamtdCleanSetlist( raw );
+		drop( tidy );
+		if ( tidy !== raw.trim() ) {
+			toast( __( 'Pasted, without the numbers and times', 'laminate-tour-dates' ), () => $( '#f-setlist' ) === t && drop( raw ) );
+		}
 	} );
 	host.addEventListener( 'submit', ( e ) => {
 		e.preventDefault();
@@ -1658,7 +1767,7 @@
 		}
 	} );
 
-	drawNav();
-	render();
-	route();
+	/* Shared with the other places, which are files of their own */
+	window.lamtdBackstageKit = { A, I, F, P, $, $$, h, clone, calm, ico, api, post, toast, pop, unpop, item, over, shut, library, B, S, at: () => U.place, nav: drawNav, draw: render };
+	document.addEventListener( 'DOMContentLoaded', route );
 } )();

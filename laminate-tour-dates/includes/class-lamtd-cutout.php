@@ -83,7 +83,8 @@ class LAMTD_Cutout {
 		$key  = md5( $file . filemtime( $file ) . self::VER );
 		$have = get_post_meta( $att, self::META, true );
 		if ( is_array( $have ) && isset( $have['key'] ) && $have['key'] === $key ) {
-			return $have['url'];
+			// The file name is what counts: a site that moved to a new address keeps its pictures.
+			return $have['url'] ? trailingslashit( wp_get_upload_dir()['baseurl'] ) . 'laminate-cutouts/' . basename( $have['url'] ) : '';
 		}
 		if ( ! $make ) {
 			return '';

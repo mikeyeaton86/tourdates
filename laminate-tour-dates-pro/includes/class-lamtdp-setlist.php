@@ -164,7 +164,7 @@ class LAMTDP_Setlist {
 		$r = self::results( $post->ID );
 		?>
 		<p><label><input type="checkbox" name="lamtdp_sv_off" value="1" <?php checked( (bool) get_post_meta( $post->ID, '_lamtdp_sv_off', true ) ); ?>> <?php esc_html_e( 'No song vote for this show', 'laminate-tour-dates-pro' ); ?></label></p>
-		<p><label for="lamtdp_sv_songs"><?php esc_html_e( 'Songs for this show only (leave empty to use the list in Fans & alerts)', 'laminate-tour-dates-pro' ); ?></label>
+		<p><label for="lamtdp_sv_songs"><?php esc_html_e( 'Songs for this show only (leave empty to use the list in Fans > On your pages)', 'laminate-tour-dates-pro' ); ?></label>
 		<textarea id="lamtdp_sv_songs" name="lamtdp_sv_songs" rows="5" class="widefat"><?php echo esc_textarea( (string) get_post_meta( $post->ID, '_lamtdp_sv_songs', true ) ); ?></textarea></p>
 		<?php if ( $r['total'] ) : ?>
 			<p><strong>
@@ -232,7 +232,7 @@ class LAMTDP_Setlist {
 		$id    = (int) $s['id'];
 		$res   = $set['sv_live'] ? self::results( $id ) : null;
 		$out   = '<section class="lamtdp-sv" id="lamtdp-setlist" data-lamtdp-setlist data-show="' . $id . '" data-picks="' . (int) $picks . '"' . ( $res ? ' data-results="' . esc_attr( wp_json_encode( $res ) ) . '"' : '' ) . ' aria-labelledby="lamtdp-sv-' . $id . '">';
-		$out  .= '<div class="lamtdp-sv__head"><h2 class="lamtdp-sv__h" id="lamtdp-sv-' . $id . '">' . esc_html__( 'Pick the songs', 'laminate-tour-dates-pro' ) . '</h2>';
+		$out  .= '<div class="lamtdp-sv__head"><h2 class="lamtdp-sv__h" id="lamtdp-sv-' . $id . '">' . esc_html( LAMTDP_Look::name( 'songvote', __( 'Pick the songs', 'laminate-tour-dates-pro' ) ) ) . '</h2>';
 		/* translators: %d: number of songs */
 		$out .= '<p class="lamtdp-sv__s">' . esc_html( sprintf( _n( 'Which song do you most want to hear at this show? Pick %d.', 'Which songs do you most want to hear at this show? Pick up to %d.', $picks, 'laminate-tour-dates-pro' ), $picks ) ) . '</p></div>';
 		$out .= '<form class="lamtdp-sv__form"><fieldset><legend class="screen-reader-text">' . esc_html__( 'Songs', 'laminate-tour-dates-pro' ) . '</legend><div class="lamtdp-sv__songs">';
