@@ -66,7 +66,7 @@ class LAMTDP_Elements {
 			'sb_timeline'   => array( $sb, __( 'Show by show', 'laminate-tour-dates-pro' ), '.lamtdp-sb__shows' ),
 			'sb_next'       => array( $sb, __( 'Your next chances', 'laminate-tour-dates-pro' ), '.lamtdp-sb__next' ),
 			'sb_vote'       => array( $sb, __( 'Vote for it button', 'laminate-tour-dates-pro' ), '.lamtdp-sb__vote' ),
-			'sb_listen'     => array( $sb, __( 'Streaming buttons (Spotify, Apple Music and others)', 'laminate-tour-dates-pro' ), '.lamtdp-sb__listen' ),
+			'sb_listen'     => array( $sb, __( 'Streaming links (Spotify, Apple Music and others)', 'laminate-tour-dates-pro' ), '.lamtdp-sb__listen' ),
 		);
 		return array_merge( (array) $list, $more );
 	}

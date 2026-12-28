@@ -64,6 +64,15 @@ class LAMTDP_Songbook {
 				'stream'     => 1,
 				'svc_off'    => array(),
 				'svc_first'  => 'spotify',
+				'svc_look'   => 'chips',
+				'svc_shape'  => 'soft',
+				'svc_show'   => 'both',
+				'svc_tone'   => 'auto',
+				'svc_img'    => array(),
+				'svc_text'   => '',
+				'svc_bg'     => '',
+				'svc_hover'  => '',
+				'svc_label'  => '',
 			)
 		);
 	}
@@ -699,9 +708,12 @@ class LAMTDP_Songbook {
 	 * @return string
 	 */
 	private static function detail( $x, $d, $hit ) {
-		$n  = count( $d['shows'] );
-		$c  = count( $x['plays'] );
-		$o  = '<div class="lamtdp-sb__detail">';
+		$n = count( $d['shows'] );
+		$c = count( $x['plays'] );
+		$o = '<div class="lamtdp-sb__detail">';
+		if ( self::settings()['stream'] ) {
+			$o .= LAMTDP_Streaming::buttons( $x['links'], $x['name'] );
+		}
 		$o .= '<div class="lamtdp-sb__about">';
 		if ( $x['album'] ) {
 			$types = self::release_types();
@@ -733,9 +745,6 @@ class LAMTDP_Songbook {
 			$o .= '<div><dt>' . esc_html__( 'Usually comes', 'laminate-tour-dates-pro' ) . '</dt><dd>' . esc_html( sprintf( __( 'Song %d of the night', 'laminate-tour-dates-pro' ), (int) round( $avg ) ) ) . '</dd></div>';
 		}
 		$o .= '</dl>';
-		if ( self::settings()['stream'] ) {
-			$o .= LAMTDP_Streaming::buttons( $x['links'], $x['name'] );
-		}
 		$o .= '</div>';
 		if ( $n ) {
 			$o .= '<div class="lamtdp-sb__shows"><h3>' . esc_html__( 'Show by show', 'laminate-tour-dates-pro' ) . '</h3><p class="lamtdp-sb__tlnote">' . esc_html__( 'Where it came in each night\'s set.', 'laminate-tour-dates-pro' ) . '</p><ol class="lamtdp-sb__tl">';
@@ -820,7 +829,7 @@ class LAMTDP_Songbook {
 		/* translators: %s: song or release */
 		$aria = $name ? sprintf( __( 'Streaming links for %s, one per line', 'laminate-tour-dates-pro' ), $name ) : __( 'Streaming links, one per line', 'laminate-tour-dates-pro' );
 		?>
-		<div class="lamtdp-sba__links"><textarea name="<?php echo esc_attr( $field ); ?>[links]" rows="2" class="large-text code" data-links="<?php echo esc_attr( $id ); ?>" data-name="<?php echo esc_attr( $name ); ?>" aria-label="<?php echo esc_attr( $aria ); ?>" placeholder="<?php esc_attr_e( 'Spotify, Apple Music or any link, one per line', 'laminate-tour-dates-pro' ); ?>"><?php echo esc_textarea( implode( "\n", $links ) ); ?></textarea><p data-links-names></p></div>
+		<div class="lamtdp-sba__svcbox"><textarea name="<?php echo esc_attr( $field ); ?>[links]" rows="2" class="large-text code" data-links="<?php echo esc_attr( $id ); ?>" data-name="<?php echo esc_attr( $name ); ?>" aria-label="<?php echo esc_attr( $aria ); ?>" placeholder="<?php esc_attr_e( 'Spotify, Apple Music or any link, one per line', 'laminate-tour-dates-pro' ); ?>"><?php echo esc_textarea( implode( "\n", $links ) ); ?></textarea><p data-links-names></p></div>
 		<?php
 	}
 
@@ -1023,11 +1032,17 @@ class LAMTDP_Songbook {
 			$( '.lamtdp-sba [data-colour]' ).wpColorPicker();
 		} );
 		document.addEventListener( 'click', function ( e ) {
+			var un = e.target.closest( '[data-unpick]' );
+			if ( un ) {
+				un.parentNode.querySelector( '[data-cover]' ).value = 0;
+				un.parentNode.querySelector( '[data-preview]' ).replaceChildren();
+				return;
+			}
 			var b = e.target.closest( '[data-pick]' );
 			if ( ! b || ! window.wp || ! wp.media ) {
 				return;
 			}
-			var td = b.closest( 'td' ), f = wp.media( { library: { type: 'image' }, multiple: false } );
+			var td = b.closest( 'td, [data-pickbox]' ), f = wp.media( { library: { type: 'image' }, multiple: false } );
 			f.on( 'select', function () {
 				var a = f.state().get( 'selection' ).first().toJSON();
 				td.querySelector( '[data-cover]' ).value = a.id;
@@ -1069,8 +1084,21 @@ class LAMTDP_Songbook {
 		$set['stream']    = empty( $_POST['stream'] ) ? 0 : 1;
 		$set['svc_off']   = array_values( array_diff( array_keys( LAMTDP_Streaming::services() ), $svc ) );
 		$set['svc_first'] = isset( LAMTDP_Streaming::services()[ $first ] ) ? $first : 'spotify';
-		$rels             = array();
-		$rin              = isset( $_POST['rel'] ) && is_array( $_POST['rel'] ) ? wp_unslash( $_POST['rel'] ) : array(); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- each field is sanitized below.
+		$look             = isset( $_POST['svc_look'] ) ? sanitize_key( $_POST['svc_look'] ) : '';
+		$set['svc_look']  = isset( LAMTDP_Streaming::looks()[ $look ] ) ? $look : 'chips';
+		$shape            = isset( $_POST['svc_shape'] ) ? sanitize_key( $_POST['svc_shape'] ) : '';
+		$set['svc_shape'] = isset( LAMTDP_Streaming::shapes()[ $shape ] ) ? $shape : 'soft';
+		$show             = isset( $_POST['svc_show'] ) ? sanitize_key( $_POST['svc_show'] ) : '';
+		$set['svc_show']  = isset( LAMTDP_Streaming::shows()[ $show ] ) ? $show : 'both';
+		$tone             = isset( $_POST['svc_tone'] ) ? sanitize_key( $_POST['svc_tone'] ) : '';
+		$set['svc_tone']  = isset( LAMTDP_Streaming::tones()[ $tone ] ) ? $tone : 'auto';
+		$img              = isset( $_POST['svc_img'] ) && is_array( $_POST['svc_img'] ) ? array_map( 'absint', wp_unslash( $_POST['svc_img'] ) ) : array();
+		$set['svc_img']   = array_filter( array_intersect_key( $img, LAMTDP_Streaming::services() ) );
+		foreach ( array_keys( LAMTDP_Streaming::colours() ) as $k ) {
+			$set[ $k ] = isset( $_POST[ $k ] ) ? LAMTDP_Map::clean_colour( sanitize_text_field( wp_unslash( $_POST[ $k ] ) ) ) : '';
+		}
+		$rels = array();
+		$rin  = isset( $_POST['rel'] ) && is_array( $_POST['rel'] ) ? wp_unslash( $_POST['rel'] ) : array(); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- each field is sanitized below.
 		foreach ( $rin as $rid => $r ) {
 			$name = is_array( $r ) ? sanitize_text_field( isset( $r['name'] ) ? $r['name'] : '' ) : '';
 			if ( '' === $name ) {

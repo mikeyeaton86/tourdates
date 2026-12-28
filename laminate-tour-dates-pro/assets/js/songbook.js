@@ -181,6 +181,55 @@
 			} );
 		}
 
+		// Streaming links on one line: fade the edge that has more to swipe to.
+		var rows = root.querySelectorAll( '.lamtdp-sb__listen.is-text ul, .lamtdp-sb__listen.is-chips ul' );
+		var edges = function ( ul ) {
+			ul.classList.toggle( 'is-more-l', ul.scrollLeft > 4 );
+			ul.classList.toggle( 'is-more-r', ul.scrollWidth - ul.clientWidth - ul.scrollLeft > 4 );
+		};
+		rows.forEach( function ( ul ) {
+			ul.addEventListener( 'scroll', function () {
+				edges( ul );
+			}, { passive: true } );
+			edges( ul );
+			if ( 'ResizeObserver' in window ) {
+				new ResizeObserver( function () {
+					edges( ul );
+				} ).observe( ul );
+			}
+		} );
+		// Logos follow the links' own text colour: light text gets the light logos.
+		var ink = document.createElement( 'canvas' ).getContext( '2d', { willReadFrequently: true } );
+		root.querySelectorAll( '.lamtdp-sb__listen.has-logos' ).forEach( function ( box ) {
+			var a = box.querySelector( '.lamtdp-sb__svc' );
+			if ( ! ink || ! a ) {
+				return;
+			}
+			ink.fillStyle = getComputedStyle( a ).color;
+			ink.fillRect( 0, 0, 1, 1 );
+			var c = ink.getImageData( 0, 0, 1, 1 ).data;
+			box.classList.toggle( 'is-lit', c[ 0 ] * 0.299 + c[ 1 ] * 0.587 + c[ 2 ] * 0.114 > 140 );
+		} );
+		// The Listen menu closes on a tap elsewhere, on Escape, and once a service is picked.
+		var menus = root.querySelectorAll( 'details.lamtdp-sb__listen' );
+		var shut = function ( e ) {
+			menus.forEach( function ( m ) {
+				if ( m.open && ( ! e || ! m.contains( e.target ) || e.target.closest( 'a' ) ) ) {
+					m.open = false;
+				}
+			} );
+		};
+		if ( menus.length ) {
+			document.addEventListener( 'click', shut );
+			root.addEventListener( 'keydown', function ( e ) {
+				var m = 'Escape' === e.key && e.target.closest( 'details.lamtdp-sb__listen[open]' );
+				if ( m ) {
+					m.open = false;
+					m.querySelector( 'summary' ).focus();
+				}
+			} );
+		}
+
 		// Vote for a song at an upcoming show, right from the Songbook.
 		var CFG = window.LAMTDP_SB || { i18n: {} };
 		var T = CFG.i18n || {};

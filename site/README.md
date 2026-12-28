@@ -40,7 +40,7 @@ LAMINATE_LITE_ZIP=laminate-tour-dates.zip LAMINATE_PRO_ZIP=laminate-tour-dates-p
 
 ### Demo content
 
-Setup also fills the Pro demo pages so none open empty: four giveaways (with entry counts), a busy social wall for the next three shows (40 posts each: photos, carousels and short muted reels, with likes and comments), city votes, a sample squad with a chat (linked from the Squads page) and ten photos on each past show. The photos and clips in `laminate-site/assets/demo/` are Adobe Stock free-tier assets; the fan names and handles are made up. "Reset the demo tour" removes all of it and loads it fresh.
+Setup also fills the Pro demo pages so none open empty: four giveaways (with entry counts), a busy social wall for the next three shows (40 posts each: photos, carousels and short muted reels, with likes and comments), city votes, a sample squad with a chat (linked from the Squads page), "Listen on" buttons in the Songbook (they open each service's home page, because the band is made up) and ten photos on each past show. The photos and clips in `laminate-site/assets/demo/` are Adobe Stock free-tier assets; the fan names and handles are made up. "Reset the demo tour" removes all of it and loads it fresh.
 
 ### Launch tools (Customize > Laminate site)
 
