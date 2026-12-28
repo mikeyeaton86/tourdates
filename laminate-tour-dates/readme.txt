@@ -4,7 +4,7 @@ Tags: tour dates, gigs, events, concerts, bands
 Requires at least: 6.5
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 0.1.22
+Stable tag: 0.1.23
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -140,6 +140,11 @@ Tidier list rows on phones and smoother buttons as rows appear.
 First version.
 
 == Changelog ==
+
+= 0.1.23 =
+* Every box has its name above it, and keeps it once you fill the box in: the running order, ticket sellers, tours, merch, Look and Settings.
+* New: Add another seller, right where you add a ticket link on Add shows.
+* Canada is written out on your page and in lists. "Toronto, CA" read like California.
 
 = 0.1.22 =
 * The show form has the seller and note for your main ticket link again, for shows with more than one seller.

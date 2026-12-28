@@ -97,7 +97,7 @@
 	function sellers() {
 		const l = v( 'tix_custom' ), used = l.map( ( c ) => c.key ), rest = D.known.filter( ( k ) => ! used.includes( k[ 0 ] ) && k[ 2 ] );
 		return `<p class="help">${ __( 'Laminate knows the big ticket companies already, so just paste your ticket links. Add one it doesn’t know, or give any of them your own name, colour or logo.', 'laminate-tour-dates' ) }</p>${ l.length ? `<div class="folds">${ l.map( seller ).join( '' ) }</div>` : '' }
-			<form data-f="pfsell" class="lkadd"><input class="in" id="p-newsell" placeholder="${ __( 'Add a ticket company', 'laminate-tour-dates' ) }" aria-label="${ __( 'Add a ticket company', 'laminate-tour-dates' ) }" maxlength="40"><button class="btn go">${ __( 'Add', 'laminate-tour-dates' ) }</button></form>
+			<form data-f="pfsell" class="lkadd"><label class="nm"><b>${ __( 'Add a ticket company', 'laminate-tour-dates' ) }</b><input class="in" id="p-newsell" placeholder="${ __( 'Its name', 'laminate-tour-dates' ) }" maxlength="40"></label><button class="btn go">${ __( 'Add', 'laminate-tour-dates' ) }</button></form>
 			<label class="f"><b>${ __( 'Change one Laminate knows', 'laminate-tour-dates' ) }</b><select class="in" id="p-known" data-c="pfknown"><option value="">${ __( 'Choose…', 'laminate-tour-dates' ) }</option>${ rest.map( ( k ) => `<option value="${ h( k[ 0 ] ) }">${ h( k[ 1 ] ) }</option>` ).join( '' ) }</select></label>`;
 	}
 	function photo() {
@@ -317,7 +317,7 @@
 	/* ---------- The first time in: a name, a look, a page, then the shows ---------- */
 	let W = null;
 	const STEPS = [
-		() => `<h2 class="q">${ __( 'Who’s on tour?', 'laminate-tour-dates' ) }</h2><label class="sr" for="wn">${ __( 'Artist name', 'laminate-tour-dates' ) }</label><input class="in big" id="wn" data-i="wname" value="${ h( W.artist ) }" placeholder="${ __( 'Artist or band', 'laminate-tour-dates' ) }">`,
+		() => `<h2 class="q">${ __( 'Who’s on tour?', 'laminate-tour-dates' ) }</h2><label class="lab" for="wn">${ __( 'Artist name', 'laminate-tour-dates' ) }</label><input class="in big" id="wn" data-i="wname" value="${ h( W.artist ) }" placeholder="${ __( 'Artist or band', 'laminate-tour-dates' ) }">`,
 		() => `<h2 class="q">${ __( 'Pick a look', 'laminate-tour-dates' ) }</h2><p class="quiet">${ __( 'A place to start. You can change every colour and font in Look.', 'laminate-tour-dates' ) }</p><div class="pres big3">${ D.presets.map( ( [ k, n, bg, fg, grad ] ) => `<button type="button" id="w-${ h( k ) }" data-a="wpre" data-v="${ h( k ) }" aria-pressed="${ W.preset === k }" style="background:${ h( bg ) };color:${ h( fg ) }">${ h( n ) }<i style="background:${ h( grad ) }"></i></button>` ).join( '' ) }</div>`,
 		() => `<h2 class="q">${ __( 'Where should your dates go?', 'laminate-tour-dates' ) }</h2><p class="quiet">${ __( 'Pick a page you have, and your dates go under what’s there. Or get a fresh one.', 'laminate-tour-dates' ) }</p><div class="pick pgs"><button type="button" id="w-new" data-a="wpage" data-v="new" aria-pressed="${ W.page === 'new' }" style="--c:var(--mint)"><i></i>${ __( 'Make a new page', 'laminate-tour-dates' ) }</button>${ D.pages.map( ( p ) => `<button type="button" id="w-p${ p[ 0 ] }" data-a="wpage" data-v="${ p[ 0 ] }" aria-pressed="${ W.page === String( p[ 0 ] ) }" style="--c:var(--mint)"><i></i><span>${ h( p[ 1 ] ) }${ p[ 2 ] ? `<small>${ __( 'Your dates are here', 'laminate-tour-dates' ) }</small>` : '' }</span></button>` ).join( '' ) }</div>`
 	];

@@ -1011,6 +1011,7 @@ class LAMTDP_Map {
 			's'     => __( 'Saturation', 'laminate-tour-dates-pro' ),
 			'l'     => __( 'Lightness', 'laminate-tour-dates-pro' ),
 			'a'     => __( 'Opacity', 'laminate-tour-dates-pro' ),
+			'hex'   => __( 'Colour code', 'laminate-tour-dates-pro' ),
 			'reset' => __( 'Use my design colour', 'laminate-tour-dates-pro' ),
 			'own'   => __( 'Design colour', 'laminate-tour-dates-pro' ),
 		);
@@ -1098,11 +1099,11 @@ class LAMTDP_Map {
 				<div class="lamtdp-card" data-lamtd-key="map" data-lamtd-tab="<?php esc_attr_e( 'On your page', 'laminate-tour-dates-pro' ); ?>">
 				<table class="form-table" role="presentation">
 					<tr><th><?php esc_html_e( 'Show the map', 'laminate-tour-dates-pro' ); ?></th><td><label><input type="checkbox" name="map" value="1" <?php checked( $set['map'] ); ?>> <?php esc_html_e( 'With upcoming tour lists', 'laminate-tour-dates-pro' ); ?></label>
-						<select name="map_pos" aria-label="<?php esc_attr_e( 'Where the map sits', 'laminate-tour-dates-pro' ); ?>">
+						<label class="lamtdp-named"><b><?php esc_html_e( 'Where the map sits', 'laminate-tour-dates-pro' ); ?></b><select name="map_pos">
 							<option value="above" <?php selected( $set['map_pos'], 'above' ); ?>><?php esc_html_e( 'Above the list', 'laminate-tour-dates-pro' ); ?></option>
 							<option value="side" <?php selected( $set['map_pos'], 'side' ); ?>><?php esc_html_e( 'Beside the list on wide screens (stays in view as fans scroll)', 'laminate-tour-dates-pro' ); ?></option>
 							<option value="below" <?php selected( $set['map_pos'], 'below' ); ?>><?php esc_html_e( 'Below the list', 'laminate-tour-dates-pro' ); ?></option>
-						</select>
+						</select></label>
 						<em><?php esc_html_e( 'One list: [laminate_tour_dates map_pos="side"]', 'laminate-tour-dates-pro' ); ?></em><br>
 						<label><input type="checkbox" name="map_rows" value="1" <?php checked( $set['map_rows'] ); ?>> <?php esc_html_e( 'Fans can open a date in the list to see its own map underneath', 'laminate-tour-dates-pro' ); ?></label><br>
 						<label><input type="checkbox" name="map_top" value="1" <?php checked( $set['map_top'] ); ?>> <?php esc_html_e( 'Back to top button: glides up to the map, lighting up each date on the way', 'laminate-tour-dates-pro' ); ?></label>

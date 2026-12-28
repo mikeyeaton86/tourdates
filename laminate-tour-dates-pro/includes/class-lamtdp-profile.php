@@ -425,7 +425,7 @@ class LAMTDP_Profile {
 			$shows[] = array(
 				'id'    => (int) $s['id'],
 				'title' => $s['title'],
-				'city'  => trim( $s['city'] . ( $s['country'] ? ', ' . $s['country'] : '' ), ', ' ),
+				'city'  => lamtdp_place( $s ),
 				'date'  => $s['date'],
 				'day'   => wp_date( 'j', LAMTD_Show::ts( $s['date'] ) ),
 				'mon'   => wp_date( 'M', LAMTD_Show::ts( $s['date'] ) ),
@@ -972,7 +972,7 @@ class LAMTDP_Profile {
 			<form class="lamtdp-pf__search" method="get" action="<?php echo esc_url( admin_url( 'edit.php' ) ); ?>">
 				<input type="hidden" name="post_type" value="<?php echo esc_attr( LAMTD_Post_Types::SHOW ); ?>">
 				<input type="hidden" name="page" value="<?php echo esc_attr( LAMTDP_Insights::PAGE ); ?>">
-				<label class="screen-reader-text" for="lamtdp-pq"><?php esc_html_e( 'Search profiles', 'laminate-tour-dates-pro' ); ?></label>
+				<label for="lamtdp-pq"><b><?php esc_html_e( 'Find a fan', 'laminate-tour-dates-pro' ); ?></b></label>
 				<input type="search" id="lamtdp-pq" name="pq" value="<?php echo esc_attr( $q ); ?>" placeholder="<?php esc_attr_e( 'Name, Instagram, email or city', 'laminate-tour-dates-pro' ); ?>">
 				<button class="button"><?php esc_html_e( 'Search', 'laminate-tour-dates-pro' ); ?></button>
 				<?php if ( '' !== $q ) : ?>

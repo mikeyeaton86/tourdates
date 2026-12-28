@@ -211,7 +211,7 @@
 					box.classList.add( 'is-in' );
 					io.disconnect();
 				}
-			}, { threshold: 0.3 } );
+			}, { rootMargin: '0px 0px -20% 0px' } );
 			io.observe( box );
 		} else {
 			box.classList.add( 'is-in' );

@@ -370,7 +370,7 @@ class LAMTDP_Showday {
 			$out .= '</ol>';
 		}
 		$out .= '<div class="lamtdp-tonight__grid">';
-		$out .= '<div class="lamtdp-tonight__card lamtdp-tonight__card--where"><p class="lamtdp-tonight__lbl">' . esc_html__( 'Venue', 'laminate-tour-dates-pro' ) . '</p><p><b>' . esc_html( $s['title'] ) . '</b><br>' . esc_html( $v['address'] ? $v['address'] : trim( $s['city'] . ', ' . $s['country'], ', ' ) ) . '</p><a class="lamtd-btn lamtd-btn--line" href="' . esc_url( $maps ) . '" target="_blank" rel="noopener">' . esc_html__( 'Get directions', 'laminate-tour-dates-pro' ) . '</a></div>';
+		$out .= '<div class="lamtdp-tonight__card lamtdp-tonight__card--where"><p class="lamtdp-tonight__lbl">' . esc_html__( 'Venue', 'laminate-tour-dates-pro' ) . '</p><p><b>' . esc_html( $s['title'] ) . '</b><br>' . esc_html( $v['address'] ? $v['address'] : lamtdp_place( $s ) ) . '</p><a class="lamtd-btn lamtd-btn--line" href="' . esc_url( $maps ) . '" target="_blank" rel="noopener">' . esc_html__( 'Get directions', 'laminate-tour-dates-pro' ) . '</a></div>';
 		foreach ( $info as $k => $meta ) {
 			if ( '' === $v[ $k ] ) {
 				continue;
