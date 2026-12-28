@@ -3,7 +3,7 @@ Requires at least: 6.5
 Tested up to: 7.2
 Requires PHP: 7.4
 Requires Plugins: laminate-tour-dates
-Stable tag: 0.1.15
+Stable tag: 0.1.16
 License: GPLv2 or later
 
 Pro add-on for Laminate Tour Dates. Needs the free Laminate Tour Dates plugin.
@@ -52,6 +52,9 @@ With Pro active, the "Made with Laminate" badge, the mark on share cards and the
 More Pro features (map, alerts, fan features, merch shop sync, fan insights) are on the way.
 
 == Changelog ==
+
+= 0.1.16 =
+* The big hashtag on past shows is sized to stay on one line. When it is too long for the screen it wraps between words, never in the middle of one.
 
 = 0.1.15 =
 * Songs in a past show's set list now open that song in the Songbook. Songs that aren't in the Songbook stay as plain text. Switch the links off, choose the underline and set their colours in Laminate > Songbook.
