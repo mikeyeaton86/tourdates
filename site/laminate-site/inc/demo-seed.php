@@ -4,7 +4,7 @@
  * giveaways, social wall posts, city votes, a sample squad and past-show photos.
  *
  * Everything made here is marked, so "Reset the demo tour" removes it again.
- * The photos are Adobe Stock (free tier) crowd shots bundled in assets/demo; the
+ * The photos are Adobe Stock (free tier) crowd and band shots bundled in assets/demo; the
  * fan names and handles are made up.
  *
  * @package LaminateSite
@@ -113,6 +113,7 @@ function lamsite_seed_demo( $say ) {
 
 	// Past shows: a showcase of 10 band photos each (the slideshow on past show pages), with photographer handles.
 	$photos = array_values( array_intersect_key( $media, array_flip( preg_grep( '/^(fan|wall)-\d+$/', array_keys( $media ) ) ) ) );
+	$band   = array_values( array_intersect_key( $media, array_flip( preg_grep( '/^stage-\d+$/', array_keys( $media ) ) ) ) );
 	$past   = array();
 	foreach ( get_posts(
 		array(
@@ -130,56 +131,46 @@ function lamsite_seed_demo( $say ) {
 			$past[ $sid ] = $d;
 		}
 	}
-	if ( $photos && $past && ( empty( $seed['gallery'] ) || (int) $seed['gallery'] < 2 ) ) {
+	if ( $band && $past && ( empty( $seed['gallery'] ) || (int) $seed['gallery'] < 3 ) ) {
 		$handles = array( 'lenswithlou', 'nightshift.photo', 'pitlightsjo', 'flashfreemaya', 'stagelight.sam' );
+		$lead    = array( 0, 9, 1, 3, 4, 10, 6, 5 ); // The photo each show opens with.
 		$i       = 0;
 		foreach ( array_keys( $past ) as $sid ) {
 			$ids = array();
 			for ( $k = 0; $k < 10; $k++ ) {
-				$ids[] = $photos[ ( $i * 7 + $k * 5 ) % count( $photos ) ];
+				$ids[] = $band[ ( $lead[ $i % count( $lead ) ] + $k * 5 ) % count( $band ) ];
 			}
 			update_post_meta( $sid, '_lamtd_gallery', implode( ',', array_unique( $ids ) ) );
 			++$i;
 		}
-		foreach ( $photos as $j => $att ) {
+		foreach ( $band as $j => $att ) {
 			update_post_meta( $att, '_lamtd_ig', $handles[ $j % count( $handles ) ] );
 		}
-		$seed['gallery'] = 2;
+		// 3: wide photos of a band on stage, sharp at full width (2 used upright crowd photos).
+		$seed['gallery'] = 3;
 		$say( 'Added 10 photos to each of ' . count( $past ) . ' past shows.' );
 	}
 
 	// The part of each band photo that stays in view when the slideshow crops it: faces, hands and the stage.
-	if ( empty( $seed['focus'] ) ) {
+	if ( (int) ( $seed['focus'] ?? 0 ) < 2 ) {
 		$focus = array(
-			'fan-1'   => '50,45',
-			'fan-2'   => '45,45',
-			'fan-3'   => '50,50',
-			'fan-4'   => '50,22',
-			'fan-5'   => '45,45',
-			'fan-6'   => '50,45',
-			'fan-7'   => '40,50',
-			'fan-8'   => '50,25',
-			'wall-01' => '40,55',
-			'wall-02' => '50,85',
-			'wall-03' => '35,30',
-			'wall-04' => '40,45',
-			'wall-05' => '50,5',
-			'wall-06' => '50,40',
-			'wall-07' => '50,80',
-			'wall-08' => '50,62',
-			'wall-09' => '50,25',
-			'wall-10' => '40,10',
-			'wall-11' => '60,15',
-			'wall-12' => '50,78',
-			'wall-13' => '25,12',
-			'wall-14' => '55,35',
-			'wall-15' => '65,25',
-			'wall-16' => '50,45',
+			'stage-01' => '50,45',
+			'stage-02' => '40,15',
+			'stage-03' => '25,30',
+			'stage-04' => '40,60',
+			'stage-05' => '40,20',
+			'stage-06' => '40,0',
+			'stage-07' => '45,40',
+			'stage-08' => '45,50',
+			'stage-09' => '50,40',
+			'stage-10' => '50,40',
+			'stage-11' => '30,20',
+			'stage-12' => '42,45',
 		);
 		foreach ( array_intersect_key( $focus, $media ) as $name => $at ) {
 			update_post_meta( $media[ $name ], '_lamtd_focus', $at );
 		}
-		$seed['focus'] = 1;
+		$seed['focus'] = 2;
 		$say( 'Set how the demo photos are cropped.' );
 	}
 
