@@ -1855,6 +1855,19 @@
 			box.setAttribute( 'data-look', JSON.stringify( LOOK ) );
 			request();
 		};
+		// Write the dates another way without starting again: `write` turns YYYY-MM-DD into words.
+		box.lamtdpDates = function ( write ) {
+			pins.forEach( function ( p ) {
+				p.date = write( p.day || p.iso );
+				p.wk = '';
+				p.btn.textContent = p.venue + ', ' + p.city + ', ' + p.date;
+			} );
+			var w = box.querySelector( '[data-next-w]' ), n = w && w.closest( '[data-next]' ).pin;
+			if ( n ) {
+				w.textContent = n.city + ' · ' + n.date;
+			}
+			request();
+		};
 		function frame( now ) {
 			raf = null;
 			var busy = false;
@@ -2723,7 +2736,7 @@
 					mp.push( from );
 				}
 				m.setAttribute( 'data-pins', JSON.stringify( mp.map( function ( q ) {
-					return { id: q.id, lat: q.lat, lng: q.lng, city: q.city, venue: q.venue, date: q.date, iso: q.iso, status: q.status, fest: q.fest, country: q.country, cc: q.cc, url: q.url };
+					return { id: q.id, lat: q.lat, lng: q.lng, city: q.city, venue: q.venue, date: q.date, iso: q.iso, day: q.day, status: q.status, fest: q.fest, country: q.country, cc: q.cc, url: q.url };
 				} ) ) );
 				m.setAttribute( 'data-labels', box.getAttribute( 'data-labels' ) );
 				[ 'data-look', 'data-tiles', 'data-land', 'style' ].forEach( function ( a ) {

@@ -686,6 +686,7 @@ class LAMTDP_Map {
 				'venue'   => $s['title'],
 				'date'    => lamtdp_date( $fest && $s['play_date'] ? $s['play_date'] : $s['date'], 'j M' ),
 				'iso'     => $s['date'],
+				'day'     => $fest && $s['play_date'] ? $s['play_date'] : $s['date'],
 				'status'  => $s['status'],
 				'fest'    => $fest,
 				'tour'    => $fest ? '__fest' : ( $s['tour'] ? $s['tour']['slug'] : '' ),

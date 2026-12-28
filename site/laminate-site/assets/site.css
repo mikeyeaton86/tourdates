@@ -249,8 +249,8 @@ a { color: inherit; }
 .gs-panel-toggle:hover { transform: translateY(-2px); }
 .gs-panel-toggle__dot { width: 24px; height: 24px; border-radius: 50%; background: var(--gs-demo-grad, var(--gs-grad)); box-shadow: 0 0 0 0 rgba(255,201,60,.6); animation: gs-pulse 2.2s infinite; }
 @keyframes gs-pulse { 70% { box-shadow: 0 0 0 12px rgba(255,201,60,0); } 100% { box-shadow: 0 0 0 0 rgba(255,201,60,0); } }
-.gs-panel-open .gs-panel-toggle { opacity: 0; pointer-events: none; }
-.gs-panel { position: fixed; z-index: 70; top: 84px; right: 16px; bottom: 16px; width: 360px; display: flex; flex-direction: column; border-radius: 22px; background: #fff; color: var(--gs-ink); box-shadow: 0 30px 90px -20px rgba(0,0,0,.6); overflow: hidden; animation: gs-in .3s cubic-bezier(.2,.8,.2,1); }
+.gs-panel-open .gs-panel-toggle, .gs-panel-open .lamtdp-top { opacity: 0 !important; pointer-events: none; }
+.gs-panel { position: fixed; z-index: 70; top: 84px; right: 16px; bottom: 16px; width: 360px; display: flex; flex-direction: column; border-radius: 22px; background: #fff; color: var(--gs-ink); box-shadow: 0 30px 90px -20px rgba(0,0,0,.6); overflow: hidden; transition: box-shadow .35s; }
 /* Moved by hand (panel.js sets left and top), or shrunk to its header. */
 .gs-panel.is-moved { right: auto; bottom: auto; max-height: min(600px, 58vh); }
 .gs-panel.is-mini { top: auto; }
@@ -258,7 +258,6 @@ a { color: inherit; }
 .gs-panel.is-mini .gs-panel__head { border-bottom-color: transparent; }
 .gs-panel.is-dragging { box-shadow: 0 40px 110px -16px rgba(0,0,0,.75); }
 .gs-panel.is-dragging, .gs-panel.is-dragging * { cursor: grabbing; }
-@keyframes gs-in { from { opacity: 0; transform: translateX(30px); } }
 .gs-panel[hidden] { display: none; }
 .gs-panel__head { position: relative; flex: none; display: flex; align-items: center; gap: 8px; padding: 22px 12px 10px 20px; border-bottom: 1px solid var(--gs-hair); cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
 .gs-panel__head .gs-label { flex: 1; opacity: 1; margin: 0; font-size: 15px; }
@@ -270,9 +269,15 @@ a { color: inherit; }
 .is-mini .gs-panel__mini::before { top: 17px; transform: rotate(-135deg); }
 .gs-panel__missing { margin: -2px 0 14px; padding: 9px 12px; border-radius: 10px; background: var(--gs-paper); }
 .gs-panel__missing a { color: inherit; font-weight: 700; text-decoration: underline; }
-/* The ring around the part of the page a setting changes. */
-.gs-ring { position: absolute; z-index: 39; box-sizing: border-box; border-radius: 16px; pointer-events: none; opacity: 0; transition: opacity .35s; box-shadow: 0 0 0 3px #4F6BFF, 0 0 0 5px rgba(255,255,255,.9), 0 0 34px 6px rgba(79,107,255,.45); }
-.gs-ring.is-on { opacity: 1; }
+/* While panel.js measures what a setting changes. */
+.gs-measuring .lamtd, .gs-measuring .lamtd *, .gs-measuring .lamtd *::before, .gs-measuring .lamtd *::after { transition: none !important; }
+/* The rainbow marker around whatever a setting changes (drawn by panel.js). */
+.gs-marks { position: absolute; left: 0; top: 0; z-index: 39; overflow: visible; pointer-events: none; }
+.gs-marks--page { position: fixed; z-index: 65; }
+.gs-marks__back { stroke: var(--gs-demo-bg, #0A1033); stroke-opacity: .75; }
+/* The Customize button's rainbow, seen only while the panel opens and closes. */
+.gs-panel__wash { position: absolute; inset: 0; z-index: 3; border-radius: inherit; pointer-events: none; opacity: 0; background: linear-gradient(135deg, #FF6B6B, #FFC93C 28%, #7AE582 52%, #4CC9F0 76%, #7B3FD6); }
+.gs-panel.is-morphing { box-shadow: none; will-change: transform, clip-path; }
 .gs-panel__intro { padding: 12px 0 2px; }
 .gs-panel__note { margin: 0; font-size: 13px; line-height: 1.4; color: var(--gs-ink-2); }
 .gs-panel__x { flex: none; width: 40px; height: 40px; padding: 0; border: 0; border-radius: 50%; background: var(--gs-paper); font-size: 24px; line-height: 1; cursor: pointer; color: inherit; }
@@ -318,9 +323,8 @@ a { color: inherit; }
 }
 /* Phones: a sheet that can be dragged taller or shorter. */
 @media (max-width: 639px) {
-	.gs-panel { top: auto; left: 0; right: 0; bottom: 0; width: auto; max-height: 56vh; padding-bottom: env(safe-area-inset-bottom); border-radius: 22px 22px 0 0; animation-name: gs-up; }
+	.gs-panel { top: auto; left: 0; right: 0; bottom: 0; width: auto; max-height: 56vh; padding-bottom: env(safe-area-inset-bottom); border-radius: 22px 22px 0 0; }
 	.gs-panel[style*="height"] { max-height: 88vh; }
-	@keyframes gs-up { from { transform: translateY(40px); opacity: 0; } }
 }
 @media (max-width: 640px) { .gs-panel-toggle { right: 14px; bottom: 14px; } .gs-presets { grid-template-columns: repeat(4, 1fr); } .gs-presets button { height: 62px; } .gs-presets b { font-size: 18px; } .gs-presets span { font-size: 10px; } }
 /* The demo's header and page take the chosen preset's colours. */

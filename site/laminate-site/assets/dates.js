@@ -184,6 +184,8 @@ window.laminateDates = (function () {
 		range: range,
 		text: text,
 		playDays: playDays,
+		// A day without its year, as the tour map writes it.
+		short: function (ymd, st) { return text(parse(ymd), 'j M', st); },
 		row: row,
 		show: show
 	};
