@@ -228,6 +228,9 @@ class LAMTD_Shell {
 				$at = $place;
 			}
 		}
+		if ( LAMTD_More::PAGE === $slug ) {
+			$at = 'shows';
+		}
 		$nav   = LAMTD_Backstage::nav();
 		$label = esc_attr__( 'Laminate', 'laminate-tour-dates' );
 		$links = array();
@@ -249,7 +252,7 @@ class LAMTD_Shell {
 		if ( 'look' === $at ) {
 			array_unshift( $places['look'], array( 'look', __( 'Look', 'laminate-tour-dates' ), LAMTD_Backstage::url( 'look' ) ) );
 		}
-		if ( $at && count( $places[ $at ] ) > 1 ) {
+		if ( $at && LAMTD_More::PAGE !== $slug && count( $places[ $at ] ) > 1 ) {
 			$html .= '<nav class="lamtd-subs" aria-label="' . esc_attr__( 'More in this place', 'laminate-tour-dates' ) . '"><div>';
 			foreach ( $places[ $at ] as $p ) {
 				$html .= '<a href="' . esc_url( $p[2] ) . '"' . ( $p[0] === $slug ? ' aria-current="page"' : '' ) . '>' . esc_html( $p[1] ) . '</a>';

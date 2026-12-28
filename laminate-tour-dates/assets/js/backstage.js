@@ -1407,7 +1407,7 @@
 				${ chips( 'age', __( 'Age', 'laminate-tour-dates' ), Object.entries( B.ages ).sort( ( a, b ) => ( +a[ 0 ] || 0 ) - ( +b[ 0 ] || 0 ) ) ) }<div class="card">${ sw( s.secret, 'fsecret', __( 'Secret show', 'laminate-tour-dates' ), __( 'Only fans with your passcode can see it', 'laminate-tour-dates' ) ) }</div>
 				<div class="f vimg"><b>${ __( 'Photo for this show', 'laminate-tour-dates' ) }</b><div>${ s.photo ? ( photos[ s.photo ] ? `<img src="${ h( photos[ s.photo ] ) }" alt="">` : '<span class="nopic"></span>' ) : '' }${ B.can.upload ? `<button class="btn" data-a="fphoto">${ s.photo ? __( 'Change', 'laminate-tour-dates' ) : __( 'Choose a photo', 'laminate-tour-dates' ) }</button>` : '' }${ s.photo ? `<button class="btn" data-a="fnophoto">${ __( 'Remove', 'laminate-tour-dates' ) }</button>` : '' }</div><small>${ __( 'Used on the share cards fans post.', 'laminate-tour-dates' ) }</small></div>
 				<div class="f"><b>${ __( 'Accessibility', 'laminate-tour-dates' ) }</b><div class="chips">${ Object.entries( B.access ).map( ( [ k, t ] ) => `<button class="chip" id="ac-${ k }" data-a="faccess" data-v="${ k }" aria-pressed="${ s.access.includes( k ) }">${ h( t ) }</button>` ).join( '' ) }</div></div>${ chips( 'size', __( 'Venue size', 'laminate-tour-dates' ), [ [ '', __( 'Not said', 'laminate-tour-dates' ) ], ...Object.entries( B.sizes ) ] ) }${ fin( 'price_from', __( 'Lowest price, just the number', 'laminate-tour-dates' ), '32', 'type="number" min="0" step="0.01" inputmode="decimal"', __( 'Only used by the price filter.', 'laminate-tour-dates' ) ) }
-				${ s.id ? `<div class="card deep"><button class="mi" data-a="classic">${ ico( 'out' ) }<span>${ h( B.extras || __( 'Your own text for the show page', 'laminate-tour-dates' ) ) }<small>${ __( 'Opens this show in the WordPress editor', 'laminate-tour-dates' ) }</small></span></button></div><div class="end start">${ onPage( s ) && ! been( s ) ? `<button class="btn" data-a="postpone" data-v="${ s.id }">${ __( 'Postpone or move', 'laminate-tour-dates' ) }</button>` : '' }${ s.bin ? `<button class="btn bad" data-a="bin" data-v="${ s.id }">${ ico( 'bin' ) }${ __( 'Move to the bin', 'laminate-tour-dates' ) }</button>` : '' }</div>` : `<p class="help">${ /* translators: %s: things that are set in the WordPress editor */ h( sprintf( __( 'Once it’s saved, this is also where you add: %s.', 'laminate-tour-dates' ), B.extras || __( 'Your own text for the show page', 'laminate-tour-dates' ) ) ) }</p>` }`;
+				${ s.id ? `<div class="f"><b>${ __( 'More for this show’s page', 'laminate-tour-dates' ) }</b><div class="card deep">${ B.extras.map( ( [ k, label, help ] ) => `<button class="mi" data-a="more1" data-v="${ h( k ) }"><span>${ h( label ) }<small>${ h( help ) }</small></span>${ ico( 'right' ) }</button>` ).join( '' ) }</div></div><div class="end start">${ onPage( s ) && ! been( s ) ? `<button class="btn" data-a="postpone" data-v="${ s.id }">${ __( 'Postpone or move', 'laminate-tour-dates' ) }</button>` : '' }${ s.bin ? `<button class="btn bad" data-a="bin" data-v="${ s.id }">${ ico( 'bin' ) }${ __( 'Move to the bin', 'laminate-tour-dates' ) }</button>` : '' }</div>` : `<p class="help">${ /* translators: %s: list of things, such as "VIP packages, Presale code" */ h( sprintf( __( 'Once it’s saved, this is also where you add: %s.', 'laminate-tour-dates' ), B.extras.map( ( x ) => x[ 1 ] ).join( ', ' ) ) ) }</p>` }`;
 		}
 	};
 	function drawStep( first1 ) {
@@ -1630,10 +1630,10 @@
 			toast( draft ? __( 'Draft saved', 'laminate-tour-dates' ) : __( 'Saved', 'laminate-tour-dates' ), before ? [ before ] : null );
 		} );
 	};
-	A.classic = () => {
+	A.more1 = ( el ) => {
 		const f = U.f, go = () => {
 			U.f = null;
-			window.location.href = B.urls.edit + f.s.id;
+			window.location.href = B.urls.more.replace( 'show=0', 'show=' + f.s.id ) + '#' + el.dataset.v;
 		};
 		if ( ! changed( f ) ) {
 			go();

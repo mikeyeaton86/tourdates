@@ -188,7 +188,7 @@ class LAMTDP_Showday {
 		);
 		echo '<p class="description">' . esc_html__( 'On the day of the show, its page turns into a guide for the night: a live running order, what fans need to know, and directions. Leave anything empty to hide it.', 'laminate-tour-dates-pro' ) . '</p>';
 		if ( class_exists( 'LAMTD_Running' ) ) {
-			echo '<p class="description">' . esc_html__( 'Stage times come from the Running order box. Without them, Laminate uses the doors and show times.', 'laminate-tour-dates-pro' ) . '</p>';
+			echo '<p class="description">' . esc_html__( 'Stage times come from the show’s running order. Without them, Laminate uses the doors and show times.', 'laminate-tour-dates-pro' ) . '</p>';
 		}
 		echo '<table class="form-table" role="presentation">';
 		foreach ( self::fields() as $k => $label ) {

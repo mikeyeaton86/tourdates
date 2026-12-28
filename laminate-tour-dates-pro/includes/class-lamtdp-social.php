@@ -261,7 +261,7 @@ class LAMTDP_Social {
 		wp_nonce_field( 'lamtdp_tag', 'lamtdp_tag_nonce' );
 		$own  = (string) get_post_meta( $post->ID, '_lamtdp_tag', true );
 		$auto = 'auto-draft' === $post->post_status ? '' : self::auto_tag( LAMTD_Show::get( $post ) );
-		echo '<p><label>#<input type="text" name="lamtdp_tag" value="' . esc_attr( $own ) . '" placeholder="' . esc_attr( $auto ) . '" style="width:calc(100% - 14px)"></label></p>';
+		echo '<p><label><b>#</b> <input type="text" class="widefat" aria-label="' . esc_attr__( 'Hashtag', 'laminate-tour-dates-pro' ) . '" name="lamtdp_tag" value="' . esc_attr( $own ) . '" placeholder="' . esc_attr( $auto ) . '"></label></p>';
 		echo '<p class="description">' . esc_html__( 'Fans post with this tag and their photos and videos join the social wall on this show page. Leave empty to use the one shown.', 'laminate-tour-dates-pro' ) . '</p>';
 	}
 

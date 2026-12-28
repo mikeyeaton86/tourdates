@@ -18,6 +18,8 @@ class LAMTDP_Backstage {
 	public static function init() {
 		add_filter( 'lamtd_backstage_nav', array( __CLASS__, 'nav' ) );
 		add_filter( 'lamtd_backstage_data', array( __CLASS__, 'data' ) );
+		add_action( 'admin_enqueue_scripts', array( __CLASS__, 'assets' ) );
+		add_filter( 'lamtd_more_parts', array( __CLASS__, 'parts' ) );
 		add_filter( 'lamtd_goods_item', array( __CLASS__, 'goods' ) );
 		add_filter( 'lamtd_shell_places', array( __CLASS__, 'places' ) );
 		add_filter( 'lamtd_prefs_pages', array( __CLASS__, 'pages' ) );
@@ -105,8 +107,33 @@ class LAMTDP_Backstage {
 				'label' => __( 'Connect your shop', 'laminate-tour-dates-pro' ),
 			);
 		}
-		$data['extras'] = __( 'VIP packages, presale code, show day, set list vote, hashtag, map spot and your own text', 'laminate-tour-dates-pro' );
 		return $data;
+	}
+
+	/**
+	 * One stylesheet for every Pro screen.
+	 */
+	public static function assets() {
+		if ( LAMTD_Shell::here() ) {
+			wp_enqueue_style( 'lamtdp-admin', LAMTDP_URL . 'assets/css/admin.css', array(), LAMTDP_VERSION );
+		}
+	}
+
+	/**
+	 * What Pro adds to one show.
+	 *
+	 * @param array $parts Parts.
+	 * @return array
+	 */
+	public static function parts( $parts ) {
+		return $parts + array(
+			'vip'     => array( __( 'VIP packages', 'laminate-tour-dates-pro' ), __( 'Tiers, what’s included and where to buy them', 'laminate-tour-dates-pro' ), array( 'LAMTDP_Vip', 'meta_box_html' ) ),
+			'presale' => array( __( 'Presale code', 'laminate-tour-dates-pro' ), __( 'Emailed to your fans when it opens', 'laminate-tour-dates-pro' ), array( 'LAMTDP_Presale', 'meta_box_html' ) ),
+			'day'     => array( __( 'Show day', 'laminate-tour-dates-pro' ), __( 'A guide for the night: address, bags, travel, merch', 'laminate-tour-dates-pro' ), array( 'LAMTDP_Showday', 'meta_box_html' ) ),
+			'vote'    => array( __( 'Set list vote', 'laminate-tour-dates-pro' ), __( 'Songs fans can pick for this show', 'laminate-tour-dates-pro' ), array( 'LAMTDP_Setlist', 'meta_box_html' ) ),
+			'tag'     => array( __( 'Hashtag', 'laminate-tour-dates-pro' ), __( 'For the social wall', 'laminate-tour-dates-pro' ), array( 'LAMTDP_Social', 'box' ) ),
+			'map'     => array( __( 'Map spot', 'laminate-tour-dates-pro' ), __( 'If the map put it in the wrong place', 'laminate-tour-dates-pro' ), array( 'LAMTDP_Map', 'meta_box_html' ) ),
+		);
 	}
 
 	/**

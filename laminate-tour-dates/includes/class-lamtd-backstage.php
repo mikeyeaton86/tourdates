@@ -249,20 +249,21 @@ class LAMTD_Backstage {
 				'run_past'  => $set['running_past'],
 			),
 			'nav'     => self::nav(),
+			'extras'  => LAMTD_More::listed(),
 			'binned'  => isset( $count->trash ) ? (int) $count->trash : 0,
 			'urls'    => array(
 				'classic' => self::classic_url(),
 				'bin'     => admin_url( 'edit.php?post_status=trash&post_type=' . LAMTD_Post_Types::SHOW ),
 				'wp'      => admin_url(),
 				'help'    => 'https://laminatetourdates.com/docs/',
-				'edit'    => admin_url( 'post.php?action=edit&post=' ),
+				'more'    => LAMTD_More::url( 0 ),
 			),
 		);
 		/**
 		 * Filters what the Backstage screen starts with.
 		 *
-		 * Add-ons can add "import" (url and label: another way to add shows), "shop" (the same for merch) and "extras" (what else
-		 * a show has in the WordPress editor, in words).
+		 * Add-ons can add "import" (url and label: another way to add shows) and "shop"
+		 * (the same for merch). What a show has besides its form is added with "lamtd_more_parts".
 		 *
 		 * @param array $data Everything the screen needs.
 		 */
