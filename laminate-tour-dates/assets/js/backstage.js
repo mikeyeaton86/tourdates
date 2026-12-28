@@ -440,6 +440,43 @@
 		} );
 		return o;
 	};
+	/* Names wrap between words, as on the real page: laminate.js makes a name smaller when one word is too long for its line */
+	function fitName( a ) {
+		const words = document.createRange(), node = a.firstChild;
+		if ( ! node || node.nodeType !== 3 || ! a.offsetWidth ) {
+			return;
+		}
+		const broken = () => {
+			const edge = a.parentNode.getBoundingClientRect().right;
+			return [ ...node.data.matchAll( /\S+/g ) ].some( ( m ) => {
+				words.setStart( node, m.index );
+				words.setEnd( node, m.index + m[ 0 ].length );
+				const at = words.getClientRects();
+				return at.length && ( at[ at.length - 1 ].top - at[ 0 ].top > 2 || at[ 0 ].right > edge + 1 );
+			} );
+		};
+		a.style.fontSize = '';
+		for ( let size = parseFloat( getComputedStyle( a ).fontSize ); size > 13 && broken(); ) {
+			size = Math.max( 13, size - 1 );
+			a.style.fontSize = size + 'px';
+		}
+	}
+	/* Fits again when the panel changes width, such as when an iPad is turned */
+	const nameWidths = new WeakMap(), nameSizes = new ResizeObserver( ( all ) => all.forEach( ( e ) => {
+		const w = Math.round( e.contentRect.width );
+		if ( w && nameWidths.get( e.target ) !== w ) {
+			nameWidths.set( e.target, w );
+			fitName( e.target.querySelector( 'a' ) );
+		}
+	} ) );
+	function fitNames( box ) {
+		const names = [ ...box.querySelectorAll( '.lamtd-row .lamtd-venue > a' ) ];
+		names.forEach( ( a ) => {
+			fitName( a );
+			nameSizes.observe( a.parentNode );
+		} );
+		document.fonts.ready.then( () => names.forEach( fitName ) );
+	}
 	let seeing = 0, seeLater;
 	function fanSee( sel, shows, o = {} ) {
 		const me = ++seeing;
@@ -454,6 +491,7 @@
 			post( 'preview', { shows: shows.map( ( s, i ) => Object.assign( wire( s ), o.lineUp && ! i ? { line_up: 1 } : {} ) ) } ).then( ( r ) => {
 				if ( me === seeing && $( sel ) ) {
 					$( sel ).innerHTML = `<div inert>${ r.html }</div>${ o.more ? `<p class="moreq">${ h( o.more ) }</p>` : '' }`;
+					fitNames( $( sel ) );
 				}
 			}, () => {} );
 		}, o.now ? 0 : 220 );
@@ -1268,7 +1306,10 @@
 		unpop();
 		fix( U.bit[ 0 ], { title: s.title, city: s.city, country: s.country }, 'venue' );
 	};
-	A.seeit = () => pop( null, `<h2>${ __( 'What fans see', 'laminate-tour-dates' ) }</h2>${ $( '#fan' ).innerHTML }<div class="passw">${ $( '#ps' ).innerHTML }</div>`, { wide: 1, cls: 'see2', label: __( 'What fans see', 'laminate-tour-dates' ) } );
+	A.seeit = () => {
+		pop( null, `<h2>${ __( 'What fans see', 'laminate-tour-dates' ) }</h2>${ $( '#fan' ).innerHTML }<div class="passw">${ $( '#ps' ).innerHTML }</div>`, { wide: 1, cls: 'see2', label: __( 'What fans see', 'laminate-tour-dates' ) } );
+		fitNames( $( '#pop' ) );
+	};
 
 	/* Send them all */
 	function addAll( draft ) {

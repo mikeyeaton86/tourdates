@@ -4,7 +4,7 @@ Tags: tour dates, gigs, events, concerts, bands
 Requires at least: 6.5
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 0.1.23
+Stable tag: 0.1.24
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -140,6 +140,9 @@ Tidier list rows on phones and smoother buttons as rows appear.
 First version.
 
 == Changelog ==
+
+= 0.1.24 =
+* Long venue names no longer break in the middle of a word in What fans see, on tablets and phones.
 
 = 0.1.23 =
 * Every box has its name above it, and keeps it once you fill the box in: the running order, ticket sellers, tours, merch, Look and Settings.
