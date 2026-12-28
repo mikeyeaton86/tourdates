@@ -134,6 +134,36 @@
 		}
 		var palettes = ( window.lamtdAdmin && window.lamtdAdmin.palettes ) || {};
 		function val( sel ) { return $form.find( sel ).val() || ''; }
+		// Every colour button shows the colour in use: the artist's own, or the preset's when the field is empty.
+		var words = ( window.lamtdAdmin && window.lamtdAdmin.colorLabels ) || {};
+		function paintColors( preset ) {
+			$form.find( '.lamtd-color' ).each( function () {
+				var $i = $( this ), own = $.trim( $i.val() ), base = preset[ $i.data( 'key' ) ] || '',
+					$b = $i.closest( '.wp-picker-container' ).find( '.wp-color-result' );
+				$i.attr( 'placeholder', base );
+				$b.toggleClass( 'is-preset', ! own ).css( 'background-color', own || base );
+				$b.find( '.wp-color-result-text' ).text( own ? own.toUpperCase() : words.preset );
+			} );
+		}
+		$form.find( '.lamtd-colorrow' ).each( function () {
+			var name = $( this ).children( 'label' ).text(), $b = $( this ).find( '.wp-color-result' ), $t = $b.find( '.wp-color-result-text' );
+			if ( $b.length ) {
+				$t.attr( 'id', $( this ).find( '.lamtd-color' ).attr( 'id' ) + '-now' );
+				// Pressing the name opens the picker too.
+				$( this ).children( 'label' ).attr( { id: $t.attr( 'id' ) + '-name', 'for': $t.attr( 'id' ) + '-button' } );
+				$b.attr( 'id', $t.attr( 'id' ) + '-button' ).attr( 'aria-labelledby', $t.attr( 'id' ) + '-name ' + $t.attr( 'id' ) );
+				// A colour that follows the preset opens on the preset's colour, not on black.
+				$b.on( 'click', function () {
+					var $i = $( this ).closest( '.wp-picker-container' ).find( '.lamtd-color' );
+					if ( $b.hasClass( 'wp-picker-open' ) && ! $i.val() && $i.attr( 'placeholder' ) ) {
+						$i.wpColorPicker( 'color', $i.attr( 'placeholder' ) );
+						$i.val( '' );
+						schedule();
+					}
+				} );
+				$( this ).find( '.wp-picker-clear' ).val( words.follow ).attr( 'aria-label', words.follow + ': ' + name );
+			}
+		} );
 		var fontList = [], FP = window.LaminateFontPicker;
 		if ( FP && window.lamtdAdmin && window.lamtdAdmin.fontsUrl && window.fetch ) {
 			fetch( window.lamtdAdmin.fontsUrl ).then( function ( r ) {
@@ -204,16 +234,7 @@
 				}
 			} );
 			$pv.find( '[data-lamtd-outbadge]' ).toggleClass( 'lamtd-stamp', $form.find( '[data-soldout]:checked' ).val() === 'stamp' );
-			// The picker's "Default" button follows the chosen preset.
-			$form.find( '.lamtd-color' ).each( function () {
-				var p = palettes[ preset ];
-				if ( p && p[ $( this ).data( 'key' ) ] ) {
-					$( this ).attr( 'data-default-color', p[ $( this ).data( 'key' ) ] );
-					if ( $( this ).data( 'wpWpColorPicker' ) ) {
-						$( this ).wpColorPicker( 'defaultColor', p[ $( this ).data( 'key' ) ] );
-					}
-				}
-			} );
+			paintColors( palettes[ preset ] || {} );
 		}
 		// Dates are written by the server, so the preview matches the site's language exactly.
 		var dates = { vars: '', key: '' }, $dates = $form.find( '[data-lamtd-dates]' );

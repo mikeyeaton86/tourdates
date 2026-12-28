@@ -4,7 +4,7 @@ Tags: tour dates, gigs, events, concerts, bands
 Requires at least: 6.5
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 0.1.18
+Stable tag: 0.1.19
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -135,6 +135,11 @@ Tidier list rows on phones and smoother buttons as rows appear.
 First version.
 
 == Changelog ==
+
+= 0.1.19 =
+* Fixed: the colours in Laminate → Settings show their names again.
+* Every colour button now shows the colour in use. Ones you haven't changed say From preset, and Use preset takes one back.
+* The pinned live preview takes up less of the screen on tablets, and the settings fit the screen on phones.
 
 = 0.1.18 =
 * New: a Customize button on your own pages. When you are logged in and looking at your tour dates, show pages or merch, press it to restyle them in place: presets, colours, dates, fonts, buttons and badges. Nothing changes for fans until you press Save, and fans never see the button or load its files.
