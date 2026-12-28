@@ -14,6 +14,8 @@ The marketing site for Laminate Tour Dates, built as a WordPress theme (`laminat
 
 All page words live in `laminate-site/content/*.html`. Each file starts with a comment holding its title, parent, order and so on.
 
+The home page's preset cards (`assets/home-look.js`) restyle the whole home page, including the real tour list, in the visitor's browser. The look lasts until the tab closes, and the demo opens in it too. Stadium Pop puts the page back to its own colours.
+
 ## Set it up (no terminal needed)
 
 1. On a fresh WordPress site, install **Laminate Tour Dates** (Lite) and **Laminate Tour Dates Pro** from their zips (Plugins > Add New > Upload Plugin) and activate both.

@@ -81,6 +81,68 @@ add_action(
 );
 
 /**
+ * The preset that matches the home page's own colours, so choosing it puts the page back to normal.
+ *
+ * @return string
+ */
+function lamsite_home_look() {
+	return 'stadium';
+}
+
+/**
+ * Home page: the preset cards restyle the page itself (assets/home-look.js).
+ */
+add_action(
+	'wp_enqueue_scripts',
+	function () {
+		$presets = lamsite_presets();
+		if ( ! is_front_page() || ! $presets ) {
+			return;
+		}
+		wp_enqueue_script( 'laminate-site-home-look', LAMSITE_URL . '/assets/home-look.js', array(), LAMSITE_VER, true );
+		wp_localize_script(
+			'laminate-site-home-look',
+			'laminateHome',
+			array(
+				'presets' => $presets,
+				'start'   => lamsite_home_look(),
+				/* translators: %s: preset name */
+				'on'      => __( 'This whole page is now in %s. Scroll up to see the tour dates.', 'laminate-site' ),
+			)
+		);
+	},
+	20
+);
+
+/**
+ * Home page: paint the look chosen earlier in this tab before the page renders.
+ */
+add_action(
+	'wp_head',
+	function () {
+		if ( ! is_front_page() ) {
+			return;
+		}
+		?>
+<script id="gs-home-look-early">
+(function () {
+	try {
+		var d = JSON.parse(sessionStorage.getItem('laminate-home-look') || 'null');
+		if (!d || !d.css) { return; }
+		var st = document.createElement('style');
+		st.id = 'gs-look';
+		st.textContent = d.css;
+		document.head.appendChild(st);
+		document.documentElement.classList.add('gs-look');
+	} catch (e) { /* storage blocked */ }
+})();
+</script>
+		<?php
+	},
+	1
+);
+
+/**
  * Paint the visitor's saved look before the page renders, so changing demo pages
  * never flashes the default colours. panel.js saves the finished CSS for this.
  */
@@ -108,6 +170,7 @@ add_action(
 		});
 		var cls = d.cls || [];
 		var fix = function (el) {
+			if (!cls.length) { return; } // A preset picked on the home page: colours only.
 			Array.prototype.slice.call(el.classList).forEach(function (c) {
 				if (/^lamtd--(line|fill|badge)-/.test(c)) { el.classList.remove(c); }
 			});
