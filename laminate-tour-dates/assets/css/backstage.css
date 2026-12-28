@@ -1764,10 +1764,6 @@ select.in {
 .end.start {
 	justify-content: flex-start;
 }
-.mainsell {
-	margin: 10px 0;
-	font-weight: 600;
-}
 .f > small + .btn {
 	margin-top: 12px;
 }

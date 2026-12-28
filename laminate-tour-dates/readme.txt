@@ -4,7 +4,7 @@ Tags: tour dates, gigs, events, concerts, bands
 Requires at least: 6.5
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 0.1.21
+Stable tag: 0.1.22
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -140,6 +140,10 @@ Tidier list rows on phones and smoother buttons as rows appear.
 First version.
 
 == Changelog ==
+
+= 0.1.22 =
+* The show form has the seller and note for your main ticket link again, for shows with more than one seller.
+* The show form has the region again. It follows the country unless you pick one yourself.
 
 = 0.1.21 =
 * Every Laminate screen now has the new design, with one menu: Shows, Merch, Look and Settings.
