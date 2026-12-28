@@ -3,7 +3,7 @@ Requires at least: 6.5
 Tested up to: 7.2
 Requires PHP: 7.4
 Requires Plugins: laminate-tour-dates
-Stable tag: 0.1.16
+Stable tag: 0.1.17
 License: GPLv2 or later
 
 Pro add-on for Laminate Tour Dates. Needs the free Laminate Tour Dates plugin.
@@ -45,6 +45,12 @@ From show day, a show page asks "Were you there?". Fans can tap "I was there" an
 
 Photos are resized to 2400px and saved without hidden location data. Fans give only a first name, their IP address isn't kept, and they tick a box to confirm the photos are theirs. Memories are stored as WordPress comments of their own type, so WordPress's privacy export and erase tools include them.
 
+= Streaming links in the Songbook =
+
+Give each song links to Spotify, Apple Music, YouTube, YouTube Music, Amazon Music, TIDAL, Deezer, SoundCloud, Bandcamp or any other site. Fans get a "Listen on" button for each one. The buttons are plain links: nothing plays on your site and nothing loads from those services.
+
+To add many at once, use "Add lots of links at once" in Laminate > Songbook. An Apple Music album link fills in every song on the album. When you press "Match links to songs", your site sends the links you pasted to the service they belong to (Spotify, YouTube, SoundCloud, Deezer, TIDAL, or Apple's iTunes lookup) to get each title. Nothing about you or your fans is sent.
+
 = No Laminate branding =
 
 With Pro active, the "Made with Laminate" badge, the mark on share cards and the upgrade prompts are gone.
@@ -52,6 +58,12 @@ With Pro active, the "Made with Laminate" badge, the mark on share cards and the
 More Pro features (map, alerts, fan features, merch shop sync, fan insights) are on the way.
 
 == Changelog ==
+
+= 0.1.17 =
+* Songbook: songs, albums, EPs and singles can have a link for each streaming service, shown to fans as "Listen on" buttons. The old Listen links are kept and get the name of their service.
+* Add lots of links at once: paste a list and Laminate matches each link to its song. An Apple Music album link fills in the whole album.
+* Switch the buttons off, or any one service, and choose which comes first in Laminate > Songbook.
+* Songbook labels and headings keep their size and weight on sites that use the theme's own fonts.
 
 = 0.1.16 =
 * The big hashtag on past shows is sized to stay on one line. When it is too long for the screen it wraps between words, never in the middle of one.

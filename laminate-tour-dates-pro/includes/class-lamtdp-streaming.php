@@ -1,0 +1,549 @@
+<?php
+/**
+ * Streaming links for the Songbook: which service a link belongs to, the buttons fans
+ * see, and "Paste links", which matches a pile of links to the artist's songs.
+ *
+ * Only links: nothing is played or loaded from a streaming service on the artist's site.
+ *
+ * @package LaminateTourDatesPro
+ */
+
+defined( 'ABSPATH' ) || exit;
+
+/**
+ * Streaming links.
+ */
+class LAMTDP_Streaming {
+
+	/** Most links looked up in one request. The screen sends longer lists in parts. */
+	const BATCH = 10;
+
+	/**
+	 * Hooks.
+	 */
+	public static function init() {
+		add_action( 'wp_ajax_lamtdp_stream_find', array( __CLASS__, 'ajax_find' ) );
+	}
+
+	/**
+	 * Services, in the order fans see them: key => { name, hosts }.
+	 * Names are shown as plain text because the services don't allow home-made badges.
+	 *
+	 * @return array
+	 */
+	public static function services() {
+		return array(
+			'spotify'    => array(
+				'name'  => 'Spotify',
+				'hosts' => array( 'spotify.com', 'spotify.link' ),
+			),
+			'apple'      => array(
+				'name'  => 'Apple Music',
+				'hosts' => array( 'music.apple.com', 'itunes.apple.com' ),
+			),
+			'ytmusic'    => array(
+				'name'  => 'YouTube Music',
+				'hosts' => array( 'music.youtube.com' ),
+			),
+			'youtube'    => array(
+				'name'  => 'YouTube',
+				'hosts' => array( 'youtube.com', 'youtu.be' ),
+			),
+			'amazon'     => array(
+				'name'  => 'Amazon Music',
+				'hosts' => array( 'music.amazon.com', 'music.amazon.ca', 'music.amazon.co.uk', 'music.amazon.de', 'music.amazon.fr', 'music.amazon.it', 'music.amazon.es', 'music.amazon.co.jp', 'music.amazon.in', 'music.amazon.com.au', 'music.amazon.com.br', 'music.amazon.com.mx' ),
+			),
+			'tidal'      => array(
+				'name'  => 'TIDAL',
+				'hosts' => array( 'tidal.com' ),
+			),
+			'deezer'     => array(
+				'name'  => 'Deezer',
+				'hosts' => array( 'deezer.com', 'deezer.page.link' ),
+			),
+			'soundcloud' => array(
+				'name'  => 'SoundCloud',
+				'hosts' => array( 'soundcloud.com' ),
+			),
+			'bandcamp'   => array(
+				'name'  => 'Bandcamp',
+				'hosts' => array( 'bandcamp.com' ),
+			),
+			'other'      => array(
+				'name'  => __( 'Other link', 'laminate-tour-dates-pro' ),
+				'hosts' => array(),
+			),
+		);
+	}
+
+	/**
+	 * The service a link belongs to.
+	 *
+	 * @param string $url Link.
+	 * @return string Service key, "other" for any other site, or '' when it isn't a web link.
+	 */
+	public static function service( $url ) {
+		$host = strtolower( (string) wp_parse_url( $url, PHP_URL_HOST ) );
+		if ( '' === $host || ! preg_match( '#^https?://#i', $url ) ) {
+			return '';
+		}
+		foreach ( self::services() as $k => $s ) {
+			foreach ( $s['hosts'] as $h ) {
+				if ( $host === $h || substr( $host, -strlen( '.' . $h ) ) === '.' . $h ) {
+					return $k;
+				}
+			}
+		}
+		return 'other';
+	}
+
+	/**
+	 * Tidy a link: "spotify:track:ID" becomes a web link, and share trackers go.
+	 *
+	 * @param string $url Link.
+	 * @return string
+	 */
+	public static function clean( $url ) {
+		$url = trim( (string) $url );
+		if ( preg_match( '/^spotify:(track|album|playlist|artist):([A-Za-z0-9]+)$/', $url, $m ) ) {
+			$url = 'https://open.spotify.com/' . $m[1] . '/' . $m[2];
+		}
+		if ( ! preg_match( '#^https?://#i', $url ) ) {
+			return '';
+		}
+		if ( false !== strpos( $url, '?' ) ) {
+			$url = remove_query_arg( array( 'si', 'context', 'feature', 'utm_source', 'utm_medium', 'utm_campaign' ), $url );
+		}
+		return esc_url_raw( $url, array( 'http', 'https' ) );
+	}
+
+	/**
+	 * Links from a text box, one per service. The last link for a service wins.
+	 *
+	 * @param string $text Links, one per line.
+	 * @return array Service => link.
+	 */
+	public static function parse( $text ) {
+		$out = array();
+		foreach ( preg_split( '/\s+/', (string) $text, -1, PREG_SPLIT_NO_EMPTY ) as $u ) {
+			$u = self::clean( $u );
+			$k = $u ? self::service( $u ) : '';
+			if ( $k ) {
+				$out[ $k ] = $u;
+			}
+		}
+		return $out;
+	}
+
+	/**
+	 * A song's or release's saved links. Versions before 0.1.17 kept one link in "link".
+	 *
+	 * @param array $m Saved song or release.
+	 * @return array Service => link.
+	 */
+	public static function saved( $m ) {
+		if ( isset( $m['links'] ) && is_array( $m['links'] ) ) {
+			return array_intersect_key( array_map( 'strval', $m['links'] ), self::services() );
+		}
+		return self::parse( isset( $m['link'] ) ? $m['link'] : '' );
+	}
+
+	/**
+	 * The links fans see, in order: switched-off services left out, the artist's pick first.
+	 *
+	 * @param array $links Service => link.
+	 * @param array $set   Songbook settings.
+	 * @return array Service => link.
+	 */
+	public static function shown( $links, $set ) {
+		$out = array();
+		$all = array_diff( array_keys( self::services() ), (array) $set['svc_off'] );
+		if ( in_array( $set['svc_first'], $all, true ) ) {
+			$all = array_merge( array( $set['svc_first'] ), array_diff( $all, array( $set['svc_first'] ) ) );
+		}
+		foreach ( $all as $k ) {
+			if ( ! empty( $links[ $k ] ) ) {
+				$out[ $k ] = $links[ $k ];
+			}
+		}
+		return $out;
+	}
+
+	/**
+	 * The buttons under a song.
+	 *
+	 * @param array  $links Service => link.
+	 * @param string $name  Song.
+	 * @return string
+	 */
+	public static function buttons( $links, $name ) {
+		$set   = LAMTDP_Songbook::settings();
+		$links = self::shown( $links, $set );
+		if ( ! $links ) {
+			return '';
+		}
+		$all = self::services();
+		$o   = '<div class="lamtdp-sb__listen"><h3>' . esc_html__( 'Listen on', 'laminate-tour-dates-pro' ) . '</h3><ul>';
+		foreach ( $links as $k => $url ) {
+			$label = 'other' === $k ? preg_replace( '/^www\./', '', (string) wp_parse_url( $url, PHP_URL_HOST ) ) : $all[ $k ]['name'];
+			/* translators: 1: song, 2: streaming service */
+			$aria = sprintf( __( '%2$s: listen to %1$s (opens in a new tab)', 'laminate-tour-dates-pro' ), $name, $label );
+			$o   .= '<li><a class="lamtd-btn lamtd-btn--line lamtdp-sb__svc is-' . esc_attr( $k ) . '" href="' . esc_url( $url ) . '" target="_blank" rel="noopener" aria-label="' . esc_attr( $aria ) . '">' . esc_html( $label ) . '</a></li>';
+		}
+		return $o . '</ul></div>';
+	}
+
+	/**
+	 * A title boiled down for matching: no case, accents, punctuation, credits or
+	 * "official video" and "remastered" notes. Live, acoustic and remix versions keep
+	 * their note, so they are never taken for the studio song.
+	 *
+	 * @param string $t Title.
+	 * @return string
+	 */
+	public static function norm( $t ) {
+		$t = html_entity_decode( (string) $t, ENT_QUOTES, 'UTF-8' );
+		$t = strtolower( remove_accents( $t ) );
+		$t = preg_replace( '/[\(\[][^\)\]]*\b(official|video|audio|visuali[sz]er|lyrics?|remaster(ed)?|feat\.?|ft\.?|featuring|with|explicit|hd|4k|deluxe|expanded|edition|bonus tracks?)\b[^\)\]]*[\)\]]/', ' ', $t );
+		$t = preg_replace( '/\s[-\x{2013}\x{2014}]\s(\d{4}\s)?(digital(ly)?\s)?remaster(ed)?(\s(version|\d{4}))*\s*$/u', ' ', $t );
+		$t = preg_replace( '/\s(feat\.?|ft\.?|featuring)\s.*$/', ' ', $t );
+		$t = str_replace( array( "'", "\xE2\x80\x99", "\xE2\x80\x98", '&' ), array( '', '', '', ' and ' ), $t );
+		return trim( preg_replace( '/[^\p{L}\p{N}]+/u', ' ', $t ) );
+	}
+
+	/**
+	 * Find a title in a list of names. Video titles such as "Band - Song (Official Video)"
+	 * are also tried one part at a time, without the artist's name, and only count when a
+	 * single song fits.
+	 *
+	 * @param string     $title  Title from the service.
+	 * @param array      $names  Key => name.
+	 * @param array|null $artist Names the artist goes by, to try the parts around a dash; null not to.
+	 * @return string Key or ''.
+	 */
+	public static function match( $title, $names, $artist = null ) {
+		$flat = array_filter( array_map( array( __CLASS__, 'norm' ), $names ), 'strlen' );
+		$all  = array_search( self::norm( $title ), $flat, true );
+		if ( false !== $all ) {
+			return (string) $all;
+		}
+		if ( null === $artist ) {
+			return '';
+		}
+		$skip  = array_map( array( __CLASS__, 'norm' ), $artist );
+		$found = array();
+		foreach ( preg_split( '/\s[-\x{2013}\x{2014}|:]\s/u', (string) $title, -1, PREG_SPLIT_NO_EMPTY ) as $p ) {
+			$p = self::norm( $p );
+			$k = in_array( $p, $skip, true ) ? false : array_search( $p, $flat, true );
+			if ( false !== $k ) {
+				$found[ $k ] = 1;
+			}
+		}
+		return 1 === count( $found ) ? (string) key( $found ) : '';
+	}
+
+	/**
+	 * Read one pasted line: "https://…", or "Song name, https://…" straight from a spreadsheet.
+	 *
+	 * @param string $line Line.
+	 * @return array { title, url }
+	 */
+	private static function line( $line ) {
+		if ( ! preg_match( '#(https?://\S+|spotify:[a-z]+:\w+)#i', $line, $m ) ) {
+			return array( '', '' );
+		}
+		$title = trim( str_replace( $m[1], '', $line ), " \t,;|\"-" );
+		return array( sanitize_text_field( $title ), self::clean( rtrim( $m[1], ',;"' ) ) );
+	}
+
+	/**
+	 * Whether a link is to a whole release (or playlist) rather than one song.
+	 *
+	 * @param string $url Link.
+	 * @return bool
+	 */
+	private static function is_release( $url ) {
+		$path  = (string) wp_parse_url( $url, PHP_URL_PATH );
+		$query = array();
+		wp_parse_str( (string) wp_parse_url( $url, PHP_URL_QUERY ), $query );
+		if ( 'apple' === self::service( $url ) ) {
+			return false !== strpos( $path, '/album/' ) && empty( $query['i'] );
+		}
+		return (bool) preg_match( '#/(album|albums|playlist|sets)(/|$)#', $path );
+	}
+
+	/**
+	 * Where to ask for a link's title. Only these fixed addresses are ever contacted.
+	 *
+	 * @param string $svc Service.
+	 * @param string $url Link.
+	 * @return string
+	 */
+	private static function oembed( $svc, $url ) {
+		$at = array(
+			'spotify'    => 'https://open.spotify.com/oembed?url=',
+			'youtube'    => 'https://www.youtube.com/oembed?format=json&url=',
+			'ytmusic'    => 'https://www.youtube.com/oembed?format=json&url=',
+			'soundcloud' => 'https://soundcloud.com/oembed?format=json&url=',
+			'deezer'     => 'https://api.deezer.com/oembed?format=json&url=',
+			'tidal'      => 'https://oembed.tidal.com/?url=',
+		);
+		if ( 'ytmusic' === $svc ) {
+			$url = str_replace( '//music.youtube.com', '//www.youtube.com', $url );
+		}
+		return isset( $at[ $svc ] ) ? $at[ $svc ] . rawurlencode( $url ) : '';
+	}
+
+	/**
+	 * Get JSON from a service.
+	 *
+	 * @param string $url Address.
+	 * @return array|null Null when it didn't answer.
+	 */
+	private static function json( $url ) {
+		// A plain user agent: by default WordPress adds the site's own address to it.
+		$r = wp_safe_remote_get(
+			$url,
+			array(
+				'timeout'    => 6,
+				'user-agent' => 'WordPress',
+			)
+		);
+		if ( is_wp_error( $r ) || 200 !== (int) wp_remote_retrieve_response_code( $r ) ) {
+			return null;
+		}
+		$j = json_decode( wp_remote_retrieve_body( $r ), true );
+		return is_array( $j ) ? $j : null;
+	}
+
+	/**
+	 * Apple Music titles. One request covers all the links from one country's store, and an
+	 * album link brings back every song on it.
+	 *
+	 * @param array $urls Row => link.
+	 * @return array Row => list of { title, url, release }.
+	 */
+	private static function apple( $urls ) {
+		$by  = array();
+		$out = array();
+		foreach ( $urls as $i => $u ) {
+			$path  = (string) wp_parse_url( $u, PHP_URL_PATH );
+			$query = array();
+			wp_parse_str( (string) wp_parse_url( $u, PHP_URL_QUERY ), $query );
+			$cc = preg_match( '#^/([a-z]{2})/#', $path, $m ) ? $m[1] : 'us';
+			$id = ! empty( $query['i'] ) ? $query['i'] : ( preg_match( '#/(?:id)?(\d+)/?$#', $path, $m ) ? $m[1] : '' );
+			if ( ctype_digit( (string) $id ) ) {
+				$by[ $cc ][ (string) $id ] = $i;
+			}
+		}
+		foreach ( $by as $cc => $ids ) {
+			$j = self::json( 'https://itunes.apple.com/lookup?entity=song&limit=200&country=' . $cc . '&id=' . implode( ',', array_keys( $ids ) ) );
+			foreach ( $j && isset( $j['results'] ) && is_array( $j['results'] ) ? $j['results'] : array() as $r ) {
+				$cid = isset( $r['collectionId'] ) ? (string) $r['collectionId'] : '';
+				$tid = isset( $r['trackId'] ) ? (string) $r['trackId'] : '';
+				if ( isset( $r['wrapperType'] ) && 'collection' === $r['wrapperType'] && isset( $ids[ $cid ] ) ) {
+					$out[ $ids[ $cid ] ][] = array(
+						// Apple adds " - Single" and " - EP" to release names.
+						'title'   => preg_replace( '/ - (Single|EP)$/', '', (string) $r['collectionName'] ),
+						'url'     => $urls[ $ids[ $cid ] ],
+						'release' => true,
+					);
+				} elseif ( $tid && isset( $ids[ $tid ] ) ) {
+					$out[ $ids[ $tid ] ][] = array(
+						'title'   => (string) $r['trackName'],
+						'url'     => $urls[ $ids[ $tid ] ],
+						'release' => false,
+					);
+				} elseif ( $tid && isset( $ids[ $cid ], $r['trackViewUrl'] ) ) {
+					$u = self::clean( remove_query_arg( 'uo', (string) $r['trackViewUrl'] ) );
+					if ( 'apple' === self::service( $u ) ) {
+						$out[ $ids[ $cid ] ][] = array(
+							'title'   => (string) $r['trackName'],
+							'url'     => $u,
+							'release' => false,
+						);
+					}
+				}
+			}
+		}
+		return $out;
+	}
+
+	/**
+	 * Match pasted lines to songs and releases.
+	 *
+	 * @param array $lines    Lines.
+	 * @param array $songs    Song key => name.
+	 * @param array $releases Release id => name.
+	 * @return array Rows of { url, service, title, kind, key, state }.
+	 */
+	public static function find( $lines, $songs, $releases ) {
+		$rows  = array();
+		$apple = array();
+		$read  = array();
+		foreach ( array_slice( $lines, 0, self::BATCH ) as $i => $line ) {
+			list( $title, $url ) = self::line( $line );
+			$read[ $i ]          = array( $title, $url, $url ? self::service( $url ) : '', trim( $line ) );
+			if ( ! $title && 'apple' === $read[ $i ][2] ) {
+				$apple[ $i ] = $url;
+			}
+		}
+		$apple = $apple ? self::apple( $apple ) : array();
+		foreach ( $read as $i => $r ) {
+			list( $title, $url, $svc, $raw ) = $r;
+			if ( ! $svc ) {
+				$rows[] = array(
+					'url'     => '',
+					'service' => '',
+					'title'   => sanitize_text_field( $raw ),
+					'kind'    => '',
+					'key'     => '',
+					'state'   => 'notlink',
+				);
+				continue;
+			}
+			$by = '';
+			if ( isset( $apple[ $i ] ) ) {
+				$got = $apple[ $i ];
+			} else {
+				if ( ! $title ) {
+					$at    = self::oembed( $svc, $url );
+					$j     = $at ? self::json( $at ) : null;
+					$title = $j && isset( $j['title'] ) && is_string( $j['title'] ) ? $j['title'] : '';
+					$by    = $j && isset( $j['author_name'] ) && is_string( $j['author_name'] ) ? $j['author_name'] : '';
+					// SoundCloud titles read "Song by Artist".
+					if ( 'soundcloud' === $svc && $by && preg_match( '/^(.+) by ' . preg_quote( $by, '/' ) . '$/iu', $title, $m ) ) {
+						$title = $m[1];
+					}
+				}
+				$got = array(
+					array(
+						'title'   => $title,
+						'url'     => $url,
+						'release' => self::is_release( $url ),
+					),
+				);
+			}
+			// Video and SoundCloud titles often carry the artist's name too.
+			$artist = in_array( $svc, array( 'youtube', 'ytmusic', 'soundcloud' ), true ) ? array( (string) LAMTD_Settings::value( 'artist' ), preg_replace( '/( - Topic|\s?VEVO)$/i', '', $by ) ) : null;
+			foreach ( $got as $g ) {
+				$key    = '' === $g['title'] ? '' : self::match( $g['title'], $g['release'] ? $releases : $songs, $artist );
+				$rows[] = array(
+					'url'     => $g['url'],
+					'service' => $svc,
+					'title'   => sanitize_text_field( $g['title'] ),
+					'kind'    => $g['release'] ? 'rel' : 'song',
+					'key'     => $key,
+					// Songs that came with an album link and aren't in the Songbook need no answer.
+					'state'   => '' !== $key ? 'match' : ( '' === $g['title'] ? 'noname' : ( $g['url'] !== $url && ! $g['release'] ? 'extra' : 'nomatch' ) ),
+				);
+			}
+		}
+		return $rows;
+	}
+
+	/**
+	 * Look up pasted links for the Songbook screen. Nothing is saved here: the screen fills
+	 * in its own boxes and the artist presses Save.
+	 */
+	public static function ajax_find() {
+		check_ajax_referer( 'lamtdp_songbook' );
+		if ( ! current_user_can( 'edit_posts' ) ) {
+			wp_send_json_error( null, 403 );
+		}
+		$lines = isset( $_POST['lines'] ) ? sanitize_textarea_field( wp_unslash( $_POST['lines'] ) ) : '';
+		$lines = array_values( array_filter( array_map( 'trim', explode( "\n", $lines ) ), 'strlen' ) );
+		$names = LAMTDP_Songbook::names();
+		wp_send_json_success( self::find( $lines, $names['song'], $names['rel'] ) );
+	}
+
+	/**
+	 * Service switches on the Songbook screen.
+	 *
+	 * @param array $set Songbook settings.
+	 */
+	public static function settings_fields( $set ) {
+		?>
+		<fieldset class="lamtdp-sba__svcs">
+			<legend><b><?php esc_html_e( 'Streaming buttons', 'laminate-tour-dates-pro' ); ?></b></legend>
+			<label><input type="checkbox" name="stream" value="1" <?php checked( $set['stream'] ); ?>> <?php esc_html_e( 'Show "Listen on" buttons under songs', 'laminate-tour-dates-pro' ); ?></label>
+			<p class="lamtdp-sba__ticks">
+				<?php foreach ( self::services() as $k => $s ) : ?>
+					<label><input type="checkbox" name="svc[]" value="<?php echo esc_attr( $k ); ?>" <?php checked( ! in_array( $k, (array) $set['svc_off'], true ) ); ?>> <?php echo esc_html( $s['name'] ); ?></label>
+				<?php endforeach; ?>
+			</p>
+			<label><?php esc_html_e( 'Put this one first', 'laminate-tour-dates-pro' ); ?>
+			<select name="svc_first">
+				<?php foreach ( self::services() as $k => $s ) : ?>
+					<option value="<?php echo esc_attr( $k ); ?>" <?php selected( $set['svc_first'], $k ); ?>><?php echo esc_html( $s['name'] ); ?></option>
+				<?php endforeach; ?>
+			</select></label>
+			<p class="description"><?php esc_html_e( 'The buttons are links that open the song in the fan\'s own app or a new tab. Nothing plays on your site. They use your button style from Laminate > Settings.', 'laminate-tour-dates-pro' ); ?></p>
+		</fieldset>
+		<?php
+	}
+
+	/**
+	 * The "Paste links" card.
+	 */
+	public static function paste_card() {
+		?>
+		<div class="lamtdp-sba__card" data-paste>
+			<h2><?php esc_html_e( 'Add lots of links at once', 'laminate-tour-dates-pro' ); ?></h2>
+			<p><?php esc_html_e( 'Paste links here, one per line, from any mix of services. Laminate looks up each title and puts the link on the right song.', 'laminate-tour-dates-pro' ); ?></p>
+			<ul class="lamtdp-sba__tips">
+				<li><?php esc_html_e( 'Apple Music: paste an album link and every song on it is filled in.', 'laminate-tour-dates-pro' ); ?></li>
+				<li><?php esc_html_e( 'Spotify: open your album in the desktop app, select all the songs, copy, and paste here.', 'laminate-tour-dates-pro' ); ?></li>
+				<li><?php esc_html_e( 'Amazon Music and Bandcamp links need the song name in front, like: Song name, https://…', 'laminate-tour-dates-pro' ); ?></li>
+			</ul>
+			<label class="screen-reader-text" for="lamtdp-sb-paste"><?php esc_html_e( 'Links, one per line', 'laminate-tour-dates-pro' ); ?></label>
+			<textarea id="lamtdp-sb-paste" rows="5" class="large-text code" placeholder="https://open.spotify.com/track/…&#10;https://music.apple.com/ca/album/…"></textarea>
+			<p><button type="button" class="button button-primary" data-paste-go><?php esc_html_e( 'Match links to songs', 'laminate-tour-dates-pro' ); ?></button> <span class="description"><?php esc_html_e( 'The links are sent to their own service to get each title.', 'laminate-tour-dates-pro' ); ?></span></p>
+			<p role="status" data-paste-status></p>
+			<ul class="lamtdp-sba__left" data-paste-left></ul>
+		</div>
+		<?php
+	}
+
+	/**
+	 * Words and addresses for the Songbook screen's script.
+	 *
+	 * @return array
+	 */
+	public static function admin_data() {
+		$svc = array();
+		foreach ( self::services() as $k => $s ) {
+			$svc[ $k ] = array(
+				'name'  => $s['name'],
+				'hosts' => $s['hosts'],
+			);
+		}
+		return array(
+			'ajax'     => admin_url( 'admin-ajax.php' ),
+			'nonce'    => wp_create_nonce( 'lamtdp_songbook' ),
+			'batch'    => self::BATCH,
+			'services' => $svc,
+			'i18n'     => array(
+				/* translators: 1: links done, 2: links in total */
+				'busy'    => __( 'Looking up %1$d of %2$d…', 'laminate-tour-dates-pro' ),
+				/* translators: %d: links added */
+				'added'   => __( 'Links added: %d.', 'laminate-tour-dates-pro' ),
+				/* translators: %d: links that need a person to pick the song */
+				'left'    => __( 'Need your help: %d.', 'laminate-tour-dates-pro' ),
+				/* translators: %d: links already there */
+				'same'    => __( 'Already there: %d.', 'laminate-tour-dates-pro' ),
+				'save'    => __( 'Check them below, then press Save the Songbook.', 'laminate-tour-dates-pro' ),
+				'nomatch' => __( 'No song with this name', 'laminate-tour-dates-pro' ),
+				'noname'  => __( 'Couldn\'t get the title', 'laminate-tour-dates-pro' ),
+				'notlink' => __( 'Not a link', 'laminate-tour-dates-pro' ),
+				'extra'   => __( 'On the album, but not in your Songbook yet, so skipped', 'laminate-tour-dates-pro' ),
+				'taken'   => __( 'This one already has a different link', 'laminate-tour-dates-pro' ),
+				'pick'    => __( 'Pick a song or release', 'laminate-tour-dates-pro' ),
+				'songs'   => __( 'Songs', 'laminate-tour-dates-pro' ),
+				'rels'    => __( 'Releases', 'laminate-tour-dates-pro' ),
+				'use'     => __( 'Use this link', 'laminate-tour-dates-pro' ),
+				'failed'  => __( 'Some links couldn\'t be looked up. They are still in the box, so you can try again.', 'laminate-tour-dates-pro' ),
+			),
+		);
+	}
+}

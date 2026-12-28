@@ -2,7 +2,7 @@
 /**
  * Plugin Name:       Laminate Tour Dates Pro
  * Description:       Pro add-on for Laminate Tour Dates: 3D tour map, tour alerts and email list, fan profiles and fan club, fan photos and memories, Songbook, giveaways, squads, social wall, fan insights, import and merch sync.
- * Version:           0.1.16
+ * Version:           0.1.17
  * Requires at least: 6.5
  * Requires PHP:      7.4
  * Requires Plugins:  laminate-tour-dates
@@ -17,7 +17,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'LAMTDP_VERSION', '0.1.16' );
+define( 'LAMTDP_VERSION', '0.1.17' );
 define( 'LAMTDP_FILE', __FILE__ );
 define( 'LAMTDP_DIR', plugin_dir_path( __FILE__ ) );
 define( 'LAMTDP_URL', plugin_dir_url( __FILE__ ) );
@@ -41,6 +41,7 @@ require_once LAMTDP_DIR . 'includes/class-lamtdp-insights.php';
 require_once LAMTDP_DIR . 'includes/class-lamtdp-import.php';
 require_once LAMTDP_DIR . 'includes/class-lamtdp-merch-sync.php';
 require_once LAMTDP_DIR . 'includes/class-lamtdp-social.php';
+require_once LAMTDP_DIR . 'includes/class-lamtdp-streaming.php';
 require_once LAMTDP_DIR . 'includes/class-lamtdp-songbook.php';
 require_once LAMTDP_DIR . 'includes/class-lamtdp-giveaways.php';
 require_once LAMTDP_DIR . 'includes/class-lamtdp-squads.php';
@@ -89,6 +90,7 @@ function lamtdp_boot() {
 	LAMTDP_Import::init();
 	LAMTDP_Merch_Sync::init();
 	LAMTDP_Social::init();
+	LAMTDP_Streaming::init();
 	LAMTDP_Songbook::init();
 	LAMTDP_Giveaways::init();
 	LAMTDP_Squads::init();
