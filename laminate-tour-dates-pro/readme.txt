@@ -3,7 +3,7 @@ Requires at least: 6.5
 Tested up to: 7.2
 Requires PHP: 7.4
 Requires Plugins: laminate-tour-dates
-Stable tag: 0.1.19
+Stable tag: 0.1.20
 License: GPLv2 or later
 
 Pro add-on for Laminate Tour Dates. Needs the free Laminate Tour Dates plugin.
@@ -62,6 +62,11 @@ More Pro features (map, alerts, fan features, merch shop sync, fan insights) are
 The files in assets/logos are the services' own artwork, made smaller. They belong to their owners and are not covered by this plugin's licence. Follow each service's brand rules when you use them. Apple and Apple Music are trademarks of Apple Inc., registered in the U.S. and other countries and regions.
 
 == Changelog ==
+
+= 0.1.20 =
+* Fix: the Solid land and Realistic map styles showed blocky squares instead of smooth coastlines.
+* Fix: zooming in on the dotted world map shows finer dots again.
+* The map never shows squares while the outlines load.
 
 = 0.1.19 =
 * Songbook: more room around the "Listen on" links, lined up with the song title, and softer corners. Pick soft, fully round, square or your button corners in Laminate > Songbook.

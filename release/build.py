@@ -89,6 +89,19 @@ def check(folder, main, const):
     return v
 
 
+def no_old_names(folder):
+    # Names from before the rename to Laminate. One left in the map's geo.min.js once stopped the
+    # map outlines loading, without any error on screen.
+    bad = []
+    for p in files_of(folder):
+        if p.endswith(('.php', '.js', '.css', '.json')) and 'freemius' not in p:
+            with open(p, encoding='utf-8', errors='ignore') as f:
+                if re.search(r'gobotd|gobosite', f.read(), re.I):
+                    bad.append(os.path.relpath(p, folder))
+    if bad:
+        fail('old plugin names left in:\n' + '\n'.join(bad))
+
+
 def zip_folder(folder, slug, dest, swap=None):
     # swap: {relative path: (old text, new text)} changed in the packed copy only.
     swap = swap or {}
@@ -124,6 +137,8 @@ def main():
     lv = check(a.lite, 'laminate-tour-dates.php', 'LAMTD_VERSION')
     pv = check(a.pro, 'laminate-tour-dates-pro.php', 'LAMTDP_VERSION')
     print('Lite %s, Pro %s' % (lv, pv))
+    no_old_names(a.lite)
+    no_old_names(a.pro)
     if not a.skip_php:
         lint(a.lite)
         lint(a.pro)

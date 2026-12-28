@@ -598,7 +598,7 @@ class LAMTDP_Map {
 	 */
 	public static function register_assets() {
 		wp_register_style( 'lamtdp-map', LAMTDP_URL . 'assets/css/map.css', array(), LAMTDP_VERSION );
-		wp_register_script( 'lamtdp-geo', LAMTDP_URL . 'assets/js/vendor/geo.min.js', array(), '3.0.2', true );
+		wp_register_script( 'lamtdp-geo', LAMTDP_URL . 'assets/js/vendor/geo.min.js', array(), LAMTDP_VERSION, true );
 		wp_register_script( 'lamtdp-map', LAMTDP_URL . 'assets/js/map.js', array( 'lamtdp-geo' ), LAMTDP_VERSION, true );
 	}
 
