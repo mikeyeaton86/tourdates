@@ -82,10 +82,10 @@ add_action( 'admin_menu', 'lamtdp_licence_menu', 40 );
  */
 function lamtdp_licence_page() {
 	$fs = lamtdp_fs();
-	echo '<div class="wrap"><h1>' . esc_html__( 'Pro licence', 'laminate-tour-dates-pro' ) . '</h1>';
+	echo '<div class="wrap"><h1>' . esc_html__( 'Pro licence', 'laminate-tour-dates-pro' ) . '</h1><div class="lamtdp-card">';
 	echo '<p>' . esc_html__( 'Your licence key turns on automatic updates and support. Every Pro feature works without it.', 'laminate-tour-dates-pro' ) . '</p>';
 	if ( ! $fs ) {
-		echo '<p>' . esc_html__( 'Licences are switched off in this copy of Laminate Pro (a development build).', 'laminate-tour-dates-pro' ) . '</p></div>';
+		echo '<p>' . esc_html__( 'Licences are switched off in this copy of Laminate Pro (a development build).', 'laminate-tour-dates-pro' ) . '</p></div></div>';
 		return;
 	}
 	if ( $fs->is_paying() || $fs->can_use_premium_code() ) {
@@ -95,5 +95,5 @@ function lamtdp_licence_page() {
 		echo '<p><a class="button button-primary" href="' . esc_url( $fs->get_activation_url() ) . '">' . esc_html__( 'Enter licence key', 'laminate-tour-dates-pro' ) . '</a></p>';
 		echo '<p>' . esc_html__( 'Your key is in your purchase email.', 'laminate-tour-dates-pro' ) . '</p>';
 	}
-	echo '</div>';
+	echo '</div></div>';
 }

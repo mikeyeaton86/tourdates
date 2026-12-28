@@ -121,10 +121,51 @@
 		} );
 	} );
 
+	/**
+	 * A colour box: tap the round to pick, or go back to the colour that follows the design.
+	 *
+	 * @param {HTMLInputElement} el A text box marked data-colour.
+	 */
+	function colour( el ) {
+		const words = window.lamtdShell || {};
+		const box = document.createElement( 'span' ), pick = document.createElement( 'input' ), back = document.createElement( 'button' );
+		box.className = 'lamtd-colour';
+		pick.type = 'color';
+		pick.setAttribute( 'aria-label', el.labels?.[ 0 ]?.textContent.trim() || el.getAttribute( 'aria-label' ) || '' );
+		back.type = 'button';
+		back.className = 'button-link';
+		back.textContent = words.own || 'Follow my design';
+		el.placeholder = words.auto || 'Automatic';
+		const draw = () => {
+			const v = el.value.trim();
+			box.classList.toggle( 'is-auto', ! v );
+			box.style.setProperty( '--c', v || 'transparent' );
+			if ( /^#[0-9a-f]{6}$/i.test( v ) ) {
+				pick.value = v;
+			}
+		};
+		el.before( box );
+		box.append( pick, el, back );
+		pick.addEventListener( 'input', () => {
+			el.value = pick.value;
+			draw();
+		} );
+		el.addEventListener( 'input', draw );
+		back.addEventListener( 'click', () => {
+			el.value = '';
+			draw();
+		} );
+		draw();
+	}
+
 	window.lamtdAsk = ask;
-	if ( document.readyState === 'loading' ) {
-		document.addEventListener( 'DOMContentLoaded', tabs );
-	} else {
+	const start = () => {
+		$$( '.lamtd-shell input[data-colour]' ).forEach( colour );
 		tabs();
+	};
+	if ( document.readyState === 'loading' ) {
+		document.addEventListener( 'DOMContentLoaded', start );
+	} else {
+		start();
 	}
 } )();

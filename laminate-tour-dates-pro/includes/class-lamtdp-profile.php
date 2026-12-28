@@ -963,7 +963,7 @@ class LAMTDP_Profile {
 				printf(
 					/* translators: %s: link to the settings */
 					esc_html__( 'Fan profiles are off. Turn them on in %s so fans can sign in with an emailed link.', 'laminate-tour-dates-pro' ),
-					'<a href="' . esc_url( admin_url( 'edit.php?post_type=' . LAMTD_Post_Types::SHOW . '&page=lamtdp-fans#profile' ) ) . '">' . esc_html__( 'Fans & alerts', 'laminate-tour-dates-pro' ) . '</a>'
+					'<a href="' . esc_url( admin_url( 'edit.php?post_type=' . LAMTD_Post_Types::SHOW . '&page=lamtdp-alerts#profiles' ) ) . '">' . esc_html__( 'Fans > Profiles', 'laminate-tour-dates-pro' ) . '</a>'
 				);
 				?>
 				</p>

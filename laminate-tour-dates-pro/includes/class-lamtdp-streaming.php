@@ -597,7 +597,7 @@ class LAMTDP_Streaming {
 	public static function settings_fields( $set ) {
 		?>
 		<fieldset class="lamtdp-sba__svcs">
-			<legend><b><?php esc_html_e( 'Streaming links', 'laminate-tour-dates-pro' ); ?></b></legend>
+			<legend class="screen-reader-text"><?php esc_html_e( 'Streaming links', 'laminate-tour-dates-pro' ); ?></legend>
 			<label><input type="checkbox" name="stream" value="1" <?php checked( $set['stream'] ); ?>> <?php esc_html_e( 'Show "Listen on" links under songs', 'laminate-tour-dates-pro' ); ?></label>
 			<p class="lamtdp-sba__ticks">
 				<?php foreach ( self::services() as $k => $s ) : ?>
@@ -637,7 +637,7 @@ class LAMTDP_Streaming {
 			<?php foreach ( self::colours() as $k => $l ) : ?>
 				<div class="lamtdp-sba__colour"><label for="lamtdp-sb-<?php echo esc_attr( $k ); ?>"><b><?php echo esc_html( $l ); ?></b></label> <input type="text" id="lamtdp-sb-<?php echo esc_attr( $k ); ?>" name="<?php echo esc_attr( $k ); ?>" value="<?php echo esc_attr( $set[ $k ] ); ?>" data-colour></div>
 			<?php endforeach; ?>
-			<p class="description"><?php esc_html_e( 'They open the song in the fan\'s own app or a new tab. Nothing plays on your site. Leave a colour empty to follow your design. Big buttons use your button style from Laminate > Settings, not these colours and corners.', 'laminate-tour-dates-pro' ); ?></p>
+			<p class="description"><?php esc_html_e( 'They open the song in the fan\'s own app or a new tab. Nothing plays on your site. Leave a colour empty to follow your design. Big buttons use your button style from Look, not these colours and corners.', 'laminate-tour-dates-pro' ); ?></p>
 			<details class="lamtdp-sba__logos">
 				<summary><?php esc_html_e( 'Use my own logo files', 'laminate-tour-dates-pro' ); ?></summary>
 				<p class="description"><?php esc_html_e( 'YouTube Music, Amazon Music and Deezer don\'t offer a logo that anyone may use, so their names show instead. If you or your label have an approved file, add it here. A file you add replaces the built-in logo and is shown exactly as it is.', 'laminate-tour-dates-pro' ); ?></p>
@@ -658,7 +658,7 @@ class LAMTDP_Streaming {
 	 */
 	public static function paste_card() {
 		?>
-		<div class="lamtdp-sba__card" data-paste>
+		<div class="lamtdp-card" data-paste data-lamtd-key="links" data-lamtd-tab="<?php esc_attr_e( 'Add links', 'laminate-tour-dates-pro' ); ?>">
 			<h2><?php esc_html_e( 'Add lots of links at once', 'laminate-tour-dates-pro' ); ?></h2>
 			<p><?php esc_html_e( 'Paste links here, one per line, from any mix of services. Laminate looks up each title and puts the link on the right song.', 'laminate-tour-dates-pro' ); ?></p>
 			<ul class="lamtdp-sba__tips">

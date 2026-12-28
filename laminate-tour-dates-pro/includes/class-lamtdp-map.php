@@ -1005,7 +1005,6 @@ class LAMTDP_Map {
 			'glow' => array( __( 'Glow strength', 'laminate-tour-dates-pro' ), 0, 200 ),
 		);
 		?>
-		<h2><?php esc_html_e( 'Look', 'laminate-tour-dates-pro' ); ?></h2>
 		<?php
 		$l10n = array(
 			'h'     => __( 'Hue', 'laminate-tour-dates-pro' ),
@@ -1016,6 +1015,7 @@ class LAMTDP_Map {
 			'own'   => __( 'Design colour', 'laminate-tour-dates-pro' ),
 		);
 		?>
+		<div class="lamtdp-card" data-lamtd-key="look" data-lamtd-tab="<?php esc_attr_e( 'Colours and parts', 'laminate-tour-dates-pro' ); ?>">
 		<table class="form-table lamtdp-look" role="presentation" data-lamtdp-look data-l10n="<?php echo esc_attr( wp_json_encode( $l10n ) ); ?>">
 			<tr><th><?php esc_html_e( 'Terrain', 'laminate-tour-dates-pro' ); ?></th><td><div class="lamtdp-terrains">
 				<?php foreach ( self::terrains() as $id => $label ) : ?>
@@ -1048,6 +1048,7 @@ class LAMTDP_Map {
 				<p class="description"><?php esc_html_e( 'A number with nothing to count, like 0 dates in a country, is always hidden.', 'laminate-tour-dates-pro' ); ?></p>
 			</td></tr>
 		</table>
+		</div>
 		<?php
 	}
 
@@ -1088,9 +1089,13 @@ class LAMTDP_Map {
 			<?php if ( isset( $_GET['saved'] ) ) : // phpcs:ignore WordPress.Security.NonceVerification.Recommended ?>
 				<div class="notice notice-success is-dismissible"><p><?php esc_html_e( 'Map settings saved.', 'laminate-tour-dates-pro' ); ?></p></div>
 			<?php endif; ?>
+			<div class="lamtdp-map-preview">
+				<?php echo $preview ? $preview : '<p>' . esc_html__( 'Add an upcoming show with a map location to see the preview.', 'laminate-tour-dates-pro' ) . '</p>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in markup(). ?>
+			</div>
 			<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
 				<input type="hidden" name="action" value="lamtdp_map_save">
 				<?php wp_nonce_field( 'lamtdp_map_save' ); ?>
+				<div class="lamtdp-card" data-lamtd-key="map" data-lamtd-tab="<?php esc_attr_e( 'On your page', 'laminate-tour-dates-pro' ); ?>">
 				<table class="form-table" role="presentation">
 					<tr><th><?php esc_html_e( 'Show the map', 'laminate-tour-dates-pro' ); ?></th><td><label><input type="checkbox" name="map" value="1" <?php checked( $set['map'] ); ?>> <?php esc_html_e( 'With upcoming tour lists', 'laminate-tour-dates-pro' ); ?></label>
 						<select name="map_pos" aria-label="<?php esc_attr_e( 'Where the map sits', 'laminate-tour-dates-pro' ); ?>">
@@ -1114,6 +1119,11 @@ class LAMTDP_Map {
 						</select>
 						<p class="description"><?php esc_html_e( 'The world shows as a 3D globe. A continent or a single country shows on its own, tilted in 3D, with nothing else around it. You can set a different area on one list with [laminate_tour_dates map_area="GB"] or map_area="europe", or in the block settings.', 'laminate-tour-dates-pro' ); ?></p>
 					</td></tr>
+					<tr><th><?php esc_html_e( 'Distance', 'laminate-tour-dates-pro' ); ?></th><td><label><input type="radio" name="map_unit" value="km" <?php checked( 'km', $set['map_unit'] ); ?>> <?php esc_html_e( 'Kilometres', 'laminate-tour-dates-pro' ); ?></label> &nbsp; <label><input type="radio" name="map_unit" value="mi" <?php checked( 'mi', $set['map_unit'] ); ?>> <?php esc_html_e( 'Miles', 'laminate-tour-dates-pro' ); ?></label><p class="description"><?php esc_html_e( 'The map shows how far the tour travels between the dates on it.', 'laminate-tour-dates-pro' ); ?></p></td></tr>
+				</table>
+				</div>
+				<div class="lamtdp-card" data-lamtd-key="streets" data-lamtd-tab="<?php esc_attr_e( 'Street map', 'laminate-tour-dates-pro' ); ?>">
+				<table class="form-table" role="presentation">
 					<?php $tiles = self::tiles(); ?>
 					<tr><th><label for="lamtdp-tiles"><?php esc_html_e( 'Street map', 'laminate-tour-dates-pro' ); ?></label></th><td>
 						<select id="lamtdp-tiles" name="tiles[provider]">
@@ -1128,15 +1138,11 @@ class LAMTDP_Map {
 						<label><?php esc_html_e( 'Credit line for the custom tiles', 'laminate-tour-dates-pro' ); ?><br><input type="text" class="regular-text" name="tiles[attr]" value="<?php echo esc_attr( $tiles['attr'] ); ?>"></label></p>
 						<p><label><input type="checkbox" name="tiles[tint]" value="1" <?php checked( $tiles['tint'] ); ?>> <?php esc_html_e( 'Tint OpenStreetMap and custom tiles to match your colours', 'laminate-tour-dates-pro' ); ?></label></p>
 					</td></tr>
-					<tr><th><?php esc_html_e( 'Distance', 'laminate-tour-dates-pro' ); ?></th><td><label><input type="radio" name="map_unit" value="km" <?php checked( 'km', $set['map_unit'] ); ?>> <?php esc_html_e( 'Kilometres', 'laminate-tour-dates-pro' ); ?></label> &nbsp; <label><input type="radio" name="map_unit" value="mi" <?php checked( 'mi', $set['map_unit'] ); ?>> <?php esc_html_e( 'Miles', 'laminate-tour-dates-pro' ); ?></label><p class="description"><?php esc_html_e( 'The map shows how far the tour travels between the dates on it.', 'laminate-tour-dates-pro' ); ?></p></td></tr>
 				</table>
+				</div>
 				<?php self::look_fields( self::look() ); ?>
 				<?php submit_button(); ?>
 			</form>
-			<h2><?php esc_html_e( 'Preview', 'laminate-tour-dates-pro' ); ?></h2>
-			<div class="lamtdp-map-preview" style="max-width:1100px">
-				<?php echo $preview ? $preview : '<p>' . esc_html__( 'Add an upcoming show with a map location to see the preview.', 'laminate-tour-dates-pro' ) . '</p>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in markup(). ?>
-			</div>
 		</div>
 		<?php
 		wp_add_inline_script( 'lamtdp-map', "document.getElementById('lamtdp-area').addEventListener('change',function(){var u=JSON.parse(this.getAttribute('data-urls'))[this.value],o=document.querySelector('.lamtdp-map-preview [data-lamtdp-map]');if(!u||!o){return;}var n=document.createElement('div');n.className=o.className.replace(/\\bis-[a-z-]+/g,'');['data-lamtdp-map','data-pins','data-labels','data-look','data-land','data-tiles','style','role','aria-label'].forEach(function(a){if(o.hasAttribute(a)){n.setAttribute(a,o.getAttribute(a));}});n.setAttribute('data-world',u);n.innerHTML='<div class=\"lamtdp-map__stage\" data-stage></div>';o.parentNode.replaceChild(n,o);if(window.lamtdpMapBoot){window.lamtdpMapBoot();}});" );

@@ -53,6 +53,66 @@
 			label( e.target );
 		}
 	} );
+
+	// A song on a release has that release's name and year, so the boxes to type them go away.
+	function typed( sel ) {
+		sel.closest( '.lamtdp-song__row' ).querySelectorAll( '[data-typed]' ).forEach( function ( l ) {
+			l.hidden = !! sel.value;
+		} );
+	}
+	document.querySelectorAll( '[data-release]' ).forEach( function ( sel ) {
+		typed( sel );
+		sel.addEventListener( 'change', function () {
+			typed( sel );
+		} );
+	} );
+
+	var find = document.querySelector( '[data-song-find]' ), songs = Array.prototype.slice.call( document.querySelectorAll( '[data-song]' ) );
+	if ( find ) {
+		find.addEventListener( 'input', function () {
+			var q = find.value.trim().toLowerCase();
+			songs.forEach( function ( el ) {
+				el.hidden = el.dataset.song.indexOf( q ) < 0;
+			} );
+		} );
+		find.addEventListener( 'keydown', function ( e ) {
+			if ( 'Enter' === e.key ) {
+				e.preventDefault();
+			}
+		} );
+	}
+
+	// One empty release at a time.
+	var blanks = Array.prototype.slice.call( document.querySelectorAll( '[data-new]' ) );
+	blanks.slice( 1 ).forEach( function ( el ) {
+		el.hidden = true;
+	} );
+	blanks.forEach( function ( el, i ) {
+		el.addEventListener( 'toggle', function () {
+			if ( el.open && blanks[ i + 1 ] ) {
+				blanks[ i + 1 ].hidden = false;
+			}
+		} );
+	} );
+
+	// Send only the songs that changed. See LAMTDP_Songbook::handle().
+	function state( el ) {
+		return JSON.stringify( Array.prototype.map.call( el.querySelectorAll( '[name]' ), function ( x ) {
+			return 'checkbox' === x.type ? x.checked : x.value;
+		} ) );
+	}
+	var before = songs.map( state );
+	if ( songs.length ) {
+		songs[ 0 ].closest( 'form' ).addEventListener( 'submit', function () {
+			songs.forEach( function ( el, i ) {
+				if ( state( el ) === before[ i ] ) {
+					el.querySelectorAll( '[name]' ).forEach( function ( x ) {
+						x.disabled = true;
+					} );
+				}
+			} );
+		} );
+	}
 	if ( ! card ) {
 		return;
 	}

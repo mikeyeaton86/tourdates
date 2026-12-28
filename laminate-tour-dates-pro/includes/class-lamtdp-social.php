@@ -1444,13 +1444,13 @@ class LAMTDP_Social {
 					</div>
 					<div class="lamtdp-card">
 						<h2><?php esc_html_e( 'Past shows', 'laminate-tour-dates-pro' ); ?></h2>
-						<p><?php esc_html_e( 'After a show, its wall becomes the place for everything fans posted with the show\'s hashtag. Your own photos stay in the Showcase above it (Settings > Style > Past show photos).', 'laminate-tour-dates-pro' ); ?></p>
+						<p><?php esc_html_e( 'After a show, its wall becomes the place for everything fans posted with the show\'s hashtag. Your own photos stay in the Showcase above it (Look > After a show).', 'laminate-tour-dates-pro' ); ?></p>
 						<div class="lamtdp-im__opts lamtdp-ms__opts">
 							<label><input type="checkbox" name="past_hero" value="1" <?php checked( $set['past_hero'] ); ?>> <?php esc_html_e( 'Big hashtag headline on past shows', 'laminate-tour-dates-pro' ); ?></label>
 							<label><input type="checkbox" name="past_big" value="1" <?php checked( $set['past_big'] ); ?>> <?php esc_html_e( 'First post shown large on past shows', 'laminate-tour-dates-pro' ); ?></label>
 						</div>
 						<div class="lamtdp-new__row lamtdp-mt">
-							<label><?php esc_html_e( 'Where the wall goes on past shows', 'laminate-tour-dates-pro' ); ?><select name="past_pos"><option value="photos" <?php selected( $set['past_pos'], 'photos' ); ?>><?php esc_html_e( 'Straight after your photos', 'laminate-tour-dates-pro' ); ?></option><option value="order" <?php selected( $set['past_pos'], 'order' ); ?>><?php esc_html_e( 'Where it sits in Settings > Show pages', 'laminate-tour-dates-pro' ); ?></option></select></label>
+							<label><?php esc_html_e( 'Where the wall goes on past shows', 'laminate-tour-dates-pro' ); ?><select name="past_pos"><option value="photos" <?php selected( $set['past_pos'], 'photos' ); ?>><?php esc_html_e( 'Straight after your photos', 'laminate-tour-dates-pro' ); ?></option><option value="order" <?php selected( $set['past_pos'], 'order' ); ?>><?php esc_html_e( 'Where it sits in Look > Layout', 'laminate-tour-dates-pro' ); ?></option></select></label>
 						</div>
 						<p class="description"><?php esc_html_e( 'With "Mix in approved fan photos" on, fan uploads show in the wall instead of in your photos.', 'laminate-tour-dates-pro' ); ?></p>
 					</div>

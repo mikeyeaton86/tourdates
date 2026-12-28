@@ -165,7 +165,15 @@ class LAMTD_Shell {
 	public static function assets() {
 		if ( self::here() ) {
 			wp_enqueue_script( 'lamtd-shell', LAMTD_URL . 'assets/js/shell.js', array(), LAMTD_VERSION, true );
-			wp_localize_script( 'lamtd-shell', 'lamtdShell', array( 'no' => __( 'Cancel', 'laminate-tour-dates' ) ) );
+			wp_localize_script(
+				'lamtd-shell',
+				'lamtdShell',
+				array(
+					'no'   => __( 'Cancel', 'laminate-tour-dates' ),
+					'own'  => __( 'Follow my design', 'laminate-tour-dates' ),
+					'auto' => __( 'Automatic', 'laminate-tour-dates' ),
+				)
+			);
 			wp_enqueue_style( 'lamtd-shell', LAMTD_URL . 'assets/css/shell.css', array( 'common', 'forms' ), LAMTD_VERSION );
 		}
 	}
@@ -238,6 +246,9 @@ class LAMTD_Shell {
 			. ( isset( $links['look'] ) ? $links['look'] : '<i></i>' )
 			. '<details class="lamtd-mob__more"><summary>' . self::icon( 'dots' ) . '<span>' . esc_html__( 'More', 'laminate-tour-dates' ) . '</span></summary><div>' . implode( '', $rest ) . $help . $wp . '</div></details></nav>';
 
+		if ( 'look' === $at ) {
+			array_unshift( $places['look'], array( 'look', __( 'Look', 'laminate-tour-dates' ), LAMTD_Backstage::url( 'look' ) ) );
+		}
 		if ( $at && count( $places[ $at ] ) > 1 ) {
 			$html .= '<nav class="lamtd-subs" aria-label="' . esc_attr__( 'More in this place', 'laminate-tour-dates' ) . '"><div>';
 			foreach ( $places[ $at ] as $p ) {

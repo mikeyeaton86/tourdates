@@ -138,7 +138,7 @@ class LAMTD_Widget_Tour_Dates extends \Elementor\Widget_Base {
 			'design_note',
 			array(
 				'type'            => \Elementor\Controls_Manager::RAW_HTML,
-				'raw'             => esc_html__( 'Colours, fonts and buttons come from Laminate > Settings. Pick a saved style above to give this list a different look.', 'laminate-tour-dates' ),
+				'raw'             => esc_html__( 'Colours, fonts and buttons come from Laminate > Look. Pick a saved style above to give this list a different look.', 'laminate-tour-dates' ),
 				'content_classes' => 'elementor-descriptor',
 			)
 		);

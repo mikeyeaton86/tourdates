@@ -164,7 +164,7 @@ class LAMTDP_Setlist {
 		$r = self::results( $post->ID );
 		?>
 		<p><label><input type="checkbox" name="lamtdp_sv_off" value="1" <?php checked( (bool) get_post_meta( $post->ID, '_lamtdp_sv_off', true ) ); ?>> <?php esc_html_e( 'No song vote for this show', 'laminate-tour-dates-pro' ); ?></label></p>
-		<p><label for="lamtdp_sv_songs"><?php esc_html_e( 'Songs for this show only (leave empty to use the list in Fans & alerts)', 'laminate-tour-dates-pro' ); ?></label>
+		<p><label for="lamtdp_sv_songs"><?php esc_html_e( 'Songs for this show only (leave empty to use the list in Fans > On your pages)', 'laminate-tour-dates-pro' ); ?></label>
 		<textarea id="lamtdp_sv_songs" name="lamtdp_sv_songs" rows="5" class="widefat"><?php echo esc_textarea( (string) get_post_meta( $post->ID, '_lamtdp_sv_songs', true ) ); ?></textarea></p>
 		<?php if ( $r['total'] ) : ?>
 			<p><strong>
