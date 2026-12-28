@@ -18,6 +18,7 @@ class LAMTDP_Backstage {
 	public static function init() {
 		add_filter( 'lamtd_backstage_nav', array( __CLASS__, 'nav' ) );
 		add_filter( 'lamtd_backstage_data', array( __CLASS__, 'data' ) );
+		add_filter( 'lamtd_goods_item', array( __CLASS__, 'goods' ) );
 		add_filter( 'lamtd_shell_places', array( __CLASS__, 'places' ) );
 		add_filter( 'lamtd_prefs_pages', array( __CLASS__, 'pages' ) );
 		add_filter( 'lamtd_prefs_links', array( __CLASS__, 'links' ) );
@@ -99,9 +100,26 @@ class LAMTDP_Backstage {
 				'url'   => self::url( LAMTDP_Import::PAGE ),
 				'label' => __( 'Import a file', 'laminate-tour-dates-pro' ),
 			);
+			$data['shop']   = array(
+				'url'   => self::url( LAMTDP_Merch_Sync::PAGE ),
+				'label' => __( 'Connect your shop', 'laminate-tour-dates-pro' ),
+			);
 		}
 		$data['extras'] = __( 'VIP packages, presale code, show day, set list vote, hashtag, map spot and your own text', 'laminate-tour-dates-pro' );
 		return $data;
+	}
+
+	/**
+	 * Say which products a connected shop looks after.
+	 *
+	 * @param array $item Product.
+	 * @return array
+	 */
+	public static function goods( $item ) {
+		if ( get_post_meta( $item['id'], '_lamtdp_store', true ) ) {
+			$item['from'] = LAMTDP_Merch_Sync::shop();
+		}
+		return $item;
 	}
 
 	/**

@@ -144,6 +144,8 @@ class LAMTD_Backstage {
 		wp_enqueue_script( 'lamtd-reader', LAMTD_URL . 'assets/js/backstage-reader.js', array( 'lamtd-cities' ), LAMTD_VERSION, true );
 		wp_enqueue_script( 'lamtd-backstage', LAMTD_URL . 'assets/js/backstage.js', array( 'lamtd-reader', 'wp-api-fetch', 'wp-i18n' ), LAMTD_VERSION, true );
 		wp_set_script_translations( 'lamtd-backstage', 'laminate-tour-dates', LAMTD_DIR . 'languages' );
+		wp_enqueue_script( 'lamtd-backstage-merch', LAMTD_URL . 'assets/js/backstage-merch.js', array( 'lamtd-backstage' ), LAMTD_VERSION, true );
+		wp_set_script_translations( 'lamtd-backstage-merch', 'laminate-tour-dates', LAMTD_DIR . 'languages' );
 		if ( LAMTD_Customize::can() ) {
 			wp_enqueue_script( 'lamtd-font-picker', LAMTD_URL . 'assets/js/font-picker.js', array(), LAMTD_VERSION, true );
 			foreach ( array( 'look', 'prefs' ) as $place ) {
@@ -259,7 +261,7 @@ class LAMTD_Backstage {
 		/**
 		 * Filters what the Backstage screen starts with.
 		 *
-		 * Add-ons can add "import" (url and label: another way to add shows) and "extras" (what else
+		 * Add-ons can add "import" (url and label: another way to add shows), "shop" (the same for merch) and "extras" (what else
 		 * a show has in the WordPress editor, in words).
 		 *
 		 * @param array $data Everything the screen needs.
@@ -273,8 +275,7 @@ class LAMTD_Backstage {
 	 * @return array List of [ key, label, url, here, count ].
 	 */
 	public static function nav() {
-		$base = 'edit.php?post_type=';
-		$nav  = array(
+		$nav = array(
 			array(
 				'key'   => 'shows',
 				'label' => __( 'Shows', 'laminate-tour-dates' ),
@@ -282,7 +283,8 @@ class LAMTD_Backstage {
 			array(
 				'key'   => 'merch',
 				'label' => __( 'Merch', 'laminate-tour-dates' ),
-				'url'   => admin_url( $base . LAMTD_Merch::TYPE ),
+				'url'   => self::url( 'merch' ),
+				'here'  => true,
 			),
 		);
 		if ( current_user_can( 'manage_options' ) ) {

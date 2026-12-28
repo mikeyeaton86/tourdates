@@ -116,3 +116,4 @@
 .lamtdp-tier__top { display: grid; grid-template-columns: minmax(0, 1fr) 104px; gap: 12px; }
 .lamtd-shell #wpbody .lamtdp-tier label:has(> :first-child) { display: grid !important; gap: 6px; margin: 0 !important; font-weight: 600; }
 .lamtd-shell #wpbody .lamtdp-tier :is(input, textarea) { width: 100%; max-width: none; }
+@media (max-width: 760px) { .lamtdp-table { display: block; overflow-x: auto; } .lamtdp-table td { overflow-wrap: anywhere; } }
