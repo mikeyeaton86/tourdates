@@ -93,6 +93,10 @@ class LAMTD_Settings {
 				'grad2'   => '#E4322B',
 				'grad3'   => '#1F4BD8',
 				'grad4'   => '#1F4BD8',
+				'extra'   => array(
+					'btn_bg'   => '#DC2B24',
+					'btn_text' => '#FFFFFF',
+				),
 			),
 			'daybreak' => array(
 				'label'   => __( 'Daybreak', 'laminate-tour-dates' ),
@@ -107,6 +111,9 @@ class LAMTD_Settings {
 				'grad2'   => '#F59AB5',
 				'grad3'   => '#B9A2F0',
 				'grad4'   => '#B9A2F0',
+				'extra'   => array(
+					'btn_text' => '#2B2233',
+				),
 			),
 			'acid'     => array(
 				'label'   => __( 'Acid Rave', 'laminate-tour-dates' ),
@@ -161,6 +168,7 @@ class LAMTD_Settings {
 				'grad3'   => '#1B1464',
 				'grad4'   => '#1B1464',
 				'extra'   => array(
+					'btn_bg'    => '#E3155A',
 					'btn_text'  => '#FFFFFF',
 					'chip_bg'   => '#1B1464',
 					'chip_text' => '#FFFFFF',

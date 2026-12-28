@@ -4,7 +4,7 @@ Tags: tour dates, gigs, events, concerts, bands
 Requires at least: 6.5
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 0.1.16
+Stable tag: 0.1.17
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -130,6 +130,9 @@ Tidier list rows on phones and smoother buttons as rows appear.
 First version.
 
 == Changelog ==
+
+= 0.1.17 =
+* Button text is easier to read in the Daybreak, Gig Poster and Riso Pink presets. If you chose your own button colours, they stay as they are.
 
 = 0.1.16 =
 * Past show photos now fill the full width of the Showcase slideshow, upright photos included. Prefer the whole photo over a soft blur? Pick it in Settings > Style > Showcase: upright photos.
