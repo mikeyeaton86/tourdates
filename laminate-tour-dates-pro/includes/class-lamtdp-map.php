@@ -581,6 +581,9 @@ class LAMTDP_Map {
 			delete_post_meta( $post_id, '_lamtdp_lat' );
 			delete_post_meta( $post_id, '_lamtdp_lng' );
 		}
+		if ( class_exists( 'LAMTD_Backstage' ) && LAMTD_Backstage::is_saving() ) {
+			return; // LAMTDP_Backstage finds these in the background.
+		}
 		if ( 'publish' === $post->post_status && '' === get_post_meta( $post_id, '_lamtdp_lat', true ) ) {
 			self::locate( $post_id );
 		}

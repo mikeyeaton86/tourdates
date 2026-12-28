@@ -84,6 +84,7 @@ class LAMTD_Show {
 			'14'  => __( '14+', 'laminate-tour-dates' ),
 			'16'  => __( '16+', 'laminate-tour-dates' ),
 			'18'  => __( '18+', 'laminate-tour-dates' ),
+			'21'  => __( '21+', 'laminate-tour-dates' ),
 		);
 	}
 
@@ -249,11 +250,39 @@ class LAMTD_Show {
 		foreach ( LAMTD_Post_Types::fields() as $key => $type ) {
 			$d[ $key ] = get_post_meta( $post->ID, '_lamtd_' . $key, true );
 		}
+		$d['going'] = (int) get_post_meta( $post->ID, '_lamtd_going', true );
+		$terms      = get_the_terms( $post, LAMTD_Post_Types::TOUR );
+		$d['tour']  = $terms && ! is_wp_error( $terms ) ? self::tour( $terms[0] ) : null;
+		return self::shape( $d );
+	}
+
+	/**
+	 * A tour, as shows carry it.
+	 *
+	 * @param WP_Term $t Tour.
+	 * @return array
+	 */
+	public static function tour( $t ) {
+		$color = get_term_meta( $t->term_id, 'lamtd_color', true );
+		return array(
+			'slug'     => $t->slug,
+			'name'     => $t->name,
+			'subtitle' => get_term_meta( $t->term_id, 'lamtd_subtitle', true ),
+			'color'    => $color ? $color : '',
+		);
+	}
+
+	/**
+	 * Tidy a show's raw fields and work out the rest: the days played and whether it has been.
+	 *
+	 * @param array $d Show with every field.
+	 * @return array
+	 */
+	public static function shape( $d ) {
 		$d['type']   = 'festival' === $d['type'] ? 'festival' : 'show';
 		$d['status'] = $d['status'] ? $d['status'] : 'on';
 		$d['secret'] = ! empty( $d['secret'] );
 		$d['access'] = is_array( $d['access'] ) ? $d['access'] : array();
-		$d['going']  = (int) get_post_meta( $post->ID, '_lamtd_going', true );
 		// Every day the artist plays a festival, in order (the first is play_date).
 		$days = array_merge( $d['play_date'] ? array( $d['play_date'] ) : array(), is_array( $d['play_more'] ) ? $d['play_more'] : array() );
 		$days = array_values( array_unique( $days ) );
@@ -261,19 +290,6 @@ class LAMTD_Show {
 		$d['play_days'] = $days;
 		$d['play_date'] = $days ? $days[0] : '';
 		$d['past']      = $d['date'] && ( $d['end_date'] ? $d['end_date'] : $d['date'] ) < self::today();
-
-		$terms     = get_the_terms( $post, LAMTD_Post_Types::TOUR );
-		$d['tour'] = null;
-		if ( $terms && ! is_wp_error( $terms ) ) {
-			$t         = $terms[0];
-			$color     = get_term_meta( $t->term_id, 'lamtd_color', true );
-			$d['tour'] = array(
-				'slug'     => $t->slug,
-				'name'     => $t->name,
-				'subtitle' => get_term_meta( $t->term_id, 'lamtd_subtitle', true ),
-				'color'    => $color ? $color : '',
-			);
-		}
 		return $d;
 	}
 

@@ -4,7 +4,7 @@ Tags: tour dates, gigs, events, concerts, bands
 Requires at least: 6.5
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 0.1.19
+Stable tag: 0.1.20
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -14,6 +14,8 @@ Beautiful tour dates for bands, comedians and theatre companies: named tours, fe
 
 Laminate lists your tour beautifully, for free.
 
+* Add shows by writing them like you'd text them, or paste your whole tour. Laminate picks out the dates, venues, cities, times and tickets, and you tap anything to correct it. It's read in your own browser and isn't sent anywhere else.
+* A full-screen place for your shows that works as well on an iPad or a phone as on a laptop: list and calendar, one-tap ticket status, copy, postpone and Undo.
 * Unlimited shows, named tours and festival appearances, with your play day highlighted.
 * One chronological list with tour tags, plus buttons to show a single tour or just festivals.
 * Notices on your dates: Just added, Extra show added, Matinee added, Final tickets released, Postponed, Rescheduled (with the old date crossed out), New venue, Moved to a bigger venue, Cancelled, Final show of the tour, Hometown show, Special guest announced, Free entry, or your own words.
@@ -41,8 +43,8 @@ Laminate Pro is a separate add-on, sold on the Laminate website. It adds an anim
 == Installation ==
 
 1. Install and activate Laminate Tour Dates.
-2. Go to Laminate → Tours to add your tours (optional).
-3. Go to Laminate → Add show. The title is the venue or festival name.
+2. Open Laminate in the WordPress menu and press Add shows.
+3. Write your shows like you'd text them, one on each line, or press "Use a form". Publish when they look right.
 4. Add the "Laminate tour dates" block to a page, or use `[laminate_tour_dates]`.
 5. Pick a preset in Laminate → Settings.
 
@@ -135,6 +137,15 @@ Tidier list rows on phones and smoother buttons as rows appear.
 First version.
 
 == Changelog ==
+
+= 0.1.20 =
+* New: a full-screen Shows screen, made for iPads, laptops and phones. Your next show is at the top, with every date, past show and draft below it, as a list or a calendar.
+* New: write your shows like you'd text them. Type "14 March Rogers Arena Vancouver 7.30pm" or paste a whole tour, check what Laminate understood, tap anything to correct it, and publish. The text is read in your browser and isn't sent to any other service.
+* Changes work the same way: "Paris is sold out" or "Dublin moved to 3 March".
+* A new show form in short steps, with a live view of what fans see.
+* Change ticket status from the list, change many shows at once, copy a show to other dates, and postpone or cancel in two taps, with Undo.
+* Your shows, tours and settings stay as they are, and the WordPress list and editor are still there under Help.
+* New age limit: 21+.
 
 = 0.1.19 =
 * Fixed: the colours in Laminate → Settings show their names again.
@@ -231,3 +242,8 @@ First version.
 
 = 0.1.0 =
 * First version.
+
+== Credits ==
+
+* The city list used to read your shows is made from [GeoNames](https://www.geonames.org/) data, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), shortened for this plugin.
+* The Shows screen uses the Inter and Inter Tight fonts, SIL Open Font License 1.1. The licence is in assets/fonts/OFL.txt.

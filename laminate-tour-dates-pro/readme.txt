@@ -3,7 +3,7 @@ Requires at least: 6.5
 Tested up to: 7.2
 Requires PHP: 7.4
 Requires Plugins: laminate-tour-dates
-Stable tag: 0.1.22
+Stable tag: 0.1.23
 License: GPLv2 or later
 
 Pro add-on for Laminate Tour Dates. Needs the free Laminate Tour Dates plugin.
@@ -62,6 +62,10 @@ More Pro features (map, alerts, fan features, merch shop sync, fan insights) are
 The files in assets/logos are the services' own artwork, made smaller. They belong to their owners and are not covered by this plugin's licence. Follow each service's brand rules when you use them. Apple and Apple Music are trademarks of Apple Inc., registered in the U.S. and other countries and regions.
 
 == Changelog ==
+
+= 0.1.23 =
+* Fans and Music have a place in the new Shows screen (Laminate Tour Dates 0.1.20), with a count of fan photos and memories waiting for you.
+* Shows you add there are found on the tour map in the background, so saving doesn't wait for the lookup.
 
 = 0.1.22 =
 * The new Customize button (Laminate Tour Dates 0.1.18) can restyle the tour map too: terrain, lines, dot size, glow and every map colour, drawn live on your page.

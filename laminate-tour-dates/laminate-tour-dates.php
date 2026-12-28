@@ -2,7 +2,7 @@
 /**
  * Plugin Name:       Laminate Tour Dates
  * Description:       Beautiful tour dates for bands, comedians and theatre companies: named tours, festivals, ticket badges, filters, show pages and past shows.
- * Version:           0.1.19
+ * Version:           0.1.20
  * Requires at least: 6.5
  * Requires PHP:      7.4
  * Plugin URI:        https://laminatetourdates.com/
@@ -17,7 +17,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'LAMTD_VERSION', '0.1.19' );
+define( 'LAMTD_VERSION', '0.1.20' );
 define( 'LAMTD_FILE', __FILE__ );
 define( 'LAMTD_DIR', plugin_dir_path( __FILE__ ) );
 define( 'LAMTD_URL', plugin_dir_url( __FILE__ ) );
@@ -44,6 +44,7 @@ require_once LAMTD_DIR . 'includes/class-lamtd-cutout.php';
 require_once LAMTD_DIR . 'includes/class-lamtd-elements.php';
 require_once LAMTD_DIR . 'includes/class-lamtd-outlets.php';
 require_once LAMTD_DIR . 'includes/class-lamtd-customize.php';
+require_once LAMTD_DIR . 'includes/class-lamtd-backstage.php';
 
 LAMTD_Settings::init();
 LAMTD_Dates::init();
@@ -62,6 +63,7 @@ LAMTD_Styles::init();
 LAMTD_Cutout::init();
 LAMTD_Outlets::init();
 LAMTD_Customize::init();
+LAMTD_Backstage::init();
 
 register_activation_hook( __FILE__, array( 'LAMTD_Post_Types', 'activate' ) );
 register_deactivation_hook( __FILE__, 'flush_rewrite_rules' );
