@@ -7,7 +7,7 @@ The marketing site for Laminate Tour Dates, built as a WordPress theme (`laminat
 | Page | What it does |
 | --- | --- |
 | Home | Landing page with the real plugin embedded, features, presets, Lite vs Pro table |
-| Live demo (`/demo/`) | The full Pro tour list and map, plus past shows, merch, fan club, city votes, songbook, squads, giveaways, social wall and alerts. A **Customize** panel restyles the plugin live in the visitor's browser (presets, every colour, fonts, buttons). Nothing is saved on the site. |
+| Live demo (`/demo/`) | The full Pro tour list and map, plus past shows, merch, fan club, city votes, songbook, squads, giveaways, social wall and alerts. A **Customize** panel restyles the plugin live in the visitor's browser (presets, every colour, date formats, fonts, buttons, map). Nothing is saved on the site. |
 | Pricing | Lite (free, links to WordPress.org) and three one-time Pro licences sold with the **Freemius overlay checkout** |
 | Docs | 14 guides with a sidebar and next/previous links (child pages of Docs) |
 | Support, Changelog, Privacy, Licence terms, Thanks | Plain pages. Privacy and Licence terms are drafts to check before launch. |
@@ -39,6 +39,8 @@ LAMINATE_LITE_ZIP=laminate-tour-dates.zip LAMINATE_PRO_ZIP=laminate-tour-dates-p
 - The Buy buttons say "Coming soon" until the plan ID is set. Admins see a note saying so.
 - Inter and Inter Tight are bundled (SIL Open Font License), so the site makes no Google Fonts calls except when a demo visitor picks a font in the style panel.
 - The demo's style panel reads every preset straight from the installed plugin, so it always matches what artists get.
+- The panel can be dragged by its header on tablets and computers. On phones it is a sheet that drags taller or shorter. Changing a setting brings the part of the page it affects into view and rings it (`PARTS` in `assets/panel.js` says which part belongs to which setting).
+- Date formats are written in the browser by `assets/dates.js`, a copy of the plugin's `LAMTD_Dates` class. When that class changes, change this file too.
 
 ### Demo content
 
