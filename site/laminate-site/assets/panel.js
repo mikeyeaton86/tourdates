@@ -68,17 +68,19 @@
 	// A preset picked on the home page is saved without the other choices.
 	look = Object.assign(blank(look.preset), look);
 
-	function pal() {
-		var base = P.presets[look.preset].pal, out = {};
-		Object.keys(base).forEach(function (k) { out[k] = look.colors[k] || base[k]; });
+	// `l` is a look: the visitor's own, unless another is given.
+	function pal(l) {
+		l = l || look;
+		var base = P.presets[l.preset].pal, out = {};
+		Object.keys(base).forEach(function (k) { out[k] = l.colors[k] || base[k]; });
 		return out;
 	}
-	function grad(p) {
-		var n = Math.max(2, Math.min(4, +look.grad_count || 4)), stops = [];
+	function grad(p, l) {
+		var n = Math.max(2, Math.min(4, +l.grad_count || 4)), stops = [];
 		for (var i = 1; i <= n; i++) {
 			stops.push(p['grad' + (n === 2 && i === 2 ? 4 : i)] + ' ' + Math.round((i - 1) / (n - 1) * 100) + '%');
 		}
-		return 'linear-gradient(' + (+look.grad_angle % 361) + 'deg,' + stops.join(',') + ')';
+		return 'linear-gradient(' + (+l.grad_angle % 361) + 'deg,' + stops.join(',') + ')';
 	}
 	var loaded = {};
 	function loadFont(f) {
@@ -104,7 +106,8 @@
 		document.head.appendChild(styleEl);
 	}
 
-	function classes(el) {
+	function classes(el, l) {
+		l = l && l.preset ? l : look; // Also called by forEach, which passes a number.
 		['line', 'fill', 'badge'].forEach(function (t) {
 			Array.prototype.slice.call(el.classList).forEach(function (c) {
 				if (c.indexOf('lamtd--' + t + '-') === 0) {
@@ -112,7 +115,7 @@
 				}
 			});
 		});
-		el.classList.add('lamtd--line-' + look.btn_line, 'lamtd--fill-' + look.btn_fill, 'lamtd--badge-' + look.badge_fill);
+		el.classList.add('lamtd--line-' + l.btn_line, 'lamtd--fill-' + l.btn_fill, 'lamtd--badge-' + l.badge_fill);
 	}
 
 	/* ---------- Dates ---------- */
@@ -136,30 +139,34 @@
 		if (!root) { dateSig = sig; }
 	}
 
-	function apply(save) {
-		var p = pal(), v = '';
+	function cssFor(l) {
+		var p = pal(l), v = '';
 		Object.keys(p).forEach(function (k) { v += '--lamtd-' + k.replace(/_/g, '-') + ':' + p[k] + ';'; });
-		v += '--lamtd-grad:' + grad(p) + ';';
-		var mc = look.mapc || {};
+		v += '--lamtd-grad:' + grad(p, l) + ';';
+		var mc = l.mapc || {};
 		MAPCOL.forEach(function (c) { if (mc[c[0]]) { v += '--lamtdp-' + c[0] + ':' + mc[c[0]] + ';'; } });
-		v += '--lamtd-btn-radius:' + MAPS.btn_shape[look.btn_shape] + ';';
-		v += '--lamtd-btn-h:' + MAPS.btn_size[look.btn_size] + ';';
-		v += '--lamtd-btn-case:' + (look.btn_case === 'upper' ? 'uppercase' : 'none') + ';';
-		v += '--lamtd-radius:' + MAPS.radius[look.radius] + ';';
-		v += '--lamtd-head-case:' + (look.head_case === 'upper' ? 'uppercase' : 'none') + ';';
-		v += '--lamtd-head-weight:' + (+look.head_weight) + ';';
-		v += '--lamtd-tracking:' + MAPS.tracking[look.tracking] + ';';
-		v += '--lamtd-size-date:' + (+look.size_date) + 'px;--lamtd-size-venue:' + (+look.size_venue) + 'px;';
-		if (DATES) { v += DATES.vars(look); }
+		v += '--lamtd-btn-radius:' + MAPS.btn_shape[l.btn_shape] + ';';
+		v += '--lamtd-btn-h:' + MAPS.btn_size[l.btn_size] + ';';
+		v += '--lamtd-btn-case:' + (l.btn_case === 'upper' ? 'uppercase' : 'none') + ';';
+		v += '--lamtd-radius:' + MAPS.radius[l.radius] + ';';
+		v += '--lamtd-head-case:' + (l.head_case === 'upper' ? 'uppercase' : 'none') + ';';
+		v += '--lamtd-head-weight:' + (+l.head_weight) + ';';
+		v += '--lamtd-tracking:' + MAPS.tracking[l.tracking] + ';';
+		v += '--lamtd-size-date:' + (+l.size_date) + 'px;--lamtd-size-venue:' + (+l.size_venue) + 'px;';
+		if (DATES) { v += DATES.vars(l); }
 		['head', 'body', 'btn'].forEach(function (k) {
-			var f = look['font_' + k];
+			var f = l['font_' + k];
 			if (f) {
-				loadFont(f);
 				v += '--lamtd-font-' + k + ":'" + f + "',sans-serif;";
 			}
 		});
-		styleEl.textContent = 'html body .lamtd,html body .lamtd[class]{' + v + '}' +
-			'body.gs-dark{--gs-demo-bg:' + p.bg + ';--gs-demo-text:' + p.text + ';--gs-demo-muted:' + p.muted + ';--gs-demo-line:' + p.line + ';--gs-demo-grad:' + grad(p) + '}';
+		return 'html body .lamtd,html body .lamtd[class]{' + v + '}' +
+			'body.gs-dark{--gs-demo-bg:' + p.bg + ';--gs-demo-text:' + p.text + ';--gs-demo-muted:' + p.muted + ';--gs-demo-line:' + p.line + ';--gs-demo-grad:' + grad(p, l) + '}';
+	}
+
+	function apply(save) {
+		['font_head', 'font_body', 'font_btn'].forEach(function (k) { loadFont(look[k]); });
+		styleEl.textContent = cssFor(look);
 		document.querySelectorAll('.lamtd').forEach(classes);
 		if (save) {
 			try {
@@ -197,7 +204,18 @@
 		var b = mapBase(m);
 		return { style: look.map_style || b.style || 'dots', grid: look.map_grid === '' ? (+b.grid ? 1 : 0) : +look.map_grid };
 	}
+	// The dates on the map's labels and in its "Next show" line (Pro 0.1.21 and later).
+	function mapDates() {
+		if (!DATES || !datesChanged()) {
+			if (!mapDates.on) { return; }
+		}
+		mapDates.on = true;
+		document.querySelectorAll('[data-lamtdp-map]').forEach(function (m) {
+			if (typeof m.lamtdpDates === 'function') { m.lamtdpDates(function (ymd) { return DATES.short(ymd, look); }); }
+		});
+	}
 	function mapLook() {
+		mapDates();
 		document.querySelectorAll('[data-lamtdp-map]').forEach(function (m) {
 			if (!m.hasAttribute('data-gs-base')) { m.setAttribute('data-gs-base', m.getAttribute('data-look') || '{}'); }
 			var o = mapWant(m), sig = o.style + o.grid;
@@ -305,7 +323,7 @@
 	reset.addEventListener('click', function () { look = blank(P.presets.stadium ? 'stadium' : Object.keys(P.presets)[0]); apply(true); });
 
 	body.appendChild(h('section', { 'class': 'gs-pg gs-pg--open' }, [h('p', { 'class': 'gs-field__l', text: 'Presets' }), presetRow]));
-	var g1 = group('Colours', 'line', [colourGrid, range('grad_angle', 'Gradient angle', 0, 360, '°'), range('grad_count', 'Gradient colours', 2, 4, '')]);
+	var g1 = group('Colours', '', [colourGrid, range('grad_angle', 'Gradient angle', 0, 360, '°'), range('grad_count', 'Gradient colours', 2, 4, '')]);
 	g1.open = true;
 	body.appendChild(g1);
 	var dateFmt = h('select', { 'aria-label': 'Date format' }), gDates = null;
@@ -324,7 +342,7 @@
 		body.appendChild(gDates);
 	}
 	body.appendChild(group('Fonts', 'font_head', [fontSel('font_head', 'Headlines'), fontSel('font_body', 'Body'), fontSel('font_btn', 'Buttons'), seg('head_case', 'Headline case'), range('head_weight', 'Headline weight', 400, 900, ''), seg('tracking', 'Letter spacing'), DATES ? null : range('size_date', 'Date size', 22, 56, 'px'), range('size_venue', 'Venue size', 15, 34, 'px')]));
-	body.appendChild(group('Buttons and badges', 'btn_shape', [seg('btn_shape', 'Button shape'), seg('btn_fill', 'Tickets button'), seg('btn_line', 'Other buttons'), seg('btn_size', 'Button size'), seg('btn_case', 'Button text'), seg('badge_fill', 'Badges'), seg('radius', 'Card corners')]));
+	body.appendChild(group('Buttons and badges', 'btn_fill', [seg('btn_shape', 'Button shape'), seg('btn_fill', 'Tickets button'), seg('btn_line', 'Other buttons'), seg('btn_size', 'Button size'), seg('btn_case', 'Button text'), seg('badge_fill', 'Badges'), seg('radius', 'Card corners')]));
 	var mapSel = h('select', { 'aria-label': 'Map style' });
 	TERRAINS.forEach(function (t) { mapSel.appendChild(h('option', { value: t[0], text: t[1] })); });
 	mapSel.addEventListener('change', function () { look.map_style = mapSel.value; apply(true); });
@@ -413,6 +431,7 @@
 		if (drag || (e.pointerType === 'mouse' && e.button !== 0) || e.target.closest('.gs-panel__mini, .gs-panel__x')) {
 			return;
 		}
+		if (moving) { moving.stop(); }
 		var r = panel.getBoundingClientRect();
 		drag = { id: e.pointerId, x: e.clientX, y: e.clientY, left: r.left, top: r.top, h: r.height, on: false };
 		head.setPointerCapture(e.pointerId);
@@ -482,38 +501,238 @@
 	// Opening a section can make the panel taller: keep its foot on screen.
 	panel.addEventListener('toggle', function () { setPlace(false); }, true);
 
-	function setOpen(open) {
-		panel.hidden = !open;
-		if (open) { place.mini = false; }
-		setPlace(open);
-		toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
-		document.body.classList.toggle('gs-panel-open', open);
+	/* The panel grows out of the Customize button, and folds back into it. */
+	var moving = null;
+	function morph(open, done) {
+		var t = toggle.getBoundingClientRect(), p = panel.getBoundingClientRect();
+		var small = {
+			transform: 'translate(' + (t.right - p.right) + 'px,' + (t.bottom - p.bottom) + 'px)',
+			clipPath: 'inset(' + Math.max(0, p.height - t.height) + 'px 0px 0px ' + Math.max(0, p.width - t.width) + 'px round ' + t.height / 2 + 'px)'
+		};
+		var full = { transform: 'translate(0,0)', clipPath: 'inset(0px 0px 0px 0px round 22px)' };
+		var time = { duration: open ? 520 : 300, easing: open ? 'cubic-bezier(.2,.9,.2,1)' : 'cubic-bezier(.5,0,.3,1)', fill: 'both' };
+		var all = [panel.animate(open ? [small, full] : [full, small], time)];
+		// The button's rainbow washes over the panel and clears.
+		all.push(wash.animate({ opacity: open ? [1, 0.85, 0] : [0, 1] }, { duration: open ? 460 : 260, easing: 'ease-out', fill: 'both' }));
+		if (open) {
+			Array.prototype.slice.call(body.children, 0, 8).forEach(function (k, i) {
+				all.push(k.animate([{ opacity: 0, transform: 'translateY(22px)' }, { opacity: 1, transform: 'none' }], { duration: 420, delay: 130 + i * 45, easing: 'cubic-bezier(.2,.8,.2,1)', fill: 'backwards' }));
+			});
+		}
+		var run = { stop: function () { moving = null; all.forEach(function (a) { a.cancel(); }); panel.classList.remove('is-morphing'); } };
+		moving = run;
+		panel.classList.add('is-morphing');
+		all[0].onfinish = function () {
+			if (moving !== run) { return; }
+			if (done) { done(); }
+			run.stop();
+		};
 	}
-	toggle.addEventListener('click', function () { setOpen(panel.hidden); });
+	function setOpen(open, quick) {
+		if (moving) { moving.stop(); }
+		quick = quick || calm.matches || !panel.animate;
+		toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+		body.inert = !open;
+		if (open) {
+			panel.hidden = false;
+			place.mini = false;
+			setPlace(true);
+			if (!quick) { morph(true); }
+			document.body.classList.add('gs-panel-open');
+			return;
+		}
+		until = 0; // Any marks still showing dissolve with it.
+		if (missing) { missing.remove(); missing = null; }
+		var shut = function () {
+			panel.hidden = true;
+			document.body.classList.remove('gs-panel-open');
+			setPlace(false);
+		};
+		if (quick) { shut(); } else { morph(false, shut); }
+	}
+	toggle.addEventListener('click', function () { setOpen(panel.hidden || body.inert); });
 	panel.querySelector('.gs-panel__x').addEventListener('click', function () { setOpen(false); });
 	document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !panel.hidden) { setOpen(false); toggle.focus(); } });
 
 	/* ---------- Show what is being changed ----------
-	 * Changing a setting, or opening its section, brings the part of the page it affects into view beside
-	 * the panel and rings it. Nothing moves when that part can already be seen. */
-	var VENUE = '.lamtd-row .lamtd-venue > a, .lamtd-single .lamtd-place, .lamtd h2, .lamtd h3';
-	var BUTTON = '.lamtd-acts .lamtd-btn:not(.lamtd-btn--line), .lamtd-btn:not(.lamtd-btn--line)';
-	var DATE = '.lamtd-row .lamtd-date, .lamtd-single .lamtd-kicker';
-	var MAP = '[data-lamtdp-map]';
-	var PARTS = {
-		surface: '.lamtd-ddbtn, .lamtd-countdown', text: VENUE, muted: '.lamtd-row .lamtd-meta, .lamtd-times', line: '.lamtd-row, .lamtd-facts li, .lamtd-btn--line',
-		accent: '.lamtd-row .lamtd-mon, .lamtd-kicker', accent2: '.lamtd-nt--moment', btn_bg: BUTTON, btn_text: BUTTON,
-		st_on: '.lamtd-badge--on', st_pre: '.lamtd-badge--pre', st_soon: '.lamtd-badge--soon', st_near: '.lamtd-badge--near', st_stamp: '.lamtd-stamp', fest: '.is-fest .lamtd-day.is-play, .lamtd-tag--fest',
-		grad: '.lamtd--fill-gradient .lamtd-btn:not(.lamtd-btn--line), .lamtd--line-gradient .lamtd-btn--line, .lamtd-going__ic',
-		font_head: VENUE, head_case: VENUE, head_weight: VENUE, tracking: VENUE, size_venue: '.lamtd-row .lamtd-venue > a',
-		font_body: '.lamtd-row .lamtd-meta, .lamtd-times, .lamtd p', font_btn: BUTTON,
-		btn_shape: BUTTON, btn_fill: BUTTON, btn_size: BUTTON, btn_case: BUTTON, btn_line: '.lamtd-btn--line', badge_fill: '.lamtd-badge:not(.lamtd-stamp):not(.lamtd-fill)',
-		radius: '.lamtd-merch__photo, .lamtd-nudge, .lamtd'
+	 * Changing a setting brings what it affects into view beside the panel and marks it.
+	 * Nothing here lists which setting affects what: `affected` tries the setting at another value for an
+	 * instant (never painted) and compares how everything on the page is drawn, so the marks are always true. */
+	var MAP = '[data-lamtdp-map]:not([data-mini])';
+	var DATE_PARTS = {
+		row: '.lamtd-row .lamtd-date', play: '[data-lamtd-playdate]', was: '.lamtd-nt__was',
+		head: '.lamtd-single .lamtd-kicker > span:last-child', times: P.show && P.show.play ? '.lamtd-single .lamtd-times' : ''
 	};
-	['grad1', 'grad2', 'grad3', 'grad4', 'grad_angle', 'grad_count'].forEach(function (k) { PARTS[k] = PARTS.grad; });
-	DATE_KEYS.concat('size_date').forEach(function (k) { PARTS[k] = DATE; });
-	['style', 'grid'].concat(MAPCOL.map(function (c) { return c[0]; })).forEach(function (k) { PARTS['map_' + k] = MAP; });
-	PARTS.date_layout = PARTS.date_year = '.lamtd-row .lamtd-date'; // These two are for the list only.
+	function datePart(key) {
+		var d = DATE_PARTS, only = { date_layout: 1, date_year: 1, size_date: 1, size_dtext: 1 }[key];
+		return only ? d.row : [d.row, d.play, d.head, d.times, key === 'date_dow' ? '' : d.was].filter(Boolean).join(',');
+	}
+	// The same look with this one setting at another value.
+	function otherValue(key) {
+		var l = JSON.parse(JSON.stringify(look)), p = pal();
+		if (p[key]) {
+			l.colors[key] = p[key].toLowerCase().indexOf('#12b76a') === 0 ? '#e11d48' : '#12b76a';
+		} else if (ranges[key]) {
+			var lo = +ranges[key][0].min, hi = +ranges[key][0].max;
+			l[key] = +look[key] > (lo + hi) / 2 ? lo : hi;
+		} else if (CHOICES[key]) {
+			l[key] = CHOICES[key].filter(function (o) { return o[0] !== String(look[key]); })[0][0];
+		} else if (selects[key]) {
+			l[key] = look[key] === 'Courier New' ? 'Georgia' : 'Courier New';
+		} else {
+			return null;
+		}
+		return l;
+	}
+	var TEXT = ['color', 'fontFamily', 'fontSize', 'fontWeight', 'letterSpacing', 'textTransform'];
+	var SIDES = ['Top', 'Right', 'Bottom', 'Left'];
+	function clear(c) { return !c || c === 'transparent' || /[,/] ?0\)$/.test(c); }
+	function hasWords(el) {
+		for (var n = el.firstChild; n; n = n.nextSibling) {
+			if (n.nodeType === 3 && n.nodeValue.trim()) { return true; }
+		}
+		return /^(INPUT|SELECT|TEXTAREA)$/.test(el.tagName);
+	}
+	function lettering(el, cs) {
+		var t = el.textContent.trim();
+		return TEXT.map(function (k) {
+			// Spacing does nothing to a single character, nor capitals to words without small letters.
+			return (k === 'letterSpacing' && t.length < 2) || (k === 'textTransform' && t === t.toUpperCase()) ? '' : cs[k];
+		}).join('|');
+	}
+	// How a box is drawn, leaving out what can't be seen (a border with no width, a clear background).
+	var pageBg = '';
+	function boxOf(cs, control) {
+		var line = SIDES.map(function (s) {
+			return parseFloat(cs['border' + s + 'Width']) && cs['border' + s + 'Style'] !== 'none' && !clear(cs['border' + s + 'Color']) ? cs['border' + s + 'Color'] : '';
+		});
+		var bg = clear(cs.backgroundColor) ? '' : cs.backgroundColor, img = cs.backgroundImage === 'none' ? '' : cs.backgroundImage;
+		// A box in the page's own colour has no edges to see.
+		var painted = (bg && bg !== pageBg) || img || line.filter(Boolean).length > 1;
+		return {
+			fill: bg + '|' + img + '|' + (cs.boxShadow === 'none' ? '' : cs.boxShadow),
+			line: line.join('|'),
+			// Past half the height, more rounding looks the same.
+			shape: painted ? Math.min(parseFloat(cs.borderTopLeftRadius) || 0, (parseFloat(cs.height) || 999) / 2) : '',
+			size: control && painted ? cs.height : ''
+		};
+	}
+	function drawn(el) {
+		var cs = getComputedStyle(el), out = {}, svg = el.namespaceURI !== 'http://www.w3.org/1999/xhtml';
+		if (svg) {
+			out.words = clear(cs.fill) || cs.fill === 'none' ? '' : cs.fill;
+			out.words += '|' + (cs.stroke === 'none' ? '' : cs.stroke);
+			return out;
+		}
+		var control = /^(A|BUTTON|INPUT|SELECT)$/.test(el.tagName) || el.classList.contains('lamtd-badge');
+		out.box = boxOf(cs, control);
+		out.words = hasWords(el) ? lettering(el, cs) : '';
+		out.round = cs.overflow !== 'visible' ? cs.borderTopLeftRadius : '';
+		['::before', '::after'].forEach(function (ps) {
+			var pc = getComputedStyle(el, ps);
+			if (pc.content !== 'none' && pc.content !== 'normal' && pc.display !== 'none' && pc.opacity !== '0') {
+				var b = boxOf(pc, false);
+				out[ps] = b.fill + b.line + (/[\w\u2013]/.test(pc.content.replace(/["']/g, '')) ? pc.color : '');
+			}
+		});
+		return out;
+	}
+	function showing(el) {
+		var r = el.getBoundingClientRect();
+		if (r.width < 3 || r.height < 3 || r.right < 4 || r.left > window.innerWidth - 4 || panel.contains(el)) { return false; }
+		if (el.closest('.lamtd-swipe-act, .screen-reader-text, .lamtdp-map__sr')) { return false; }
+		// Rows that haven't faded in yet still count, so opacity is left out.
+		return el.checkVisibility ? el.checkVisibility({ visibilityProperty: true }) : getComputedStyle(el).visibility !== 'hidden';
+	}
+	// Not scrolled or folded away inside a box that hides what doesn't fit.
+	function unclipped(f) {
+		var r = f.el.getBoundingClientRect(), x = (r.left + r.right) / 2, y = (r.top + r.bottom) / 2;
+		for (var up = f.el.parentElement; up && up !== document.body; up = up.parentElement) {
+			if (getComputedStyle(up).overflow === 'visible') { continue; }
+			var b = up.getBoundingClientRect();
+			if (x < b.left || x > b.right || y < b.top || y > b.bottom) { return false; }
+		}
+		return true;
+	}
+	// Everything this setting changes: [{ el, words }], where `words` means only the lettering changes.
+	function compare(list, key) {
+		var root = document.documentElement, all = document.querySelectorAll('.lamtd'), l = otherValue(key), out = [];
+		if (!l) { return out; }
+		root.classList.add('gs-measuring'); // No transitions, so every style can be read straight away.
+		pageBg = getComputedStyle(document.body).backgroundColor;
+		var before = list.map(drawn);
+		styleEl.textContent = cssFor(l);
+		all.forEach(function (el) { classes(el, l); });
+		var after = list.map(drawn);
+		styleEl.textContent = cssFor(look);
+		all.forEach(function (el) { classes(el); });
+		list.forEach(function (el, i) {
+			var a = before[i], b = after[i], box = a.box || {}, box2 = b.box || {};
+			var solid = box.fill !== box2.fill || box.shape !== box2.shape || box.size !== box2.size || a.round !== b.round || a['::before'] !== b['::before'] || a['::after'] !== b['::after'];
+			// A single rule between two rows is not a box around them.
+			var edges = (box.line || '').split('|').filter(Boolean).length;
+			var line = box.line !== box2.line;
+			if (solid || line || a.words !== b.words) {
+				out.push({ el: el, words: !solid && !line, rule: line && !solid && edges === 1 });
+			}
+		});
+		void root.offsetHeight;
+		root.classList.remove('gs-measuring');
+		return out.filter(unclipped);
+	}
+	var CONTROL = '.lamtd-btn, .lamtd-badge, .lamtd-chip, .lamtd-ddbtn, button';
+	// From single styles to things a visitor would point at: whole buttons, whole lines of words, no box inside a box.
+	function tidy(found) {
+		var big = window.innerHeight * 0.45, small = found.filter(function (f) { return f.el.getBoundingClientRect().height < big; });
+		found = small.length ? small : found;
+		var marks = new Map(), lines = new Map();
+		found.forEach(function (f) {
+			var c = f.words && f.el.closest(CONTROL);
+			if (!f.words || c) {
+				marks.set(c || f.el, { el: c || f.el, words: false, rule: f.rule });
+				return;
+			}
+			var up = f.el.parentElement;
+			if (!lines.has(up)) { lines.set(up, []); }
+			lines.get(up).push(f);
+		});
+		lines.forEach(function (list, up) {
+			// Words side by side in one short line get one mark.
+			if (list.length > 1 && up.offsetHeight < 60) { list = [{ el: up, words: true }]; }
+			list.forEach(function (f) { if (!marks.has(f.el)) { marks.set(f.el, f); } });
+		});
+		return Array.from(marks.values()).filter(function (f) {
+			for (var up = f.el.parentElement; up && up !== document.body; up = up.parentElement) {
+				if (marks.has(up) && !marks.get(up).rule && up.offsetHeight < 90) { return false; }
+			}
+			return true;
+		});
+	}
+	// Settings that touch most of the page have no one part to point at.
+	var WIDE = ['bg', 'text', 'font_body'];
+	function isWide(found) {
+		var kinds = {};
+		found.forEach(function (f) {
+			kinds[f.el.matches(CONTROL) ? 'control' : (f.el.getAttribute('class') || f.el.tagName + ' ' + f.el.parentElement.className).split(' ').slice(0, 2).join('.')] = 1;
+		});
+		return Object.keys(kinds).length > 6;
+	}
+	function affected(key) {
+		if (key.indexOf('map_') === 0 || DATE_KEYS.indexOf(key) >= 0) {
+			return Array.prototype.filter.call(document.querySelectorAll(key.indexOf('map_') === 0 ? MAP : datePart(key)), showing).map(function (el) {
+				return { el: el, words: key.indexOf('map_') !== 0 };
+			});
+		}
+		var all = Array.prototype.filter.call(document.querySelectorAll('.lamtd, .lamtd *, .gs-main *'), function (el) { return !el.closest('[data-stage]') && !el.matches('path, g, circle, rect, use, line, option'); });
+		var near = [], far = [], vh = window.innerHeight;
+		all.forEach(function (el) {
+			var r = el.getBoundingClientRect();
+			(r.bottom > -vh && r.top < 2 * vh ? near : far).push(el);
+		});
+		// What is close by first: a long tour has thousands of elements.
+		var found = tidy(compare(near.filter(showing), key));
+		return found.length ? found : tidy(compare(far.filter(showing), key));
+	}
 
 	// The bottom of whatever is stuck to the top of the screen: the admin bar, the site header and the demo menu.
 	function topEdge() {
@@ -535,43 +754,188 @@
 		if (panel.hidden || hidden < r.width / 2) { return [top, foot]; }
 		return p.top - top >= foot - p.bottom ? [top, p.top - 12] : [p.bottom + 12, foot];
 	}
-	function findPart(key) {
+	// Is one of these already in plain sight? If not, the nearest one and how far to scroll for it.
+	function findSpot(marks) {
 		var best = null, far = Infinity;
-		document.querySelectorAll(PARTS[key]).forEach(function (el) {
-			var r = el.getBoundingClientRect();
-			if (!r.width || !r.height || panel.contains(el) || getComputedStyle(el).visibility === 'hidden') { return; }
-			var band = clearBand(r), soft = Math.min((band[1] - band[0] - r.height) / 2, window.innerHeight * 0.12);
+		marks.forEach(function (m) {
+			var r = m.el.getBoundingClientRect(), band = clearBand(r), tall = band[1] - band[0];
 			// Rows fade out near the edges of the screen, so a part that sits there doesn't count as seen.
+			var soft = Math.min((tall - r.height) / 2, window.innerHeight * 0.12);
 			var seen = soft >= 0 && r.top >= band[0] + soft - 1 && r.bottom <= band[1] - soft + 1;
-			var d = seen ? r.top - 1e6 : Math.abs((r.top + r.bottom) / 2 - (band[0] + band[1]) / 2);
-			if (d < far) { far = d; best = { el: el, seen: seen, band: band, r: r }; }
+			var pad = (tall - r.height) / 2;
+			if (pad < 0 && !m.el.matches(MAP)) { pad = 0; } // Too tall to fit: its top, or the middle of the globe.
+			var d = seen ? -1 : Math.abs((r.top + r.bottom) / 2 - (band[0] + band[1]) / 2);
+			if (d < far) { far = d; best = { by: seen ? 0 : r.top - band[0] - pad }; }
 		});
 		return best;
 	}
-	var ring = h('div', { 'class': 'gs-ring', 'aria-hidden': 'true' }), ringTimer = 0, ringEl = null;
-	function placeRing() {
-		if (!ringEl) { return; }
-		// Words get a snug ring around the words themselves, not their whole column.
-		var words = ringEl.matches('.lamtd-date, .lamtd-kicker, .lamtd-place, .lamtd-times, .lamtd-meta, .lamtd-venue > a'), box = ringEl, pad = words ? 5 : 8;
-		if (words) {
-			box = document.createRange();
-			box.selectNodeContents(ringEl);
-		}
-		var r = box.getBoundingClientRect(), o = ring.offsetParent ? ring.offsetParent.getBoundingClientRect() : { left: -scrollX, top: -scrollY };
-		ring.style.cssText = 'left:' + (r.left - o.left - pad) + 'px;top:' + (r.top - o.top - pad) + 'px;width:' + (r.width + 2 * pad) + 'px;height:' + (r.height + 2 * pad) + 'px';
-		requestAnimationFrame(placeRing);
+
+	/* ---------- The marker ----------
+	 * A line in the Laminate rainbow draws itself around each part, glides on to the next when another setting
+	 * is changed, and breaks into beads that drift off. For the whole page it runs around the screen. */
+	var NS = 'http://www.w3.org/2000/svg', STAY = 1700, MOST = 14;
+	var calm = window.matchMedia('(prefers-reduced-motion: reduce)');
+	function svgEl(tag, attrs, up) {
+		var el = document.createElementNS(NS, tag);
+		Object.keys(attrs).forEach(function (k) { el.setAttribute(k, attrs[k]); });
+		if (up) { up.appendChild(el); }
+		return el;
 	}
-	function showRing(el) {
-		var idle = !ringEl;
-		ringEl = el;
-		if (!ring.parentNode) { document.body.appendChild(ring); }
-		if (idle) { placeRing(); }
-		ring.classList.add('is-on');
-		clearTimeout(ringTimer);
-		ringTimer = setTimeout(function () {
-			ring.classList.remove('is-on');
-			ringTimer = setTimeout(function () { ringEl = null; }, 400);
-		}, 1600);
+	function layer(id) {
+		var svg = svgEl('svg', { 'class': 'gs-marks gs-marks--' + id, 'aria-hidden': 'true', width: 1, height: 1 }, document.body);
+		var g = svgEl('linearGradient', { id: 'gs-rainbow-' + id }, svgEl('defs', {}, svg));
+		[['0', '#FF6B6B'], ['.3', '#FFC93C'], ['.55', '#7AE582'], ['.78', '#4CC9F0'], ['1', '#7B3FD6']].forEach(function (c) { svgEl('stop', { offset: c[0], 'stop-color': c[1] }, g); });
+		return { svg: svg, grad: g, id: id };
+	}
+	var layers = null, rings = [], marks = [], until = 0, ticking = false;
+	function ease(t) { return 1 - Math.pow(1 - t, 3); }
+	function ring(on, now, wait) {
+		var g = svgEl('g', { fill: 'none', 'stroke-linecap': 'round' }, on.svg), paint = 'url(#gs-rainbow-' + on.id + ')';
+		return {
+			g: g, mark: null, from: null, box: null, born: now + wait, moved: 0, gone: 0,
+			lines: [
+				svgEl('path', { 'class': 'gs-marks__back', 'stroke-width': 7 }, g),
+				svgEl('path', { stroke: paint, 'stroke-width': 13, opacity: 0.2 }, g),
+				svgEl('path', { stroke: paint, 'stroke-width': 3.5 }, g)
+			],
+			head: svgEl('path', { stroke: '#fff', 'stroke-width': 4 }, g)
+		};
+	}
+	function outline(b) {
+		var x = b.x, y = b.y, w = b.w, h2 = b.h, c = Math.min(b.r, w / 2, h2 / 2), a = 'a' + c + ' ' + c + ' 0 0 1 ';
+		return {
+			d: 'M' + (x + c) + ' ' + y + 'h' + (w - 2 * c) + a + c + ' ' + c + 'v' + (h2 - 2 * c) + a + -c + ' ' + c + 'h' + -(w - 2 * c) + a + -c + ' ' + -c + 'v' + -(h2 - 2 * c) + a + c + ' ' + -c + 'z',
+			len: 2 * (w + h2) - 8 * c + 2 * Math.PI * c
+		};
+	}
+	// Where a mark sits now, in the page's own coordinates so it moves with the page.
+	function boxFor(m, o) {
+		if (m.page) { return { x: 7, y: 7, w: window.innerWidth - 14, h: window.innerHeight - 14, r: 22 }; }
+		var t = m.el, pad = m.words ? 6 : 5;
+		if (m.words) {
+			t = document.createRange();
+			t.selectNodeContents(m.el);
+		}
+		var r = t.getBoundingClientRect(), wide = document.documentElement.clientWidth;
+		var x = Math.max(r.left - pad, 3), right = Math.min(r.right + pad, wide - 3);
+		if (m.rule) {
+			// A single line between two rows: a slim marker along it.
+			var foot = parseFloat(getComputedStyle(m.el).borderBottomWidth) > 0;
+			return { x: x - o.left, y: (foot ? r.bottom : r.top) - 5 - o.top, w: right - x, h: 10, r: 5 };
+		}
+		// The same corners as the part itself, a little wider.
+		if (m.round === undefined || m.roundAt !== styleEl.textContent) {
+			m.roundAt = styleEl.textContent;
+			m.round = m.words ? 11 : Math.min(parseFloat(getComputedStyle(m.el).borderTopLeftRadius) || 0, 60);
+		}
+		return { x: x - o.left, y: r.top - pad - o.top, w: Math.max(right - x, 12), h: r.height + 2 * pad, r: m.words ? 11 : Math.max(m.round + pad, 6) };
+	}
+	function inSight(m) {
+		if (m.page) { return true; }
+		if (!m.el.isConnected) { return false; }
+		var r = m.el.getBoundingClientRect(), p = panel.getBoundingClientRect(), mid = (r.top + r.bottom) / 2;
+		var under = Math.max(0, Math.min(r.right, p.right) - Math.max(r.left, p.left)) * Math.max(0, Math.min(r.bottom, p.bottom) - Math.max(r.top, p.top));
+		var tall = r.height > window.innerHeight * 0.45;
+		if (!r.width || (tall ? r.bottom < 0 || r.top > window.innerHeight : mid < topEdge.y || mid > window.innerHeight - 6)) { return false; }
+		return tall || panel.hidden || under < r.width * r.height * 0.3;
+	}
+	function draw(q, now, o) {
+		var still = calm.matches, t = Math.min(1, Math.max(0, (now - q.born) / (still ? 1 : 560))), e = ease(t), out = 0;
+		if (q.mark && (q.mark.page || q.mark.el.isConnected)) {
+			var to = boxFor(q.mark, o), k = q.from ? Math.min(1, (now - q.moved) / 420) : 1;
+			if (k < 1) {
+				var f = q.from, g = ease(k);
+				to = { x: f.x + (to.x - f.x) * g, y: f.y + (to.y - f.y) * g, w: f.w + (to.w - f.w) * g, h: f.h + (to.h - f.h) * g, r: f.r + (to.r - f.r) * g };
+			} else {
+				q.from = null;
+			}
+			q.box = to;
+		}
+		if (q.gone) {
+			out = Math.min(1, (now - q.gone) / (still ? 200 : 520));
+			if (out >= 1) { return false; }
+		}
+		if (!q.box || t <= 0) { return true; }
+		var grow = still ? 0 : (1 - e) * 10 + ease(out) * 9, b = q.box;
+		if (q.mark && q.mark.page) { grow = -grow; } // Around the screen there is only room to go inwards.
+		var path = outline({ x: b.x - grow, y: b.y - grow, w: b.w + 2 * grow, h: b.h + 2 * grow, r: b.r + Math.max(grow, 0) }), len = path.len, dash = '', off = 0;
+		if (!still && out) {
+			var bead = len / Math.max(8, Math.round(len / 15));
+			dash = bead * Math.pow(1 - out, 2) * 0.7 + ' ' + bead * (1 - Math.pow(1 - out, 2) * 0.7);
+			off = -out * bead * 1.5;
+		} else if (t < 1) {
+			dash = len * e + ' ' + len;
+			off = -len * 0.3 * e;
+		}
+		q.lines.concat(q.head).forEach(function (l) {
+			l.setAttribute('d', path.d);
+			l.setAttribute('stroke-dasharray', dash);
+			l.setAttribute('stroke-dashoffset', off);
+		});
+		// A spark leads the line while it draws.
+		if (t < 1 && !still) {
+			var at = (0.3 * e + e) % 1 * len;
+			q.head.setAttribute('stroke-dasharray', '10 ' + (len - 10));
+			q.head.setAttribute('stroke-dashoffset', 10 - at);
+			q.head.setAttribute('opacity', Math.min(1, (1 - t) * 3));
+		} else {
+			q.head.setAttribute('opacity', 0);
+		}
+		q.g.setAttribute('opacity', still ? 1 - out : Math.min(1, t * 5) * (1 - out * out));
+		return true;
+	}
+	function tick() {
+		var now = performance.now(), o = layers.on.svg.getBoundingClientRect(), done = now > until;
+		topEdge.y = topEdge();
+		var show = done ? [] : marks.filter(inSight).slice(0, MOST), spare = [], fresh = [];
+		rings.forEach(function (q) { if (!q.gone && show.indexOf(q.mark) < 0) { spare.push(q); } });
+		show.forEach(function (m) {
+			if (!rings.some(function (q) { return q.mark === m && !q.gone; })) { fresh.push(m); }
+		});
+		fresh.forEach(function (m, i) {
+			// A ring that has nothing left to mark glides over; otherwise a new one draws itself, one after another.
+			var q = spare.filter(function (s) { return !!s.mark.page === !!m.page && s.mark.set !== m.set && s.box; })[0];
+			if (q && !calm.matches) {
+				spare.splice(spare.indexOf(q), 1);
+				q.from = q.box;
+				q.moved = now;
+				q.mark = m;
+			} else {
+				q = ring(m.page ? layers.page : layers.on, now, calm.matches ? 0 : i * 55);
+				q.mark = m;
+				rings.push(q);
+			}
+		});
+		spare.forEach(function (q, i) { q.gone = now + (done && !calm.matches ? i * 30 : 0); });
+		rings = rings.filter(function (q) {
+			if (draw(q, now, q.mark.page ? { left: 0, top: 0 } : o)) { return true; }
+			q.g.remove();
+			return false;
+		});
+		[layers.on, layers.page].forEach(function (l) { l.grad.setAttribute('gradientTransform', 'rotate(' + (calm.matches ? 0 : now / 9 % 360) + ' .5 .5)'); });
+		ticking = rings.length > 0 || !done;
+		if (ticking) { requestAnimationFrame(tick); }
+	}
+	var sets = 0;
+	function mark(list) {
+		if (!layers) { layers = { on: layer('on'), page: layer('page') }; }
+		sets++;
+		marks = list.map(function (m) {
+			// The same part again keeps its ring, so nothing is drawn twice.
+			var had = marks.filter(function (q) { return m.page ? q.page : q.el === m.el && q.words === m.words; })[0];
+			had = had || m;
+			had.set = sets;
+			return had;
+		});
+		until = performance.now() + STAY;
+		if (!ticking) {
+			ticking = true;
+			requestAnimationFrame(tick);
+		}
+	}
+	function markPage() {
+		if (missing) { missing.remove(); missing = null; }
+		mark([{ page: true }]);
 	}
 	var missing = null;
 	function sayMissing(key, field) {
@@ -584,44 +948,56 @@
 		// Colours sit two to a row, so the note goes under the whole grid.
 		(field.closest('.gs-colours') || field).insertAdjacentElement('afterend', missing);
 	}
-	var last = { key: '', at: 0 };
+	var last = { key: '', at: 0, found: false };
 	function reveal(key, field) {
-		if (!PARTS[key] || panel.hidden) { return; }
-		// One move for each go at a setting, not one for every step of a slider.
-		var now = Date.now(), going = last.key === key && now - last.at < 1200;
-		last = { key: key, at: now };
-		if (going && ringEl && ringEl.isConnected) {
-			showRing(ringEl);
+		if (panel.hidden || body.inert) { return; }
+		// One go at a setting is one mark, not one for every step of a slider.
+		var now = Date.now(), going = last.key === key && last.found && now - last.at < 1500;
+		last = { key: key, at: now, found: true };
+		if (going) {
+			until = performance.now() + STAY;
+			if (!ticking) { mark(marks); }
 			return;
 		}
-		var part = findPart(key);
-		sayMissing(key, part ? null : field);
-		if (!part) { return; }
-		if (!part.seen) {
-			var tall = part.band[1] - part.band[0], pad = (tall - part.r.height) / 2;
-			if (pad < 0 && !part.el.matches(MAP)) { pad = 0; } // Too tall to fit: its top, or the middle of the globe.
-			window.scrollBy({ top: part.r.top - part.band[0] - pad, behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+		var found = WIDE.indexOf(key) >= 0 ? null : affected(key);
+		if (found && !found.length) {
+			last.found = false;
+			until = 0;
+			sayMissing(key, field);
+			return;
 		}
-		showRing(part.el);
+		sayMissing(key, null);
+		if (!found || isWide(found)) {
+			markPage();
+			return;
+		}
+		var spot = findSpot(found);
+		if (Math.abs(spot.by) > 2) {
+			window.scrollBy({ top: spot.by, behavior: calm.matches ? 'auto' : 'smooth' });
+		}
+		mark(found);
 	}
 	function touched(e) {
 		var field = e.target.closest('[data-key]');
 		// A tap on a label's text or on the bar around the choices changes nothing.
 		if (field && (e.type !== 'click' || e.target.closest('.gs-seg button'))) { reveal(field.getAttribute('data-key'), field); }
+		if (e.type === 'click' && (e.target.closest('[data-preset]') || e.target === reset)) { markPage(); }
 	}
 	['input', 'change', 'click'].forEach(function (t) { body.addEventListener(t, touched); });
 	body.addEventListener('click', function (e) {
 		var d = e.target.closest('summary') && e.target.closest('details');
 		// The section opens just after this click.
-		if (d && !d.open) { setTimeout(function () { reveal(d.getAttribute('data-shows'), null); }, 60); }
+		if (d && !d.open) { setTimeout(function () { if (d.getAttribute('data-shows')) { reveal(d.getAttribute('data-shows'), null); } }, 60); }
 	});
 
+	var wash = h('div', { 'class': 'gs-panel__wash', 'aria-hidden': 'true' });
+	panel.appendChild(wash);
 	document.body.appendChild(panel);
 	document.body.appendChild(toggle);
 	apply(false);
 	var asked = new URLSearchParams(location.search).get('customize');
 	if (q || asked !== null) {
-		setOpen(true);
+		setOpen(true, true);
 	}
 	// A link from another demo page: open that setting's section and show what it changes.
 	var linked = asked && /^\w+$/.test(asked) ? body.querySelector('[data-key="' + asked + '"]') : null;
