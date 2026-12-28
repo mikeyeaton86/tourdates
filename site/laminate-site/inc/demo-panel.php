@@ -66,7 +66,8 @@ add_action(
 		if ( ! lamsite_is_demo() ) {
 			return;
 		}
-		wp_enqueue_script( 'laminate-site-panel', LAMSITE_URL . '/assets/panel.js', array(), LAMSITE_VER, true );
+		wp_enqueue_script( 'laminate-site-dates', LAMSITE_URL . '/assets/dates.js', array(), LAMSITE_VER, true );
+		wp_enqueue_script( 'laminate-site-panel', LAMSITE_URL . '/assets/panel.js', array( 'laminate-site-dates' ), LAMSITE_VER, true );
 		wp_localize_script(
 			'laminate-site-panel',
 			'laminatePanel',
@@ -74,10 +75,67 @@ add_action(
 				'presets' => lamsite_presets(),
 				'fonts'   => lamsite_demo_fonts(),
 				'start'   => class_exists( 'LAMTD_Settings' ) ? LAMTD_Settings::value( 'preset' ) : 'stadium',
+				'demo'    => get_permalink( get_page_by_path( 'demo' ) ),
+				'dates'   => lamsite_date_style(),
+				'show'    => is_singular( 'lamtd_show' ) && class_exists( 'LAMTD_Show' ) ? lamsite_show_days( LAMTD_Show::get( get_queried_object_id() ) ) : null,
 			)
 		);
 	},
 	20
+);
+
+/**
+ * The site's own date settings, which the panel starts from. Null when the plugin is too old to have them.
+ *
+ * @return array|null
+ */
+function lamsite_date_style() {
+	if ( ! class_exists( 'LAMTD_Dates' ) || ! class_exists( 'LAMTD_Settings' ) ) {
+		return null;
+	}
+	$st  = wp_parse_args( (array) LAMTD_Settings::value( 'style' ), LAMTD_Settings::style_defaults() );
+	$out = array();
+	foreach ( array( 'date_fmt', 'date_custom', 'date_sep', 'date_layout', 'date_dow', 'date_year', 'date_case', 'size_date', 'size_dtext' ) as $k ) {
+		$out[ $k ] = $st[ $k ];
+	}
+	return $out;
+}
+
+/**
+ * A show's dates as plain data, so assets/dates.js can write them in the format a visitor picks.
+ *
+ * @param array $s Show, from LAMTD_Show::get().
+ * @return array date, and end, play and was where the show has them.
+ */
+function lamsite_show_days( $s ) {
+	$out = array( 'date' => $s['date'] );
+	if ( 'festival' === $s['type'] ) {
+		if ( $s['end_date'] && $s['end_date'] !== $s['date'] ) {
+			$out['end'] = $s['end_date'];
+		}
+		if ( $s['play_days'] ) {
+			$out['play'] = implode( ' ', $s['play_days'] );
+		}
+	}
+	$notice = class_exists( 'LAMTD_Notices' ) ? LAMTD_Notices::get( $s ) : null;
+	if ( $notice && $notice['old_date'] ) {
+		$out['was'] = $notice['old_date'];
+	}
+	return $out;
+}
+
+add_filter(
+	'lamtd_row_attr',
+	function ( $attr, $s ) {
+		if ( lamsite_is_demo() ) {
+			foreach ( lamsite_show_days( $s ) as $k => $v ) {
+				$attr[ 'gs-' . $k ] = $v;
+			}
+		}
+		return $attr;
+	},
+	10,
+	2
 );
 
 /**
@@ -163,6 +221,12 @@ add_action(
 		st.id = 'gs-look';
 		st.textContent = d.css;
 		document.head.appendChild(st);
+		if (d.dates) {
+			// The dates are rewritten by panel.js at the end of the page: keep them out of sight until then.
+			var root = document.documentElement;
+			root.classList.add('gs-dates-wait');
+			setTimeout(function () { root.classList.remove('gs-dates-wait'); }, 3000);
+		}
 		Object.keys(d.fonts || {}).forEach(function (f) {
 			var l = document.createElement('link');
 			l.rel = 'stylesheet'; l.href = d.fonts[f]; l.setAttribute('data-gs-font', f);

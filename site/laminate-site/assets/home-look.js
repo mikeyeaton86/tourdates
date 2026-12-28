@@ -91,9 +91,9 @@
 			} else {
 				sessionStorage.setItem(HOME, JSON.stringify({ key: key, css: css(key) }));
 			}
-			// Like the demo's own preset buttons: new colours, but keep any fonts or map style picked there.
+			// Like the demo's own preset buttons: new colours, but keep any fonts, dates or map style picked there.
 			var was = JSON.parse(localStorage.getItem(DEMO) || 'null') || {}, look = { preset: key, colors: {}, mapc: {} };
-			['font_head', 'font_body', 'font_btn', 'map_style', 'map_grid'].forEach(function (f) { if (was[f]) { look[f] = was[f]; } });
+			['font_head', 'font_body', 'font_btn', 'map_style', 'map_grid', 'date_fmt', 'date_sep', 'date_layout', 'date_dow', 'date_year', 'date_case', 'size_date', 'size_dtext'].forEach(function (f) { if (was[f]) { look[f] = was[f]; } });
 			localStorage.setItem(DEMO, JSON.stringify(look));
 			localStorage.setItem(DEMO + '-css', JSON.stringify({ css: css(key) }));
 		} catch (e) { /* private mode */ }
