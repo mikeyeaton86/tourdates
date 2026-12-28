@@ -181,10 +181,11 @@ class LAMTDP_Streaming {
 		if ( ! $links ) {
 			return '';
 		}
-		$all  = self::services();
-		$look = isset( self::looks()[ $set['svc_look'] ] ) ? $set['svc_look'] : 'chips';
-		$show = isset( self::shows()[ $set['svc_show'] ] ) ? $set['svc_show'] : 'both';
-		$vars = '';
+		$all   = self::services();
+		$look  = isset( self::looks()[ $set['svc_look'] ] ) ? $set['svc_look'] : 'chips';
+		$show  = isset( self::shows()[ $set['svc_show'] ] ) ? $set['svc_show'] : 'both';
+		$shape = isset( self::shapes()[ $set['svc_shape'] ] ) ? $set['svc_shape'] : 'soft';
+		$vars  = '';
 		foreach ( array_keys( self::colours() ) as $k ) {
 			$c     = LAMTDP_Map::clean_colour( $set[ $k ] );
 			$vars .= $c ? '--' . str_replace( '_', '-', $k ) . ':' . $c . ';' : '';
@@ -202,7 +203,7 @@ class LAMTDP_Streaming {
 			$list    .= '<li><a class="' . esc_attr( $class ) . '" href="' . esc_url( $url ) . '" target="_blank" rel="noopener" aria-label="' . esc_attr( $aria ) . '"><span>' . $inner . '</span></a></li>';
 		}
 		$list .= '</ul>';
-		$open  = 'class="lamtdp-sb__listen is-' . esc_attr( $look . ( 'text' === $show ? '' : ' has-logos' ) ) . '"' . ( $vars ? ' style="' . esc_attr( $vars ) . '"' : '' );
+		$open  = 'class="lamtdp-sb__listen is-' . esc_attr( $look . ' is-' . $shape . ( 'text' === $show ? '' : ' has-logos' ) ) . '"' . ( $vars ? ' style="' . esc_attr( $vars ) . '"' : '' );
 		if ( 'menu' === $look ) {
 			return '<details ' . $open . '><summary>' . esc_html__( 'Listen', 'laminate-tour-dates-pro' ) . '<svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true"><path d="m4 6 4 4 4-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></summary>' . $list . '</details>';
 		}
@@ -266,6 +267,20 @@ class LAMTDP_Streaming {
 			'both' => __( 'Logo and name', 'laminate-tour-dates-pro' ),
 			'logo' => __( 'Logo only', 'laminate-tour-dates-pro' ),
 			'text' => __( 'Name only', 'laminate-tour-dates-pro' ),
+		);
+	}
+
+	/**
+	 * Corners of the chips and the Listen button.
+	 *
+	 * @return array
+	 */
+	public static function shapes() {
+		return array(
+			'soft'   => __( 'Soft', 'laminate-tour-dates-pro' ),
+			'pill'   => __( 'Fully round', 'laminate-tour-dates-pro' ),
+			'square' => __( 'Square', 'laminate-tour-dates-pro' ),
+			'match'  => __( 'Same as my buttons', 'laminate-tour-dates-pro' ),
 		);
 	}
 
@@ -601,6 +616,12 @@ class LAMTDP_Streaming {
 					<option value="<?php echo esc_attr( $k ); ?>" <?php selected( $set['svc_look'], $k ); ?>><?php echo esc_html( $l ); ?></option>
 				<?php endforeach; ?>
 			</select></label>
+			<label><?php esc_html_e( 'Corners', 'laminate-tour-dates-pro' ); ?>
+			<select name="svc_shape">
+				<?php foreach ( self::shapes() as $k => $l ) : ?>
+					<option value="<?php echo esc_attr( $k ); ?>" <?php selected( $set['svc_shape'], $k ); ?>><?php echo esc_html( $l ); ?></option>
+				<?php endforeach; ?>
+			</select></label>
 			<label><?php esc_html_e( 'Show', 'laminate-tour-dates-pro' ); ?>
 			<select name="svc_show">
 				<?php foreach ( self::shows() as $k => $l ) : ?>
@@ -616,7 +637,7 @@ class LAMTDP_Streaming {
 			<?php foreach ( self::colours() as $k => $l ) : ?>
 				<div class="lamtdp-sba__colour"><label for="lamtdp-sb-<?php echo esc_attr( $k ); ?>"><b><?php echo esc_html( $l ); ?></b></label> <input type="text" id="lamtdp-sb-<?php echo esc_attr( $k ); ?>" name="<?php echo esc_attr( $k ); ?>" value="<?php echo esc_attr( $set[ $k ] ); ?>" data-colour></div>
 			<?php endforeach; ?>
-			<p class="description"><?php esc_html_e( 'They open the song in the fan\'s own app or a new tab. Nothing plays on your site. Leave a colour empty to follow your design. Big buttons use your button style from Laminate > Settings, not these colours.', 'laminate-tour-dates-pro' ); ?></p>
+			<p class="description"><?php esc_html_e( 'They open the song in the fan\'s own app or a new tab. Nothing plays on your site. Leave a colour empty to follow your design. Big buttons use your button style from Laminate > Settings, not these colours and corners.', 'laminate-tour-dates-pro' ); ?></p>
 			<details class="lamtdp-sba__logos">
 				<summary><?php esc_html_e( 'Use my own logo files', 'laminate-tour-dates-pro' ); ?></summary>
 				<p class="description"><?php esc_html_e( 'YouTube Music, Amazon Music and Deezer don\'t offer a logo that anyone may use, so their names show instead. If you or your label have an approved file, add it here. A file you add replaces the built-in logo and is shown exactly as it is.', 'laminate-tour-dates-pro' ); ?></p>

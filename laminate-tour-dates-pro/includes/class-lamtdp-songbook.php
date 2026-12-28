@@ -65,6 +65,7 @@ class LAMTDP_Songbook {
 				'svc_off'    => array(),
 				'svc_first'  => 'spotify',
 				'svc_look'   => 'chips',
+				'svc_shape'  => 'soft',
 				'svc_show'   => 'both',
 				'svc_tone'   => 'auto',
 				'svc_img'    => array(),
@@ -1085,6 +1086,8 @@ class LAMTDP_Songbook {
 		$set['svc_first'] = isset( LAMTDP_Streaming::services()[ $first ] ) ? $first : 'spotify';
 		$look             = isset( $_POST['svc_look'] ) ? sanitize_key( $_POST['svc_look'] ) : '';
 		$set['svc_look']  = isset( LAMTDP_Streaming::looks()[ $look ] ) ? $look : 'chips';
+		$shape            = isset( $_POST['svc_shape'] ) ? sanitize_key( $_POST['svc_shape'] ) : '';
+		$set['svc_shape'] = isset( LAMTDP_Streaming::shapes()[ $shape ] ) ? $shape : 'soft';
 		$show             = isset( $_POST['svc_show'] ) ? sanitize_key( $_POST['svc_show'] ) : '';
 		$set['svc_show']  = isset( LAMTDP_Streaming::shows()[ $show ] ) ? $show : 'both';
 		$tone             = isset( $_POST['svc_tone'] ) ? sanitize_key( $_POST['svc_tone'] ) : '';
