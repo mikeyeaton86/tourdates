@@ -1060,17 +1060,17 @@ class LAMTDP_Songbook {
 		foreach ( array_keys( self::link_colours() ) as $k ) {
 			$set[ $k ] = isset( $_POST[ $k ] ) ? LAMTDP_Map::clean_colour( sanitize_text_field( wp_unslash( $_POST[ $k ] ) ) ) : '';
 		}
-		$set['page']  = isset( $_POST['page'] ) ? absint( $_POST['page'] ) : (int) $set['page'];
-		$set['extra'] = isset( $_POST['extra'] ) ? sanitize_textarea_field( wp_unslash( $_POST['extra'] ) ) : '';
-		$set['thumb'] = isset( $_POST['thumb'] ) && in_array( $_POST['thumb'], array( 'art', 'tile', 'none' ), true ) ? sanitize_key( $_POST['thumb'] ) : 'art';
-		$set['shape'] = isset( $_POST['shape'] ) && 'round' === $_POST['shape'] ? 'round' : 'square';
+		$set['page']      = isset( $_POST['page'] ) ? absint( $_POST['page'] ) : (int) $set['page'];
+		$set['extra']     = isset( $_POST['extra'] ) ? sanitize_textarea_field( wp_unslash( $_POST['extra'] ) ) : '';
+		$set['thumb']     = isset( $_POST['thumb'] ) && in_array( $_POST['thumb'], array( 'art', 'tile', 'none' ), true ) ? sanitize_key( $_POST['thumb'] ) : 'art';
+		$set['shape']     = isset( $_POST['shape'] ) && 'round' === $_POST['shape'] ? 'round' : 'square';
 		$svc              = isset( $_POST['svc'] ) && is_array( $_POST['svc'] ) ? array_map( 'sanitize_key', wp_unslash( $_POST['svc'] ) ) : array();
 		$first            = isset( $_POST['svc_first'] ) ? sanitize_key( $_POST['svc_first'] ) : '';
 		$set['stream']    = empty( $_POST['stream'] ) ? 0 : 1;
 		$set['svc_off']   = array_values( array_diff( array_keys( LAMTDP_Streaming::services() ), $svc ) );
 		$set['svc_first'] = isset( LAMTDP_Streaming::services()[ $first ] ) ? $first : 'spotify';
-		$rels         = array();
-		$rin          = isset( $_POST['rel'] ) && is_array( $_POST['rel'] ) ? wp_unslash( $_POST['rel'] ) : array(); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- each field is sanitized below.
+		$rels             = array();
+		$rin              = isset( $_POST['rel'] ) && is_array( $_POST['rel'] ) ? wp_unslash( $_POST['rel'] ) : array(); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- each field is sanitized below.
 		foreach ( $rin as $rid => $r ) {
 			$name = is_array( $r ) ? sanitize_text_field( isset( $r['name'] ) ? $r['name'] : '' ) : '';
 			if ( '' === $name ) {

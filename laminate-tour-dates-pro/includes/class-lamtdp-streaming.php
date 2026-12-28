@@ -204,7 +204,7 @@ class LAMTDP_Streaming {
 	public static function norm( $t ) {
 		$t = html_entity_decode( (string) $t, ENT_QUOTES, 'UTF-8' );
 		$t = strtolower( remove_accents( $t ) );
-		$t = preg_replace( '/[\(\[][^\)\]]*\b(official|video|audio|visuali[sz]er|lyrics?|remaster(ed)?|feat\.?|ft\.?|featuring|with|explicit|hd|4k)\b[^\)\]]*[\)\]]/', ' ', $t );
+		$t = preg_replace( '/[\(\[][^\)\]]*\b(official|video|audio|visuali[sz]er|lyrics?|remaster(ed)?|feat\.?|ft\.?|featuring|with|explicit|hd|4k|deluxe|expanded|edition|bonus tracks?)\b[^\)\]]*[\)\]]/', ' ', $t );
 		$t = preg_replace( '/\s[-\x{2013}\x{2014}]\s(\d{4}\s)?(digital(ly)?\s)?remaster(ed)?(\s(version|\d{4}))*\s*$/u', ' ', $t );
 		$t = preg_replace( '/\s(feat\.?|ft\.?|featuring)\s.*$/', ' ', $t );
 		$t = str_replace( array( "'", "\xE2\x80\x99", "\xE2\x80\x98", '&' ), array( '', '', '', ' and ' ), $t );
@@ -213,28 +213,33 @@ class LAMTDP_Streaming {
 
 	/**
 	 * Find a title in a list of names. Video titles such as "Band - Song (Official Video)"
-	 * are also tried one part at a time.
+	 * are also tried one part at a time, without the artist's name, and only count when a
+	 * single song fits.
 	 *
-	 * @param string $title Title from the service.
-	 * @param array  $names Key => name.
-	 * @param bool   $parts Try the parts around a dash.
+	 * @param string     $title  Title from the service.
+	 * @param array      $names  Key => name.
+	 * @param array|null $artist Names the artist goes by, to try the parts around a dash; null not to.
 	 * @return string Key or ''.
 	 */
-	public static function match( $title, $names, $parts = false ) {
-		$try = array( self::norm( $title ) );
-		if ( $parts ) {
-			foreach ( preg_split( '/\s[-\x{2013}\x{2014}|:]\s/u', (string) $title ) as $p ) {
-				$try[] = self::norm( $p );
-			}
+	public static function match( $title, $names, $artist = null ) {
+		$flat = array_filter( array_map( array( __CLASS__, 'norm' ), $names ), 'strlen' );
+		$all  = array_search( self::norm( $title ), $flat, true );
+		if ( false !== $all ) {
+			return (string) $all;
 		}
-		$flat = array_map( array( __CLASS__, 'norm' ), $names );
-		foreach ( array_filter( array_unique( $try ), 'strlen' ) as $t ) {
-			$k = array_search( $t, $flat, true );
+		if ( null === $artist ) {
+			return '';
+		}
+		$skip  = array_map( array( __CLASS__, 'norm' ), $artist );
+		$found = array();
+		foreach ( preg_split( '/\s[-\x{2013}\x{2014}|:]\s/u', (string) $title, -1, PREG_SPLIT_NO_EMPTY ) as $p ) {
+			$p = self::norm( $p );
+			$k = in_array( $p, $skip, true ) ? false : array_search( $p, $flat, true );
 			if ( false !== $k ) {
-				return (string) $k;
+				$found[ $k ] = 1;
 			}
 		}
-		return '';
+		return 1 === count( $found ) ? (string) key( $found ) : '';
 	}
 
 	/**
@@ -397,6 +402,7 @@ class LAMTDP_Streaming {
 				);
 				continue;
 			}
+			$by = '';
 			if ( isset( $apple[ $i ] ) ) {
 				$got = $apple[ $i ];
 			} else {
@@ -404,6 +410,11 @@ class LAMTDP_Streaming {
 					$at    = self::oembed( $svc, $url );
 					$j     = $at ? self::json( $at ) : null;
 					$title = $j && isset( $j['title'] ) && is_string( $j['title'] ) ? $j['title'] : '';
+					$by    = $j && isset( $j['author_name'] ) && is_string( $j['author_name'] ) ? $j['author_name'] : '';
+					// SoundCloud titles read "Song by Artist".
+					if ( 'soundcloud' === $svc && $by && preg_match( '/^(.+) by ' . preg_quote( $by, '/' ) . '$/iu', $title, $m ) ) {
+						$title = $m[1];
+					}
 				}
 				$got = array(
 					array(
@@ -413,8 +424,10 @@ class LAMTDP_Streaming {
 					),
 				);
 			}
+			// Video and SoundCloud titles often carry the artist's name too.
+			$artist = in_array( $svc, array( 'youtube', 'ytmusic', 'soundcloud' ), true ) ? array( (string) LAMTD_Settings::value( 'artist' ), preg_replace( '/( - Topic|\s?VEVO)$/i', '', $by ) ) : null;
 			foreach ( $got as $g ) {
-				$key    = '' === $g['title'] ? '' : self::match( $g['title'], $g['release'] ? $releases : $songs, in_array( $svc, array( 'youtube', 'ytmusic', 'soundcloud' ), true ) );
+				$key    = '' === $g['title'] ? '' : self::match( $g['title'], $g['release'] ? $releases : $songs, $artist );
 				$rows[] = array(
 					'url'     => $g['url'],
 					'service' => $svc,
