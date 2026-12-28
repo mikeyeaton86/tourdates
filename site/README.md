@@ -39,6 +39,7 @@ LAMINATE_LITE_ZIP=laminate-tour-dates.zip LAMINATE_PRO_ZIP=laminate-tour-dates-p
 - The Buy buttons say "Coming soon" until the plan ID is set. Admins see a note saying so.
 - Inter and Inter Tight are bundled (SIL Open Font License), so the site makes no Google Fonts calls except when a demo visitor picks a font in the style panel.
 - The demo's style panel reads every preset straight from the installed plugin, so it always matches what artists get.
+- The plugin's own Customize button (Lite 0.1.18) is switched off on this site, because it would sit on top of the demo's button and save for every visitor. It works on one private page, `/try-customize/`, which logged-in admins reach from **Try Customize** in the toolbar. That page saves to its own copy of the settings (`lamsite_try_customize`), never to the live demo. The page is made the first time an admin opens the dashboard. See `inc/try-customize.php`.
 - The panel can be dragged by its header on tablets and computers. On phones it is a sheet that drags taller or shorter. Changing a setting brings what it affects into view and marks it. `affected()` in `assets/panel.js` works that out by trying the setting at another value for an instant and comparing how everything on the page is drawn, so new settings and new blocks need no list. Settings that touch most of the page run the marker around the screen instead.
 - Date formats are written in the browser by `assets/dates.js`, a copy of the plugin's `LAMTD_Dates` class. When that class changes, change this file too.
 

@@ -170,6 +170,7 @@ class LAMTD_Merch {
 			return '';
 		}
 		LAMTD_Render::enqueue();
+		LAMTD_Customize::enqueue();
 		$mode  = LAMTD_Settings::value( 'merch_discount' );
 		$style = wp_parse_args( (array) LAMTD_Settings::value( 'style' ), LAMTD_Settings::style_defaults() );
 		$html  = '<div class="lamtd lamtd-merch ' . esc_attr( LAMTD_Settings::style_classes() ) . '">';

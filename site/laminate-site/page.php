@@ -25,10 +25,10 @@ if ( lamsite_is_docs() ) :
 			<p class="gs-docs__help"><?php esc_html_e( 'Still stuck?', 'laminate-site' ); ?> <a href="<?php echo esc_url( lamsite_page( 'support' ) ); ?>"><?php esc_html_e( 'Ask for help', 'laminate-site' ); ?></a></p>
 		</article>
 	</div>
-<?php elseif ( lamsite_is_demo() ) : ?>
+<?php elseif ( lamsite_is_demo() || lamsite_is_try() ) : ?>
 	<div class="gs-wrap gs-demo">
 		<header class="gs-demo__head">
-			<p class="gs-label"><?php esc_html_e( 'Live demo', 'laminate-site' ); ?><?php echo get_post_meta( get_the_ID(), '_lamsite_pro', true ) ? ' · <i class="gs-pro">Pro</i>' : ''; ?></p>
+			<p class="gs-label"><?php echo lamsite_is_try() ? esc_html__( 'Private', 'laminate-site' ) : esc_html__( 'Live demo', 'laminate-site' ); ?><?php echo get_post_meta( get_the_ID(), '_lamsite_pro', true ) ? ' · <i class="gs-pro">Pro</i>' : ''; ?></p>
 			<?php if ( get_post_meta( get_the_ID(), '_lamsite_own', true ) ) : ?>
 				<h1 class="screen-reader-text"><?php the_title(); ?></h1>
 			<?php else : ?>

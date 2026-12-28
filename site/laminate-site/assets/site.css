@@ -242,6 +242,7 @@ a { color: inherit; }
 .gs-demo__head { max-width: 820px; margin-bottom: 34px; }
 .gs-demo__head:not(:has(.gs-h1)) { margin-bottom: 0; }
 .gs-demo__head .gs-lede { color: var(--gs-demo-muted, inherit); opacity: 1; }
+.gs-light .gs-demo__head, .gs-light .gs-demo__head .gs-lede { color: var(--gs-ink); }
 .gs-demo--show > .gs-label { margin-bottom: 26px; }
 
 /* Style panel */

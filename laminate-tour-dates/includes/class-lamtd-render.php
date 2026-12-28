@@ -331,6 +331,7 @@ class LAMTD_Render {
 	 */
 	public static function tour_list( $args ) {
 		self::enqueue();
+		LAMTD_Customize::enqueue();
 		$args  = wp_parse_args(
 			$args,
 			array(
@@ -670,6 +671,7 @@ class LAMTD_Render {
 			return $content;
 		}
 		self::enqueue();
+		LAMTD_Customize::enqueue();
 		$s = LAMTD_Show::get( get_the_ID() );
 		if ( $s['secret'] && ! $s['past'] && ! LAMTD_Show::unlocked() ) {
 			return '<div class="lamtd lamtd-single ' . esc_attr( LAMTD_Settings::style_classes() ) . '">' . self::passcode_form( 1 ) . '</div>';

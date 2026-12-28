@@ -628,6 +628,15 @@ class LAMTD_Admin {
 				<h2><?php esc_html_e( 'Look', 'laminate-tour-dates' ); ?></h2>
 				<table class="form-table" role="presentation">
 					<tr><th><label for="lamtd-artist"><?php esc_html_e( 'Artist name', 'laminate-tour-dates' ); ?></label></th><td><input id="lamtd-artist" class="regular-text" name="<?php echo esc_attr( $name ); ?>[artist]" value="<?php echo esc_attr( $s['artist'] ); ?>"><p class="description"><?php esc_html_e( 'Used in show pages and Google event data.', 'laminate-tour-dates' ); ?></p></td></tr>
+					<tr><th><?php esc_html_e( 'Customize button', 'laminate-tour-dates' ); ?></th><td>
+						<input type="hidden" name="<?php echo esc_attr( $name ); ?>[customize]" value="0">
+						<label><input type="checkbox" name="<?php echo esc_attr( $name ); ?>[customize]" value="1" <?php checked( $s['customize'] ); ?>> <?php esc_html_e( 'Show a Customize button on my tour pages, so I can style them right there', 'laminate-tour-dates' ); ?></label>
+						<p class="description"><?php esc_html_e( 'Only people who can change these settings see it, and only while logged in. Fans never do.', 'laminate-tour-dates' ); ?>
+						<?php if ( $s['customize'] && LAMTD_Render::list_url() ) : ?>
+							<a href="<?php echo esc_url( add_query_arg( 'lamtd_customize', '1', LAMTD_Render::list_url() ) ); ?>"><?php esc_html_e( 'Customize my tour page', 'laminate-tour-dates' ); ?></a>
+						<?php endif; ?>
+						</p>
+					</td></tr>
 					<tr><th><?php esc_html_e( 'Preset', 'laminate-tour-dates' ); ?></th><td class="lamtd-presets">
 						<?php foreach ( $presets as $key => $p ) : ?>
 							<label class="lamtd-preset"><input type="radio" name="<?php echo esc_attr( $name ); ?>[preset]" value="<?php echo esc_attr( $key ); ?>" <?php checked( $s['preset'], $key ); ?>><span style="background:<?php echo esc_attr( $p['bg'] ); ?>;color:<?php echo esc_attr( $p['text'] ); ?>"><i style="background:linear-gradient(90deg,<?php echo esc_attr( $p['grad1'] . ',' . $p['grad2'] . ',' . $p['grad3'] . ',' . $p['grad4'] ); ?>)"></i><?php echo esc_html( $p['label'] ); ?></span></label>

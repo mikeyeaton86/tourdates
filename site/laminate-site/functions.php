@@ -7,12 +7,13 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'LAMSITE_VER', '1.0.30' );
+define( 'LAMSITE_VER', '1.0.31' );
 define( 'LAMSITE_DIR', get_template_directory() );
 define( 'LAMSITE_URL', get_template_directory_uri() );
 
 require LAMSITE_DIR . '/inc/options.php';
 require LAMSITE_DIR . '/inc/demo-panel.php';
+require LAMSITE_DIR . '/inc/try-customize.php';
 require LAMSITE_DIR . '/inc/docs.php';
 require LAMSITE_DIR . '/inc/setup.php';
 require LAMSITE_DIR . '/inc/demo-seed.php';

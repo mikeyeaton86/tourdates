@@ -127,6 +127,23 @@ class LAMTD_Styles {
 	}
 
 	/**
+	 * Change a saved style's look, keeping its name.
+	 *
+	 * @param string $id   Style id.
+	 * @param array  $data Sanitized look settings.
+	 */
+	public static function update( $id, $data ) {
+		$all = self::all();
+		if ( ! isset( $all[ $id ] ) ) {
+			return;
+		}
+		$all[ $id ]['data']  = self::pick( $data );
+		$all[ $id ]['saved'] = time();
+		$all[ $id ]['fonts'] = self::fetch_fonts( $all[ $id ]['data'] );
+		update_option( self::OPTION, $all, false );
+	}
+
+	/**
 	 * When fonts are hosted on the site, download this style's Google fonts now,
 	 * so a page using the style needs nothing from Google.
 	 *
