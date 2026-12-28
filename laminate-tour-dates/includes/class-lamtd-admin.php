@@ -20,6 +20,7 @@ class LAMTD_Admin {
 		add_action( 'save_post_' . LAMTD_Post_Types::SHOW, array( __CLASS__, 'save' ), 10, 2 );
 		add_action( 'admin_menu', array( __CLASS__, 'menu' ) );
 		add_filter( 'attachment_fields_to_edit', array( __CLASS__, 'photo_fields' ), 10, 2 );
+		add_filter( 'wp_prepare_attachment_for_js', array( __CLASS__, 'photo_js' ), 10, 2 );
 		add_filter( 'attachment_fields_to_save', array( __CLASS__, 'photo_fields_save' ), 10, 2 );
 		add_action( 'admin_enqueue_scripts', array( __CLASS__, 'assets' ) );
 		add_filter( 'manage_' . LAMTD_Post_Types::SHOW . '_posts_columns', array( __CLASS__, 'columns' ) );
@@ -337,6 +338,31 @@ class LAMTD_Admin {
 	}
 
 	/**
+	 * Tell the media picker a photo's focus point, so adding it to another show keeps its crop.
+	 *
+	 * @param array   $data Attachment data.
+	 * @param WP_Post $post Attachment.
+	 * @return array
+	 */
+	public static function photo_js( $data, $post ) {
+		$data['lamtdFocus'] = self::focus( get_post_meta( $post->ID, '_lamtd_focus', true ) );
+		return $data;
+	}
+
+	/**
+	 * Clean a photo's focus point: "x,y" in whole % from the left and top.
+	 *
+	 * @param mixed $v Value.
+	 * @return string "x,y", or an empty string for the automatic crop.
+	 */
+	public static function focus( $v ) {
+		if ( ! is_string( $v ) || ! preg_match( '/^(\d{1,3}),(\d{1,3})$/', trim( $v ), $m ) ) {
+			return '';
+		}
+		return min( 100, (int) $m[1] ) . ',' . min( 100, (int) $m[2] );
+	}
+
+	/**
 	 * Set list box.
 	 *
 	 * @param WP_Post $post Post.
@@ -355,13 +381,34 @@ class LAMTD_Admin {
 	public static function box_gallery( $post ) {
 		$ids = array_filter( array_map( 'absint', explode( ',', (string) self::v( $post->ID, 'gallery' ) ) ) );
 		echo '<p class="lamtd-hint">' . esc_html__( 'Photos from the night, shown on the show page once it has passed. Pick as many as you like at once, drag them into order (the first is shown largest), use each image\'s caption as the photo credit, and add the photographer\'s Instagram handle in the image details. Choose the layout in Settings.', 'laminate-tour-dates' ) . '</p>';
+		echo '<p class="lamtd-photosize"><strong>' . esc_html__( 'Best size: 2400 × 1350 pixels, landscape (16:9).', 'laminate-tour-dates' ) . '</strong> ' . esc_html__( 'Photos fill the full width of the slideshow. Other shapes work too and are cropped to fit: anything 1600 pixels wide or more stays sharp. Phones show a taller crop, so keep faces away from the left and right edges. Press Crop on a photo to choose the part that always stays in view.', 'laminate-tour-dates' ) . '</p>';
 		echo '<ul class="lamtd-thumbs" data-lamtd-thumbs>';
 		foreach ( $ids as $id ) {
-			echo '<li data-id="' . (int) $id . '">' . wp_get_attachment_image( $id, 'thumbnail' ) . '<button type="button" class="lamtd-thumb-x" aria-label="' . esc_attr__( 'Remove photo', 'laminate-tour-dates' ) . '">×</button></li>';
+			$meta = wp_get_attachment_metadata( $id );
+			$auto = LAMTD_Render::photo_focus( 0, isset( $meta['width'] ) ? (int) $meta['width'] : 0, isset( $meta['height'] ) ? (int) $meta['height'] : 0 );
+			$crop = '';
+			if ( current_user_can( 'edit_post', $id ) ) {
+				$crop  = '<button type="button" class="lamtd-thumb-crop" data-src="' . esc_url( (string) wp_get_attachment_image_url( $id, 'large' ) ) . '" data-auto="' . esc_attr( $auto['x'] . ',' . $auto['y'] ) . '">' . esc_html__( 'Crop', 'laminate-tour-dates' ) . '</button>';
+				$crop .= '<input type="hidden" name="lamtd_focus[' . (int) $id . ']" value="' . esc_attr( self::focus( get_post_meta( $id, '_lamtd_focus', true ) ) ) . '">';
+			}
+			echo '<li data-id="' . (int) $id . '">' . wp_get_attachment_image( $id, 'thumbnail' ) . $crop . '<button type="button" class="lamtd-thumb-x" aria-label="' . esc_attr__( 'Remove photo', 'laminate-tour-dates' ) . '">×</button></li>';
 		}
 		echo '</ul>';
+		?>
+		<div class="lamtd-crop" data-lamtd-crop hidden>
+			<div class="lamtd-crop__pick">
+				<p><strong><?php esc_html_e( 'Click the part of the photo to keep in view', 'laminate-tour-dates' ); ?></strong></p>
+				<div class="lamtd-crop__photo"><img alt="" data-crop-img><button type="button" class="lamtd-crop__dot" data-crop-dot aria-label="<?php esc_attr_e( 'Focus point. Move it with the arrow keys.', 'laminate-tour-dates' ); ?>"></button></div>
+			</div>
+			<div class="lamtd-crop__views">
+				<figure><div class="is-wide"><img alt="" data-crop-view></div><figcaption><?php esc_html_e( 'Computers and tablets', 'laminate-tour-dates' ); ?></figcaption></figure>
+				<figure><div class="is-phone"><img alt="" data-crop-view></div><figcaption><?php esc_html_e( 'Phones', 'laminate-tour-dates' ); ?></figcaption></figure>
+			</div>
+			<p class="lamtd-crop__acts"><button type="button" class="button button-primary" data-crop-done><?php esc_html_e( 'Done', 'laminate-tour-dates' ); ?></button> <button type="button" class="button" data-crop-auto><?php esc_html_e( 'Back to automatic', 'laminate-tour-dates' ); ?></button> <span class="description"><?php esc_html_e( 'Saved when you update the show.', 'laminate-tour-dates' ); ?></span></p>
+		</div>
+		<?php
 		printf( '<input type="hidden" name="lamtd[gallery]" value="%s" data-lamtd-gallery>', esc_attr( implode( ',', $ids ) ) );
-		printf( '<p><button type="button" class="button" data-lamtd-addphotos data-title="%s" data-button="%s">%s</button></p>', esc_attr__( 'Photos from the night', 'laminate-tour-dates' ), esc_attr__( 'Add to show', 'laminate-tour-dates' ), esc_html__( 'Add photos', 'laminate-tour-dates' ) );
+		printf( '<p><button type="button" class="button" data-lamtd-addphotos data-title="%s" data-button="%s" data-crop="%s">%s</button></p>', esc_attr__( 'Photos from the night (best size: 2400 × 1350 pixels, landscape)', 'laminate-tour-dates' ), esc_attr__( 'Add to show', 'laminate-tour-dates' ), esc_attr__( 'Crop', 'laminate-tour-dates' ), esc_html__( 'Add photos', 'laminate-tour-dates' ) );
 	}
 
 	/**
@@ -381,6 +428,19 @@ class LAMTD_Admin {
 		foreach ( LAMTD_Post_Types::fields() as $key => $type ) {
 			$raw = isset( $in[ $key ] ) ? $in[ $key ] : ( 'bool' === $type ? '' : ( 0 === strpos( $type, 'list' ) ? array() : '' ) );
 			update_post_meta( $post_id, '_lamtd_' . $key, LAMTD_Post_Types::sanitize( $raw, $type ) );
+		}
+		$focus = isset( $_POST['lamtd_focus'] ) && is_array( $_POST['lamtd_focus'] ) ? map_deep( wp_unslash( $_POST['lamtd_focus'] ), 'sanitize_text_field' ) : array();
+		foreach ( $focus as $id => $v ) {
+			$id = absint( $id );
+			if ( ! $id || ! wp_attachment_is_image( $id ) || ! current_user_can( 'edit_post', $id ) ) {
+				continue;
+			}
+			$v = self::focus( $v );
+			if ( '' !== $v ) {
+				update_post_meta( $id, '_lamtd_focus', $v );
+			} else {
+				delete_post_meta( $id, '_lamtd_focus' );
+			}
 		}
 		if ( isset( $_POST['lamtd_tour'] ) ) {
 			$tour = absint( $_POST['lamtd_tour'] );

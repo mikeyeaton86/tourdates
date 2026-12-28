@@ -758,9 +758,10 @@
 					li.style.setProperty( '--bg', 'url("' + ( img.currentSrc || img.src ).replace( /"/g, '%22' ) + '")' );
 				} );
 			}
-			// Each photo zooms towards a different corner.
-			li.style.setProperty( '--kx', [ 30, 70, 50, 25, 75 ][ i % 5 ] + '%' );
-			li.style.setProperty( '--ky', [ 40, 30, 60, 65, 45 ][ i % 5 ] + '%' );
+			// Photos zoom towards the point the artist chose, or else to a different side each time.
+			if ( ! li.hasAttribute( 'data-focus' ) ) {
+				li.style.setProperty( '--kx', [ 30, 70, 50, 25, 75 ][ i % 5 ] + '%' );
+			}
 		} );
 		sec.classList.add( 'is-ready' );
 		if ( ! auto ) {
@@ -814,6 +815,7 @@
 							im.sizes = '120px';
 						}
 						im.src = src.getAttribute( 'src' );
+						im.style.objectPosition = li.style.getPropertyValue( '--fx' ) + ' ' + li.style.getPropertyValue( '--fy' );
 						b.appendChild( im );
 					}
 					b.addEventListener( 'click', function () {

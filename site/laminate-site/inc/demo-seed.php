@@ -148,6 +148,51 @@ function lamsite_seed_demo( $say ) {
 		$say( 'Added 10 photos to each of ' . count( $past ) . ' past shows.' );
 	}
 
+	// The part of each band photo that stays in view when the slideshow crops it: faces, hands and the stage.
+	if ( empty( $seed['focus'] ) ) {
+		$focus = array(
+			'fan-1'   => '50,45',
+			'fan-2'   => '45,45',
+			'fan-3'   => '50,50',
+			'fan-4'   => '50,22',
+			'fan-5'   => '45,45',
+			'fan-6'   => '50,45',
+			'fan-7'   => '40,50',
+			'fan-8'   => '50,25',
+			'wall-01' => '40,55',
+			'wall-02' => '50,85',
+			'wall-03' => '35,30',
+			'wall-04' => '40,45',
+			'wall-05' => '50,5',
+			'wall-06' => '50,40',
+			'wall-07' => '50,80',
+			'wall-08' => '50,62',
+			'wall-09' => '50,25',
+			'wall-10' => '40,10',
+			'wall-11' => '60,15',
+			'wall-12' => '50,78',
+			'wall-13' => '25,12',
+			'wall-14' => '55,35',
+			'wall-15' => '65,25',
+			'wall-16' => '50,45',
+		);
+		foreach ( array_intersect_key( $focus, $media ) as $name => $at ) {
+			update_post_meta( $media[ $name ], '_lamtd_focus', $at );
+		}
+		$seed['focus'] = 1;
+		$say( 'Set how the demo photos are cropped.' );
+	}
+
+	// New York is NY in the demo's hashtags, so #PaperSatellitesNYNov12 fits on one line.
+	if ( class_exists( 'LAMTDP_Social' ) ) {
+		foreach ( array_keys( $past ) as $sid ) {
+			if ( 'New York' === get_post_meta( $sid, '_lamtd_city', true ) && ! get_post_meta( $sid, '_lamtdp_tag', true ) ) {
+				update_post_meta( $sid, '_lamtdp_tag', str_replace( 'NewYork', 'NY', LAMTDP_Social::auto_tag( LAMTD_Show::get( $sid ) ) ) );
+				$say( 'Shortened New York to NY in the demo hashtag.' );
+			}
+		}
+	}
+
 	// Past shows' social walls: fan posts from the night, posted just after the show.
 	if ( class_exists( 'LAMTDP_Social' ) && $past && $photos && (int) ( $seed['past_social'] ?? 0 ) < 2 ) {
 		LAMTDP_Social::install();

@@ -757,6 +757,7 @@ class LAMTD_Render {
 			$ratio = $it['w'] && $it['h'] ? round( $it['w'] / $it['h'], 3 ) : 1.5;
 			$ig    = $it['ig'] ? '@' . $it['ig'] : '';
 			$cap   = trim( $it['credit'] . ( $ig ? ' · ' . $ig : '' ), ' ·' );
+			$focus = self::photo_focus( $it['id'], $it['w'], $it['h'] );
 			$cls   = trim( ( $limit && $n >= $limit ? 'is-more ' : '' ) . ( $ratio < 1.25 ? 'is-tall' : '' ) );
 			$img   = $sc
 				? wp_get_attachment_image(
@@ -769,7 +770,7 @@ class LAMTD_Render {
 					)
 				)
 				: wp_get_attachment_image( $it['id'], 0 === $n ? 'large' : 'medium_large', false, array( 'loading' => $n < 4 ? 'eager' : 'lazy' ) );
-			$out  .= '<li' . ( $cls ? ' class="' . esc_attr( $cls ) . '"' : '' ) . ' data-tag="' . esc_attr( $it['tag'] ) . '" style="--r:' . esc_attr( $ratio ) . '">';
+			$out  .= '<li' . ( $cls ? ' class="' . esc_attr( $cls ) . '"' : '' ) . ' data-tag="' . esc_attr( $it['tag'] ) . '" style="' . esc_attr( '--r:' . $ratio . ';--fx:' . $focus['x'] . '%;--fy:' . $focus['y'] . '%' ) . '"' . ( $focus['set'] ? ' data-focus' : '' ) . '>';
 			$out  .= '<a href="' . esc_url( $it['full'] ) . '" data-credit="' . esc_attr( $cap ) . '"' . ( $it['ig'] ? ' data-ig="' . esc_attr( $it['ig'] ) . '"' : '' ) . '>' . $img . '</a>';
 			if ( count( $tags ) > 1 && isset( $labels[ $it['tag'] ] ) ) {
 				$out .= '<span class="lamtd-ph-tag is-' . esc_attr( $it['tag'] ) . '">' . esc_html( $labels[ $it['tag'] ] ) . '</span>';
@@ -879,6 +880,33 @@ class LAMTD_Render {
 		/* translators: %s: Instagram handle */
 		$label = sprintf( __( '@%s on Instagram', 'laminate-tour-dates' ), $handle );
 		return '<a class="lamtd-ig lamtd-igpill' . ( $extra ? ' ' . esc_attr( $extra ) : '' ) . '" href="' . esc_url( 'https://www.instagram.com/' . $handle . '/' ) . '" target="_blank" rel="noopener" aria-label="' . esc_attr( $label ) . '"><span class="lamtd-igpill__mark">' . self::ig_logo() . '</span><span class="lamtd-igpill__h">@' . esc_html( $handle ) . '</span></a>';
+	}
+
+	/**
+	 * The point of a photo that stays in view when it is cropped, in % from the left and top.
+	 * Artists set it on the show's edit screen. Without one, upright photos keep the area near
+	 * the top, where faces usually are, and wide ones sit a little above the middle.
+	 *
+	 * @param int $id Attachment.
+	 * @param int $w  Photo width.
+	 * @param int $h  Photo height.
+	 * @return array x, y and set (whether the artist chose it).
+	 */
+	public static function photo_focus( $id, $w = 0, $h = 0 ) {
+		$own = LAMTD_Admin::focus( get_post_meta( $id, '_lamtd_focus', true ) );
+		if ( '' !== $own ) {
+			list( $x, $y ) = array_map( 'intval', explode( ',', $own ) );
+			return array(
+				'x'   => $x,
+				'y'   => $y,
+				'set' => true,
+			);
+		}
+		return array(
+			'x'   => 50,
+			'y'   => $w && $h && $w / $h < 1.25 ? 18 : 35,
+			'set' => false,
+		);
 	}
 
 	/**

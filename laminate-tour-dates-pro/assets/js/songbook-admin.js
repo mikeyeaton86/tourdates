@@ -140,14 +140,15 @@
 		left.appendChild( li );
 	}
 
-	var count = { added: 0, same: 0 }, failed = false;
+	var count = { added: 0, same: 0 }, failed = false, extra = [];
 	function report() {
 		var out = [ T.added.replace( '%d', count.added ) ];
 		if ( count.same ) {
 			out.push( T.same.replace( '%d', count.same ) );
 		}
-		if ( left.children.length ) {
-			out.push( T.left.replace( '%d', left.children.length ) );
+		var help = left.querySelectorAll( 'button' ).length;
+		if ( help ) {
+			out.push( T.left.replace( '%d', help ) );
 		}
 		if ( failed ) {
 			out.push( T.failed );
@@ -168,6 +169,7 @@
 		}
 		count = { added: 0, same: 0 };
 		failed = false;
+		extra = [];
 		left.replaceChildren();
 		go.disabled = true;
 		( function next() {
@@ -176,6 +178,9 @@
 				go.disabled = false;
 				paste.value = retry.join( '\n' );
 				report();
+				if ( extra.length ) {
+					ask( { title: extra.join( ', ' ), url: '', service: '' }, 'extra' );
+				}
 				return;
 			}
 			status.textContent = T.busy.replace( '%1$d', total - todo.length ).replace( '%2$d', total );
@@ -190,6 +195,10 @@
 					throw j;
 				}
 				j.data.forEach( function ( row ) {
+					if ( 'extra' === row.state ) {
+						extra.push( row.title );
+						return;
+					}
 					var box = 'match' === row.state && boxFor( row.kind, row.key );
 					if ( ! box ) {
 						ask( row, 'match' === row.state ? 'nomatch' : row.state );

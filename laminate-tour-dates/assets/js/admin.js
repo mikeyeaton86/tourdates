@@ -350,7 +350,69 @@
 		if ( $thumbs.sortable ) {
 			$thumbs.sortable( { tolerance: 'pointer', update: syncIds } );
 		}
+		// Crop: pick the point of a photo that stays in view, with live previews of both shapes.
+		var $crop = $( '[data-lamtd-crop]' ), $cropLi = null;
+		function cropAt() {
+			var v = $cropLi.find( 'input' ).val() || $cropLi.find( '.lamtd-thumb-crop' ).attr( 'data-auto' );
+			return v.split( ',' ).map( Number );
+		}
+		function cropDraw() {
+			var p = cropAt();
+			$crop.find( '[data-crop-dot]' ).css( { left: p[ 0 ] + '%', top: p[ 1 ] + '%' } );
+			$crop.find( '[data-crop-view]' ).css( { objectPosition: p[ 0 ] + '% ' + p[ 1 ] + '%' } );
+		}
+		function cropSet( x, y ) {
+			var c = function ( n ) {
+				return Math.max( 0, Math.min( 100, Math.round( n ) ) );
+			};
+			$cropLi.find( 'input' ).val( c( x ) + ',' + c( y ) );
+			cropDraw();
+		}
+		function cropClose() {
+			$crop.prop( 'hidden', true );
+			$thumbs.children().removeClass( 'is-crop' );
+			$cropLi = null;
+		}
+		$thumbs.on( 'click', '.lamtd-thumb-crop', function () {
+			$cropLi = $( this ).parent();
+			$cropLi.addClass( 'is-crop' ).siblings().removeClass( 'is-crop' );
+			$crop.find( 'img' ).attr( 'src', $( this ).attr( 'data-src' ) );
+			$crop.prop( 'hidden', false );
+			cropDraw();
+			$crop.find( '[data-crop-dot]' ).trigger( 'focus' );
+		} );
+		$crop.find( '.lamtd-crop__photo' ).on( 'pointerdown pointermove', function ( e ) {
+			var o = e.originalEvent, r = this.getBoundingClientRect();
+			if ( ! $cropLi || ( 'pointermove' === e.type && ! ( o.buttons & 1 ) ) || ( 'pointerdown' === e.type && o.button ) ) {
+				return;
+			}
+			e.preventDefault();
+			if ( 'pointerdown' === e.type && this.setPointerCapture ) {
+				this.setPointerCapture( o.pointerId );
+			}
+			cropSet( ( o.clientX - r.left ) / r.width * 100, ( o.clientY - r.top ) / r.height * 100 );
+		} );
+		$crop.find( '[data-crop-dot]' ).on( 'keydown', function ( e ) {
+			var d = { ArrowLeft: [ -2, 0 ], ArrowRight: [ 2, 0 ], ArrowUp: [ 0, -2 ], ArrowDown: [ 0, 2 ] }[ e.key ], p;
+			if ( d && $cropLi ) {
+				e.preventDefault();
+				p = cropAt();
+				cropSet( p[ 0 ] + d[ 0 ], p[ 1 ] + d[ 1 ] );
+			}
+		} );
+		$crop.on( 'click', '[data-crop-auto]', function () {
+			$cropLi.find( 'input' ).val( '' );
+			cropDraw();
+		} );
+		$crop.on( 'click', '[data-crop-done]', function () {
+			var $b = $cropLi.find( '.lamtd-thumb-crop' );
+			cropClose();
+			$b.trigger( 'focus' );
+		} );
 		$thumbs.on( 'click', '.lamtd-thumb-x', function () {
+			if ( $cropLi && $cropLi[ 0 ] === this.parentNode ) {
+				cropClose();
+			}
 			$( this ).parent().remove();
 			syncIds();
 		} );
@@ -388,6 +450,12 @@
 					}
 					var $li = $( '<li>' ).attr( 'data-id', d.id ).data( 'id', d.id );
 					$li.append( $( '<img>' ).attr( { src: src, alt: '' } ) ).append( $( '<button type="button" class="lamtd-thumb-x">×</button>' ).attr( 'aria-label', 'Remove photo' ) );
+					if ( d.nonces && d.nonces.update ) { // Only photos this person may edit.
+						$li.append( $( '<button type="button" class="lamtd-thumb-crop"></button>' ).text( $b.data( 'crop' ) ).attr( {
+							'data-src': d.sizes && d.sizes.large ? d.sizes.large.url : d.url,
+							'data-auto': '50,' + ( d.width && d.height && d.width / d.height < 1.25 ? 18 : 35 ),
+						} ), $( '<input type="hidden">' ).attr( 'name', 'lamtd_focus[' + d.id + ']' ).val( d.lamtdFocus || '' ) );
+					}
 					$thumbs.append( $li );
 				} );
 				syncIds();

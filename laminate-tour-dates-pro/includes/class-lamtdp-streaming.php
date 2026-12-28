@@ -434,7 +434,8 @@ class LAMTDP_Streaming {
 					'title'   => sanitize_text_field( $g['title'] ),
 					'kind'    => $g['release'] ? 'rel' : 'song',
 					'key'     => $key,
-					'state'   => '' !== $key ? 'match' : ( '' === $g['title'] ? 'noname' : 'nomatch' ),
+					// Songs that came with an album link and aren't in the Songbook need no answer.
+					'state'   => '' !== $key ? 'match' : ( '' === $g['title'] ? 'noname' : ( $g['url'] !== $url && ! $g['release'] ? 'extra' : 'nomatch' ) ),
 				);
 			}
 		}
@@ -535,6 +536,7 @@ class LAMTDP_Streaming {
 				'nomatch' => __( 'No song with this name', 'laminate-tour-dates-pro' ),
 				'noname'  => __( 'Couldn\'t get the title', 'laminate-tour-dates-pro' ),
 				'notlink' => __( 'Not a link', 'laminate-tour-dates-pro' ),
+				'extra'   => __( 'On the album, but not in your Songbook yet, so skipped', 'laminate-tour-dates-pro' ),
 				'taken'   => __( 'This one already has a different link', 'laminate-tour-dates-pro' ),
 				'pick'    => __( 'Pick a song or release', 'laminate-tour-dates-pro' ),
 				'songs'   => __( 'Songs', 'laminate-tour-dates-pro' ),

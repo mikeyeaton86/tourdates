@@ -155,3 +155,24 @@
 .lamtd-near__range input { flex: 1; min-width: 0; }
 .lamtd-near__range output { min-width: 3em; font-variant-numeric: tabular-nums; }
 .lamtd-ntwords { margin-top: 12px; }
+/* Past show photos: recommended size and the crop picker. */
+.lamtd-photosize { max-width: 760px; padding: 10px 12px; border-left: 4px solid #2271b1; background: #f0f6fc; }
+.lamtd-thumb-crop { position: absolute; left: 4px; right: 4px; bottom: 4px; height: 24px; padding: 0; border: 0; border-radius: 4px; background: rgba(0,0,0,.7); color: #fff; font-size: 12px; line-height: 1; cursor: pointer; }
+.lamtd-thumb-crop:hover, .lamtd-thumb-crop:focus-visible, .is-crop .lamtd-thumb-crop { background: #2271b1; }
+.lamtd-crop { display: flex; flex-wrap: wrap; gap: 16px 24px; max-width: 760px; margin: 16px 0; padding: 16px; border: 1px solid #c3c4c7; border-radius: 8px; background: #fff; }
+.lamtd-crop[hidden] { display: none; }
+.lamtd-crop p { margin: 0 0 10px; }
+.lamtd-crop__pick { flex: 1 1 280px; }
+.lamtd-crop__photo { position: relative; display: inline-block; cursor: crosshair; touch-action: none; user-select: none; -webkit-user-select: none; }
+.lamtd-crop__photo img { display: block; max-width: 100%; max-height: 360px; border-radius: 6px; pointer-events: none; }
+.lamtd-crop__dot { position: absolute; width: 30px; height: 30px; margin: -15px 0 0 -15px; padding: 0; border: 3px solid #fff; border-radius: 50%; background: rgba(34,113,177,.55); box-shadow: 0 0 0 1px rgba(0,0,0,.5), 0 2px 10px rgba(0,0,0,.4); cursor: grab; }
+.lamtd-crop__dot:focus-visible { outline: 3px solid #2271b1; outline-offset: 2px; }
+.lamtd-crop__views { flex: 1 1 280px; min-width: 0; display: flex; align-items: flex-end; gap: 14px; }
+.lamtd-crop__views figure { flex: 0 1 224px; min-width: 0; margin: 0; }
+.lamtd-crop__views figure + figure { flex: 0 0 101px; }
+.lamtd-crop__views div { overflow: hidden; border-radius: 8px; background: #1d2327; }
+.lamtd-crop__views .is-wide { width: 100%; aspect-ratio: 16 / 9; }
+.lamtd-crop__views .is-phone { width: 101px; aspect-ratio: 4 / 5; }
+.lamtd-crop__views img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.lamtd-crop__views figcaption { margin-top: 6px; color: #646970; }
+.lamtd-crop .lamtd-crop__acts { flex: 1 1 100%; margin: 0; }

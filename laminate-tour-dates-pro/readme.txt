@@ -65,6 +65,9 @@ More Pro features (map, alerts, fan features, merch shop sync, fan insights) are
 * Switch the buttons off, or any one service, and choose which comes first in Laminate > Songbook.
 * Songbook labels and headings keep their size and weight on sites that use the theme's own fonts.
 
+= 0.1.16 =
+* The big hashtag on past shows is sized to stay on one line. When it is too long for the screen it wraps between words, never in the middle of one.
+
 = 0.1.15 =
 * Songs in a past show's set list now open that song in the Songbook. Songs that aren't in the Songbook stay as plain text. Switch the links off, choose the underline and set their colours in Laminate > Songbook.
 * The Songbook page is found by itself when you add [laminate_songbook] to a page, or pick it in Laminate > Songbook. "Open the Songbook" on upcoming shows uses it too.

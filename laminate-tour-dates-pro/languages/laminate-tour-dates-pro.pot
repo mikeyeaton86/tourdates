@@ -8,7 +8,7 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2026-12-28T00:17:00+00:00\n"
+"POT-Creation-Date: 2026-12-28T00:22:39+00:00\n"
 "Project-Id-Version: Laminate Tour Dates Pro 0.1.17\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/laminate-tour-dates-pro\n"
 "X-Domain: laminate-tour-dates-pro\n"
@@ -49,7 +49,7 @@ msgstr ""
 #: includes/class-lamtdp-merch-sync.php:453
 #: includes/class-lamtdp-profile.php:1200
 #: includes/class-lamtdp-profile.php:1351
-#: includes/class-lamtdp-social.php:1204
+#: includes/class-lamtdp-social.php:1238
 #: includes/class-lamtdp-songbook.php:1051
 #: includes/class-lamtdp-squads.php:834
 #: includes/class-lamtdp-votes.php:335
@@ -196,7 +196,7 @@ msgid "Use on whole site"
 msgstr ""
 
 #: includes/class-lamtdp-ab.php:622
-#: includes/class-lamtdp-social.php:781
+#: includes/class-lamtdp-social.php:815
 msgid "Pause"
 msgstr ""
 
@@ -250,7 +250,7 @@ msgstr ""
 
 #: includes/class-lamtdp-alerts.php:248
 #: includes/class-lamtdp-map.php:909
-#: includes/class-lamtdp-social.php:776
+#: includes/class-lamtdp-social.php:810
 #: includes/class-lamtdp-squads.php:163
 msgid "Close"
 msgstr ""
@@ -701,7 +701,7 @@ msgstr ""
 #: includes/class-lamtdp-alerts.php:1310
 #: includes/class-lamtdp-fans.php:762
 #: includes/class-lamtdp-giveaways.php:689
-#: includes/class-lamtdp-social.php:1271
+#: includes/class-lamtdp-social.php:1305
 #: includes/class-lamtdp-squads.php:820
 msgid "Settings"
 msgstr ""
@@ -835,7 +835,7 @@ msgstr ""
 #: includes/class-lamtdp-fans.php:775
 #: includes/class-lamtdp-giveaways.php:696
 #: includes/class-lamtdp-import.php:1076
-#: includes/class-lamtdp-social.php:1444
+#: includes/class-lamtdp-social.php:1478
 #: includes/class-lamtdp-squads.php:825
 msgid "Save settings"
 msgstr ""
@@ -1219,9 +1219,9 @@ msgid "Fan memories"
 msgstr ""
 
 #: includes/class-lamtdp-elements.php:52
-#: includes/class-lamtdp-social.php:1180
-#: includes/class-lamtdp-social.php:1181
-#: includes/class-lamtdp-social.php:1287
+#: includes/class-lamtdp-social.php:1214
+#: includes/class-lamtdp-social.php:1215
+#: includes/class-lamtdp-social.php:1321
 msgid "Social wall"
 msgstr ""
 
@@ -1508,7 +1508,7 @@ msgid "%s ago"
 msgstr ""
 
 #: includes/class-lamtdp-fans.php:735
-#: includes/class-lamtdp-social.php:1358
+#: includes/class-lamtdp-social.php:1392
 msgid "Approve"
 msgstr ""
 
@@ -1517,7 +1517,7 @@ msgid "View show page"
 msgstr ""
 
 #: includes/class-lamtdp-fans.php:741
-#: includes/class-lamtdp-social.php:1361
+#: includes/class-lamtdp-social.php:1395
 #: includes/class-lamtdp-songbook.php:981
 msgid "Hide"
 msgstr ""
@@ -1602,8 +1602,8 @@ msgstr ""
 #. translators: %d: number of days (short)
 #. translators: %d: days
 #: includes/class-lamtdp-giveaways.php:222
-#: includes/class-lamtdp-social.php:798
-#: includes/class-lamtdp-social.php:1081
+#: includes/class-lamtdp-social.php:832
+#: includes/class-lamtdp-social.php:1115
 #: includes/class-lamtdp-squads.php:170
 #, php-format
 msgid "%dd"
@@ -1612,8 +1612,8 @@ msgstr ""
 #. translators: %d: number of hours (short)
 #. translators: %d: hours
 #: includes/class-lamtdp-giveaways.php:224
-#: includes/class-lamtdp-social.php:796
-#: includes/class-lamtdp-social.php:1078
+#: includes/class-lamtdp-social.php:830
+#: includes/class-lamtdp-social.php:1112
 #: includes/class-lamtdp-squads.php:168
 #, php-format
 msgid "%dh"
@@ -1622,8 +1622,8 @@ msgstr ""
 #. translators: %d: number of minutes (short)
 #. translators: %d: minutes
 #: includes/class-lamtdp-giveaways.php:226
-#: includes/class-lamtdp-social.php:794
-#: includes/class-lamtdp-social.php:1074
+#: includes/class-lamtdp-social.php:828
+#: includes/class-lamtdp-social.php:1108
 #: includes/class-lamtdp-squads.php:166
 #, php-format
 msgid "%dm"
@@ -1745,7 +1745,7 @@ msgid "Add a giveaway"
 msgstr ""
 
 #: includes/class-lamtdp-giveaways.php:645
-#: includes/class-lamtdp-social.php:1279
+#: includes/class-lamtdp-social.php:1313
 #: includes/class-lamtdp-songbook.php:856
 msgid "Saved."
 msgstr ""
@@ -1773,7 +1773,7 @@ msgstr ""
 #: includes/class-lamtdp-insights.php:521
 #: includes/class-lamtdp-map.php:720
 #: includes/class-lamtdp-showday.php:280
-#: includes/class-lamtdp-social.php:1374
+#: includes/class-lamtdp-social.php:1408
 #: includes/class-lamtdp-songbook.php:642
 #: includes/class-lamtdp-squads.php:211
 #: includes/class-lamtdp-squads.php:810
@@ -2313,7 +2313,7 @@ msgstr ""
 
 #. translators: %s: number of fans
 #: includes/class-lamtdp-insights.php:454
-#: includes/class-lamtdp-social.php:1031
+#: includes/class-lamtdp-social.php:1065
 #, php-format
 msgid "%s fan"
 msgid_plural "%s fans"
@@ -3404,7 +3404,7 @@ msgid "Fan profile"
 msgstr ""
 
 #: includes/class-lamtdp-profile.php:816
-#: includes/class-lamtdp-social.php:1424
+#: includes/class-lamtdp-social.php:1458
 msgid "Instagram"
 msgstr ""
 
@@ -3806,7 +3806,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #: includes/class-lamtdp-setlist.php:238
-#: includes/class-lamtdp-streaming.php:536
+#: includes/class-lamtdp-streaming.php:542
 msgid "Songs"
 msgstr ""
 
@@ -3954,165 +3954,165 @@ msgstr ""
 msgid "Social wall: show hashtag and fan feed (Pro)"
 msgstr ""
 
-#: includes/class-lamtdp-social.php:218
+#: includes/class-lamtdp-social.php:252
 msgid "Show hashtag (Pro)"
 msgstr ""
 
-#: includes/class-lamtdp-social.php:231
+#: includes/class-lamtdp-social.php:265
 msgid "Fans post with this tag and their photos and videos join the social wall on this show page. Leave empty to use the one shown."
 msgstr ""
 
-#: includes/class-lamtdp-social.php:274
+#: includes/class-lamtdp-social.php:308
 msgid "Instagram did not answer."
 msgstr ""
 
-#: includes/class-lamtdp-social.php:319
+#: includes/class-lamtdp-social.php:353
 msgid "Connect Instagram first."
 msgstr ""
 
-#: includes/class-lamtdp-social.php:462
+#: includes/class-lamtdp-social.php:496
 msgid "That doesn't look like a TikTok video link."
 msgstr ""
 
-#: includes/class-lamtdp-social.php:467
+#: includes/class-lamtdp-social.php:501
 msgid "TikTok could not find that video. Is it public?"
 msgstr ""
 
-#: includes/class-lamtdp-social.php:488
+#: includes/class-lamtdp-social.php:522
 msgid "That video is already on the wall."
 msgstr ""
 
-#: includes/class-lamtdp-social.php:529
+#: includes/class-lamtdp-social.php:563
 msgid "Not open for this show."
 msgstr ""
 
-#: includes/class-lamtdp-social.php:538
+#: includes/class-lamtdp-social.php:572
 msgid "Thanks! That's plenty for now."
 msgstr ""
 
-#: includes/class-lamtdp-social.php:756
+#: includes/class-lamtdp-social.php:790
 msgid "Not found."
 msgstr ""
 
-#: includes/class-lamtdp-social.php:775
+#: includes/class-lamtdp-social.php:809
 msgid "Hashtag copied. Paste it in your post."
 msgstr ""
 
-#: includes/class-lamtdp-social.php:777
+#: includes/class-lamtdp-social.php:811
 msgid "Previous"
 msgstr ""
 
-#: includes/class-lamtdp-social.php:778
+#: includes/class-lamtdp-social.php:812
 msgid "Next"
 msgstr ""
 
-#: includes/class-lamtdp-social.php:779
+#: includes/class-lamtdp-social.php:813
 msgid "Tap for sound"
 msgstr ""
 
-#: includes/class-lamtdp-social.php:780
+#: includes/class-lamtdp-social.php:814
 msgid "Mute"
 msgstr ""
 
-#: includes/class-lamtdp-social.php:782
+#: includes/class-lamtdp-social.php:816
 msgid "Play"
 msgstr ""
 
 #. translators: %s: network name
-#: includes/class-lamtdp-social.php:784
+#: includes/class-lamtdp-social.php:818
 #, php-format
 msgid "Watch on %s"
 msgstr ""
 
-#: includes/class-lamtdp-social.php:785
+#: includes/class-lamtdp-social.php:819
 msgid "Adding…"
 msgstr ""
 
-#: includes/class-lamtdp-social.php:786
+#: includes/class-lamtdp-social.php:820
 msgid "Thanks! The band will have a look and it will appear here soon."
 msgstr ""
 
-#: includes/class-lamtdp-social.php:787
+#: includes/class-lamtdp-social.php:821
 msgid "That didn't work. Check the link and try again."
 msgstr ""
 
-#: includes/class-lamtdp-social.php:788
-#: includes/class-lamtdp-social.php:962
+#: includes/class-lamtdp-social.php:822
+#: includes/class-lamtdp-social.php:996
 msgid "Fan photo"
 msgstr ""
 
 #. translators: %d: number of new posts
-#: includes/class-lamtdp-social.php:790
+#: includes/class-lamtdp-social.php:824
 #, php-format
 msgid "%d new posts"
 msgstr ""
 
-#: includes/class-lamtdp-social.php:791
+#: includes/class-lamtdp-social.php:825
 msgid "1 new post"
 msgstr ""
 
-#: includes/class-lamtdp-social.php:792
-#: includes/class-lamtdp-social.php:1070
+#: includes/class-lamtdp-social.php:826
+#: includes/class-lamtdp-social.php:1104
 msgid "just now"
 msgstr ""
 
 #. translators: %s: time, such as 4m
-#: includes/class-lamtdp-social.php:800
-#: includes/class-lamtdp-social.php:1035
+#: includes/class-lamtdp-social.php:834
+#: includes/class-lamtdp-social.php:1069
 #, php-format
 msgid "latest %s ago"
 msgstr ""
 
-#: includes/class-lamtdp-social.php:841
-#: includes/class-lamtdp-social.php:915
+#: includes/class-lamtdp-social.php:875
+#: includes/class-lamtdp-social.php:949
 msgid "From the night"
 msgstr ""
 
-#: includes/class-lamtdp-social.php:841
-#: includes/class-lamtdp-social.php:915
-#: includes/class-lamtdp-social.php:1404
+#: includes/class-lamtdp-social.php:875
+#: includes/class-lamtdp-social.php:949
+#: includes/class-lamtdp-social.php:1438
 msgid "Going? Share it"
 msgstr ""
 
-#: includes/class-lamtdp-social.php:842
-#: includes/class-lamtdp-social.php:916
-#: includes/class-lamtdp-social.php:1405
+#: includes/class-lamtdp-social.php:876
+#: includes/class-lamtdp-social.php:950
+#: includes/class-lamtdp-social.php:1439
 msgid "Post yours with"
 msgstr ""
 
-#: includes/class-lamtdp-social.php:863
-#: includes/class-lamtdp-social.php:977
+#: includes/class-lamtdp-social.php:897
+#: includes/class-lamtdp-social.php:1011
 msgid "Fan posts"
 msgstr ""
 
-#: includes/class-lamtdp-social.php:867
-#: includes/class-lamtdp-social.php:981
-#: includes/class-lamtdp-social.php:1016
+#: includes/class-lamtdp-social.php:901
+#: includes/class-lamtdp-social.php:1015
+#: includes/class-lamtdp-social.php:1050
 msgid "Copy hashtag"
 msgstr ""
 
-#: includes/class-lamtdp-social.php:877
-#: includes/class-lamtdp-social.php:1046
+#: includes/class-lamtdp-social.php:911
+#: includes/class-lamtdp-social.php:1080
 msgid "Be the first: post a photo or video with the hashtag and it will show up here."
 msgstr ""
 
-#: includes/class-lamtdp-social.php:881
-#: includes/class-lamtdp-social.php:1050
+#: includes/class-lamtdp-social.php:915
+#: includes/class-lamtdp-social.php:1084
 msgid "TikTok link"
 msgstr ""
 
-#: includes/class-lamtdp-social.php:881
-#: includes/class-lamtdp-social.php:1050
+#: includes/class-lamtdp-social.php:915
+#: includes/class-lamtdp-social.php:1084
 msgid "Posted on TikTok? Paste the link"
 msgstr ""
 
-#: includes/class-lamtdp-social.php:883
-#: includes/class-lamtdp-social.php:1052
+#: includes/class-lamtdp-social.php:917
+#: includes/class-lamtdp-social.php:1086
 msgid "Add"
 msgstr ""
 
 #. translators: %s: number of photos
-#: includes/class-lamtdp-social.php:992
+#: includes/class-lamtdp-social.php:1026
 #, php-format
 msgid "%s photo"
 msgid_plural "%s photos"
@@ -4120,7 +4120,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s: number of videos
-#: includes/class-lamtdp-social.php:996
+#: includes/class-lamtdp-social.php:1030
 #, php-format
 msgid "%s video"
 msgid_plural "%s videos"
@@ -4128,241 +4128,241 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s: number of fans
-#: includes/class-lamtdp-social.php:999
+#: includes/class-lamtdp-social.php:1033
 #, php-format
 msgid "from %s fan"
 msgid_plural "from %s fans"
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/class-lamtdp-social.php:1002
+#: includes/class-lamtdp-social.php:1036
 msgid "Were you there? Post your photos and videos with the hashtag and they show up here."
 msgstr ""
 
 #. translators: 1: posts, 2: fans
-#: includes/class-lamtdp-social.php:1031
+#: includes/class-lamtdp-social.php:1065
 #, php-format
 msgid "%1$s post"
 msgid_plural "%1$s posts"
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/class-lamtdp-social.php:1043
+#: includes/class-lamtdp-social.php:1077
 msgid "See more posts"
 msgstr ""
 
-#: includes/class-lamtdp-social.php:1267
+#: includes/class-lamtdp-social.php:1301
 msgid "To approve"
 msgstr ""
 
-#: includes/class-lamtdp-social.php:1268
-#: includes/class-lamtdp-social.php:1374
+#: includes/class-lamtdp-social.php:1302
+#: includes/class-lamtdp-social.php:1408
 msgid "On the wall"
 msgstr ""
 
-#: includes/class-lamtdp-social.php:1269
+#: includes/class-lamtdp-social.php:1303
 msgid "Hidden"
 msgstr ""
 
-#: includes/class-lamtdp-social.php:1270
+#: includes/class-lamtdp-social.php:1304
 msgid "Show hashtags"
 msgstr ""
 
-#: includes/class-lamtdp-social.php:1274
+#: includes/class-lamtdp-social.php:1308
 msgid "Approved. It is on the show page now."
 msgstr ""
 
-#: includes/class-lamtdp-social.php:1275
+#: includes/class-lamtdp-social.php:1309
 msgid "Hidden from the wall."
 msgstr ""
 
-#: includes/class-lamtdp-social.php:1276
+#: includes/class-lamtdp-social.php:1310
 msgid "TikTok added to the wall."
 msgstr ""
 
-#: includes/class-lamtdp-social.php:1277
+#: includes/class-lamtdp-social.php:1311
 msgid "That TikTok link could not be read. Is the video public?"
 msgstr ""
 
-#: includes/class-lamtdp-social.php:1278
+#: includes/class-lamtdp-social.php:1312
 msgid "Checked Instagram for new posts."
 msgstr ""
 
-#: includes/class-lamtdp-social.php:1288
+#: includes/class-lamtdp-social.php:1322
 msgid "Every show gets its own hashtag. Instagram photos, reels and carousels with it are saved here, fans can add their TikToks, and approved fan uploads join in. Nothing goes on the show page until you approve it."
 msgstr ""
 
-#: includes/class-lamtdp-social.php:1306
+#: includes/class-lamtdp-social.php:1340
 msgid "Add a TikTok"
 msgstr ""
 
-#: includes/class-lamtdp-social.php:1313
+#: includes/class-lamtdp-social.php:1347
 msgid "Add to the wall"
 msgstr ""
 
-#: includes/class-lamtdp-social.php:1320
+#: includes/class-lamtdp-social.php:1354
 msgid "Nothing waiting. New Instagram posts with your show hashtags are checked every hour, and fans' TikTok links arrive here too."
 msgstr ""
 
-#: includes/class-lamtdp-social.php:1320
+#: includes/class-lamtdp-social.php:1354
 msgid "Nothing waiting. Connect Instagram in Settings to collect posts with your show hashtags; fans' TikTok links arrive here too."
 msgstr ""
 
-#: includes/class-lamtdp-social.php:1321
+#: includes/class-lamtdp-social.php:1355
 msgid "Nothing here yet."
 msgstr ""
 
-#: includes/class-lamtdp-social.php:1345
+#: includes/class-lamtdp-social.php:1379
 msgid "Reel with licensed music: plays on Instagram"
 msgstr ""
 
-#: includes/class-lamtdp-social.php:1351
+#: includes/class-lamtdp-social.php:1385
 msgid "ago"
 msgstr ""
 
-#: includes/class-lamtdp-social.php:1372
+#: includes/class-lamtdp-social.php:1406
 msgid "Hashtags come from the pattern in Settings. Change one on its show's edit screen. Instagram is checked for shows from a few days before to a few days after the date."
 msgstr ""
 
-#: includes/class-lamtdp-social.php:1374
+#: includes/class-lamtdp-social.php:1408
 msgid "Hashtag"
 msgstr ""
 
-#: includes/class-lamtdp-social.php:1382
+#: includes/class-lamtdp-social.php:1416
 msgid "Watching"
 msgstr ""
 
-#: includes/class-lamtdp-social.php:1384
+#: includes/class-lamtdp-social.php:1418
 msgid "Edit"
 msgstr ""
 
-#: includes/class-lamtdp-social.php:1396
+#: includes/class-lamtdp-social.php:1430
 msgid "Hashtags and wall"
 msgstr ""
 
-#: includes/class-lamtdp-social.php:1398
+#: includes/class-lamtdp-social.php:1432
 msgid "Show the social wall on show pages"
 msgstr ""
 
-#: includes/class-lamtdp-social.php:1399
+#: includes/class-lamtdp-social.php:1433
 msgid "Let fans add their TikTok links (you approve each one)"
 msgstr ""
 
-#: includes/class-lamtdp-social.php:1400
+#: includes/class-lamtdp-social.php:1434
 msgid "Mix in approved fan photos from Fan uploads"
 msgstr ""
 
-#: includes/class-lamtdp-social.php:1403
+#: includes/class-lamtdp-social.php:1437
 msgid "Hashtag pattern"
 msgstr ""
 
-#: includes/class-lamtdp-social.php:1404
+#: includes/class-lamtdp-social.php:1438
 msgid "Wall title"
 msgstr ""
 
-#: includes/class-lamtdp-social.php:1405
+#: includes/class-lamtdp-social.php:1439
 msgid "Hashtag prompt"
 msgstr ""
 
-#: includes/class-lamtdp-social.php:1406
+#: includes/class-lamtdp-social.php:1440
 msgid "Layout"
 msgstr ""
 
-#: includes/class-lamtdp-social.php:1406
+#: includes/class-lamtdp-social.php:1440
 msgid "Wall: a busy grid of posts, reels play as you scroll, new posts appear live"
 msgstr ""
 
-#: includes/class-lamtdp-social.php:1406
+#: includes/class-lamtdp-social.php:1440
 msgid "Row: one swipeable row of posts"
 msgstr ""
 
-#: includes/class-lamtdp-social.php:1406
+#: includes/class-lamtdp-social.php:1440
 msgid "Per page: [laminate_social layout=\"rail\"]"
 msgstr ""
 
-#: includes/class-lamtdp-social.php:1407
+#: includes/class-lamtdp-social.php:1441
 msgid "Wall tiles"
 msgstr ""
 
-#: includes/class-lamtdp-social.php:1407
+#: includes/class-lamtdp-social.php:1441
 msgid "Even rows: every post the same size, lined up"
 msgstr ""
 
-#: includes/class-lamtdp-social.php:1407
+#: includes/class-lamtdp-social.php:1441
 msgid "Masonry: posts keep their own shape, staggered columns"
 msgstr ""
 
-#: includes/class-lamtdp-social.php:1409
+#: includes/class-lamtdp-social.php:1443
 msgid "Colours and fonts follow your list style (accent, gradient, buttons)."
 msgstr ""
 
-#: includes/class-lamtdp-social.php:1412
+#: includes/class-lamtdp-social.php:1446
 msgid "Past shows"
 msgstr ""
 
-#: includes/class-lamtdp-social.php:1413
+#: includes/class-lamtdp-social.php:1447
 msgid "After a show, its wall becomes the place for everything fans posted with the show's hashtag. Your own photos stay in the Showcase above it (Settings > Style > Past show photos)."
 msgstr ""
 
-#: includes/class-lamtdp-social.php:1415
+#: includes/class-lamtdp-social.php:1449
 msgid "Big hashtag headline on past shows"
 msgstr ""
 
-#: includes/class-lamtdp-social.php:1416
+#: includes/class-lamtdp-social.php:1450
 msgid "First post shown large on past shows"
 msgstr ""
 
-#: includes/class-lamtdp-social.php:1419
+#: includes/class-lamtdp-social.php:1453
 msgid "Where the wall goes on past shows"
 msgstr ""
 
-#: includes/class-lamtdp-social.php:1419
+#: includes/class-lamtdp-social.php:1453
 msgid "Straight after your photos"
 msgstr ""
 
-#: includes/class-lamtdp-social.php:1419
+#: includes/class-lamtdp-social.php:1453
 msgid "Where it sits in Settings > Show pages"
 msgstr ""
 
-#: includes/class-lamtdp-social.php:1421
+#: includes/class-lamtdp-social.php:1455
 msgid "With \"Mix in approved fan photos\" on, fan uploads show in the wall instead of in your photos."
 msgstr ""
 
-#: includes/class-lamtdp-social.php:1425
+#: includes/class-lamtdp-social.php:1459
 msgid "Needs an Instagram Business or Creator account linked to a Facebook Page, and a Meta app with Instagram Public Content Access. Paste the account's Instagram user ID and a long-lived access token. Instagram allows 30 different hashtags a week, so only shows near their date are watched."
 msgstr ""
 
-#: includes/class-lamtdp-social.php:1427
+#: includes/class-lamtdp-social.php:1461
 msgid "Instagram user ID"
 msgstr ""
 
-#: includes/class-lamtdp-social.php:1428
+#: includes/class-lamtdp-social.php:1462
 msgid "Access token"
 msgstr ""
 
-#: includes/class-lamtdp-social.php:1429
+#: includes/class-lamtdp-social.php:1463
 msgid "Days before the show"
 msgstr ""
 
-#: includes/class-lamtdp-social.php:1430
+#: includes/class-lamtdp-social.php:1464
 msgid "Days after"
 msgstr ""
 
 #. translators: 1: time ago, 2: new posts
-#: includes/class-lamtdp-social.php:1436
+#: includes/class-lamtdp-social.php:1470
 #, php-format
 msgid "Last checked %1$s ago, %2$s new posts."
 msgstr ""
 
-#: includes/class-lamtdp-social.php:1440
+#: includes/class-lamtdp-social.php:1474
 msgid "TikTok"
 msgstr ""
 
-#: includes/class-lamtdp-social.php:1441
+#: includes/class-lamtdp-social.php:1475
 msgid "TikTok has no hashtag search for websites, so the wall asks fans to paste their TikTok link (and you can add links on the To approve tab). Videos play in TikTok's own player, which only loads when someone taps play."
 msgstr ""
 
-#: includes/class-lamtdp-social.php:1446
+#: includes/class-lamtdp-social.php:1480
 msgid "Check Instagram now"
 msgstr ""
 
@@ -5056,111 +5056,115 @@ msgstr ""
 msgid "%2$s: listen to %1$s (opens in a new tab)"
 msgstr ""
 
-#: includes/class-lamtdp-streaming.php:463
+#: includes/class-lamtdp-streaming.php:468
 msgid "Streaming buttons"
 msgstr ""
 
-#: includes/class-lamtdp-streaming.php:464
+#: includes/class-lamtdp-streaming.php:469
 msgid "Show \"Listen on\" buttons under songs"
 msgstr ""
 
-#: includes/class-lamtdp-streaming.php:470
+#: includes/class-lamtdp-streaming.php:475
 msgid "Put this one first"
 msgstr ""
 
-#: includes/class-lamtdp-streaming.php:476
+#: includes/class-lamtdp-streaming.php:481
 msgid "The buttons are links that open the song in the fan's own app or a new tab. Nothing plays on your site. They use your button style from Laminate > Settings."
 msgstr ""
 
-#: includes/class-lamtdp-streaming.php:487
+#: includes/class-lamtdp-streaming.php:492
 msgid "Add lots of links at once"
 msgstr ""
 
-#: includes/class-lamtdp-streaming.php:488
+#: includes/class-lamtdp-streaming.php:493
 msgid "Paste links here, one per line, from any mix of services. Laminate looks up each title and puts the link on the right song."
 msgstr ""
 
-#: includes/class-lamtdp-streaming.php:490
+#: includes/class-lamtdp-streaming.php:495
 msgid "Apple Music: paste an album link and every song on it is filled in."
 msgstr ""
 
-#: includes/class-lamtdp-streaming.php:491
+#: includes/class-lamtdp-streaming.php:496
 msgid "Spotify: open your album in the desktop app, select all the songs, copy, and paste here."
 msgstr ""
 
-#: includes/class-lamtdp-streaming.php:492
+#: includes/class-lamtdp-streaming.php:497
 msgid "Amazon Music and Bandcamp links need the song name in front, like: Song name, https://…"
 msgstr ""
 
-#: includes/class-lamtdp-streaming.php:494
+#: includes/class-lamtdp-streaming.php:499
 msgid "Links, one per line"
 msgstr ""
 
-#: includes/class-lamtdp-streaming.php:496
+#: includes/class-lamtdp-streaming.php:501
 msgid "Match links to songs"
 msgstr ""
 
-#: includes/class-lamtdp-streaming.php:496
+#: includes/class-lamtdp-streaming.php:501
 msgid "The links are sent to their own service to get each title."
 msgstr ""
 
 #. translators: 1: links done, 2: links in total
-#: includes/class-lamtdp-streaming.php:523
+#: includes/class-lamtdp-streaming.php:528
 #, php-format
 msgid "Looking up %1$d of %2$d…"
 msgstr ""
 
 #. translators: %d: links added
-#: includes/class-lamtdp-streaming.php:525
+#: includes/class-lamtdp-streaming.php:530
 #, php-format
 msgid "Links added: %d."
 msgstr ""
 
 #. translators: %d: links that need a person to pick the song
-#: includes/class-lamtdp-streaming.php:527
+#: includes/class-lamtdp-streaming.php:532
 #, php-format
 msgid "Need your help: %d."
 msgstr ""
 
 #. translators: %d: links already there
-#: includes/class-lamtdp-streaming.php:529
+#: includes/class-lamtdp-streaming.php:534
 #, php-format
 msgid "Already there: %d."
 msgstr ""
 
-#: includes/class-lamtdp-streaming.php:530
+#: includes/class-lamtdp-streaming.php:535
 msgid "Check them below, then press Save the Songbook."
 msgstr ""
 
-#: includes/class-lamtdp-streaming.php:531
+#: includes/class-lamtdp-streaming.php:536
 msgid "No song with this name"
 msgstr ""
 
-#: includes/class-lamtdp-streaming.php:532
+#: includes/class-lamtdp-streaming.php:537
 msgid "Couldn't get the title"
 msgstr ""
 
-#: includes/class-lamtdp-streaming.php:533
+#: includes/class-lamtdp-streaming.php:538
 msgid "Not a link"
 msgstr ""
 
-#: includes/class-lamtdp-streaming.php:534
+#: includes/class-lamtdp-streaming.php:539
+msgid "On the album, but not in your Songbook yet, so skipped"
+msgstr ""
+
+#: includes/class-lamtdp-streaming.php:540
 msgid "This one already has a different link"
 msgstr ""
 
-#: includes/class-lamtdp-streaming.php:535
+#: includes/class-lamtdp-streaming.php:541
 msgid "Pick a song or release"
 msgstr ""
 
-#: includes/class-lamtdp-streaming.php:537
+#: includes/class-lamtdp-streaming.php:543
 msgid "Releases"
 msgstr ""
 
-#: includes/class-lamtdp-streaming.php:538
+#: includes/class-lamtdp-streaming.php:544
 msgid "Use this link"
 msgstr ""
 
-#: includes/class-lamtdp-streaming.php:539
+#: includes/class-lamtdp-streaming.php:545
 msgid "Some links couldn't be looked up. They are still in the box, so you can try again."
 msgstr ""
 
