@@ -31,8 +31,6 @@ class LAMTD_Admin {
 		add_action( LAMTD_Post_Types::TOUR . '_edit_form_fields', array( __CLASS__, 'tour_edit_fields' ) );
 		add_action( 'created_' . LAMTD_Post_Types::TOUR, array( __CLASS__, 'tour_save' ) );
 		add_action( 'edited_' . LAMTD_Post_Types::TOUR, array( __CLASS__, 'tour_save' ) );
-		add_action( 'admin_notices', array( __CLASS__, 'badge_notice' ) );
-		add_action( 'admin_post_lamtd_badge', array( __CLASS__, 'badge_answer' ) );
 		add_filter( 'plugin_action_links_' . plugin_basename( LAMTD_FILE ), array( __CLASS__, 'action_links' ) );
 		add_filter( 'upload_mimes', array( __CLASS__, 'font_mimes' ) );
 		add_filter( 'wp_check_filetype_and_ext', array( __CLASS__, 'font_filetype' ), 10, 3 );
@@ -962,47 +960,5 @@ class LAMTD_Admin {
 			<?php endif; ?>
 		</div>
 		<?php
-	}
-
-	/**
-	 * One-time, dismissible notice on Laminate screens asking whether to show the badge.
-	 */
-	public static function badge_notice() {
-		$screen = get_current_screen();
-		if ( ! $screen || LAMTD_Post_Types::SHOW !== $screen->post_type || ! current_user_can( 'manage_options' ) ) {
-			return;
-		}
-		if ( get_option( 'lamtd_notice_dismissed' ) || LAMTD_Settings::value( 'badge' ) ) {
-			return;
-		}
-		$count = wp_count_posts( LAMTD_Post_Types::SHOW );
-		if ( empty( $count->publish ) ) {
-			return;
-		}
-		$url = wp_nonce_url( admin_url( 'admin-post.php?action=lamtd_badge' ), 'lamtd_badge' );
-		?>
-		<div class="notice notice-info lamtd-notice">
-			<p><strong><?php esc_html_e( 'Thanks for using Laminate!', 'laminate-tour-dates' ); ?></strong> <?php esc_html_e( 'Would you like to show a small "Made with Laminate" badge under your tour list? It stays off unless you say yes, and it helps other artists find us.', 'laminate-tour-dates' ); ?></p>
-			<p><a class="button button-primary" href="<?php echo esc_url( add_query_arg( 'answer', 'yes', $url ) ); ?>"><?php esc_html_e( 'Show the badge', 'laminate-tour-dates' ); ?></a> <a class="button" href="<?php echo esc_url( add_query_arg( 'answer', 'no', $url ) ); ?>"><?php esc_html_e( 'No thanks', 'laminate-tour-dates' ); ?></a></p>
-		</div>
-		<?php
-	}
-
-	/**
-	 * Handle the notice answer.
-	 */
-	public static function badge_answer() {
-		check_admin_referer( 'lamtd_badge' );
-		if ( ! current_user_can( 'manage_options' ) ) {
-			wp_die( esc_html__( 'Sorry, you are not allowed to do that.', 'laminate-tour-dates' ) );
-		}
-		update_option( 'lamtd_notice_dismissed', 1, false );
-		if ( isset( $_GET['answer'] ) && 'yes' === $_GET['answer'] ) {
-			$s          = LAMTD_Settings::get();
-			$s['badge'] = 1;
-			update_option( LAMTD_Settings::OPTION, $s );
-		}
-		wp_safe_redirect( wp_get_referer() ? wp_get_referer() : admin_url( 'edit.php?post_type=' . LAMTD_Post_Types::SHOW ) );
-		exit;
 	}
 }

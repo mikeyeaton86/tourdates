@@ -45,6 +45,7 @@ require_once LAMTD_DIR . 'includes/class-lamtd-elements.php';
 require_once LAMTD_DIR . 'includes/class-lamtd-outlets.php';
 require_once LAMTD_DIR . 'includes/class-lamtd-customize.php';
 require_once LAMTD_DIR . 'includes/class-lamtd-backstage.php';
+require_once LAMTD_DIR . 'includes/class-lamtd-shell.php';
 
 LAMTD_Settings::init();
 LAMTD_Dates::init();
@@ -64,6 +65,7 @@ LAMTD_Cutout::init();
 LAMTD_Outlets::init();
 LAMTD_Customize::init();
 LAMTD_Backstage::init();
+LAMTD_Shell::init();
 
 register_activation_hook( __FILE__, array( 'LAMTD_Post_Types', 'activate' ) );
 register_deactivation_hook( __FILE__, 'flush_rewrite_rules' );

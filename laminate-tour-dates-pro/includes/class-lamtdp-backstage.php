@@ -18,6 +18,7 @@ class LAMTDP_Backstage {
 	public static function init() {
 		add_filter( 'lamtd_backstage_nav', array( __CLASS__, 'nav' ) );
 		add_filter( 'lamtd_backstage_data', array( __CLASS__, 'data' ) );
+		add_filter( 'lamtd_shell_places', array( __CLASS__, 'places' ) );
 		add_action( 'lamtd_show_saved', array( __CLASS__, 'place_show' ), 10, 3 );
 	}
 
@@ -56,6 +57,32 @@ class LAMTDP_Backstage {
 		);
 		array_splice( $nav, 1, 0, $add );
 		return $nav;
+	}
+
+	/**
+	 * Which place each Pro screen belongs to, in the order of its tabs.
+	 *
+	 * @param array $map Menu slug => place.
+	 * @return array
+	 */
+	public static function places( $map ) {
+		return array_merge(
+			$map,
+			array(
+				LAMTDP_Import::PAGE   => 'shows',
+				LAMTDP_Alerts::PAGE   => 'fans',
+				LAMTDP_Fans::PAGE     => 'fans',
+				LAMTDP_Insights::PAGE => 'fans',
+				LAMTDP_Social::PAGE   => 'fans',
+				'lamtdp-squads'       => 'fans',
+				'lamtdp-give'         => 'fans',
+				'lamtdp-songbook'     => 'music',
+				'lamtdp-merch-sync'   => 'merch',
+				'lamtdp-map'          => 'look',
+				'lamtdp-ab'           => 'look',
+				'lamtdp-licence'      => 'prefs',
+			)
+		);
 	}
 
 	/**

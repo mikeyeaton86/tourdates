@@ -264,7 +264,7 @@ class LAMTD_Backstage {
 	 *
 	 * @return array List of [ key, label, url, icon, count ].
 	 */
-	private static function nav() {
+	public static function nav() {
 		$base = 'edit.php?post_type=';
 		$nav  = array(
 			array(
