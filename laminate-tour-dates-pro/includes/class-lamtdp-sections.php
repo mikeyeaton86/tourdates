@@ -86,7 +86,7 @@ class LAMTDP_Sections {
 	 * @return array
 	 */
 	public static function parts( $parts, $s ) {
-		$on = LAMTD_Settings::section_order();
+		$on = LAMTD_Settings::section_order( ! empty( $s['past'] ) );
 		foreach ( self::$all as $id => $sec ) {
 			if ( in_array( $id, $on, true ) ) {
 				$parts[ $id ] = call_user_func( $sec[1], '', $s );

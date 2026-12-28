@@ -336,8 +336,8 @@ class LAMTD_Running {
 		<?php
 		if ( $rows ) {
 			$st = self::state( $s );
-			if ( ! in_array( 'running', LAMTD_Settings::section_order(), true ) ) {
-				$msg = __( 'Running orders are switched off for every show in Settings > Show pages.', 'laminate-tour-dates' );
+			if ( ! in_array( 'running', LAMTD_Settings::section_order( (bool) $s['past'] ), true ) ) {
+				$msg = __( 'Running orders are switched off for every show in Look > Layout.', 'laminate-tour-dates' );
 			} elseif ( ! $st['show'] ) {
 				$msg = __( 'Right now fans can\'t see this running order.', 'laminate-tour-dates' );
 			} elseif ( ! $st['times'] ) {

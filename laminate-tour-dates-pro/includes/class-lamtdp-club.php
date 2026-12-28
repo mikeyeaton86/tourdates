@@ -473,7 +473,7 @@ class LAMTDP_Club {
 			return $html;
 		}
 		$cls = preg_match( '/<div class="lamtd lamtd-list([^"]*)"/', $html, $m ) ? $m[1] : '';
-		return $html . self::box( $cls );
+		return LAMTDP_Look::place( $html, 'club', self::box( $cls ) );
 	}
 
 	/**
@@ -539,7 +539,7 @@ class LAMTDP_Club {
 		}
 		$out      = '<div class="lamtd lamtdp-club-wrap' . esc_attr( $cls ) . '"><section class="lamtdp-club" id="lamtdp-pass" data-lamtdp-club data-tiers="' . esc_attr( wp_json_encode( $names ) ) . '" aria-labelledby="lamtdp-club-h">';
 		$out     .= '<div class="lamtdp-club__out" data-out>';
-		$out     .= '<div class="lamtdp-club__intro"><p class="lamtdp-club__kick">' . esc_html__( 'Fan club', 'laminate-tour-dates-pro' ) . '</p><h2 class="lamtdp-club__h" id="lamtdp-club-h">' . esc_html__( 'Become a super-fan', 'laminate-tour-dates-pro' ) . '</h2>';
+		$out     .= '<div class="lamtdp-club__intro"><p class="lamtdp-club__kick">' . esc_html__( 'Fan club', 'laminate-tour-dates-pro' ) . '</p><h2 class="lamtdp-club__h" id="lamtdp-club-h">' . esc_html( LAMTDP_Look::name( 'club', __( 'Become a super-fan', 'laminate-tour-dates-pro' ) ) ) . '</h2>';
 		$profiles = class_exists( 'LAMTDP_Profile' ) && LAMTDP_Profile::settings()['on'];
 		$out     .= '<p class="lamtdp-club__s">' . ( $profiles ? esc_html__( 'Join with your email, then earn points every time you say you\'re going, vote or share a memory. Higher tiers unlock presale codes, merch discounts and more. No password needed.', 'laminate-tour-dates-pro' ) : esc_html__( 'Join our tour alerts, then earn points every time you say you\'re going, vote or share a memory. Higher tiers unlock presale codes, merch discounts and more.', 'laminate-tour-dates-pro' ) ) . '</p></div>';
 		$out     .= '<ol class="lamtdp-club__ladder">';

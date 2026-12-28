@@ -288,7 +288,7 @@ class LAMTDP_Squads {
 		$n  = self::count_for( $s['id'] );
 		$o  = '<section class="lamtdp-sq" data-lamtdp-squad data-show="' . (int) $s['id'] . '" aria-labelledby="lamtdp-sq-' . (int) $s['id'] . '">';
 		$o .= '<div class="lamtdp-sq__card"><div class="lamtdp-sq__faces" aria-hidden="true"><i style="--h:12"></i><i style="--h:200"></i><i style="--h:280"></i><i class="is-plus">+</i></div>';
-		$o .= '<div class="lamtdp-sq__copy"><h2 class="lamtdp-sq__h" id="lamtdp-sq-' . (int) $s['id'] . '">' . esc_html__( 'Squad up', 'laminate-tour-dates-pro' ) . '</h2>';
+		$o .= '<div class="lamtdp-sq__copy"><h2 class="lamtdp-sq__h" id="lamtdp-sq-' . (int) $s['id'] . '">' . esc_html( LAMTDP_Look::name( 'squad', __( 'Squad up', 'laminate-tour-dates-pro' ) ) ) . '</h2>';
 		$o .= '<p class="lamtdp-sq__lede">' . esc_html__( 'Going with friends? Start a squad for this show: one link for everyone, a group chat, and a list of who\'s in and who has tickets.', 'laminate-tour-dates-pro' ) . '</p>';
 		if ( $n > 1 ) {
 			/* translators: %d: squads */

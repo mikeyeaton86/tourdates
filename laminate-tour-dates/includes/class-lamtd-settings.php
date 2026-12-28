@@ -312,20 +312,35 @@ class LAMTD_Settings {
 	/**
 	 * Show page sections in the artist's order, without the ones switched off.
 	 *
+	 * @param bool $past For a past show, which can have an order of its own.
+	 * @param bool $off  Include the ones switched off.
 	 * @return array ids.
 	 */
-	public static function section_order() {
-		$set  = self::get();
-		$all  = array_keys( self::section_list() );
-		$mine = array_values( array_intersect( (array) $set['sections'], $all ) );
-		// Sections added since the artist last saved go where they belong by default.
-		foreach ( $all as $i => $id ) {
-			if ( ! in_array( $id, $mine, true ) ) {
-				$prev = $i ? array_search( $all[ $i - 1 ], $mine, true ) : -1;
-				array_splice( $mine, false === $prev ? count( $mine ) : $prev + 1, 0, array( $id ) );
+	public static function section_order( $past = false, $off = false ) {
+		$set    = self::get();
+		$layout = LAMTD_Layout::get();
+		$own    = $past && null !== $layout['past'];
+		$mine   = LAMTD_Layout::arrange( $own ? $layout['past'] : $set['sections'], array_keys( self::section_list() ) );
+		return $off ? $mine : array_values( array_diff( $mine, (array) ( $own ? $layout['past_off'] : $set['sections_off'] ) ) );
+	}
+
+	/**
+	 * Put some entries of a list in a new order, leaving the others where they are.
+	 *
+	 * @param array $full  Whole list.
+	 * @param array $order New order of some of its entries.
+	 * @return array
+	 */
+	public static function merge_order( $full, $order ) {
+		$order = array_values( array_intersect( $order, $full ) );
+		$i     = 0;
+		foreach ( $full as $k => $id ) {
+			if ( in_array( $id, $order, true ) ) {
+				$full[ $k ] = $order[ $i ];
+				++$i;
 			}
 		}
-		return array_values( array_diff( $mine, (array) $set['sections_off'] ) );
+		return array_values( $full );
 	}
 
 	/**

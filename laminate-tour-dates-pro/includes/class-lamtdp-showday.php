@@ -120,7 +120,7 @@ class LAMTDP_Showday {
 	 * @return string
 	 */
 	public static function running_html( $html, $s ) {
-		$panel = self::is_today( $s ) && 'cancelled' !== $s['status'] && in_array( 'showday', LAMTD_Settings::section_order(), true );
+		$panel = self::is_today( $s ) && 'cancelled' !== $s['status'] && in_array( 'showday', LAMTD_Settings::section_order( ! empty( $s['past'] ) ), true );
 		return $panel && self::live_rows( $s ) ? '' : $html;
 	}
 

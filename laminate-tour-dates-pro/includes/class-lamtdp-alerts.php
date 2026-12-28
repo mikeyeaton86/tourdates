@@ -212,7 +212,7 @@ class LAMTDP_Alerts {
 			return $html;
 		}
 		$cls = preg_match( '/<div class="lamtd lamtd-list([^"]*)"/', $html, $m ) ? $m[1] : '';
-		return $html . ( 'popup' === $set['alerts_look'] ? self::popup( $cls ) : self::box( 0, $cls ) );
+		return LAMTDP_Look::place( $html, 'alerts', 'popup' === $set['alerts_look'] ? self::popup( $cls ) : self::box( 0, $cls ) );
 	}
 
 	/**
@@ -244,7 +244,7 @@ class LAMTDP_Alerts {
 		$id   = 'lamtdp-alpop' . wp_rand( 100, 99999 );
 		$out  = '<div class="lamtd lamtdp-alerts-wrap is-pop' . ( $bare ? ' is-bare' : '' ) . esc_attr( $cls ) . '">';
 		$cta  = '<button type="button" class="lamtdp-alerts-cta" data-lamtdp-alerts-open aria-haspopup="dialog" aria-controls="' . esc_attr( $id ) . '"><span class="lamtdp-alerts__bell" aria-hidden="true"></span><span>' . esc_html__( 'Get tour alerts', 'laminate-tour-dates-pro' ) . '</span></button>';
-		$out .= $bare ? $cta : '<div class="lamtdp-alerts-strip"><p><b>' . esc_html__( 'Never miss a show near you', 'laminate-tour-dates-pro' ) . '</b><span>' . esc_html__( 'One email when we announce a date nearby, and when tickets go on sale.', 'laminate-tour-dates-pro' ) . '</span></p>' . $cta . '</div>';
+		$out .= $bare ? $cta : '<div class="lamtdp-alerts-strip"><p><b>' . esc_html( LAMTDP_Look::name( 'alerts', __( 'Never miss a show near you', 'laminate-tour-dates-pro' ) ) ) . '</b><span>' . esc_html__( 'One email when we announce a date nearby, and when tickets go on sale.', 'laminate-tour-dates-pro' ) . '</span></p>' . $cta . '</div>';
 		$out .= '<dialog class="lamtdp-alerts-dlg" id="' . esc_attr( $id ) . '" aria-label="' . esc_attr__( 'Get tour alerts', 'laminate-tour-dates-pro' ) . '"><div class="lamtdp-alerts-dlg__panel"><button type="button" class="lamtdp-alerts-dlg__x" data-lamtdp-alerts-close aria-label="' . esc_attr__( 'Close', 'laminate-tour-dates-pro' ) . '"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button>';
 		$out .= self::box( 0, '', true );
 		$out .= '</div></dialog></div>';

@@ -65,11 +65,12 @@ class LAMTDP_Map {
 	}
 
 	/**
-	 * Save map changes from the Customize panel. Lite has already checked who is asking.
+	 * Put changed map values into the stored settings.
 	 *
 	 * @param array $changes Changed values; an empty colour follows the design again.
+	 * @return array Settings.
 	 */
-	public static function customize_save( $changes ) {
+	private static function customize_apply( $changes ) {
 		$look = self::look();
 		foreach ( $changes as $k => $v ) {
 			$v = is_scalar( $v ) ? (string) $v : '';
@@ -82,7 +83,25 @@ class LAMTDP_Map {
 		$all             = get_option( self::OPTION, array() );
 		$all             = is_array( $all ) ? $all : array();
 		$all['map_look'] = self::look( $look );
-		update_option( self::OPTION, $all );
+		return $all;
+	}
+
+	/**
+	 * Save map changes. Lite has already checked who is asking.
+	 *
+	 * @param array $changes Changed values.
+	 */
+	public static function customize_save( $changes ) {
+		update_option( self::OPTION, self::customize_apply( $changes ) );
+	}
+
+	/**
+	 * Draw the map with changes in this page view only.
+	 *
+	 * @param array $changes Changed values.
+	 */
+	public static function customize_preview( $changes ) {
+		LAMTDP_Look::pretend( self::customize_apply( $changes ) );
 	}
 
 	/**
@@ -772,12 +791,21 @@ class LAMTDP_Map {
 		} elseif ( ! empty( $atts['mapPos'] ) ) {
 			$where = $atts['mapPos'];
 		}
-		if ( 'below' === $where ) {
+		$own = ! empty( $atts['map_pos'] ) || ! empty( $atts['mapPos'] );
+		if ( 'below' === $where && $own ) {
 			return $html . $map;
 		}
 		if ( 'side' === $where ) {
 			// Wide screens: the list on the left, the map stays in view on the right. Narrow screens: map on top.
-			return substr( $html, 0, $pos ) . '<div class="lamtdp-mapside"><div class="lamtdp-mapside__map">' . $map . '</div><div class="lamtdp-mapside__list">' . substr( $html, $pos ) . '</div></div>';
+			$end = strpos( $html, '<!--lamtd:end-->' );
+			$end = false === $end ? strlen( $html ) : $end;
+			return substr( $html, 0, $pos ) . '<div class="lamtdp-mapside"><div class="lamtdp-mapside__map">' . $map . '</div><div class="lamtdp-mapside__list">' . substr( $html, $pos, $end - $pos ) . '</div></div>' . substr( $html, $end );
+		}
+		if ( ! $own && false !== strpos( $html, '<!--lamtd:map-->' ) ) {
+			return LAMTDP_Look::place( $html, 'map', $map );
+		}
+		if ( 'below' === $where ) {
+			return $html . $map;
 		}
 		return substr( $html, 0, $pos ) . $map . substr( $html, $pos );
 	}

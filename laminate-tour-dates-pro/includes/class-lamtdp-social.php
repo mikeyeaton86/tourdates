@@ -872,7 +872,7 @@ class LAMTDP_Social {
 		$slides = self::slides( (int) $s['id'] );
 		wp_enqueue_style( 'lamtdp-social' );
 		wp_enqueue_script( 'lamtdp-social' );
-		$title = '' !== $set['title'] ? $set['title'] : ( $s['past'] ? __( 'From the night', 'laminate-tour-dates-pro' ) : __( 'Going? Share it', 'laminate-tour-dates-pro' ) );
+		$title = LAMTDP_Look::name( 'social', '' !== $set['title'] ? $set['title'] : ( $s['past'] ? __( 'From the night', 'laminate-tour-dates-pro' ) : __( 'Going? Share it', 'laminate-tour-dates-pro' ) ) );
 		$cta   = '' !== $set['cta'] ? $set['cta'] : __( 'Post yours with', 'laminate-tour-dates-pro' );
 		$tiles = '';
 		$seen  = array();
@@ -946,7 +946,7 @@ class LAMTDP_Social {
 		$slides = self::slides( (int) $s['id'] );
 		wp_enqueue_style( 'lamtdp-social' );
 		wp_enqueue_script( 'lamtdp-social' );
-		$title  = '' !== $set['title'] ? $set['title'] : ( $s['past'] ? __( 'From the night', 'laminate-tour-dates-pro' ) : __( 'Going? Share it', 'laminate-tour-dates-pro' ) );
+		$title  = LAMTDP_Look::name( 'social', '' !== $set['title'] ? $set['title'] : ( $s['past'] ? __( 'From the night', 'laminate-tour-dates-pro' ) : __( 'Going? Share it', 'laminate-tour-dates-pro' ) ) );
 		$cta    = '' !== $set['cta'] ? $set['cta'] : __( 'Post yours with', 'laminate-tour-dates-pro' );
 		$hero   = ! empty( $s['past'] ) && $set['past_hero'];
 		$big    = ! empty( $s['past'] ) && $set['past_big'];

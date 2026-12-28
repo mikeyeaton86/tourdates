@@ -432,7 +432,7 @@ class LAMTDP_Songbook {
 		wp_enqueue_style( 'lamtdp-songbook' );
 		$page = self::page_url();
 		$o    = '<section class="lamtdp-sbt" aria-labelledby="lamtdp-sbt-h">';
-		$o   .= '<h2 id="lamtdp-sbt-h" class="lamtdp-sbt__title">' . esc_html__( 'Songs you might hear', 'laminate-tour-dates-pro' ) . '</h2>';
+		$o   .= '<h2 id="lamtdp-sbt-h" class="lamtdp-sbt__title">' . esc_html( LAMTDP_Look::name( 'songbook', __( 'Songs you might hear', 'laminate-tour-dates-pro' ) ) ) . '</h2>';
 		/* translators: %d: shows */
 		$o .= '<p class="lamtdp-sbt__sub">' . esc_html( sprintf( _n( 'Based on the last %d show.', 'Based on the last %d shows.', count( $d['shows'] ), 'laminate-tour-dates-pro' ), count( $d['shows'] ) ) ) . '</p><ol class="lamtdp-sbt__list">';
 		foreach ( array_merge( array_slice( $songs, 0, 5 ), array_slice( $wild, 0, 2 ) ) as $i => $x ) {

@@ -232,7 +232,7 @@ class LAMTDP_Setlist {
 		$id    = (int) $s['id'];
 		$res   = $set['sv_live'] ? self::results( $id ) : null;
 		$out   = '<section class="lamtdp-sv" id="lamtdp-setlist" data-lamtdp-setlist data-show="' . $id . '" data-picks="' . (int) $picks . '"' . ( $res ? ' data-results="' . esc_attr( wp_json_encode( $res ) ) . '"' : '' ) . ' aria-labelledby="lamtdp-sv-' . $id . '">';
-		$out  .= '<div class="lamtdp-sv__head"><h2 class="lamtdp-sv__h" id="lamtdp-sv-' . $id . '">' . esc_html__( 'Pick the songs', 'laminate-tour-dates-pro' ) . '</h2>';
+		$out  .= '<div class="lamtdp-sv__head"><h2 class="lamtdp-sv__h" id="lamtdp-sv-' . $id . '">' . esc_html( LAMTDP_Look::name( 'songvote', __( 'Pick the songs', 'laminate-tour-dates-pro' ) ) ) . '</h2>';
 		/* translators: %d: number of songs */
 		$out .= '<p class="lamtdp-sv__s">' . esc_html( sprintf( _n( 'Which song do you most want to hear at this show? Pick %d.', 'Which songs do you most want to hear at this show? Pick up to %d.', $picks, 'laminate-tour-dates-pro' ), $picks ) ) . '</p></div>';
 		$out .= '<form class="lamtdp-sv__form"><fieldset><legend class="screen-reader-text">' . esc_html__( 'Songs', 'laminate-tour-dates-pro' ) . '</legend><div class="lamtdp-sv__songs">';

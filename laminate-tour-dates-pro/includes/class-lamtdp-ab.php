@@ -184,6 +184,7 @@ class LAMTDP_AB {
 			'limit'   => isset( $a['limit'] ) ? absint( $a['limit'] ) : 0,
 			'filters' => isset( $a['filters'] ) ? $flag( $a['filters'] ) : true,
 			'chips'   => isset( $a['chips'] ) ? $flag( $a['chips'] ) : true,
+			'parts'   => true,
 		);
 	}
 

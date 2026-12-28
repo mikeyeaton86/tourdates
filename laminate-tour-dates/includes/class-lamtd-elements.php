@@ -20,6 +20,22 @@ class LAMTD_Elements {
 	const OPTION = 'lamtd_elements_off';
 
 	/**
+	 * Switches being previewed, not saved.
+	 *
+	 * @var string[]|null
+	 */
+	private static $draft = null;
+
+	/**
+	 * Draw pages with these elements off, without saving.
+	 *
+	 * @param string[] $off Keys.
+	 */
+	public static function use_draft( $off ) {
+		self::$draft = $off;
+	}
+
+	/**
 	 * Every element: key => [ group, label, selector ].
 	 *
 	 * @return array
@@ -35,7 +51,7 @@ class LAMTD_Elements {
 		$list = array(
 			'tour_buttons' => array( $g['list'], __( 'Tour buttons (Everything, each tour, Festivals)', 'laminate-tour-dates' ), '.lamtd-chipwrap, .lamtd-chips' ),
 			'location'     => array( $g['list'], __( 'Location menu', 'laminate-tour-dates' ), '.lamtd-dd' ),
-			'filters'      => array( $g['list'], __( 'Filters button and panel', 'laminate-tour-dates' ), '.lamtd-fx, .lamtd-drawer' ),
+			'filters'      => array( $g['list'], __( 'Filters button and panel', 'laminate-tour-dates' ), '.lamtd-bar [data-lamtd-open], .lamtd-drawer' ),
 			'count'        => array( $g['list'], __( 'Number of dates', 'laminate-tour-dates' ), '.lamtd-count' ),
 			'going_prompt' => array( $g['list'], __( '"I\'m going" banner above the list', 'laminate-tour-dates' ), '.lamtd-nudge' ),
 			'passcode'     => array( $g['list'], __( 'Secret show passcode box', 'laminate-tour-dates' ), '.lamtd-code' ),
@@ -106,7 +122,7 @@ class LAMTD_Elements {
 	 * @return string[]
 	 */
 	public static function off() {
-		return array_values( array_intersect( array_map( 'strval', (array) get_option( self::OPTION, array() ) ), array_keys( self::all() ) ) );
+		return array_values( array_intersect( array_map( 'strval', (array) ( null !== self::$draft ? self::$draft : get_option( self::OPTION, array() ) ) ), array_keys( self::all() ) ) );
 	}
 
 	/**

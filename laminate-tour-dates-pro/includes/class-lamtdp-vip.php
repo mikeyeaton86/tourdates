@@ -216,7 +216,7 @@ class LAMTDP_Vip {
 		wp_enqueue_style( 'lamtdp-vip' );
 		$st   = self::statuses();
 		$out  = '<section class="lamtdp-vip" id="lamtdp-vip" aria-labelledby="lamtdp-vip-' . (int) $s['id'] . '">';
-		$out .= '<h2 class="lamtdp-vip__h" id="lamtdp-vip-' . (int) $s['id'] . '">' . esc_html__( 'VIP packages', 'laminate-tour-dates-pro' ) . '</h2>';
+		$out .= '<h2 class="lamtdp-vip__h" id="lamtdp-vip-' . (int) $s['id'] . '">' . esc_html( LAMTDP_Look::name( 'vip', __( 'VIP packages', 'laminate-tour-dates-pro' ) ) ) . '</h2>';
 		$out .= '<div class="lamtdp-vip__grid">';
 		foreach ( $tiers as $i => $t ) {
 			$url   = self::buy_url( $t, $s );

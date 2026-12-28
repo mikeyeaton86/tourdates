@@ -192,7 +192,7 @@ class LAMTDP_Fans {
 		$artist = $artist ? $artist : get_bloginfo( 'name' );
 
 		$out  = '<section class="lamtdp-fans" data-lamtdp-fans="' . esc_attr( $id ) . '">';
-		$out .= '<div class="lamtdp-fans__head"><div><h2>' . esc_html( $today ? __( 'At the show?', 'laminate-tour-dates-pro' ) : __( 'Were you there?', 'laminate-tour-dates-pro' ) ) . '</h2>';
+		$out .= '<div class="lamtdp-fans__head"><div><h2>' . esc_html( $today ? __( 'At the show?', 'laminate-tour-dates-pro' ) : LAMTDP_Look::name( 'fans', __( 'Were you there?', 'laminate-tour-dates-pro' ) ) ) . '</h2>';
 		if ( $open ) {
 			$out .= '<p class="lamtdp-fans__sub">' . esc_html__( 'Add your photos and memories of the night.', 'laminate-tour-dates-pro' ) . '</p>';
 		}
