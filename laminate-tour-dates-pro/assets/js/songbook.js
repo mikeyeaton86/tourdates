@@ -200,7 +200,7 @@
 		} );
 		// Logos follow the links' own text colour: light text gets the light logos.
 		var ink = document.createElement( 'canvas' ).getContext( '2d', { willReadFrequently: true } );
-		root.querySelectorAll( '.lamtdp-sb__listen.is-auto' ).forEach( function ( box ) {
+		root.querySelectorAll( '.lamtdp-sb__listen.has-logos' ).forEach( function ( box ) {
 			var a = box.querySelector( '.lamtdp-sb__svc' );
 			if ( ! ink || ! a ) {
 				return;

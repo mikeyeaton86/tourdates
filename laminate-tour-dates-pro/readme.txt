@@ -66,7 +66,7 @@ The files in assets/logos are the services' own artwork, made smaller. They belo
 = 0.1.18 =
 * Songbook: the streaming links are lighter and sit right under the song title, on one line. On phones the line swipes sideways when there are many.
 * Pick their look in Laminate > Songbook: soft chips, text links, one Listen button or big buttons, each in your own colours.
-* Show each service's logo and name, its logo only, or its name only. Logos come in black or white to suit your design, or in full colour on white or black. Spotify, Apple Music, YouTube, SoundCloud, TIDAL and Bandcamp are built in, and you can add your own approved file for any service.
+* Show each service's logo and name, its logo only, or its name only. Logos come light or dark: Laminate picks the one that suits your design, or you can choose. Spotify, Apple Music, YouTube, SoundCloud, TIDAL and Bandcamp are built in, and you can add your own approved file for any service.
 
 = 0.1.17 =
 * Songbook: songs, albums, EPs and singles can have a link for each streaming service, shown to fans as "Listen on" buttons. The old Listen links are kept and get the name of their service.

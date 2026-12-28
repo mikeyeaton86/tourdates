@@ -184,7 +184,6 @@ class LAMTDP_Streaming {
 		$all  = self::services();
 		$look = isset( self::looks()[ $set['svc_look'] ] ) ? $set['svc_look'] : 'chips';
 		$show = isset( self::shows()[ $set['svc_show'] ] ) ? $set['svc_show'] : 'both';
-		$tone = isset( self::tones()[ $set['svc_tone'] ] ) ? $set['svc_tone'] : 'auto';
 		$vars = '';
 		foreach ( array_keys( self::colours() ) as $k ) {
 			$c     = LAMTDP_Map::clean_colour( $set[ $k ] );
@@ -203,7 +202,7 @@ class LAMTDP_Streaming {
 			$list    .= '<li><a class="' . esc_attr( $class ) . '" href="' . esc_url( $url ) . '" target="_blank" rel="noopener" aria-label="' . esc_attr( $aria ) . '"><span>' . $inner . '</span></a></li>';
 		}
 		$list .= '</ul>';
-		$open  = 'class="lamtdp-sb__listen is-' . esc_attr( $look . ( 'text' === $show ? '' : ' has-logos is-' . $tone ) ) . '"' . ( $vars ? ' style="' . esc_attr( $vars ) . '"' : '' );
+		$open  = 'class="lamtdp-sb__listen is-' . esc_attr( $look . ( 'text' === $show ? '' : ' has-logos' ) ) . '"' . ( $vars ? ' style="' . esc_attr( $vars ) . '"' : '' );
 		if ( 'menu' === $look ) {
 			return '<details ' . $open . '><summary>' . esc_html__( 'Listen', 'laminate-tour-dates-pro' ) . '<svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true"><path d="m4 6 4 4 4-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></summary>' . $list . '</details>';
 		}
@@ -215,8 +214,7 @@ class LAMTDP_Streaming {
 	 * recolour or redraw them. YouTube Music, Amazon Music and Deezer have none here because
 	 * they publish no artwork that anyone may use.
 	 *
-	 * Each has a dark version for light backgrounds and a light one for dark backgrounds.
-	 * With the "auto" tone both are printed and songbook.js picks the one that suits the
+	 * Each comes light or dark. When the artist hasn't picked one, both are printed and songbook.js picks the one that suits the
 	 * page. Lazy loading means the hidden one is never downloaded.
 	 *
 	 * @param string $k   Service.
@@ -237,27 +235,21 @@ class LAMTDP_Streaming {
 		if ( $own ) {
 			return '<i>' . $own . '</i>';
 		}
-		// Width and height on screen, file type, and whether there is a full colour version.
+		// Width and height on screen, and file type.
 		$art = array(
-			'spotify'    => array( 24, 23, 'svg', true ),
-			'apple'      => array( 22, 22, 'png', false ),
-			'youtube'    => array( 29, 20, 'svg', true ),
-			'tidal'      => array( 24, 16, 'png', false ),
-			'soundcloud' => array( 100, 12, 'png', false ),
-			'bandcamp'   => array( 44, 14, 'png', true ),
+			'spotify'    => array( 24, 23, 'svg' ),
+			'apple'      => array( 22, 22, 'png' ),
+			'youtube'    => array( 29, 20, 'svg' ),
+			'tidal'      => array( 24, 16, 'png' ),
+			'soundcloud' => array( 100, 12, 'png' ),
+			'bandcamp'   => array( 44, 14, 'png' ),
 		);
 		if ( ! isset( $art[ $k ] ) ) {
 			return '';
 		}
-		list( $w, $h, $ext, $colour ) = $art[ $k ];
-		$files                        = array( 'dark', 'light' );
-		if ( 'white' === $set['svc_tone'] ) {
-			$files = array( $colour ? 'colour' : 'dark' );
-		} elseif ( 'black' === $set['svc_tone'] ) {
-			// Bandcamp's colour logo has black letters.
-			$files = array( $colour && 'bandcamp' !== $k ? 'colour' : 'light' );
-		}
-		$out = '';
+		list( $w, $h, $ext ) = $art[ $k ];
+		$files               = in_array( $set['svc_tone'], array( 'light', 'dark' ), true ) ? array( $set['svc_tone'] ) : array( 'dark', 'light' );
+		$out                 = '';
 		foreach ( $files as $f ) {
 			$out .= '<img class="is-' . $f . '" src="' . esc_url( LAMTDP_URL . 'assets/logos/' . $k . '-' . $f . '.' . $ext ) . '" width="' . $w . '" height="' . $h . '" alt="" loading="lazy">';
 		}
@@ -278,15 +270,15 @@ class LAMTDP_Streaming {
 	}
 
 	/**
-	 * Logo colours.
+	 * Light or dark logos.
 	 *
 	 * @return array
 	 */
 	public static function tones() {
 		return array(
-			'auto'  => __( 'Black or white, to suit my design', 'laminate-tour-dates-pro' ),
-			'white' => __( 'Full colour on white', 'laminate-tour-dates-pro' ),
-			'black' => __( 'Full colour on black', 'laminate-tour-dates-pro' ),
+			'auto'  => __( 'Light or dark, whichever suits my design', 'laminate-tour-dates-pro' ),
+			'light' => __( 'Light', 'laminate-tour-dates-pro' ),
+			'dark'  => __( 'Dark', 'laminate-tour-dates-pro' ),
 		);
 	}
 
@@ -615,7 +607,7 @@ class LAMTDP_Streaming {
 					<option value="<?php echo esc_attr( $k ); ?>" <?php selected( $set['svc_show'], $k ); ?>><?php echo esc_html( $l ); ?></option>
 				<?php endforeach; ?>
 			</select></label>
-			<label><?php esc_html_e( 'Logo colours', 'laminate-tour-dates-pro' ); ?>
+			<label><?php esc_html_e( 'Logos', 'laminate-tour-dates-pro' ); ?>
 			<select name="svc_tone">
 				<?php foreach ( self::tones() as $k => $l ) : ?>
 					<option value="<?php echo esc_attr( $k ); ?>" <?php selected( $set['svc_tone'], $k ); ?>><?php echo esc_html( $l ); ?></option>
@@ -624,7 +616,7 @@ class LAMTDP_Streaming {
 			<?php foreach ( self::colours() as $k => $l ) : ?>
 				<div class="lamtdp-sba__colour"><label for="lamtdp-sb-<?php echo esc_attr( $k ); ?>"><b><?php echo esc_html( $l ); ?></b></label> <input type="text" id="lamtdp-sb-<?php echo esc_attr( $k ); ?>" name="<?php echo esc_attr( $k ); ?>" value="<?php echo esc_attr( $set[ $k ] ); ?>" data-colour></div>
 			<?php endforeach; ?>
-			<p class="description"><?php esc_html_e( 'They open the song in the fan\'s own app or a new tab. Nothing plays on your site. Leave a colour empty to follow your design. Big buttons use your button style from Laminate > Settings, not these colours, and full colour logos keep their white or black background.', 'laminate-tour-dates-pro' ); ?></p>
+			<p class="description"><?php esc_html_e( 'They open the song in the fan\'s own app or a new tab. Nothing plays on your site. Leave a colour empty to follow your design. Big buttons use your button style from Laminate > Settings, not these colours.', 'laminate-tour-dates-pro' ); ?></p>
 			<details class="lamtdp-sba__logos">
 				<summary><?php esc_html_e( 'Use my own logo files', 'laminate-tour-dates-pro' ); ?></summary>
 				<p class="description"><?php esc_html_e( 'YouTube Music, Amazon Music and Deezer don\'t offer a logo that anyone may use, so their names show instead. If you or your label have an approved file, add it here. A file you add replaces the built-in logo and is shown exactly as it is.', 'laminate-tour-dates-pro' ); ?></p>

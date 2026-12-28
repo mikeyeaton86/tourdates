@@ -8,7 +8,7 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2026-12-28T00:58:03+00:00\n"
+"POT-Creation-Date: 2026-12-28T00:59:38+00:00\n"
 "Project-Id-Version: Laminate Tour Dates Pro 0.1.18\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/laminate-tour-dates-pro\n"
 "X-Domain: laminate-tour-dates-pro\n"
@@ -685,7 +685,7 @@ msgstr ""
 #: includes/class-lamtdp-fans.php:742
 #: includes/class-lamtdp-squads.php:795
 #: includes/class-lamtdp-squads.php:804
-#: includes/class-lamtdp-streaming.php:636
+#: includes/class-lamtdp-streaming.php:628
 msgid "Remove"
 msgstr ""
 
@@ -717,7 +717,7 @@ msgstr ""
 
 #: includes/class-lamtdp-alerts.php:1316
 #: includes/class-lamtdp-map.php:848
-#: includes/class-lamtdp-streaming.php:606
+#: includes/class-lamtdp-streaming.php:598
 msgid "Look"
 msgstr ""
 
@@ -1779,7 +1779,7 @@ msgstr ""
 #: includes/class-lamtdp-songbook.php:650
 #: includes/class-lamtdp-squads.php:211
 #: includes/class-lamtdp-squads.php:810
-#: includes/class-lamtdp-streaming.php:612
+#: includes/class-lamtdp-streaming.php:604
 msgid "Show"
 msgstr ""
 
@@ -3809,7 +3809,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #: includes/class-lamtdp-setlist.php:238
-#: includes/class-lamtdp-streaming.php:699
+#: includes/class-lamtdp-streaming.php:691
 msgid "Songs"
 msgstr ""
 
@@ -4736,13 +4736,13 @@ msgid "Year"
 msgstr ""
 
 #: includes/class-lamtdp-songbook.php:956
-#: includes/class-lamtdp-streaming.php:593
+#: includes/class-lamtdp-streaming.php:585
 msgid "Streaming links"
 msgstr ""
 
 #: includes/class-lamtdp-songbook.php:964
 #: includes/class-lamtdp-songbook.php:1016
-#: includes/class-lamtdp-streaming.php:635
+#: includes/class-lamtdp-streaming.php:627
 msgid "Choose"
 msgstr ""
 
@@ -5052,204 +5052,204 @@ msgid "Other link"
 msgstr ""
 
 #. translators: 1: song, 2: streaming service
-#: includes/class-lamtdp-streaming.php:197
+#: includes/class-lamtdp-streaming.php:196
 #, php-format
 msgid "%2$s: listen to %1$s (opens in a new tab)"
 msgstr ""
 
-#: includes/class-lamtdp-streaming.php:208
+#: includes/class-lamtdp-streaming.php:207
 msgid "Listen"
 msgstr ""
 
-#: includes/class-lamtdp-streaming.php:210
+#: includes/class-lamtdp-streaming.php:209
 msgid "Listen on"
 msgstr ""
 
-#: includes/class-lamtdp-streaming.php:274
+#: includes/class-lamtdp-streaming.php:266
 msgid "Logo and name"
 msgstr ""
 
-#: includes/class-lamtdp-streaming.php:275
+#: includes/class-lamtdp-streaming.php:267
 msgid "Logo only"
 msgstr ""
 
-#: includes/class-lamtdp-streaming.php:276
+#: includes/class-lamtdp-streaming.php:268
 msgid "Name only"
 msgstr ""
 
-#: includes/class-lamtdp-streaming.php:287
-msgid "Black or white, to suit my design"
+#: includes/class-lamtdp-streaming.php:279
+msgid "Light or dark, whichever suits my design"
 msgstr ""
 
-#: includes/class-lamtdp-streaming.php:288
-msgid "Full colour on white"
+#: includes/class-lamtdp-streaming.php:280
+msgid "Light"
 msgstr ""
 
-#: includes/class-lamtdp-streaming.php:289
-msgid "Full colour on black"
+#: includes/class-lamtdp-streaming.php:281
+msgid "Dark"
 msgstr ""
 
-#: includes/class-lamtdp-streaming.php:300
+#: includes/class-lamtdp-streaming.php:292
 msgid "Soft chips on one line"
 msgstr ""
 
-#: includes/class-lamtdp-streaming.php:301
+#: includes/class-lamtdp-streaming.php:293
 msgid "Text links on one line"
 msgstr ""
 
-#: includes/class-lamtdp-streaming.php:302
+#: includes/class-lamtdp-streaming.php:294
 msgid "One Listen button that opens a list"
 msgstr ""
 
-#: includes/class-lamtdp-streaming.php:303
+#: includes/class-lamtdp-streaming.php:295
 msgid "Big buttons in my button style"
 msgstr ""
 
-#: includes/class-lamtdp-streaming.php:314
+#: includes/class-lamtdp-streaming.php:306
 msgid "Service names"
 msgstr ""
 
-#: includes/class-lamtdp-streaming.php:315
+#: includes/class-lamtdp-streaming.php:307
 msgid "Underline, chip or button"
 msgstr ""
 
-#: includes/class-lamtdp-streaming.php:316
+#: includes/class-lamtdp-streaming.php:308
 msgid "Service names on hover"
 msgstr ""
 
-#: includes/class-lamtdp-streaming.php:317
+#: includes/class-lamtdp-streaming.php:309
 msgid "\"Listen on\" label"
 msgstr ""
 
-#: includes/class-lamtdp-streaming.php:594
+#: includes/class-lamtdp-streaming.php:586
 msgid "Show \"Listen on\" links under songs"
 msgstr ""
 
-#: includes/class-lamtdp-streaming.php:600
+#: includes/class-lamtdp-streaming.php:592
 msgid "Put this one first"
 msgstr ""
 
-#: includes/class-lamtdp-streaming.php:618
-msgid "Logo colours"
+#: includes/class-lamtdp-streaming.php:610
+msgid "Logos"
 msgstr ""
 
-#: includes/class-lamtdp-streaming.php:627
-msgid "They open the song in the fan's own app or a new tab. Nothing plays on your site. Leave a colour empty to follow your design. Big buttons use your button style from Laminate > Settings, not these colours, and full colour logos keep their white or black background."
+#: includes/class-lamtdp-streaming.php:619
+msgid "They open the song in the fan's own app or a new tab. Nothing plays on your site. Leave a colour empty to follow your design. Big buttons use your button style from Laminate > Settings, not these colours."
 msgstr ""
 
-#: includes/class-lamtdp-streaming.php:629
+#: includes/class-lamtdp-streaming.php:621
 msgid "Use my own logo files"
 msgstr ""
 
-#: includes/class-lamtdp-streaming.php:630
+#: includes/class-lamtdp-streaming.php:622
 msgid "YouTube Music, Amazon Music and Deezer don't offer a logo that anyone may use, so their names show instead. If you or your label have an approved file, add it here. A file you add replaces the built-in logo and is shown exactly as it is."
 msgstr ""
 
 #. translators: %s: streaming service
-#: includes/class-lamtdp-streaming.php:635
+#: includes/class-lamtdp-streaming.php:627
 #, php-format
 msgid "Choose a logo for %s"
 msgstr ""
 
 #. translators: %s: streaming service
-#: includes/class-lamtdp-streaming.php:636
+#: includes/class-lamtdp-streaming.php:628
 #, php-format
 msgid "Remove my logo for %s"
 msgstr ""
 
-#: includes/class-lamtdp-streaming.php:649
+#: includes/class-lamtdp-streaming.php:641
 msgid "Add lots of links at once"
 msgstr ""
 
-#: includes/class-lamtdp-streaming.php:650
+#: includes/class-lamtdp-streaming.php:642
 msgid "Paste links here, one per line, from any mix of services. Laminate looks up each title and puts the link on the right song."
 msgstr ""
 
-#: includes/class-lamtdp-streaming.php:652
+#: includes/class-lamtdp-streaming.php:644
 msgid "Apple Music: paste an album link and every song on it is filled in."
 msgstr ""
 
-#: includes/class-lamtdp-streaming.php:653
+#: includes/class-lamtdp-streaming.php:645
 msgid "Spotify: open your album in the desktop app, select all the songs, copy, and paste here."
 msgstr ""
 
-#: includes/class-lamtdp-streaming.php:654
+#: includes/class-lamtdp-streaming.php:646
 msgid "Amazon Music and Bandcamp links need the song name in front, like: Song name, https://…"
 msgstr ""
 
-#: includes/class-lamtdp-streaming.php:656
+#: includes/class-lamtdp-streaming.php:648
 msgid "Links, one per line"
 msgstr ""
 
-#: includes/class-lamtdp-streaming.php:658
+#: includes/class-lamtdp-streaming.php:650
 msgid "Match links to songs"
 msgstr ""
 
-#: includes/class-lamtdp-streaming.php:658
+#: includes/class-lamtdp-streaming.php:650
 msgid "The links are sent to their own service to get each title."
 msgstr ""
 
 #. translators: 1: links done, 2: links in total
-#: includes/class-lamtdp-streaming.php:685
+#: includes/class-lamtdp-streaming.php:677
 #, php-format
 msgid "Looking up %1$d of %2$d…"
 msgstr ""
 
 #. translators: %d: links added
-#: includes/class-lamtdp-streaming.php:687
+#: includes/class-lamtdp-streaming.php:679
 #, php-format
 msgid "Links added: %d."
 msgstr ""
 
 #. translators: %d: links that need a person to pick the song
-#: includes/class-lamtdp-streaming.php:689
+#: includes/class-lamtdp-streaming.php:681
 #, php-format
 msgid "Need your help: %d."
 msgstr ""
 
 #. translators: %d: links already there
-#: includes/class-lamtdp-streaming.php:691
+#: includes/class-lamtdp-streaming.php:683
 #, php-format
 msgid "Already there: %d."
 msgstr ""
 
-#: includes/class-lamtdp-streaming.php:692
+#: includes/class-lamtdp-streaming.php:684
 msgid "Check them below, then press Save the Songbook."
 msgstr ""
 
-#: includes/class-lamtdp-streaming.php:693
+#: includes/class-lamtdp-streaming.php:685
 msgid "No song with this name"
 msgstr ""
 
-#: includes/class-lamtdp-streaming.php:694
+#: includes/class-lamtdp-streaming.php:686
 msgid "Couldn't get the title"
 msgstr ""
 
-#: includes/class-lamtdp-streaming.php:695
+#: includes/class-lamtdp-streaming.php:687
 msgid "Not a link"
 msgstr ""
 
-#: includes/class-lamtdp-streaming.php:696
+#: includes/class-lamtdp-streaming.php:688
 msgid "On the album, but not in your Songbook yet, so skipped"
 msgstr ""
 
-#: includes/class-lamtdp-streaming.php:697
+#: includes/class-lamtdp-streaming.php:689
 msgid "This one already has a different link"
 msgstr ""
 
-#: includes/class-lamtdp-streaming.php:698
+#: includes/class-lamtdp-streaming.php:690
 msgid "Pick a song or release"
 msgstr ""
 
-#: includes/class-lamtdp-streaming.php:700
+#: includes/class-lamtdp-streaming.php:692
 msgid "Releases"
 msgstr ""
 
-#: includes/class-lamtdp-streaming.php:701
+#: includes/class-lamtdp-streaming.php:693
 msgid "Use this link"
 msgstr ""
 
-#: includes/class-lamtdp-streaming.php:702
+#: includes/class-lamtdp-streaming.php:694
 msgid "Some links couldn't be looked up. They are still in the box, so you can try again."
 msgstr ""
 
