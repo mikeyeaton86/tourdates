@@ -333,7 +333,7 @@ class LAMTDP_Setlist {
 				set_transient( 'lamtdp_svw_' . $who, 1, 30 * DAY_IN_SECONDS );
 			}
 			set_transient( $once, 1, 30 * DAY_IN_SECONDS );
-			delete_transient( 'lamtdp_songbook' );
+			LAMTDP_Songbook::flush();
 		}
 		$res = self::results( $id );
 		$pct = 0;
@@ -390,7 +390,7 @@ class LAMTDP_Setlist {
 				update_post_meta( $id, '_lamtdp_sv_fans', (int) get_post_meta( $id, '_lamtdp_sv_fans', true ) + 1 );
 			}
 			set_transient( $once, 1, 30 * DAY_IN_SECONDS );
-			delete_transient( 'lamtdp_songbook' );
+			LAMTDP_Songbook::flush();
 		}
 		return rest_ensure_response(
 			array(
