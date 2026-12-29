@@ -1240,6 +1240,10 @@ input[type="range"]::-moz-range-thumb {
 .lamtd {
 	width: 100%;
 }
+/* The panel has its own edges, so the row gets the room */
+.see .lamtd {
+	padding: 14px 12px;
+}
 .lamtd + .lamtd {
 	margin-top: 16px;
 }

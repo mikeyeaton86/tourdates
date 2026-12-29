@@ -8,8 +8,8 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2026-12-28T15:27:25+00:00\n"
-"Project-Id-Version: Laminate Tour Dates 0.1.23\n"
+"POT-Creation-Date: 2026-12-28T18:27:25+00:00\n"
+"Project-Id-Version: Laminate Tour Dates 0.1.24\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/laminate-tour-dates\n"
 "X-Domain: laminate-tour-dates\n"
 "X-Generator: WP-CLI 3.0.1\n"
@@ -77,7 +77,7 @@ msgstr ""
 
 #: includes/class-lamtd-admin.php:111
 #: includes/class-lamtd-render.php:856
-#: assets/js/backstage.js:1584
+#: assets/js/backstage.js:1625
 msgid "Encore"
 msgstr ""
 
@@ -106,8 +106,8 @@ msgstr ""
 
 #: includes/class-lamtd-admin.php:142
 #: includes/class-lamtd-notices.php:245
-#: assets/js/backstage.js:601
-#: assets/js/backstage.js:694
+#: assets/js/backstage.js:639
+#: assets/js/backstage.js:732
 msgid "Notice"
 msgstr ""
 
@@ -115,7 +115,7 @@ msgstr ""
 #: includes/class-lamtd-post-types.php:114
 #: includes/class-lamtd-prefs.php:235
 #: includes/elementor/class-lamtd-widget-tour-dates.php:94
-#: assets/js/backstage.js:1418
+#: assets/js/backstage.js:1459
 msgid "Tour"
 msgstr ""
 
@@ -152,8 +152,8 @@ msgstr ""
 #: includes/class-lamtd-settings.php:581
 #: includes/class-lamtd-settings.php:588
 #: includes/elementor/class-lamtd-widget-tour-dates.php:82
-#: assets/js/backstage.js:1374
-#: assets/js/backstage.js:1395
+#: assets/js/backstage.js:1415
+#: assets/js/backstage.js:1436
 #: blocks/tour-dates/editor.js:32
 msgid "Show"
 msgstr ""
@@ -191,33 +191,33 @@ msgid "+ Add another day"
 msgstr ""
 
 #: includes/class-lamtd-admin.php:209
-#: assets/js/backstage.js:1395
+#: assets/js/backstage.js:1436
 msgid "Stage"
 msgstr ""
 
 #: includes/class-lamtd-admin.php:209
 #: includes/class-lamtd-sample.php:256
-#: assets/js/backstage.js:1395
+#: assets/js/backstage.js:1436
 msgid "Main stage"
 msgstr ""
 
 #: includes/class-lamtd-admin.php:210
 #: includes/class-lamtd-running.php:318
 #: includes/class-lamtd-sample.php:268
-#: assets/js/backstage.js:1067
-#: assets/js/backstage.js:1174
-#: assets/js/backstage.js:1216
-#: assets/js/backstage.js:1395
-#: assets/js/backstage.js:1580
+#: assets/js/backstage.js:1105
+#: assets/js/backstage.js:1212
+#: assets/js/backstage.js:1254
+#: assets/js/backstage.js:1436
+#: assets/js/backstage.js:1621
 msgid "Doors"
 msgstr ""
 
 #: includes/class-lamtd-admin.php:211
 #: includes/class-lamtd-elements.php:62
-#: assets/js/backstage.js:1135
-#: assets/js/backstage.js:1174
-#: assets/js/backstage.js:1216
-#: assets/js/backstage.js:1395
+#: assets/js/backstage.js:1173
+#: assets/js/backstage.js:1212
+#: assets/js/backstage.js:1254
+#: assets/js/backstage.js:1436
 msgid "Show time"
 msgstr ""
 
@@ -227,9 +227,9 @@ msgstr ""
 
 #: includes/class-lamtd-admin.php:212
 #: includes/class-lamtd-admin.php:441
-#: assets/js/backstage.js:1067
-#: assets/js/backstage.js:1178
-#: assets/js/backstage.js:1398
+#: assets/js/backstage.js:1105
+#: assets/js/backstage.js:1216
+#: assets/js/backstage.js:1439
 msgid "City"
 msgstr ""
 
@@ -247,10 +247,10 @@ msgstr ""
 #: includes/class-lamtd-render.php:222
 #: includes/class-lamtd-settings.php:263
 #: assets/js/backstage-prefs.js:116
-#: assets/js/backstage.js:601
-#: assets/js/backstage.js:703
-#: assets/js/backstage.js:1172
-#: assets/js/backstage.js:1346
+#: assets/js/backstage.js:639
+#: assets/js/backstage.js:741
+#: assets/js/backstage.js:1210
+#: assets/js/backstage.js:1387
 msgid "Tickets"
 msgstr ""
 
@@ -264,12 +264,12 @@ msgstr ""
 
 #: includes/class-lamtd-admin.php:220
 #: includes/class-lamtd-outlets.php:296
-#: assets/js/backstage.js:1067
-#: assets/js/backstage.js:1137
-#: assets/js/backstage.js:1178
+#: assets/js/backstage.js:1105
+#: assets/js/backstage.js:1175
 #: assets/js/backstage.js:1216
-#: assets/js/backstage.js:1405
-#: assets/js/backstage.js:1406
+#: assets/js/backstage.js:1254
+#: assets/js/backstage.js:1446
+#: assets/js/backstage.js:1447
 msgid "Ticket link"
 msgstr ""
 
@@ -287,22 +287,22 @@ msgstr ""
 
 #: includes/class-lamtd-admin.php:224
 #: includes/class-lamtd-settings.php:265
-#: assets/js/backstage.js:1421
+#: assets/js/backstage.js:1462
 msgid "Venue size"
 msgstr ""
 
 #: includes/class-lamtd-admin.php:226
 #: includes/class-lamtd-settings.php:267
-#: assets/js/backstage.js:1067
-#: assets/js/backstage.js:1176
-#: assets/js/backstage.js:1216
-#: assets/js/backstage.js:1419
+#: assets/js/backstage.js:1105
+#: assets/js/backstage.js:1214
+#: assets/js/backstage.js:1254
+#: assets/js/backstage.js:1460
 msgid "Age"
 msgstr ""
 
 #: includes/class-lamtd-admin.php:228
 #: includes/class-lamtd-settings.php:266
-#: assets/js/backstage.js:1421
+#: assets/js/backstage.js:1462
 msgid "Accessibility"
 msgstr ""
 
@@ -311,9 +311,9 @@ msgid "Secret show: only fans with the passcode can see it"
 msgstr ""
 
 #: includes/class-lamtd-admin.php:252
-#: assets/js/backstage.js:1061
-#: assets/js/backstage.js:1133
-#: assets/js/backstage.js:1418
+#: assets/js/backstage.js:1099
+#: assets/js/backstage.js:1171
+#: assets/js/backstage.js:1459
 msgid "No tour"
 msgstr ""
 
@@ -367,19 +367,19 @@ msgid "Focus point. Move it with the arrow keys."
 msgstr ""
 
 #: includes/class-lamtd-admin.php:379
-#: assets/js/backstage.js:1633
+#: assets/js/backstage.js:1674
 msgid "Computers and tablets"
 msgstr ""
 
 #: includes/class-lamtd-admin.php:380
-#: assets/js/backstage.js:1633
+#: assets/js/backstage.js:1674
 msgid "Phones"
 msgstr ""
 
 #: includes/class-lamtd-admin.php:382
-#: assets/js/backstage.js:599
-#: assets/js/backstage.js:805
-#: assets/js/backstage.js:1179
+#: assets/js/backstage.js:637
+#: assets/js/backstage.js:843
+#: assets/js/backstage.js:1217
 msgid "Done"
 msgstr ""
 
@@ -392,7 +392,7 @@ msgid "Saved when you update the show."
 msgstr ""
 
 #: includes/class-lamtd-admin.php:386
-#: assets/js/backstage.js:1603
+#: assets/js/backstage.js:1644
 msgid "Photos from the night (best size: 2400 × 1350 pixels, landscape)"
 msgstr ""
 
@@ -401,7 +401,7 @@ msgid "Add to show"
 msgstr ""
 
 #: includes/class-lamtd-admin.php:386
-#: assets/js/backstage.js:1391
+#: assets/js/backstage.js:1432
 msgid "Add photos"
 msgstr ""
 
@@ -416,10 +416,10 @@ msgstr ""
 #: includes/class-lamtd-admin.php:461
 #: includes/class-lamtd-render.php:318
 #: includes/class-lamtd-render.php:1013
-#: assets/js/backstage.js:506
-#: assets/js/backstage.js:1067
-#: assets/js/backstage.js:1395
-#: assets/js/backstage.js:1398
+#: assets/js/backstage.js:544
+#: assets/js/backstage.js:1105
+#: assets/js/backstage.js:1436
+#: assets/js/backstage.js:1439
 msgid "Festival"
 msgstr ""
 
@@ -578,8 +578,8 @@ msgstr ""
 #: includes/class-lamtd-backstage.php:174
 #: includes/class-lamtd-backstage.php:284
 #: includes/class-lamtd-post-types.php:89
-#: assets/js/backstage.js:560
-#: assets/js/backstage.js:580
+#: assets/js/backstage.js:598
+#: assets/js/backstage.js:618
 msgid "Shows"
 msgstr ""
 
@@ -632,8 +632,8 @@ msgstr ""
 
 #: includes/class-lamtd-backstage.php:619
 #: includes/class-lamtd-more.php:112
-#: assets/js/backstage.js:516
-#: assets/js/backstage.js:655
+#: assets/js/backstage.js:554
+#: assets/js/backstage.js:693
 msgid "Venue to come"
 msgstr ""
 
@@ -650,7 +650,7 @@ msgid "You aren't allowed to change that show."
 msgstr ""
 
 #: includes/class-lamtd-backstage.php:793
-#: assets/js/backstage.js:1728
+#: assets/js/backstage.js:1769
 msgid "A show needs a date and a venue before fans can see it."
 msgstr ""
 
@@ -858,8 +858,8 @@ msgstr ""
 #: includes/class-lamtd-more.php:131
 #: assets/js/backstage-look.js:668
 #: assets/js/backstage-look.js:1053
-#: assets/js/backstage.js:1374
-#: assets/js/backstage.js:1636
+#: assets/js/backstage.js:1415
+#: assets/js/backstage.js:1677
 msgid "Save"
 msgstr ""
 
@@ -875,7 +875,7 @@ msgstr ""
 
 #: includes/class-lamtd-customize.php:649
 #: assets/js/backstage.js:248
-#: assets/js/backstage.js:1331
+#: assets/js/backstage.js:1372
 msgid "Undo"
 msgstr ""
 
@@ -985,8 +985,8 @@ msgstr ""
 #: includes/class-lamtd-outlets.php:251
 #: includes/class-lamtd-render.php:55
 #: includes/class-lamtd-render.php:996
-#: assets/js/backstage.js:874
-#: assets/js/backstage.js:1374
+#: assets/js/backstage.js:912
+#: assets/js/backstage.js:1415
 msgid "Close"
 msgstr ""
 
@@ -1089,9 +1089,9 @@ msgstr ""
 #: includes/class-lamtd-elements.php:108
 #: includes/class-lamtd-merch.php:105
 #: includes/class-lamtd-settings.php:268
-#: assets/js/backstage.js:1067
-#: assets/js/backstage.js:1178
+#: assets/js/backstage.js:1105
 #: assets/js/backstage.js:1216
+#: assets/js/backstage.js:1254
 msgid "Price"
 msgstr ""
 
@@ -1345,7 +1345,7 @@ msgstr ""
 #: includes/class-lamtd-layout.php:167
 #: includes/class-lamtd-render.php:796
 #: assets/js/backstage-look.js:162
-#: assets/js/backstage.js:1391
+#: assets/js/backstage.js:1432
 msgid "Photos"
 msgstr ""
 
@@ -1360,12 +1360,12 @@ msgstr ""
 #: includes/class-lamtd-render.php:632
 #: includes/class-lamtd-render.php:849
 #: assets/js/backstage-look.js:164
-#: assets/js/backstage.js:1390
+#: assets/js/backstage.js:1431
 msgid "Set list"
 msgstr ""
 
 #: includes/class-lamtd-layout.php:184
-#: assets/js/backstage.js:1391
+#: assets/js/backstage.js:1432
 msgid "Playlist link"
 msgstr ""
 
@@ -1638,13 +1638,13 @@ msgstr ""
 #: includes/class-lamtd-notices.php:257
 #: assets/js/backstage-look.js:560
 #: assets/js/backstage-prefs.js:94
-#: assets/js/backstage.js:805
-#: assets/js/backstage.js:1411
+#: assets/js/backstage.js:843
+#: assets/js/backstage.js:1452
 msgid "Colour"
 msgstr ""
 
 #: includes/class-lamtd-notices.php:263
-#: assets/js/backstage.js:1411
+#: assets/js/backstage.js:1452
 msgid "Old date"
 msgstr ""
 
@@ -1654,7 +1654,7 @@ msgid "(shown crossed out)"
 msgstr ""
 
 #: includes/class-lamtd-notices.php:264
-#: assets/js/backstage.js:1411
+#: assets/js/backstage.js:1452
 msgid "Old venue"
 msgstr ""
 
@@ -1664,7 +1664,7 @@ msgstr ""
 
 #: includes/class-lamtd-notices.php:265
 #: includes/class-lamtd-sample.php:213
-#: assets/js/backstage.js:1411
+#: assets/js/backstage.js:1452
 msgid "Original tickets are still valid"
 msgstr ""
 
@@ -1688,7 +1688,7 @@ msgstr ""
 #: includes/class-lamtd-notices.php:286
 #: includes/class-lamtd-render.php:172
 #: assets/js/backstage.js:139
-#: assets/js/backstage.js:1074
+#: assets/js/backstage.js:1112
 #, js-format,php-format
 msgid "%d%% left"
 msgstr ""
@@ -1725,8 +1725,8 @@ msgid "Few tickets remain"
 msgstr ""
 
 #: includes/class-lamtd-notices.php:295
-#: assets/js/backstage.js:668
-#: assets/js/backstage.js:1403
+#: assets/js/backstage.js:706
+#: assets/js/backstage.js:1444
 msgid "How full it looks"
 msgstr ""
 
@@ -1772,8 +1772,8 @@ msgid "Sold out"
 msgstr ""
 
 #: includes/class-lamtd-outlets.php:266
-#: assets/js/backstage.js:1405
-#: assets/js/backstage.js:1406
+#: assets/js/backstage.js:1446
+#: assets/js/backstage.js:1447
 msgid "Spot it from the link"
 msgstr ""
 
@@ -1809,8 +1809,8 @@ msgstr ""
 #: includes/class-lamtd-outlets.php:299
 #: assets/js/backstage-prefs.js:94
 #: assets/js/backstage-prefs.js:104
-#: assets/js/backstage.js:843
-#: assets/js/backstage.js:1420
+#: assets/js/backstage.js:881
+#: assets/js/backstage.js:1461
 msgid "Remove"
 msgstr ""
 
@@ -1845,8 +1845,8 @@ msgstr ""
 #: includes/class-lamtd-post-types.php:113
 #: includes/class-lamtd-post-types.php:116
 #: includes/class-lamtd-render.php:444
-#: assets/js/backstage.js:805
-#: assets/js/backstage.js:807
+#: assets/js/backstage.js:843
+#: assets/js/backstage.js:845
 msgid "Tours"
 msgstr ""
 
@@ -2041,8 +2041,8 @@ msgid "Show results"
 msgstr ""
 
 #: includes/class-lamtd-render.php:602
-#: assets/js/backstage.js:509
-#: assets/js/backstage.js:1419
+#: assets/js/backstage.js:547
+#: assets/js/backstage.js:1460
 msgid "Secret show"
 msgstr ""
 
@@ -2203,7 +2203,7 @@ msgstr ""
 
 #. translators: %s: time
 #: includes/class-lamtd-render.php:1098
-#: assets/js/backstage.js:1067
+#: assets/js/backstage.js:1105
 #, js-format,php-format
 msgid "Doors %s"
 msgstr ""
@@ -2266,7 +2266,7 @@ msgid "TBA"
 msgstr ""
 
 #: includes/class-lamtd-running.php:233
-#: assets/js/backstage.js:1346
+#: assets/js/backstage.js:1387
 msgid "Line-up"
 msgstr ""
 
@@ -2283,8 +2283,8 @@ msgid "Stage times will be here on the day of the show."
 msgstr ""
 
 #: includes/class-lamtd-running.php:267
-#: assets/js/backstage.js:1067
-#: assets/js/backstage.js:1414
+#: assets/js/backstage.js:1105
+#: assets/js/backstage.js:1455
 msgid "Time"
 msgstr ""
 
@@ -2293,7 +2293,7 @@ msgid "Act, or Doors, Curfew…"
 msgstr ""
 
 #: includes/class-lamtd-running.php:268
-#: assets/js/backstage.js:1414
+#: assets/js/backstage.js:1455
 msgid "Who or what"
 msgstr ""
 
@@ -2318,7 +2318,7 @@ msgid "Link to the act"
 msgstr ""
 
 #: includes/class-lamtd-running.php:275
-#: assets/js/backstage.js:1414
+#: assets/js/backstage.js:1455
 msgid "Remove this line"
 msgstr ""
 
@@ -2332,7 +2332,7 @@ msgid "Show the times"
 msgstr ""
 
 #: includes/class-lamtd-running.php:299
-#: assets/js/backstage.js:1346
+#: assets/js/backstage.js:1387
 msgid "After the show"
 msgstr ""
 
@@ -2343,45 +2343,45 @@ msgstr ""
 #: includes/class-lamtd-running.php:312
 #: includes/class-lamtd-running.php:318
 #: includes/class-lamtd-sample.php:274
-#: assets/js/backstage.js:966
-#: assets/js/backstage.js:1067
-#: assets/js/backstage.js:1178
-#: assets/js/backstage.js:1207
+#: assets/js/backstage.js:1004
+#: assets/js/backstage.js:1105
 #: assets/js/backstage.js:1216
-#: assets/js/backstage.js:1414
-#: assets/js/backstage.js:1579
+#: assets/js/backstage.js:1245
+#: assets/js/backstage.js:1254
+#: assets/js/backstage.js:1455
+#: assets/js/backstage.js:1620
 msgid "Support"
 msgstr ""
 
 #: includes/class-lamtd-running.php:312
-#: assets/js/backstage.js:1414
+#: assets/js/backstage.js:1455
 msgid "Special guest"
 msgstr ""
 
 #: includes/class-lamtd-running.php:312
-#: assets/js/backstage.js:1414
-#: assets/js/backstage.js:1580
+#: assets/js/backstage.js:1455
+#: assets/js/backstage.js:1621
 msgid "Headliner"
 msgstr ""
 
 #: includes/class-lamtd-running.php:312
-#: assets/js/backstage.js:1414
+#: assets/js/backstage.js:1455
 msgid "DJ set"
 msgstr ""
 
 #: includes/class-lamtd-running.php:317
-#: assets/js/backstage.js:1414
+#: assets/js/backstage.js:1455
 msgid "Add a line"
 msgstr ""
 
 #: includes/class-lamtd-running.php:318
 #: includes/class-lamtd-sample.php:283
-#: assets/js/backstage.js:1580
+#: assets/js/backstage.js:1621
 msgid "Curfew"
 msgstr ""
 
 #: includes/class-lamtd-running.php:318
-#: assets/js/backstage.js:1414
+#: assets/js/backstage.js:1455
 msgid "Start with a typical night"
 msgstr ""
 
@@ -2452,8 +2452,8 @@ msgid "Intimate theatres"
 msgstr ""
 
 #: includes/class-lamtd-sample.php:219
-#: assets/js/backstage.js:793
-#: assets/js/backstage.js:1404
+#: assets/js/backstage.js:831
+#: assets/js/backstage.js:1445
 msgid "Refunds from your ticket seller"
 msgstr ""
 
@@ -3341,29 +3341,29 @@ msgstr ""
 
 #: includes/class-lamtd-shell.php:241
 #: assets/js/backstage-prefs.js:121
-#: assets/js/backstage.js:487
-#: assets/js/backstage.js:492
+#: assets/js/backstage.js:525
+#: assets/js/backstage.js:530
 msgid "Help"
 msgstr ""
 
 #: includes/class-lamtd-shell.php:248
-#: assets/js/backstage.js:489
-#: assets/js/backstage.js:545
-#: assets/js/backstage.js:560
-#: assets/js/backstage.js:561
-#: assets/js/backstage.js:580
-#: assets/js/backstage.js:874
-#: assets/js/backstage.js:877
+#: assets/js/backstage.js:527
+#: assets/js/backstage.js:583
+#: assets/js/backstage.js:598
+#: assets/js/backstage.js:599
+#: assets/js/backstage.js:618
+#: assets/js/backstage.js:912
+#: assets/js/backstage.js:915
 msgid "Add shows"
 msgstr ""
 
 #: includes/class-lamtd-shell.php:250
 #: assets/js/backstage-look.js:880
 #: assets/js/backstage-look.js:885
-#: assets/js/backstage.js:489
-#: assets/js/backstage.js:495
-#: assets/js/backstage.js:1067
-#: assets/js/backstage.js:1346
+#: assets/js/backstage.js:527
+#: assets/js/backstage.js:533
+#: assets/js/backstage.js:1105
+#: assets/js/backstage.js:1387
 msgid "More"
 msgstr ""
 
@@ -3530,7 +3530,7 @@ msgid "Venue names"
 msgstr ""
 
 #: assets/js/backstage-look.js:159
-#: assets/js/backstage.js:805
+#: assets/js/backstage.js:843
 msgid "Tour name"
 msgstr ""
 
@@ -3703,8 +3703,8 @@ msgstr ""
 #. translators: %s: venue
 #: assets/js/backstage-look.js:639
 #: assets/js/backstage-merch.js:60
-#: assets/js/backstage.js:517
-#: assets/js/backstage.js:731
+#: assets/js/backstage.js:555
+#: assets/js/backstage.js:769
 #, js-format
 msgid "More for %s"
 msgstr ""
@@ -3716,8 +3716,8 @@ msgstr ""
 #: assets/js/backstage-look.js:640
 #: assets/js/backstage-look.js:682
 #: assets/js/backstage-prefs.js:304
-#: assets/js/backstage.js:722
-#: assets/js/backstage.js:843
+#: assets/js/backstage.js:760
+#: assets/js/backstage.js:881
 msgid "Keep it"
 msgstr ""
 
@@ -3871,8 +3871,8 @@ msgstr ""
 #: assets/js/backstage-look.js:899
 #: assets/js/backstage-merch.js:41
 #: assets/js/backstage-prefs.js:45
-#: assets/js/backstage.js:1327
-#: assets/js/backstage.js:1715
+#: assets/js/backstage.js:1368
+#: assets/js/backstage.js:1756
 msgid "Saved"
 msgstr ""
 
@@ -4046,12 +4046,12 @@ msgid "Product photo. Plain backgrounds are taken off, so it sits on your colour
 msgstr ""
 
 #: assets/js/backstage-merch.js:170
-#: assets/js/backstage.js:1385
+#: assets/js/backstage.js:1426
 msgid "Move earlier"
 msgstr ""
 
 #: assets/js/backstage-merch.js:170
-#: assets/js/backstage.js:1385
+#: assets/js/backstage.js:1426
 msgid "Move later"
 msgstr ""
 
@@ -4149,7 +4149,7 @@ msgstr ""
 
 #: assets/js/backstage-prefs.js:94
 #: assets/js/backstage-prefs.js:104
-#: assets/js/backstage.js:1420
+#: assets/js/backstage.js:1461
 msgid "Change"
 msgstr ""
 
@@ -4158,8 +4158,8 @@ msgid "Choose a picture"
 msgstr ""
 
 #: assets/js/backstage-prefs.js:95
-#: assets/js/backstage.js:1183
-#: assets/js/backstage.js:1406
+#: assets/js/backstage.js:1221
+#: assets/js/backstage.js:1447
 msgid "Remove this seller"
 msgstr ""
 
@@ -4180,9 +4180,9 @@ msgid "Its name"
 msgstr ""
 
 #: assets/js/backstage-prefs.js:100
-#: assets/js/backstage.js:805
-#: assets/js/backstage.js:1133
-#: assets/js/backstage.js:1217
+#: assets/js/backstage.js:843
+#: assets/js/backstage.js:1171
+#: assets/js/backstage.js:1255
 msgid "Add"
 msgstr ""
 
@@ -4199,7 +4199,7 @@ msgid "Your photo"
 msgstr ""
 
 #: assets/js/backstage-prefs.js:104
-#: assets/js/backstage.js:1420
+#: assets/js/backstage.js:1461
 msgid "Choose a photo"
 msgstr ""
 
@@ -4434,7 +4434,7 @@ msgstr ""
 #. translators: %s: ticket company
 #. translators: %s: tour
 #: assets/js/backstage-prefs.js:254
-#: assets/js/backstage.js:834
+#: assets/js/backstage.js:872
 #, js-format
 msgid "%s removed"
 msgstr ""
@@ -4519,7 +4519,7 @@ msgstr ""
 
 #. translators: %s: next step, such as Tickets
 #: assets/js/backstage-prefs.js:325
-#: assets/js/backstage.js:1438
+#: assets/js/backstage.js:1479
 msgid "Back"
 msgstr ""
 
@@ -4590,7 +4590,7 @@ msgid "That wasn’t saved. %s"
 msgstr ""
 
 #: assets/js/backstage.js:262
-#: assets/js/backstage.js:1342
+#: assets/js/backstage.js:1383
 msgid "Undone"
 msgstr ""
 
@@ -4603,149 +4603,149 @@ msgid "That show isn’t there any more."
 msgstr ""
 
 #: assets/js/backstage.js:402
-#: assets/js/backstage.js:537
+#: assets/js/backstage.js:575
 msgid "Month before"
 msgstr ""
 
 #: assets/js/backstage.js:402
-#: assets/js/backstage.js:537
+#: assets/js/backstage.js:575
 msgid "Next month"
 msgstr ""
 
-#: assets/js/backstage.js:479
-#: assets/js/backstage.js:1170
+#: assets/js/backstage.js:517
+#: assets/js/backstage.js:1208
 msgid "Which day?"
 msgstr ""
 
-#: assets/js/backstage.js:480
+#: assets/js/backstage.js:518
 msgid "Which venue?"
 msgstr ""
 
-#: assets/js/backstage.js:491
+#: assets/js/backstage.js:529
 msgid "Read the guide"
 msgstr ""
 
-#: assets/js/backstage.js:491
+#: assets/js/backstage.js:529
 msgid "WordPress list"
 msgstr ""
 
-#: assets/js/backstage.js:491
+#: assets/js/backstage.js:529
 msgid "The plain list of shows, with WordPress’s own tools"
 msgstr ""
 
-#: assets/js/backstage.js:491
+#: assets/js/backstage.js:529
 msgid "Open the bin"
 msgstr ""
 
 #. translators: %s: ticket status
-#: assets/js/backstage.js:502
-#: assets/js/backstage.js:1067
+#: assets/js/backstage.js:540
+#: assets/js/backstage.js:1105
 #, js-format
 msgid "Tickets: %s. Change"
 msgstr ""
 
 #. translators: %s: support acts
-#: assets/js/backstage.js:508
-#: assets/js/backstage.js:1067
+#: assets/js/backstage.js:546
+#: assets/js/backstage.js:1105
 #, js-format
 msgid "with %s"
 msgstr ""
 
 #. translators: %s: date
-#: assets/js/backstage.js:511
+#: assets/js/backstage.js:549
 #, js-format
 msgid "goes live %s"
 msgstr ""
 
-#: assets/js/backstage.js:512
+#: assets/js/backstage.js:550
 msgid "waiting for review"
 msgstr ""
 
-#: assets/js/backstage.js:517
-#: assets/js/backstage.js:883
+#: assets/js/backstage.js:555
+#: assets/js/backstage.js:921
 msgid "Publish"
 msgstr ""
 
-#: assets/js/backstage.js:517
-#: assets/js/backstage.js:883
+#: assets/js/backstage.js:555
+#: assets/js/backstage.js:921
 msgid "Send for review"
 msgstr ""
 
-#: assets/js/backstage.js:517
+#: assets/js/backstage.js:555
 msgid "Add set list and photos"
 msgstr ""
 
-#: assets/js/backstage.js:517
+#: assets/js/backstage.js:555
 msgid "Set list and photos"
 msgstr ""
 
 #. translators: %s: venue
-#: assets/js/backstage.js:517
+#: assets/js/backstage.js:555
 #, js-format
 msgid "Choose %s"
 msgstr ""
 
-#: assets/js/backstage.js:528
+#: assets/js/backstage.js:566
 msgid "No date yet"
 msgstr ""
 
 #. translators: %s: date
-#: assets/js/backstage.js:535
+#: assets/js/backstage.js:573
 #, js-format
 msgid "Add a show on %s"
 msgstr ""
 
-#: assets/js/backstage.js:541
-#: assets/js/backstage.js:561
+#: assets/js/backstage.js:579
+#: assets/js/backstage.js:599
 msgid "Nothing coming up"
 msgstr ""
 
-#: assets/js/backstage.js:541
+#: assets/js/backstage.js:579
 msgid "Type a date the way you’d text it and it lands here."
 msgstr ""
 
-#: assets/js/backstage.js:542
+#: assets/js/backstage.js:580
 msgid "No past shows yet"
 msgstr ""
 
-#: assets/js/backstage.js:542
+#: assets/js/backstage.js:580
 msgid "The morning after a show, it moves here so you can add the set list and photos."
 msgstr ""
 
-#: assets/js/backstage.js:543
+#: assets/js/backstage.js:581
 msgid "No drafts"
 msgstr ""
 
-#: assets/js/backstage.js:543
+#: assets/js/backstage.js:581
 msgid "Shows you’re not ready to announce wait here. Fans can’t see them."
 msgstr ""
 
 #. translators: %s: time
-#: assets/js/backstage.js:558
+#: assets/js/backstage.js:596
 #, js-format
 msgid "doors %s"
 msgstr ""
 
-#: assets/js/backstage.js:560
-#: assets/js/backstage.js:649
+#: assets/js/backstage.js:598
+#: assets/js/backstage.js:687
 msgid "Search"
 msgstr ""
 
-#: assets/js/backstage.js:561
-#: assets/js/backstage.js:729
+#: assets/js/backstage.js:599
+#: assets/js/backstage.js:767
 msgid "Edit"
 msgstr ""
 
-#: assets/js/backstage.js:561
+#: assets/js/backstage.js:599
 msgid "Mark sold out"
 msgstr ""
 
-#: assets/js/backstage.js:562
+#: assets/js/backstage.js:600
 msgid "The road ahead"
 msgstr ""
 
 #. translators: %d: number of dates
-#: assets/js/backstage.js:569
+#: assets/js/backstage.js:607
 #, js-format
 msgid "%d date needs a ticket link"
 msgid_plural "%d dates need a ticket link"
@@ -4753,108 +4753,108 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s: venue
-#: assets/js/backstage.js:574
+#: assets/js/backstage.js:612
 #, js-format
 msgid "%s goes on sale today"
 msgstr ""
 
 #. translators: 1: venue, 2: number of days
-#: assets/js/backstage.js:574
+#: assets/js/backstage.js:612
 #, js-format
 msgid "%1$s goes on sale in %2$d day"
 msgid_plural "%1$s goes on sale in %2$d days"
 msgstr[0] ""
 msgstr[1] ""
 
-#: assets/js/backstage.js:580
+#: assets/js/backstage.js:618
 msgid "Your first show"
 msgstr ""
 
-#: assets/js/backstage.js:580
+#: assets/js/backstage.js:618
 msgid "Type it the way you’d text it, or paste your whole tour."
 msgstr ""
 
-#: assets/js/backstage.js:580
+#: assets/js/backstage.js:618
 msgid "Set up your name, look and page first"
 msgstr ""
 
-#: assets/js/backstage.js:580
+#: assets/js/backstage.js:618
 msgid "Or try it with a sample tour"
 msgstr ""
 
-#: assets/js/backstage.js:598
+#: assets/js/backstage.js:636
 msgid "Coming up"
 msgstr ""
 
-#: assets/js/backstage.js:598
+#: assets/js/backstage.js:636
 msgid "Past"
 msgstr ""
 
-#: assets/js/backstage.js:598
+#: assets/js/backstage.js:636
 msgid "Drafts"
 msgstr ""
 
-#: assets/js/backstage.js:599
+#: assets/js/backstage.js:637
 msgid "Which shows"
 msgstr ""
 
-#: assets/js/backstage.js:599
+#: assets/js/backstage.js:637
 msgid "View"
 msgstr ""
 
-#: assets/js/backstage.js:599
+#: assets/js/backstage.js:637
 msgid "List"
 msgstr ""
 
-#: assets/js/backstage.js:599
+#: assets/js/backstage.js:637
 msgid "Calendar"
 msgstr ""
 
-#: assets/js/backstage.js:599
+#: assets/js/backstage.js:637
 msgid "Select"
 msgstr ""
 
 #. translators: %d: number of shows
-#: assets/js/backstage.js:601
+#: assets/js/backstage.js:639
 #, js-format
 msgid "%d chosen"
 msgstr ""
 
-#: assets/js/backstage.js:601
-#: assets/js/backstage.js:731
-#: assets/js/backstage.js:1422
+#: assets/js/backstage.js:639
+#: assets/js/backstage.js:769
+#: assets/js/backstage.js:1463
 msgid "Move to the bin"
 msgstr ""
 
-#: assets/js/backstage.js:649
+#: assets/js/backstage.js:687
 msgid "Find a show"
 msgstr ""
 
-#: assets/js/backstage.js:649
+#: assets/js/backstage.js:687
 msgid "A city, a venue, a tour"
 msgstr ""
 
-#: assets/js/backstage.js:655
+#: assets/js/backstage.js:693
 msgid "Draft"
 msgstr ""
 
-#: assets/js/backstage.js:655
+#: assets/js/backstage.js:693
 msgid "Nothing matches that."
 msgstr ""
 
 #. translators: %s: venue
-#: assets/js/backstage.js:668
+#: assets/js/backstage.js:706
 #, js-format
 msgid "Tickets for %s"
 msgstr ""
 
-#: assets/js/backstage.js:694
+#: assets/js/backstage.js:732
 msgid "No notice"
 msgstr ""
 
 #. translators: %d: number of shows
-#: assets/js/backstage.js:701
-#: assets/js/backstage.js:1312
+#: assets/js/backstage.js:739
+#: assets/js/backstage.js:1353
 #, js-format
 msgid "%d show changed"
 msgid_plural "%d shows changed"
@@ -4862,423 +4862,423 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s: venue
-#: assets/js/backstage.js:715
+#: assets/js/backstage.js:753
 #, js-format
 msgid "%s moved to the bin"
 msgstr ""
 
 #. translators: %d: number of shows
-#: assets/js/backstage.js:715
+#: assets/js/backstage.js:753
 #, js-format
 msgid "%d show moved to the bin"
 msgid_plural "%d shows moved to the bin"
 msgstr[0] ""
 msgstr[1] ""
 
-#: assets/js/backstage.js:722
+#: assets/js/backstage.js:760
 msgid "Delete for good?"
 msgstr ""
 
-#: assets/js/backstage.js:722
+#: assets/js/backstage.js:760
 msgid "This site has no bin, so this can’t be undone."
 msgstr ""
 
-#: assets/js/backstage.js:722
+#: assets/js/backstage.js:760
 msgid "Delete"
 msgstr ""
 
-#: assets/js/backstage.js:729
+#: assets/js/backstage.js:767
 msgid "Copy to other dates"
 msgstr ""
 
-#: assets/js/backstage.js:729
+#: assets/js/backstage.js:767
 msgid "See its page"
 msgstr ""
 
-#: assets/js/backstage.js:730
-#: assets/js/backstage.js:1422
+#: assets/js/backstage.js:768
+#: assets/js/backstage.js:1463
 msgid "Postpone or move"
 msgstr ""
 
-#: assets/js/backstage.js:730
-#: assets/js/backstage.js:793
+#: assets/js/backstage.js:768
+#: assets/js/backstage.js:831
 msgid "Cancel the show"
 msgstr ""
 
-#: assets/js/backstage.js:730
+#: assets/js/backstage.js:768
 msgid "Back to drafts"
 msgstr ""
 
 #. translators: %s: venue
-#: assets/js/backstage.js:737
+#: assets/js/backstage.js:775
 #, js-format
 msgid "%s is a draft now. Fans can’t see it"
 msgstr ""
 
 #. translators: %s: venue
-#: assets/js/backstage.js:745
+#: assets/js/backstage.js:783
 #, js-format
 msgid "%s is live"
 msgstr ""
 
-#: assets/js/backstage.js:745
-#: assets/js/backstage.js:1329
+#: assets/js/backstage.js:783
+#: assets/js/backstage.js:1370
 msgid "Sent for review"
 msgstr ""
 
 #. translators: %s: venue
-#: assets/js/backstage.js:753
+#: assets/js/backstage.js:791
 #, js-format
 msgid "Copy %s"
 msgstr ""
 
 #. translators: %d: number of dates
-#: assets/js/backstage.js:755
+#: assets/js/backstage.js:793
 #, js-format
 msgid "Add %d date"
 msgid_plural "Add %d dates"
 msgstr[0] ""
 msgstr[1] ""
 
-#: assets/js/backstage.js:755
+#: assets/js/backstage.js:793
 msgid "Tap the dates"
 msgstr ""
 
 #. translators: %d: number of dates
-#: assets/js/backstage.js:761
+#: assets/js/backstage.js:799
 #, js-format
 msgid "%d date added"
 msgid_plural "%d dates added"
 msgstr[0] ""
 msgstr[1] ""
 
-#: assets/js/backstage.js:774
+#: assets/js/backstage.js:812
 msgid "When is it now?"
 msgstr ""
 
 #. translators: 1: venue, 2: date
-#: assets/js/backstage.js:781
+#: assets/js/backstage.js:819
 #, js-format
 msgid "%1$s moved to %2$s"
 msgstr ""
 
-#: assets/js/backstage.js:782
+#: assets/js/backstage.js:820
 msgid "No new date yet"
 msgstr ""
 
 #. translators: %s: the word for postponed
-#: assets/js/backstage.js:782
+#: assets/js/backstage.js:820
 #, js-format
 msgid "Fans see “%s” until you pick one"
 msgstr ""
 
 #. translators: %s: venue
-#: assets/js/backstage.js:789
+#: assets/js/backstage.js:827
 #, js-format
 msgid "%s postponed"
 msgstr ""
 
-#: assets/js/backstage.js:789
+#: assets/js/backstage.js:827
 msgid "New date coming soon"
 msgstr ""
 
 #. translators: %s: venue
-#: assets/js/backstage.js:793
+#: assets/js/backstage.js:831
 #, js-format
 msgid "Cancel %s?"
 msgstr ""
 
-#: assets/js/backstage.js:793
+#: assets/js/backstage.js:831
 msgid "It stays on your page, marked as cancelled, so fans know. The Tickets button goes away."
 msgstr ""
 
-#: assets/js/backstage.js:793
-#: assets/js/backstage.js:1404
+#: assets/js/backstage.js:831
+#: assets/js/backstage.js:1445
 msgid "A note for fans"
 msgstr ""
 
-#: assets/js/backstage.js:793
+#: assets/js/backstage.js:831
 msgid "Keep the show"
 msgstr ""
 
 #. translators: %s: venue
-#: assets/js/backstage.js:800
+#: assets/js/backstage.js:838
 #, js-format
 msgid "%s cancelled"
 msgstr ""
 
-#: assets/js/backstage.js:805
+#: assets/js/backstage.js:843
 msgid "Each tour gets its own button and colour on your page."
 msgstr ""
 
 #. translators: %s: tour
-#: assets/js/backstage.js:805
+#: assets/js/backstage.js:843
 #, js-format
 msgid "Colour of %s"
 msgstr ""
 
-#: assets/js/backstage.js:805
+#: assets/js/backstage.js:843
 msgid "Line under the name"
 msgstr ""
 
-#: assets/js/backstage.js:805
+#: assets/js/backstage.js:843
 msgid "Like Stadiums 2027"
 msgstr ""
 
 #. translators: %s: tour
-#: assets/js/backstage.js:805
+#: assets/js/backstage.js:843
 #, js-format
 msgid "Remove %s"
 msgstr ""
 
-#: assets/js/backstage.js:805
-#: assets/js/backstage.js:1133
+#: assets/js/backstage.js:843
+#: assets/js/backstage.js:1171
 msgid "New tour name"
 msgstr ""
 
 #. translators: %s: tour
-#: assets/js/backstage.js:843
+#: assets/js/backstage.js:881
 #, js-format
 msgid "Remove %s?"
 msgstr ""
 
 #. translators: %d: number of shows
-#: assets/js/backstage.js:843
+#: assets/js/backstage.js:881
 #, js-format
 msgid "Its %d show stays on your page, without a tour."
 msgid_plural "Its %d shows stay on your page, without a tour."
 msgstr[0] ""
 msgstr[1] ""
 
-#: assets/js/backstage.js:843
+#: assets/js/backstage.js:881
 msgid "It has no shows."
 msgstr ""
 
-#: assets/js/backstage.js:843
+#: assets/js/backstage.js:881
 msgid "This can’t be undone."
 msgstr ""
 
-#: assets/js/backstage.js:862
+#: assets/js/backstage.js:900
 msgid "One show"
 msgstr ""
 
-#: assets/js/backstage.js:863
+#: assets/js/backstage.js:901
 msgid "A whole tour"
 msgstr ""
 
-#: assets/js/backstage.js:864
+#: assets/js/backstage.js:902
 msgid "A messy one"
 msgstr ""
 
-#: assets/js/backstage.js:865
+#: assets/js/backstage.js:903
 msgid "A change"
 msgstr ""
 
-#: assets/js/backstage.js:874
+#: assets/js/backstage.js:912
 msgid "Use a form"
 msgstr ""
 
-#: assets/js/backstage.js:875
+#: assets/js/backstage.js:913
 msgid "Write it like you’d text it"
 msgstr ""
 
-#: assets/js/backstage.js:875
+#: assets/js/backstage.js:913
 msgid "Your shows"
 msgstr ""
 
-#: assets/js/backstage.js:876
+#: assets/js/backstage.js:914
 msgid "Try"
 msgstr ""
 
-#: assets/js/backstage.js:876
-#: assets/js/backstage.js:877
-#: assets/js/backstage.js:1271
-#: assets/js/backstage.js:1374
-#: assets/js/backstage.js:1438
+#: assets/js/backstage.js:914
+#: assets/js/backstage.js:915
+#: assets/js/backstage.js:1310
+#: assets/js/backstage.js:1415
+#: assets/js/backstage.js:1479
 msgid "What fans see"
 msgstr ""
 
-#: assets/js/backstage.js:889
+#: assets/js/backstage.js:927
 msgid "Keep these for later?"
 msgstr ""
 
-#: assets/js/backstage.js:889
+#: assets/js/backstage.js:927
 msgid "Save as drafts"
 msgstr ""
 
-#: assets/js/backstage.js:889
-#: assets/js/backstage.js:1677
+#: assets/js/backstage.js:927
+#: assets/js/backstage.js:1718
 msgid "Keep going"
 msgstr ""
 
-#: assets/js/backstage.js:889
-#: assets/js/backstage.js:1677
+#: assets/js/backstage.js:927
+#: assets/js/backstage.js:1718
 msgid "Don’t keep them"
 msgstr ""
 
 #. translators: 1: what it is, such as Venue, 2: its value
-#: assets/js/backstage.js:1015
+#: assets/js/backstage.js:1053
 #, js-format
 msgid "%1$s: %2$s. Change"
 msgstr ""
 
 #. translators: 1: date, 2: weekday it falls on, 3: weekday that was written
-#: assets/js/backstage.js:1030
+#: assets/js/backstage.js:1068
 #, js-format
 msgid "%1$s is a %2$s, not a %3$s."
 msgstr ""
 
-#: assets/js/backstage.js:1033
+#: assets/js/backstage.js:1071
 msgid "That isn’t a real date. Which day is it?"
 msgstr ""
 
-#: assets/js/backstage.js:1034
-#: assets/js/backstage.js:1066
+#: assets/js/backstage.js:1072
+#: assets/js/backstage.js:1104
 msgid "Pick the day"
 msgstr ""
 
 #. translators: %s: city name shared by several places
-#: assets/js/backstage.js:1037
+#: assets/js/backstage.js:1075
 #, js-format
 msgid "Which %s?"
 msgstr ""
 
 #. translators: %s: city
-#: assets/js/backstage.js:1041
+#: assets/js/backstage.js:1079
 #, js-format
 msgid "Did you mean %s?"
 msgstr ""
 
 #. translators: %s: city
-#: assets/js/backstage.js:1042
+#: assets/js/backstage.js:1080
 #, js-format
 msgid "Yes, %s"
 msgstr ""
 
 #. translators: %s: city, as it was written
-#: assets/js/backstage.js:1042
+#: assets/js/backstage.js:1080
 #, js-format
 msgid "No, it’s “%s”"
 msgstr ""
 
-#: assets/js/backstage.js:1044
+#: assets/js/backstage.js:1082
 msgid "Which day do you play?"
 msgstr ""
 
-#: assets/js/backstage.js:1047
+#: assets/js/backstage.js:1085
 msgid "Where is this one? Without a venue it waits in Drafts."
 msgstr ""
 
-#: assets/js/backstage.js:1048
+#: assets/js/backstage.js:1086
 msgid "Add the venue"
 msgstr ""
 
 #. translators: %s: venue
-#: assets/js/backstage.js:1051
+#: assets/js/backstage.js:1089
 #, js-format
 msgid "Which city is %s in?"
 msgstr ""
 
-#: assets/js/backstage.js:1052
+#: assets/js/backstage.js:1090
 msgid "Pick the city"
 msgstr ""
 
-#: assets/js/backstage.js:1056
+#: assets/js/backstage.js:1094
 msgid "Already on your list, so this one is skipped."
 msgstr ""
 
-#: assets/js/backstage.js:1056
+#: assets/js/backstage.js:1094
 msgid "You wrote this one twice. It’s added once."
 msgstr ""
 
 #. translators: %s: date
-#: assets/js/backstage.js:1066
+#: assets/js/backstage.js:1104
 #, js-format
 msgid "Date: %s. Change"
 msgstr ""
 
-#: assets/js/backstage.js:1067
-#: assets/js/backstage.js:1398
+#: assets/js/backstage.js:1105
+#: assets/js/backstage.js:1439
 msgid "Venue"
 msgstr ""
 
 #. translators: %s: venue
-#: assets/js/backstage.js:1067
+#: assets/js/backstage.js:1105
 #, js-format
 msgid "Add more to %s"
 msgstr ""
 
 #. translators: %s: venue
-#: assets/js/backstage.js:1067
+#: assets/js/backstage.js:1105
 #, js-format
 msgid "Leave out %s"
 msgstr ""
 
 #. translators: %s: date
-#: assets/js/backstage.js:1073
+#: assets/js/backstage.js:1111
 #, js-format
 msgid "moves to %s"
 msgstr ""
 
-#: assets/js/backstage.js:1073
+#: assets/js/backstage.js:1111
 msgid "needs a date"
 msgstr ""
 
 #. translators: %s: what changes, such as Sold out
-#: assets/js/backstage.js:1074
+#: assets/js/backstage.js:1112
 #, js-format
 msgid "Which show? (%s)"
 msgstr ""
 
-#: assets/js/backstage.js:1074
+#: assets/js/backstage.js:1112
 msgid "Leave this out"
 msgstr ""
 
 #. translators: %s: a date such as 3/4
-#: assets/js/backstage.js:1080
+#: assets/js/backstage.js:1118
 #, js-format
 msgid "Which day is %s?"
 msgstr ""
 
-#: assets/js/backstage.js:1081
+#: assets/js/backstage.js:1119
 msgid "Same time for all"
 msgstr ""
 
 #. translators: %d: number of shows without a time
-#: assets/js/backstage.js:1081
+#: assets/js/backstage.js:1119
 #, js-format
 msgid "Same time for the other %d"
 msgstr ""
 
-#: assets/js/backstage.js:1081
-#: assets/js/backstage.js:1137
+#: assets/js/backstage.js:1119
+#: assets/js/backstage.js:1175
 msgid "Same ticket link"
 msgstr ""
 
 #. translators: %s: words that weren't understood
-#: assets/js/backstage.js:1083
+#: assets/js/backstage.js:1121
 #, js-format
 msgid "Not sure about %s."
 msgstr ""
 
-#: assets/js/backstage.js:1083
+#: assets/js/backstage.js:1121
 msgid "It’s left out."
 msgstr ""
 
 #. translators: %s: an example date
-#: assets/js/backstage.js:1083
+#: assets/js/backstage.js:1121
 #, js-format
 msgid "Start with the date, like “%s”."
 msgstr ""
 
 #. translators: 1: number of new shows, 2: number of changed shows
-#: assets/js/backstage.js:1090
+#: assets/js/backstage.js:1128
 #, js-format
 msgid "Publish %1$d, change %2$d"
 msgstr ""
 
 #. translators: %d: number of shows
-#: assets/js/backstage.js:1090
+#: assets/js/backstage.js:1128
 #, js-format
 msgid "Change %d show"
 msgid_plural "Change %d shows"
@@ -5286,7 +5286,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %d: number of shows
-#: assets/js/backstage.js:1090
+#: assets/js/backstage.js:1128
 #, js-format
 msgid "Publish %d show"
 msgid_plural "Publish %d shows"
@@ -5294,64 +5294,64 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %d: number of shows
-#: assets/js/backstage.js:1093
+#: assets/js/backstage.js:1131
 #, js-format
 msgid "and %d more"
 msgstr ""
 
-#: assets/js/backstage.js:1129
+#: assets/js/backstage.js:1167
 msgid "Another time"
 msgstr ""
 
-#: assets/js/backstage.js:1129
-#: assets/js/backstage.js:1137
+#: assets/js/backstage.js:1167
+#: assets/js/backstage.js:1175
 msgid "Use it"
 msgstr ""
 
-#: assets/js/backstage.js:1133
+#: assets/js/backstage.js:1171
 msgid "Which tour?"
 msgstr ""
 
-#: assets/js/backstage.js:1178
-#: assets/js/backstage.js:1398
+#: assets/js/backstage.js:1216
+#: assets/js/backstage.js:1439
 msgid "Venue or festival"
 msgstr ""
 
-#: assets/js/backstage.js:1178
-#: assets/js/backstage.js:1398
+#: assets/js/backstage.js:1216
+#: assets/js/backstage.js:1439
 msgid "Start typing a city"
 msgstr ""
 
-#: assets/js/backstage.js:1178
+#: assets/js/backstage.js:1216
 msgid "Where to buy tickets"
 msgstr ""
 
-#: assets/js/backstage.js:1178
+#: assets/js/backstage.js:1216
 msgid "Names, with a comma between them"
 msgstr ""
 
-#: assets/js/backstage.js:1179
+#: assets/js/backstage.js:1217
 msgid "Add another seller"
 msgstr ""
 
-#: assets/js/backstage.js:1179
+#: assets/js/backstage.js:1217
 msgid "With more than one, the Tickets button opens a menu of sellers."
 msgstr ""
 
-#: assets/js/backstage.js:1183
+#: assets/js/backstage.js:1221
 msgid "Another ticket link"
 msgstr ""
 
-#: assets/js/backstage.js:1217
+#: assets/js/backstage.js:1255
 msgid "A notice"
 msgstr ""
 
-#: assets/js/backstage.js:1217
+#: assets/js/backstage.js:1255
 msgid "Just added, hometown show and so on"
 msgstr ""
 
 #. translators: %d: number of drafts
-#: assets/js/backstage.js:1297
+#: assets/js/backstage.js:1338
 #, js-format
 msgid "%d draft saved"
 msgid_plural "%d drafts saved"
@@ -5359,386 +5359,386 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %d: number of shows
-#: assets/js/backstage.js:1329
+#: assets/js/backstage.js:1370
 #, js-format
 msgid "%d show is on"
 msgid_plural "%d shows are on"
 msgstr[0] ""
 msgstr[1] ""
 
-#: assets/js/backstage.js:1329
+#: assets/js/backstage.js:1370
 msgid "It’s on"
 msgstr ""
 
-#: assets/js/backstage.js:1329
+#: assets/js/backstage.js:1370
 msgid "Saved as a draft"
 msgstr ""
 
 #. translators: %d: number of dates
-#: assets/js/backstage.js:1331
+#: assets/js/backstage.js:1372
 #, js-format
 msgid "%d date with no venue yet is in Drafts."
 msgid_plural "%d dates with no venue yet are in Drafts."
 msgstr[0] ""
 msgstr[1] ""
 
-#: assets/js/backstage.js:1331
+#: assets/js/backstage.js:1372
 msgid "See it on the list"
 msgstr ""
 
-#: assets/js/backstage.js:1331
+#: assets/js/backstage.js:1372
 msgid "Add more"
 msgstr ""
 
-#: assets/js/backstage.js:1346
+#: assets/js/backstage.js:1387
 msgid "When"
 msgstr ""
 
-#: assets/js/backstage.js:1346
+#: assets/js/backstage.js:1387
 msgid "Where"
 msgstr ""
 
-#: assets/js/backstage.js:1346
+#: assets/js/backstage.js:1387
 msgid "News"
 msgstr ""
 
-#: assets/js/backstage.js:1374
+#: assets/js/backstage.js:1415
 msgid "New show"
 msgstr ""
 
-#: assets/js/backstage.js:1374
-#: assets/js/backstage.js:1677
+#: assets/js/backstage.js:1415
+#: assets/js/backstage.js:1718
 msgid "Save as draft"
 msgstr ""
 
 #. translators: %s: venue
-#: assets/js/backstage.js:1374
+#: assets/js/backstage.js:1415
 #, js-format
 msgid "Edit %s"
 msgstr ""
 
 #. translators: %s: the choice made in Settings
-#: assets/js/backstage.js:1384
+#: assets/js/backstage.js:1425
 #, js-format
 msgid "My usual (%s)"
 msgstr ""
 
-#: assets/js/backstage.js:1385
+#: assets/js/backstage.js:1426
 msgid "Take this photo off"
 msgstr ""
 
-#: assets/js/backstage.js:1390
+#: assets/js/backstage.js:1431
 msgid "How did it go?"
 msgstr ""
 
-#: assets/js/backstage.js:1390
+#: assets/js/backstage.js:1431
 msgid "One song on each line, or paste the lot"
 msgstr ""
 
-#: assets/js/backstage.js:1390
+#: assets/js/backstage.js:1431
 msgid "A line that says Encore starts the encore. Add a note after a | sign, like “Kites | Live debut”."
 msgstr ""
 
-#: assets/js/backstage.js:1390
+#: assets/js/backstage.js:1431
 msgid "Add “Encore”"
 msgstr ""
 
 #. translators: %d: the photo's place in the list
-#: assets/js/backstage.js:1391
+#: assets/js/backstage.js:1432
 #, js-format
 msgid "Photo %d: crop and credit"
 msgstr ""
 
-#: assets/js/backstage.js:1391
+#: assets/js/backstage.js:1432
 msgid "Crop and credit"
 msgstr ""
 
-#: assets/js/backstage.js:1391
+#: assets/js/backstage.js:1432
 msgid "Spotify, Apple Music or any other"
 msgstr ""
 
-#: assets/js/backstage.js:1395
+#: assets/js/backstage.js:1436
 msgid "When is it?"
 msgstr ""
 
-#: assets/js/backstage.js:1395
+#: assets/js/backstage.js:1436
 msgid "Kind of date"
 msgstr ""
 
-#: assets/js/backstage.js:1395
+#: assets/js/backstage.js:1436
 msgid "Tap the first day, then the last."
 msgstr ""
 
-#: assets/js/backstage.js:1395
+#: assets/js/backstage.js:1436
 msgid "Which days do you play?"
 msgstr ""
 
-#: assets/js/backstage.js:1398
+#: assets/js/backstage.js:1439
 msgid "Where is it?"
 msgstr ""
 
-#: assets/js/backstage.js:1398
+#: assets/js/backstage.js:1439
 msgid "Region, for the location menu"
 msgstr ""
 
-#: assets/js/backstage.js:1398
+#: assets/js/backstage.js:1439
 msgid "Work it out from the country"
 msgstr ""
 
-#: assets/js/backstage.js:1402
+#: assets/js/backstage.js:1443
 msgid "How are tickets looking?"
 msgstr ""
 
-#: assets/js/backstage.js:1403
+#: assets/js/backstage.js:1444
 msgid "What the badge says"
 msgstr ""
 
-#: assets/js/backstage.js:1403
+#: assets/js/backstage.js:1444
 msgid "Your words"
 msgstr ""
 
-#: assets/js/backstage.js:1403
+#: assets/js/backstage.js:1444
 msgid "% left"
 msgstr ""
 
-#: assets/js/backstage.js:1403
+#: assets/js/backstage.js:1444
 msgid "How much has sold"
 msgstr ""
 
-#: assets/js/backstage.js:1405
+#: assets/js/backstage.js:1446
 msgid "Who this link sells through"
 msgstr ""
 
 #. translators: %s: ticket seller
-#: assets/js/backstage.js:1405
+#: assets/js/backstage.js:1446
 #, js-format
 msgid "Spotted: %s"
 msgstr ""
 
-#: assets/js/backstage.js:1405
-#: assets/js/backstage.js:1406
+#: assets/js/backstage.js:1446
+#: assets/js/backstage.js:1447
 msgid "Note for fans"
 msgstr ""
 
-#: assets/js/backstage.js:1405
+#: assets/js/backstage.js:1446
 msgid "Like Official or VIP"
 msgstr ""
 
-#: assets/js/backstage.js:1405
+#: assets/js/backstage.js:1446
 msgid "Ticket price"
 msgstr ""
 
-#: assets/js/backstage.js:1405
+#: assets/js/backstage.js:1446
 msgid "On sale from"
 msgstr ""
 
-#: assets/js/backstage.js:1405
+#: assets/js/backstage.js:1446
 msgid "Shows a countdown"
 msgstr ""
 
-#: assets/js/backstage.js:1406
+#: assets/js/backstage.js:1447
 msgid "Other places to buy"
 msgstr ""
 
-#: assets/js/backstage.js:1406
+#: assets/js/backstage.js:1447
 msgid "Add more and the Tickets button opens a menu of sellers."
 msgstr ""
 
-#: assets/js/backstage.js:1406
+#: assets/js/backstage.js:1447
 msgid "Seller"
 msgstr ""
 
-#: assets/js/backstage.js:1406
+#: assets/js/backstage.js:1447
 msgid "Like Resale or VIP"
 msgstr ""
 
-#: assets/js/backstage.js:1406
+#: assets/js/backstage.js:1447
 msgid "Sold out here"
 msgstr ""
 
-#: assets/js/backstage.js:1406
+#: assets/js/backstage.js:1447
 msgid "Add a seller"
 msgstr ""
 
-#: assets/js/backstage.js:1410
+#: assets/js/backstage.js:1451
 msgid "Any news?"
 msgstr ""
 
-#: assets/js/backstage.js:1410
+#: assets/js/backstage.js:1451
 msgid "This show is cancelled, so fans see that instead."
 msgstr ""
 
-#: assets/js/backstage.js:1411
+#: assets/js/backstage.js:1452
 msgid "What should it say?"
 msgstr ""
 
-#: assets/js/backstage.js:1411
+#: assets/js/backstage.js:1452
 msgid "Doors moved to 6pm"
 msgstr ""
 
-#: assets/js/backstage.js:1411
+#: assets/js/backstage.js:1452
 msgid "What the notice says"
 msgstr ""
 
-#: assets/js/backstage.js:1411
+#: assets/js/backstage.js:1452
 msgid "Fans see these crossed out."
 msgstr ""
 
-#: assets/js/backstage.js:1411
+#: assets/js/backstage.js:1452
 msgid "An extra line under the notice"
 msgstr ""
 
-#: assets/js/backstage.js:1411
+#: assets/js/backstage.js:1452
 msgid "While it’s postponed, the Tickets button and calendar buttons are hidden."
 msgstr ""
 
-#: assets/js/backstage.js:1411
+#: assets/js/backstage.js:1452
 msgid "Stop showing it after"
 msgstr ""
 
-#: assets/js/backstage.js:1411
+#: assets/js/backstage.js:1452
 msgid "Leave it empty and it stays until the show."
 msgstr ""
 
-#: assets/js/backstage.js:1414
+#: assets/js/backstage.js:1455
 msgid "Who’s on, and when?"
 msgstr ""
 
-#: assets/js/backstage.js:1414
+#: assets/js/backstage.js:1455
 msgid "Support acts, doors and stage times. Leave a time empty until you know it."
 msgstr ""
 
-#: assets/js/backstage.js:1414
+#: assets/js/backstage.js:1455
 msgid "An act’s name, or Doors"
 msgstr ""
 
-#: assets/js/backstage.js:1414
+#: assets/js/backstage.js:1455
 msgid "This line is"
 msgstr ""
 
-#: assets/js/backstage.js:1414
+#: assets/js/backstage.js:1455
 msgid "An act"
 msgstr ""
 
-#: assets/js/backstage.js:1414
+#: assets/js/backstage.js:1455
 msgid "Doors etc."
 msgstr ""
 
-#: assets/js/backstage.js:1414
+#: assets/js/backstage.js:1455
 msgid "Label beside the name"
 msgstr ""
 
-#: assets/js/backstage.js:1414
+#: assets/js/backstage.js:1455
 msgid "Support, Special guest"
 msgstr ""
 
-#: assets/js/backstage.js:1414
+#: assets/js/backstage.js:1455
 msgid "Their website or Instagram, if you like"
 msgstr ""
 
-#: assets/js/backstage.js:1415
+#: assets/js/backstage.js:1456
 msgid "When fans see who’s on"
 msgstr ""
 
-#: assets/js/backstage.js:1415
+#: assets/js/backstage.js:1456
 msgid "When fans see the times"
 msgstr ""
 
-#: assets/js/backstage.js:1415
+#: assets/js/backstage.js:1456
 msgid "Running order after the show"
 msgstr ""
 
-#: assets/js/backstage.js:1418
+#: assets/js/backstage.js:1459
 msgid "Anything else?"
 msgstr ""
 
-#: assets/js/backstage.js:1418
+#: assets/js/backstage.js:1459
 msgid "New tour, or edit"
 msgstr ""
 
-#: assets/js/backstage.js:1419
+#: assets/js/backstage.js:1460
 msgid "Only fans with your passcode can see it"
 msgstr ""
 
-#: assets/js/backstage.js:1420
-#: assets/js/backstage.js:1600
+#: assets/js/backstage.js:1461
+#: assets/js/backstage.js:1641
 msgid "Photo for this show"
 msgstr ""
 
-#: assets/js/backstage.js:1420
+#: assets/js/backstage.js:1461
 msgid "Used on the share cards fans post."
 msgstr ""
 
-#: assets/js/backstage.js:1421
+#: assets/js/backstage.js:1462
 msgid "Not said"
 msgstr ""
 
-#: assets/js/backstage.js:1421
+#: assets/js/backstage.js:1462
 msgid "Lowest price, just the number"
 msgstr ""
 
-#: assets/js/backstage.js:1421
+#: assets/js/backstage.js:1462
 msgid "Only used by the price filter."
 msgstr ""
 
-#: assets/js/backstage.js:1422
+#: assets/js/backstage.js:1463
 msgid "More for this show’s page"
 msgstr ""
 
 #. translators: %s: list of things, such as "VIP packages, Presale code"
-#: assets/js/backstage.js:1422
+#: assets/js/backstage.js:1463
 #, js-format
 msgid "Once it’s saved, this is also where you add: %s."
 msgstr ""
 
 #. translators: %s: next step, such as Tickets
-#: assets/js/backstage.js:1438
+#: assets/js/backstage.js:1479
 #, js-format
 msgid "Next: %s"
 msgstr ""
 
-#: assets/js/backstage.js:1631
-#: assets/js/backstage.js:1636
+#: assets/js/backstage.js:1672
+#: assets/js/backstage.js:1677
 msgid "This photo"
 msgstr ""
 
-#: assets/js/backstage.js:1631
+#: assets/js/backstage.js:1672
 msgid "Photos fill the full width, so some of a photo can be cropped away. Tap the part that should always stay in view."
 msgstr ""
 
-#: assets/js/backstage.js:1632
+#: assets/js/backstage.js:1673
 msgid "The part that stays in view. Move it with the arrow keys."
 msgstr ""
 
-#: assets/js/backstage.js:1634
+#: assets/js/backstage.js:1675
 msgid "Photographer’s Instagram"
 msgstr ""
 
-#: assets/js/backstage.js:1635
+#: assets/js/backstage.js:1676
 msgid "Credit or caption"
 msgstr ""
 
-#: assets/js/backstage.js:1636
+#: assets/js/backstage.js:1677
 msgid "Automatic crop"
 msgstr ""
 
-#: assets/js/backstage.js:1668
+#: assets/js/backstage.js:1709
 msgid "Photo saved"
 msgstr ""
 
-#: assets/js/backstage.js:1677
+#: assets/js/backstage.js:1718
 msgid "Keep your changes?"
 msgstr ""
 
-#: assets/js/backstage.js:1677
+#: assets/js/backstage.js:1718
 msgid "Save them"
 msgstr ""
 
-#: assets/js/backstage.js:1715
+#: assets/js/backstage.js:1756
 msgid "Draft saved"
 msgstr ""
 
-#: assets/js/backstage.js:1761
+#: assets/js/backstage.js:1802
 msgid "Pasted, without the numbers and times"
 msgstr ""
 
