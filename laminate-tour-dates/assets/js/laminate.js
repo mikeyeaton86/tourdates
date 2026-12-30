@@ -1640,12 +1640,28 @@
 		} );
 	}
 
-	// Add to calendar on a list row: a small menu (Apple / Outlook file, or Google). On a
-	// phone it rises as a sheet from the bottom of the screen. Delegated, so rows the list
-	// redraws keep working.
+	// Add to calendar on a list row: a small menu (Apple / Outlook file, or Google) under its
+	// button. On a phone it rises as a sheet from the bottom of the screen. Delegated, so rows
+	// the list redraws keep working.
 	var calOpen = null;
 	function calMenu( cal ) {
 		return cal.lamtdMenu || ( cal.lamtdMenu = cal.querySelector( '.lamtd-cal__menu' ) );
+	}
+	function calSheet() {
+		return window.matchMedia( '(max-width: 600px)' ).matches;
+	}
+	// Put the lifted menu by its button: under it, or above it when there's no room below.
+	// Placed on the page rather than the screen, so it scrolls along with the row.
+	function placeCal() {
+		var btn = calOpen.querySelector( '.lamtd-cal__btn' ), menu = calMenu( calOpen );
+		var b = btn.getBoundingClientRect(), o = menu.parentNode.getBoundingClientRect();
+		var w = menu.offsetWidth, h = menu.offsetHeight, gap = 8;
+		var up = b.bottom + gap + h > window.innerHeight - gap && b.top - gap - h > gap;
+		var x = 'rtl' === getComputedStyle( btn ).direction ? b.right - w : b.left;
+		x = Math.max( gap, Math.min( x, document.documentElement.clientWidth - w - gap ) );
+		menu.classList.toggle( 'is-up', up );
+		menu.style.left = ( x - o.left ) + 'px';
+		menu.style.top = ( ( up ? b.top - gap - h : b.bottom + gap ) - o.top ) + 'px';
 	}
 	function closeCal( refocus ) {
 		if ( ! calOpen ) {
@@ -1656,7 +1672,8 @@
 		cal.classList.remove( 'is-open' );
 		cal.querySelector( '.lamtd-cal__btn' ).setAttribute( 'aria-expanded', 'false' );
 		menu.hidden = true;
-		menu.classList.remove( 'is-sheet' );
+		menu.classList.remove( 'is-sheet', 'is-up' );
+		menu.style.left = menu.style.top = '';
 		if ( menu.parentNode !== cal ) {
 			cal.appendChild( menu );
 		}
@@ -1674,17 +1691,25 @@
 		calOpen = cal;
 		cal.classList.add( 'is-open' );
 		cal.querySelector( '.lamtd-cal__btn' ).setAttribute( 'aria-expanded', 'true' );
-		if ( window.matchMedia( '(max-width: 600px)' ).matches ) {
-			// Lifted out of the list onto the page (keeping the list's colours and fonts),
-			// so nothing in the row can clip or cover it.
-			var layer = document.createElement( 'div' ), shade = document.createElement( 'div' );
-			layer.className = ( list.className || '' ) + ' lamtd-cal-layer';
-			shade.className = 'lamtd-cal-shade';
-			layer.append( shade, menu );
-			document.body.appendChild( layer );
-			menu.classList.add( 'is-sheet' );
+		// Lifted out of the list onto the page (keeping the list's colours and fonts), so nothing
+		// can clip or cover it: rows you can swipe hide whatever hangs outside them.
+		var layer = document.createElement( 'div' ), sheet = calSheet();
+		layer.className = ( list.className || '' ) + ' lamtd-cal-layer';
+		if ( list !== document.body && list.getAttribute( 'style' ) ) {
+			layer.setAttribute( 'style', list.getAttribute( 'style' ) );
 		}
+		if ( sheet ) {
+			var shade = document.createElement( 'div' );
+			shade.className = 'lamtd-cal-shade';
+			layer.appendChild( shade );
+		}
+		layer.appendChild( menu );
+		document.body.appendChild( layer );
+		menu.classList.toggle( 'is-sheet', sheet );
 		menu.hidden = false;
+		if ( ! sheet ) {
+			placeCal();
+		}
 		menu.querySelector( 'a' ).focus( { preventScroll: true } );
 	}
 	document.addEventListener( 'click', function ( e ) {
@@ -1711,8 +1736,30 @@
 		}
 	}, true );
 	document.addEventListener( 'keydown', function ( e ) {
-		if ( 'Escape' === e.key && calOpen ) {
+		if ( ! calOpen ) {
+			return;
+		}
+		if ( 'Escape' === e.key ) {
 			closeCal( true );
+		} else if ( 'Tab' === e.key ) {
+			// The menu sits at the end of the page, so tabbing out of it goes back to its button.
+			var links = calMenu( calOpen ).querySelectorAll( 'a' );
+			if ( document.activeElement === links[ e.shiftKey ? 0 : links.length - 1 ] ) {
+				e.preventDefault();
+				closeCal( true );
+			}
+		}
+	} );
+	// Turning a tablet, or resizing the window, moves the button.
+	window.addEventListener( 'resize', function () {
+		if ( ! calOpen ) {
+			return;
+		}
+		var sheet = calMenu( calOpen ).classList.contains( 'is-sheet' );
+		if ( sheet !== calSheet() || ! calOpen.isConnected ) {
+			closeCal();
+		} else if ( ! sheet ) {
+			placeCal();
 		}
 	} );
 

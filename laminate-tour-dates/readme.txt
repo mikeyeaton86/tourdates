@@ -4,7 +4,7 @@ Tags: tour dates, gigs, events, concerts, bands
 Requires at least: 6.5
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 0.1.24
+Stable tag: 0.1.25
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -140,6 +140,9 @@ Tidier list rows on phones and smoother buttons as rows appear.
 First version.
 
 == Changelog ==
+
+= 0.1.25 =
+* The Add to calendar menu is no longer cut off by the show below it on iPads and other touch screens. It opens upwards when there's no room underneath.
 
 = 0.1.24 =
 * Long venue names no longer break in the middle of a word in What fans see, on tablets and phones.

@@ -637,16 +637,17 @@ a.lamtd-merch__card:hover .lamtd-merch__img { transform: scale(1.05); }
 .lamtd-cal__ic svg { display: block; }
 .lamtd-cal__menu { position: absolute; z-index: 30; top: calc(100% + 8px); left: 0; display: grid; min-width: 180px; padding: 6px; border-radius: 16px; background: color-mix(in srgb, var(--lamtd-bg) 94%, var(--lamtd-text) 6%); -webkit-backdrop-filter: blur(20px) saturate(1.6); backdrop-filter: blur(20px) saturate(1.6); box-shadow: inset 0 0 0 1px var(--lamtd-line), 0 18px 40px rgba(0,0,0,.28); transform-origin: 20px 0; animation: lamtd-cal-in .35s cubic-bezier(.2,1.2,.3,1); }
 .lamtd-cal__menu[hidden] { display: none; }
-/* The open menu sits above the rows below it, whatever they do with layers */
-.lamtd-row:has(.lamtd-cal.is-open), .lamtd-show:has(.lamtd-cal.is-open) { position: relative; z-index: 40; }
+/* While open, the menu is lifted out of its row into a layer on the page, so nothing clips or covers it */
+.lamtd-cal-layer .lamtd-cal__menu { z-index: 99990; width: max-content; }
+.lamtd-cal__menu.is-up { transform-origin: 20px 100%; }
 .lamtd-cal__menu a { display: flex; align-items: center; min-height: 40px; padding: 0 12px; border-radius: 11px; color: var(--lamtd-text); font: 600 14px/1.2 var(--lamtd-font-btn); text-decoration: none; white-space: nowrap; }
 .lamtd-cal__menu a:hover, .lamtd-cal__menu a:focus-visible { outline: none; background: color-mix(in srgb, var(--lamtd-text) 10%, transparent); }
 @keyframes lamtd-cal-in { from { opacity: 0; transform: translateY(-6px) scale(.95); } }
 .lamtd-cal__menu b { display: block; padding: 6px 12px 10px; font: 600 12px/1.3 var(--lamtd-font-body); color: var(--lamtd-muted); }
 .lamtd-cal__menu:not(.is-sheet) b { display: none; }
-.lamtd.lamtd-cal-layer { position: static; container-type: normal; contain: none; display: block; width: auto; height: 0; margin: 0; padding: 0; border: 0; background: none; box-shadow: none; overflow: visible; }
+.lamtd.lamtd-cal-layer { position: absolute; top: 0; left: 0; container-type: normal; contain: none; display: block; width: 0; min-width: 0; max-width: none; min-height: 0; transform: none; filter: none; opacity: 1; height: 0; margin: 0; padding: 0; border: 0; background: none; box-shadow: none; overflow: visible; }
 .lamtd-cal-shade { position: fixed; inset: 0; z-index: 99998; background: rgba(5, 5, 15, .4); -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px); animation: lamtd-shade-in .3s; }
-.lamtd-cal__menu.is-sheet { position: fixed; z-index: 99999; top: auto; left: 8px; right: 8px; bottom: calc(8px + env(safe-area-inset-bottom)); min-width: 0; padding: 10px; border-radius: 26px; background: color-mix(in srgb, var(--lamtd-bg) 84%, transparent); animation: lamtd-sheet-up .45s cubic-bezier(.2, 1.1, .3, 1); }
+.lamtd-cal-layer .lamtd-cal__menu.is-sheet { position: fixed; z-index: 99999; width: auto; top: auto; left: 8px; right: 8px; bottom: calc(8px + env(safe-area-inset-bottom)); min-width: 0; padding: 10px; border-radius: 26px; background: color-mix(in srgb, var(--lamtd-bg) 84%, transparent); animation: lamtd-sheet-up .45s cubic-bezier(.2, 1.1, .3, 1); }
 .lamtd-cal__menu.is-sheet a { min-height: 52px; padding: 0 16px; font-size: 16px; border-radius: 16px; }
 .lamtd-cal__menu.is-sheet a + a { margin-top: 4px; }
 @keyframes lamtd-sheet-up { from { opacity: 0; transform: translateY(40px) scale(.97); } }
@@ -673,7 +674,6 @@ a.lamtd-merch__card:hover .lamtd-merch__img { transform: scale(1.05); }
 	.lamtd-row .lamtd-going { position: static; margin: 0; height: 30px; padding: 0 10px 0 6px; gap: 5px; }
 	.lamtd-row .lamtd-cal__btn { width: 100%; height: 30px; padding: 0 6px; }
 	.lamtd-row .lamtd-cal__t { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-	.lamtd-row .lamtd-cal__menu { left: auto; right: 0; transform-origin: calc(100% - 20px) 0; }
 	.lamtd-row .lamtd-going [data-lamtd-going-label] { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 	.lamtd-row .lamtd-going b { font-size: 12px; }
 }
