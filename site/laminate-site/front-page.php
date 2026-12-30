@@ -53,8 +53,16 @@ $tiers   = lamsite_tiers();
 			<span class="gs-film__play" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span>
 			<span class="gs-film__txt">
 				<b><?php echo esc_html( lamsite_opt( 'video_title' ) ); ?></b>
-				<?php if ( lamsite_opt( 'video_length' ) ) : ?>
-					<em><?php echo esc_html( lamsite_opt( 'video_length' ) ); ?></em>
+				<?php
+				// Uploaded files show their own running time; the typed length is for YouTube and Vimeo links.
+				$lamsite_len  = ! empty( $lamsite_vid['length'] ) ? $lamsite_vid['length'] : lamsite_opt( 'video_length' );
+				$lamsite_plen = $lamsite_tall && ! empty( $lamsite_vid['phone_length'] ) ? $lamsite_vid['phone_length'] : '';
+				?>
+				<?php if ( $lamsite_len ) : ?>
+					<em class="<?php echo $lamsite_plen ? 'gs-film__len--wide' : ''; ?>"><?php echo esc_html( $lamsite_len ); ?></em>
+				<?php endif; ?>
+				<?php if ( $lamsite_plen ) : ?>
+					<em class="gs-film__len--phone"><?php echo esc_html( $lamsite_plen ); ?></em>
 				<?php endif; ?>
 			</span>
 		</button>

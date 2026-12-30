@@ -202,7 +202,7 @@ add_action(
 				'lamsite_video_poster',
 				array(
 					'label'       => __( 'Promo video: cover image', 'laminate-site' ),
-					'description' => __( 'Shown with a play button. Leave empty for the built-in cover.', 'laminate-site' ),
+					'description' => __( 'Shown with a play button, heading and length, so use a picture without those drawn in. Leave empty for the built-in cover.', 'laminate-site' ),
 					'section'     => 'lamsite',
 					'mime_type'   => 'image',
 				)
@@ -224,7 +224,7 @@ add_action(
 		$wp->add_setting( 'lamsite_video_title', array( 'default' => $d['video_title'], 'sanitize_callback' => 'sanitize_text_field' ) );
 		$wp->add_control( 'lamsite_video_title', array( 'label' => __( 'Promo video: heading', 'laminate-site' ), 'section' => 'lamsite', 'type' => 'text' ) );
 		$wp->add_setting( 'lamsite_video_length', array( 'default' => '', 'sanitize_callback' => 'sanitize_text_field' ) );
-		$wp->add_control( 'lamsite_video_length', array( 'label' => __( 'Promo video: length shown on the button (e.g. 3:08)', 'laminate-site' ), 'section' => 'lamsite', 'type' => 'text' ) );
+		$wp->add_control( 'lamsite_video_length', array( 'label' => __( 'Promo video: length on the button, for a YouTube or Vimeo link (e.g. 3:08)', 'laminate-site' ), 'description' => __( 'Uploaded videos show their own length, read from the file, so you can leave this empty.', 'laminate-site' ), 'section' => 'lamsite', 'type' => 'text' ) );
 	}
 );
 
@@ -273,7 +273,21 @@ function lamsite_video() {
 				$out['phone_poster']   = $pp ? $pp : LAMSITE_URL . '/assets/video-poster-tall.jpg';
 			}
 		}
+		$out['length']       = lamsite_video_length( $file );
+		$out['phone_length'] = $phone ? lamsite_video_length( $phone ) : '';
 		return $out;
 	}
 	return null;
+}
+
+/**
+ * A Media Library video's running time as m:ss (from the file itself), or '' when unknown.
+ *
+ * @param int $id Attachment ID.
+ * @return string
+ */
+function lamsite_video_length( $id ) {
+	$m   = wp_get_attachment_metadata( (int) $id );
+	$sec = isset( $m['length'] ) ? (int) round( (float) $m['length'] ) : 0;
+	return $sec > 0 ? sprintf( '%d:%02d', intdiv( $sec, 60 ), $sec % 60 ) : '';
 }
