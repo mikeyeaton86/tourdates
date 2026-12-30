@@ -602,6 +602,12 @@ class LAMTD_Customize {
 				),
 			),
 			array(
+				'id'     => 'showpage',
+				'needs'  => '.lamtd-show',
+				'title'  => __( 'Upcoming show pages', 'laminate-tour-dates' ),
+				'fields' => array( self::field( 'hero_h' ) ),
+			),
+			array(
 				'id'     => 'badges',
 				'needs'  => '.lamtd-list, .lamtd-single',
 				'title'  => __( 'Badges, notices and festivals', 'laminate-tour-dates' ),

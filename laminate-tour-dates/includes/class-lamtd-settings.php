@@ -284,6 +284,8 @@ class LAMTD_Settings {
 			'running'  => __( 'Running order: support acts and stage times', 'laminate-tour-dates' ),
 			'setlist'  => __( 'Set list (past shows)', 'laminate-tour-dates' ),
 			'playlist' => __( 'Playlist link (past shows)', 'laminate-tour-dates' ),
+			'venue'    => __( 'Getting there: the venue and directions (upcoming shows)', 'laminate-tour-dates' ),
+			'media'    => __( 'Photos and video from the band (upcoming shows)', 'laminate-tour-dates' ),
 		);
 		/**
 		 * Filters the sections an artist can order and switch off on show pages.
@@ -374,6 +376,9 @@ class LAMTD_Settings {
 			'merch_discount' => 'percent',
 			'play_label'     => '',
 			'photos_title'   => '',
+			'media'          => '',
+			'media_auto'     => 1,
+			'video'          => '',
 			'play_pos'       => 'before',
 			'running_title'  => '',
 			'running_show'   => 'now',
@@ -492,6 +497,11 @@ class LAMTD_Settings {
 				'run_name' => __( 'Acts', 'laminate-tour-dates' ),
 				'run_info' => __( 'Doors and curfew', 'laminate-tour-dates' ),
 				'run_note' => __( 'Labels (Support, Special guest)', 'laminate-tour-dates' ),
+			),
+			__( 'Upcoming show pages', 'laminate-tour-dates' ) => array(
+				'hero_text' => __( 'Words on the big photo', 'laminate-tour-dates' ),
+				'hero_fade' => __( 'Fade behind the words', 'laminate-tour-dates' ),
+				'card_bg'   => __( 'Ticket card', 'laminate-tour-dates' ),
 			),
 		);
 	}
@@ -657,6 +667,17 @@ class LAMTD_Settings {
 					'line' => __( 'Icon and words above the venue', 'laminate-tour-dates' ),
 					'wash' => __( 'The same, with a soft glow of colour across the date', 'laminate-tour-dates' ),
 					'tag'  => __( 'Solid tag', 'laminate-tour-dates' ),
+				),
+			),
+			'show_look'    => array(
+				__( 'Layout of upcoming show pages', 'laminate-tour-dates' ),
+				LAMTD_Showpage::looks(),
+			),
+			'hero_h'       => array(
+				__( 'Height of the big picture', 'laminate-tour-dates' ),
+				array(
+					'tall'  => __( 'Tall', 'laminate-tour-dates' ),
+					'short' => __( 'Short', 'laminate-tour-dates' ),
 				),
 			),
 			'arrive'       => array(
@@ -870,6 +891,8 @@ class LAMTD_Settings {
 			'sc_zoom'      => 'on',
 			'sc_crop'      => 'fill',
 			'ig_look'      => 'theme',
+			'show_look'    => 'photo',
+			'hero_h'       => 'tall',
 			'play_in'      => 'on',
 			'merch_buy'    => 'photo',
 			'merch_cutout' => 'auto',
@@ -958,6 +981,9 @@ class LAMTD_Settings {
 			'run_name'     => $p['text'],
 			'run_info'     => $p['muted'],
 			'run_note'     => $p['accent'],
+			'hero_text'    => $p['text'],
+			'hero_fade'    => $p['bg'],
+			'card_bg'      => $p['surface'],
 		);
 		if ( ! empty( $p['extra'] ) ) {
 			$base = array_merge( $base, array_intersect_key( $p['extra'], $base ) );
@@ -1077,6 +1103,7 @@ class LAMTD_Settings {
 			'ig_look'      => 'ig',
 			'play_in'      => 'playin',
 			'tix_hint'     => 'tixhint',
+			'hero_h'       => 'hero',
 		);
 	}
 
@@ -1201,6 +1228,9 @@ class LAMTD_Settings {
 		$out['merch_discount'] = isset( $in['merch_discount'] ) && in_array( $in['merch_discount'], array( 'percent', 'amount', 'off' ), true ) ? $in['merch_discount'] : 'percent';
 		$out['play_label']     = isset( $in['play_label'] ) ? mb_substr( sanitize_text_field( $in['play_label'] ), 0, 40 ) : '';
 		$out['photos_title']   = isset( $in['photos_title'] ) ? mb_substr( sanitize_text_field( $in['photos_title'] ), 0, 60 ) : '';
+		$out['media']          = isset( $in['media'] ) ? LAMTD_Post_Types::sanitize( $in['media'], 'ids' ) : '';
+		$out['media_auto']     = isset( $in['media_auto'] ) && ! $in['media_auto'] ? 0 : 1;
+		$out['video']          = isset( $in['video'] ) ? esc_url_raw( trim( (string) $in['video'] ) ) : '';
 		$out['play_pos']       = isset( $in['play_pos'] ) && 'after' === $in['play_pos'] ? 'after' : 'before';
 		$out['filters']        = isset( $in['filters'] ) ? array_values( array_intersect( array_keys( self::filter_list() ), (array) $in['filters'] ) ) : array();
 

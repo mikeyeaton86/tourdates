@@ -23,6 +23,11 @@ class LAMTDP_Social {
 
 	const PAGE   = 'lamtdp-social';
 	const OPTION = 'lamtdp_social';
+
+	/**
+	 * Posts from the rest of the tour, kept for a few minutes.
+	 */
+	const FILL = 'lamtdp_wall_fill';
 	const TABLE  = 'lamtdp_social';
 	const DB_VER = '2';
 	const CRON   = 'lamtdp_social_fetch';
@@ -120,6 +125,8 @@ class LAMTDP_Social {
 				'past_pos'  => 'photos',
 				'past_hero' => 1,
 				'past_big'  => 1,
+				'up_hero'   => 1,
+				'up_fill'   => 1,
 				'last'      => array(),
 			)
 		);
@@ -762,6 +769,69 @@ class LAMTDP_Social {
 	}
 
 	/**
+	 * Before a show, few fans have posted with its hashtag. Make up two rows with approved posts from the
+	 * rest of the tour, each with the city it's from. They go as the show's own posts come in.
+	 *
+	 * @param array $slides The show's own slides.
+	 * @param int   $id     Show.
+	 * @return array
+	 */
+	private static function fill( $slides, $id ) {
+		$need = 8 - self::pieces( $slides );
+		if ( $need <= 0 ) {
+			return $slides;
+		}
+		$piles = get_transient( self::FILL );
+		if ( ! is_array( $piles ) ) {
+			$piles = array();
+			foreach ( array_slice( LAMTD_Show::query( array( 'when' => 'past' ) ), 0, 12 ) as $p ) {
+				$from = self::slides( (int) $p['id'] );
+				$sets = array();
+				foreach ( $from as $k => $sl ) {
+					$sl['from'] = (string) $p['city'];
+					// The photos of one post stay together.
+					$sets[ empty( $sl['group'] ) ? 's' . $k : 'g' . $sl['group'] ][] = $sl;
+				}
+				if ( $sets ) {
+					$piles[ (int) $p['id'] ] = array_slice( array_values( $sets ), 0, 8 );
+				}
+			}
+			set_transient( self::FILL, $piles, 10 * MINUTE_IN_SECONDS );
+		}
+		unset( $piles[ $id ] );
+		// One from each city in turn, newest show first.
+		for ( $i = 0; $i < 8 && $need > 0; $i++ ) {
+			foreach ( $piles as $sets ) {
+				if ( $need > 0 && isset( $sets[ $i ] ) ) {
+					$slides = array_merge( $slides, $sets[ $i ] );
+					--$need;
+				}
+			}
+		}
+		return $slides;
+	}
+
+	/**
+	 * How many tiles some slides make: a post with several photos is one.
+	 *
+	 * @param array $slides Slides.
+	 * @return int
+	 */
+	private static function pieces( $slides ) {
+		$n    = 0;
+		$seen = array();
+		foreach ( $slides as $sl ) {
+			if ( empty( $sl['group'] ) || ! isset( $seen[ $sl['group'] ] ) ) {
+				++$n;
+			}
+			if ( ! empty( $sl['group'] ) ) {
+				$seen[ $sl['group'] ] = 1;
+			}
+		}
+		return $n;
+	}
+
+	/**
 	 * Wall details for a post: its ID, likes, comments, when, and how many pieces it has.
 	 *
 	 * @param array $r   Row.
@@ -944,11 +1014,14 @@ class LAMTDP_Social {
 		$set    = self::settings();
 		$tag    = self::tag( $s );
 		$slides = self::slides( (int) $s['id'] );
+		$own    = count( $slides );
+		$slides = empty( $s['past'] ) && $set['up_fill'] ? self::fill( $slides, (int) $s['id'] ) : $slides;
+		$filled = count( $slides ) > $own;
 		wp_enqueue_style( 'lamtdp-social' );
 		wp_enqueue_script( 'lamtdp-social' );
 		$title  = LAMTDP_Look::name( 'social', '' !== $set['title'] ? $set['title'] : ( $s['past'] ? __( 'From the night', 'laminate-tour-dates-pro' ) : __( 'Going? Share it', 'laminate-tour-dates-pro' ) ) );
 		$cta    = '' !== $set['cta'] ? $set['cta'] : __( 'Post yours with', 'laminate-tour-dates-pro' );
-		$hero   = ! empty( $s['past'] ) && $set['past_hero'];
+		$hero   = empty( $s['past'] ) ? $set['up_hero'] : $set['past_hero'];
 		$big    = ! empty( $s['past'] ) && $set['past_big'];
 		$tiles  = '';
 		$seen   = array();
@@ -989,6 +1062,7 @@ class LAMTDP_Social {
 			$tiles .= '<li class="lamtdp-wl__item' . ( $posts > 24 ? ' is-later' : '' ) . ( $big && 1 === $posts ? ' is-big' : '' ) . '"><button type="button" class="lamtdp-sw__tile lamtdp-wl__tile is-' . esc_attr( $sl['net'] ) . ( $video ? ' is-video' : '' ) . '" data-i="' . esc_attr( $i ) . '" data-id="' . esc_attr( isset( $sl['id'] ) ? $sl['id'] : '' ) . '">'
 				. '<span class="lamtdp-wl__media' . ( $video ? ' is-tall' : '' ) . '">' . $media
 				. '<span class="lamtdp-sw__net">' . self::glyph( $sl['net'] ) . '</span>'
+				. ( ! empty( $sl['from'] ) ? '<span class="lamtdp-wl__from">' . esc_html( $sl['from'] ) . '</span>' : '' )
 				. ( $num > 1 ? '<span class="lamtdp-wl__many" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="7" y="7" width="13" height="13" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M4 16V6a2 2 0 0 1 2-2h10" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>' . (int) $num . '</span>' : '' )
 				. ( $video ? '<span class="lamtdp-wl__play" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/></svg></span>' : '' )
 				. '</span>'
@@ -1008,10 +1082,10 @@ class LAMTDP_Social {
 		$tt = 'https://www.tiktok.com/tag/' . rawurlencode( strtolower( $tag ) );
 		ob_start();
 		?>
-		<section class="lamtdp-sw lamtdp-wl<?php echo $slides ? '' : ' is-empty'; ?><?php echo 'masonry' === self::settings()['tiles'] ? ' lamtdp-wl--masonry' : ''; ?><?php echo $hero ? ' lamtdp-wl--past' : ''; ?><?php echo $big && $posts > 4 ? ' has-big' : ''; ?>" data-lamtdp-social data-wall data-show="<?php echo esc_attr( $s['id'] ); ?>" data-slides="<?php echo esc_attr( wp_json_encode( $slides ) ); ?>" aria-label="<?php esc_attr_e( 'Fan posts', 'laminate-tour-dates-pro' ); ?>">
+		<section class="lamtdp-sw lamtdp-wl<?php echo $slides ? '' : ' is-empty'; ?><?php echo 'masonry' === self::settings()['tiles'] ? ' lamtdp-wl--masonry' : ''; ?><?php echo $hero ? ' lamtdp-wl--past' : ''; ?><?php echo empty( $s['past'] ) ? ' lamtdp-wl--up' : ''; ?><?php echo $filled ? ' is-filled' : ''; ?><?php echo $big && $posts > 4 ? ' has-big' : ''; ?>" data-lamtdp-social data-wall data-show="<?php echo esc_attr( $s['id'] ); ?>" data-slides="<?php echo esc_attr( wp_json_encode( $slides ) ); ?>" aria-label="<?php esc_attr_e( 'Fan posts', 'laminate-tour-dates-pro' ); ?>">
 			<?php if ( $hero ) : ?>
 				<div class="lamtdp-wl__hero">
-					<p class="lamtdp-wl__eyebrow"><span class="lamtdp-wl__dot" aria-hidden="true"></span><?php echo esc_html( implode( ' · ', array_filter( array( $title, $s['city'], $s['date'] ? lamtdp_date( $s['date'], 'j M Y' ) : '' ) ) ) ); ?></p>
+					<p class="lamtdp-wl__eyebrow"><span class="lamtdp-wl__dot" aria-hidden="true"></span><?php echo esc_html( empty( $s['past'] ) ? $title : implode( ' · ', array_filter( array( $title, $s['city'], $s['date'] ? lamtdp_date( $s['date'], 'j M Y' ) : '' ) ) ) ); ?></p>
 					<h2 class="lamtdp-wl__big"><button type="button" class="lamtdp-sw__tag lamtdp-wl__bigtag" style="<?php echo esc_attr( self::tag_size( $tag ) ); ?>" data-tag="<?php echo esc_attr( '#' . $tag ); ?>"><b><?php echo self::tag_html( $tag ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in tag_html(). ?></b><span aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16 8V6.5A2.5 2.5 0 0 0 13.5 4h-7A2.5 2.5 0 0 0 4 6.5v7A2.5 2.5 0 0 0 6.5 16H8" fill="none" stroke="currentColor" stroke-width="2"/></svg></span><span class="screen-reader-text"><?php esc_html_e( 'Copy hashtag', 'laminate-tour-dates-pro' ); ?></span></button></h2>
 					<div class="lamtdp-wl__herorow">
 						<?php if ( $faces ) : ?>
@@ -1019,7 +1093,10 @@ class LAMTDP_Social {
 						<?php endif; ?>
 						<p class="lamtdp-wl__lede">
 							<?php
-							if ( $posts ) {
+							if ( $filled ) {
+								/* translators: %s: city of the show */
+								echo esc_html( $s['city'] ? sprintf( __( 'What fans are posting from the tour. %s is next.', 'laminate-tour-dates-pro' ), $s['city'] ) : __( 'What fans are posting from the tour.', 'laminate-tour-dates-pro' ) );
+							} elseif ( $posts ) {
 								$bits = array();
 								if ( $kinds['photo'] ) {
 									/* translators: %s: number of photos */
@@ -1032,6 +1109,8 @@ class LAMTDP_Social {
 								/* translators: %s: number of fans */
 								$bits[] = sprintf( _n( 'from %s fan', 'from %s fans', max( 1, count( $fans ) ), 'laminate-tour-dates-pro' ), '<b>' . number_format_i18n( max( 1, count( $fans ) ) ) . '</b>' );
 								echo wp_kses( implode( ' ', array( implode( ' · ', array_slice( $bits, 0, -1 ) ), end( $bits ) ) ), array( 'b' => array() ) );
+							} elseif ( empty( $s['past'] ) ) {
+								esc_html_e( 'Be the first: post a photo or video with the hashtag and it will show up here.', 'laminate-tour-dates-pro' );
 							} else {
 								esc_html_e( 'Were you there? Post your photos and videos with the hashtag and they show up here.', 'laminate-tour-dates-pro' );
 							}
@@ -1133,10 +1212,14 @@ class LAMTDP_Social {
 	 * @return array
 	 */
 	public static function past_place( $parts, $s ) {
-		if ( empty( $s['past'] ) || 'photos' !== self::settings()['past_pos'] || empty( $parts['social'] ) || empty( $parts['photos'] ) ) {
+		if ( empty( $s['past'] ) || 'photos' !== self::settings()['past_pos'] || empty( $parts['social'] ) ) {
 			return $parts;
 		}
-		$parts['photos'] .= $parts['social'];
+		// With the photos switched off, the wall keeps its own place.
+		if ( method_exists( 'LAMTD_Settings', 'section_order' ) && ! in_array( 'photos', LAMTD_Settings::section_order( true ), true ) ) {
+			return $parts;
+		}
+		$parts['photos'] = ( isset( $parts['photos'] ) ? $parts['photos'] : '' ) . $parts['social'];
 		unset( $parts['social'] );
 		return $parts;
 	}
@@ -1238,6 +1321,7 @@ class LAMTDP_Social {
 			wp_die( esc_html__( 'Sorry, you are not allowed to do that.', 'laminate-tour-dates-pro' ) );
 		}
 		check_admin_referer( 'lamtdp_social' );
+		delete_transient( self::FILL );
 		$do  = isset( $_POST['do'] ) ? sanitize_text_field( wp_unslash( $_POST['do'] ) ) : '';
 		$bit = explode( ':', $do );
 		$msg = 'saved';
@@ -1260,7 +1344,7 @@ class LAMTDP_Social {
 				$s[ $k ] = isset( $_POST[ $k ] ) ? sanitize_text_field( wp_unslash( $_POST[ $k ] ) ) : '';
 			}
 			$s['pattern'] = '' === $s['pattern'] ? '{artist}{city}' : $s['pattern'];
-			foreach ( array( 'on', 'tiktok', 'fanphotos', 'past_hero', 'past_big' ) as $k ) {
+			foreach ( array( 'on', 'tiktok', 'fanphotos', 'past_hero', 'past_big', 'up_hero', 'up_fill' ) as $k ) {
 				$s[ $k ] = empty( $_POST[ $k ] ) ? 0 : 1;
 			}
 			$s['layout']   = isset( $_POST['layout'] ) && 'rail' === $_POST['layout'] ? 'rail' : 'wall';
@@ -1448,6 +1532,8 @@ class LAMTDP_Social {
 						<div class="lamtdp-im__opts lamtdp-ms__opts">
 							<label><input type="checkbox" name="past_hero" value="1" <?php checked( $set['past_hero'] ); ?>> <?php esc_html_e( 'Big hashtag headline on past shows', 'laminate-tour-dates-pro' ); ?></label>
 							<label><input type="checkbox" name="past_big" value="1" <?php checked( $set['past_big'] ); ?>> <?php esc_html_e( 'First post shown large on past shows', 'laminate-tour-dates-pro' ); ?></label>
+							<label><input type="checkbox" name="up_hero" value="1" <?php checked( $set['up_hero'] ); ?>> <?php esc_html_e( 'Big hashtag headline on upcoming shows', 'laminate-tour-dates-pro' ); ?></label>
+							<label><input type="checkbox" name="up_fill" value="1" <?php checked( $set['up_fill'] ); ?>> <?php esc_html_e( 'On upcoming shows, show posts from the rest of the tour until fans post with that show’s own hashtag', 'laminate-tour-dates-pro' ); ?></label>
 						</div>
 						<div class="lamtdp-new__row lamtdp-mt">
 							<label><?php esc_html_e( 'Where the wall goes on past shows', 'laminate-tour-dates-pro' ); ?><select name="past_pos"><option value="photos" <?php selected( $set['past_pos'], 'photos' ); ?>><?php esc_html_e( 'Straight after your photos', 'laminate-tour-dates-pro' ); ?></option><option value="order" <?php selected( $set['past_pos'], 'order' ); ?>><?php esc_html_e( 'Where it sits in Look > Layout', 'laminate-tour-dates-pro' ); ?></option></select></label>

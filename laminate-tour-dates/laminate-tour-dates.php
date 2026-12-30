@@ -2,7 +2,7 @@
 /**
  * Plugin Name:       Laminate Tour Dates
  * Description:       Beautiful tour dates for bands, comedians and theatre companies: named tours, festivals, ticket badges, filters, show pages and past shows.
- * Version:           0.1.24
+ * Version:           0.1.26
  * Requires at least: 6.5
  * Requires PHP:      7.4
  * Plugin URI:        https://laminatetourdates.com/
@@ -17,7 +17,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'LAMTD_VERSION', '0.1.24' );
+define( 'LAMTD_VERSION', '0.1.26' );
 define( 'LAMTD_FILE', __FILE__ );
 define( 'LAMTD_DIR', plugin_dir_path( __FILE__ ) );
 define( 'LAMTD_URL', plugin_dir_url( __FILE__ ) );
@@ -31,6 +31,7 @@ require_once LAMTD_DIR . 'includes/class-lamtd-running.php';
 require_once LAMTD_DIR . 'includes/class-lamtd-notices.php';
 require_once LAMTD_DIR . 'includes/class-lamtd-admin.php';
 require_once LAMTD_DIR . 'includes/class-lamtd-render.php';
+require_once LAMTD_DIR . 'includes/class-lamtd-showpage.php';
 require_once LAMTD_DIR . 'includes/class-lamtd-rest.php';
 require_once LAMTD_DIR . 'includes/class-lamtd-schema.php';
 require_once LAMTD_DIR . 'includes/class-lamtd-calendar.php';
@@ -57,6 +58,7 @@ LAMTD_Dates::init();
 LAMTD_Post_Types::init();
 LAMTD_Admin::init();
 LAMTD_Render::init();
+LAMTD_Showpage::init();
 LAMTD_REST::init();
 LAMTD_Schema::init();
 LAMTD_Calendar::init();

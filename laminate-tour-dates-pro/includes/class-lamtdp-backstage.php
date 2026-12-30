@@ -242,9 +242,10 @@ class LAMTDP_Backstage {
 	 * @param bool  $is_new Whether it was just added.
 	 */
 	public static function place_show( $id, $fields, $is_new ) {
-		if ( ! $is_new && array_intersect( array( 'city', 'country' ), $fields ) ) {
+		if ( ! $is_new && array_intersect( array( 'title', 'city', 'country' ), $fields ) ) {
 			delete_post_meta( $id, '_lamtdp_lat' );
 			delete_post_meta( $id, '_lamtdp_lng' );
+			delete_post_meta( $id, LAMTDP_Street::META );
 		}
 		if ( 'publish' === get_post_status( $id ) && '' === get_post_meta( $id, '_lamtdp_lat', true ) && get_post_meta( $id, '_lamtd_city', true ) ) {
 			LAMTDP_Import::locate_later( $id );

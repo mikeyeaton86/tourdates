@@ -32,7 +32,7 @@ class LAMTDP_Giveaways {
 		add_action( 'admin_post_lamtdp_give', array( __CLASS__, 'handle' ) );
 		add_action( 'lamtdp_fan_confirmed', array( __CLASS__, 'confirmed' ) );
 		if ( class_exists( 'LAMTDP_Sections' ) ) {
-			LAMTDP_Sections::add( 'giveaway', __( 'Giveaways for this show (Pro)', 'laminate-tour-dates-pro' ), array( __CLASS__, 'section' ), 'top', 35 );
+			LAMTDP_Sections::add( 'giveaway', __( 'Giveaways for this show (Pro)', 'laminate-tour-dates-pro' ), array( __CLASS__, 'section' ), 'end', 3 );
 		}
 	}
 

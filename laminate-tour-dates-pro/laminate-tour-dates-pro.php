@@ -2,7 +2,7 @@
 /**
  * Plugin Name:       Laminate Tour Dates Pro
  * Description:       Pro add-on for Laminate Tour Dates: 3D tour map, tour alerts and email list, fan profiles and fan club, fan photos and memories, Songbook, giveaways, squads, social wall, fan insights, import and merch sync.
- * Version:           0.1.25
+ * Version:           0.1.26
  * Requires at least: 6.5
  * Requires PHP:      7.4
  * Requires Plugins:  laminate-tour-dates
@@ -17,7 +17,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'LAMTDP_VERSION', '0.1.25' );
+define( 'LAMTDP_VERSION', '0.1.26' );
 define( 'LAMTDP_FILE', __FILE__ );
 define( 'LAMTDP_DIR', plugin_dir_path( __FILE__ ) );
 define( 'LAMTDP_URL', plugin_dir_url( __FILE__ ) );
@@ -28,6 +28,7 @@ require_once LAMTDP_DIR . 'includes/lamtdp-freemius.php';
 require_once LAMTDP_DIR . 'includes/class-lamtdp-sections.php';
 require_once LAMTDP_DIR . 'includes/class-lamtdp-ab.php';
 require_once LAMTDP_DIR . 'includes/class-lamtdp-map.php';
+require_once LAMTDP_DIR . 'includes/class-lamtdp-street.php';
 require_once LAMTDP_DIR . 'includes/class-lamtdp-fans.php';
 require_once LAMTDP_DIR . 'includes/class-lamtdp-alerts.php';
 require_once LAMTDP_DIR . 'includes/class-lamtdp-showday.php';
@@ -90,6 +91,7 @@ function lamtdp_boot() {
 	LAMTDP_Sections::init();
 	LAMTDP_AB::init();
 	LAMTDP_Map::init();
+	LAMTDP_Street::init();
 	LAMTDP_Fans::init();
 	LAMTDP_Alerts::init();
 	LAMTDP_Showday::init();

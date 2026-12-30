@@ -92,6 +92,7 @@ class LAMTD_Layout {
 	 * fields: more choices, described like the fields of lamtd_customize_sections.
 	 * outer: true when it is a block of its own, before or after the list.
 	 * keep:  true when it can't be hidden.
+	 * pin:   true when it stays under the heading, whatever the order.
 	 *
 	 * @return array tour, show and past => id => part.
 	 */
@@ -151,13 +152,15 @@ class LAMTD_Layout {
 		$known = array(
 			'tickets'  => array(
 				'label' => __( 'Tickets and countdown', 'laminate-tour-dates' ),
-				'bits'  => array( 'show_badge', 'countdown' ),
+				'bits'  => array( 'show_badge', 'show_price', 'countdown' ),
 				'pages' => array( 'show' ),
+				'pin'   => true,
 			),
 			'buttons'  => array(
 				'label' => __( 'I\'m going, calendar and share', 'laminate-tour-dates' ),
 				'bits'  => array( 'show_going', 'show_ics', 'show_gcal', 'show_share' ),
 				'pages' => array( 'show' ),
+				'pin'   => true,
 			),
 			'facts'    => array(
 				'label' => __( 'Accessibility and age', 'laminate-tour-dates' ),
@@ -168,6 +171,17 @@ class LAMTD_Layout {
 				'name'  => __( 'From the stage', 'laminate-tour-dates' ),
 				'bits'  => array( 'gallery_tabs', 'sc_bars', 'sc_count', 'sc_arrows', 'sc_pause', 'sc_strip', 'photo_tags', 'photo_credit', 'photo_ig' ),
 				'pages' => array( 'past' ),
+			),
+			'venue'    => array(
+				'label' => __( 'Getting there', 'laminate-tour-dates' ),
+				'name'  => __( 'Getting there', 'laminate-tour-dates' ),
+				'bits'  => array( 'show_directions', 'show_streetview' ),
+				'pages' => array( 'show' ),
+			),
+			'media'    => array(
+				'label' => __( 'Photos and video', 'laminate-tour-dates' ),
+				'name'  => __( 'From the band', 'laminate-tour-dates' ),
+				'pages' => array( 'show' ),
 			),
 			'running'  => array(
 				'label' => __( 'Running order', 'laminate-tour-dates' ),

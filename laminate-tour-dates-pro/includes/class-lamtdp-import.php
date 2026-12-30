@@ -655,6 +655,7 @@ class LAMTDP_Import {
 		if ( null !== $d['lat'] && ( ! $only || in_array( 'city', $only, true ) || '' === get_post_meta( $id, '_lamtdp_lat', true ) ) ) {
 			update_post_meta( $id, '_lamtdp_lat', (string) round( $d['lat'], 5 ) );
 			update_post_meta( $id, '_lamtdp_lng', (string) round( $d['lng'], 5 ) );
+			delete_post_meta( $id, LAMTDP_Street::META );
 		} elseif ( '' === get_post_meta( $id, '_lamtdp_lat', true ) ) {
 			self::locate_later( $id );
 		}

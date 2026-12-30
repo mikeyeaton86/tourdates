@@ -120,6 +120,34 @@
 		function syncIds() {
 			$g.val( $thumbs.children().map( function () { return $( this ).data( 'id' ); } ).get().join( ',' ) );
 		}
+		// Photos for before the show: the same row, without the crop tool.
+		var $m = $( '[data-lamtd-media]' ), $shots = $( '[data-lamtd-medialist]' );
+		function syncMedia() {
+			$m.val( $shots.children().map( function () { return $( this ).data( 'id' ); } ).get().join( ',' ) );
+		}
+		if ( $shots.sortable ) {
+			$shots.sortable( { tolerance: 'pointer', update: syncMedia } );
+		}
+		$shots.on( 'click', '.lamtd-thumb-x', function () {
+			$( this ).parent().remove();
+			syncMedia();
+		} );
+		$( '[data-lamtd-addmedia]' ).on( 'click', function () {
+			if ( ! window.wp || ! wp.media ) {
+				return;
+			}
+			var $b = $( this ), frame = wp.media( { title: $b.data( 'title' ), library: { type: 'image' }, multiple: 'add' } );
+			frame.on( 'select', function () {
+				frame.state().get( 'selection' ).each( function ( a ) {
+					var d = a.toJSON();
+					if ( ! $shots.children( '[data-id="' + d.id + '"]' ).length ) {
+						$( '<li>' ).attr( 'data-id', d.id ).append( $( '<img>' ).attr( { src: d.sizes && d.sizes.thumbnail ? d.sizes.thumbnail.url : d.url, alt: '' } ), $( '<button type="button" class="lamtd-thumb-x">×</button>' ).attr( 'aria-label', $b.data( 'remove' ) ) ).appendTo( $shots );
+					}
+				} );
+				syncMedia();
+			} );
+			frame.open();
+		} );
 		initRunning();
 		initNotice();
 		initNear();

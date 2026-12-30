@@ -1101,15 +1101,19 @@ class LAMTD_Render {
 				/* translators: %s: time */
 				$bits[] = sprintf( __( 'Show %s', 'laminate-tour-dates' ), wp_date( get_option( 'time_format' ), LAMTD_Show::ts( $s['date'], $s['time'] ) ) );
 			}
-			if ( $s['price'] ) {
+			if ( $s['price'] && $s['past'] ) {
 				$bits[] = $s['price'];
 			}
 			$times = implode( ' · ', $bits );
 		}
 
+		if ( ! $s['past'] ) {
+			return LAMTD_Showpage::html( $s, $when, $times );
+		}
+
 		ob_start();
 		?>
-		<div class="lamtd lamtd-single<?php echo $s['past'] ? ' lamtd-single--past' : ''; ?> <?php echo esc_attr( LAMTD_Settings::style_classes() ); ?>">
+		<div class="lamtd lamtd-single lamtd-single--past <?php echo esc_attr( LAMTD_Settings::style_classes() ); ?>">
 			<?php LAMTD_Kses::out( self::crumbs( $s ) ); ?>
 			<?php LAMTD_Kses::out( LAMTD_Notices::html( $s, true ) ); ?>
 			<p class="lamtd-kicker"><?php LAMTD_Kses::out( self::tag( $s ) ); ?><span><?php echo esc_html( $when ); ?></span></p>
@@ -1130,73 +1134,14 @@ class LAMTD_Render {
 			LAMTD_Kses::out( apply_filters( 'lamtd_single_top', '', $s ) );
 			?>
 			<?php $parts = array(); ?>
-			<?php if ( ! $s['past'] ) : ?>
-				<?php ob_start(); ?>
-				<?php $acts = self::acts_badge( $s, 'show_notice' ) . self::cta( $s, true ); ?>
-				<?php if ( $acts ) : ?>
-					<div class="lamtd-acts lamtd-acts--big"><?php LAMTD_Kses::out( $acts ); ?></div>
-				<?php endif; ?>
-				<?php if ( $s['onsale'] && ! LAMTD_Notices::is_off( $s ) && ( 'soon' === $s['status'] || 'pre' === $s['status'] ) ) : ?>
-					<?php $on = date_create_immutable( str_replace( 'T', ' ', $s['onsale'] ), wp_timezone() ); ?>
-					<?php if ( $on && $on->getTimestamp() > time() ) : ?>
-						<div class="lamtd-countdown" data-lamtd-countdown="<?php echo esc_attr( $on->getTimestamp() * 1000 ); ?>">
-							<p class="lamtd-lbl"><?php esc_html_e( 'Tickets on sale in', 'laminate-tour-dates' ); ?></p>
-							<p class="lamtd-cd" data-lamtd-cd><?php echo esc_html( LAMTD_Dates::text( $on->getTimestamp(), 'D j M' ) . ', ' . wp_date( get_option( 'time_format' ), $on->getTimestamp() ) ); ?></p>
-						</div>
-					<?php endif; ?>
-				<?php endif; ?>
-				<?php $parts['tickets'] = ob_get_clean(); ?>
-			<?php endif; ?>
-			<?php if ( ! $s['past'] ) : ?>
-				<?php ob_start(); ?>
-				<div class="lamtd-sbtns">
-					<?php $off = LAMTD_Notices::is_off( $s ); ?>
-					<?php if ( $set['going'] && ! $off ) : ?>
-						<button type="button" class="lamtd-btn lamtd-btn--line" data-lamtd-going="<?php echo (int) $s['id']; ?>" data-title="<?php echo esc_attr( $s['title'] ); ?>" data-url="<?php echo esc_url( $s['url'] ); ?>" data-card="<?php echo esc_attr( wp_json_encode( self::card_data( $s ) ) ); ?>" aria-pressed="false"><span data-lamtd-going-label><?php esc_html_e( 'I\'m going', 'laminate-tour-dates' ); ?></span> <b data-lamtd-going-n><?php echo esc_html( number_format_i18n( $s['going'] ) ); ?></b></button>
-					<?php endif; ?>
-					<?php if ( ! $off ) : ?>
-					<a class="lamtd-btn lamtd-btn--line lamtd-sb-ics" href="<?php echo esc_url( LAMTD_Calendar::ics_url( $s['id'] ) ); ?>"><?php esc_html_e( 'Add to calendar', 'laminate-tour-dates' ); ?></a>
-					<a class="lamtd-btn lamtd-btn--line lamtd-sb-gcal" href="<?php echo esc_url( LAMTD_Calendar::google_url( $s ) ); ?>" target="_blank" rel="noopener"><?php esc_html_e( 'Google Calendar', 'laminate-tour-dates' ); ?></a>
-					<?php endif; ?>
-					<button type="button" class="lamtd-btn lamtd-btn--line" data-lamtd-share data-title="<?php echo esc_attr( $s['title'] ); ?>" data-url="<?php echo esc_url( $s['url'] ); ?>" data-card="<?php echo esc_attr( wp_json_encode( self::card_data( $s ) ) ); ?>"><?php esc_html_e( 'Share card', 'laminate-tour-dates' ); ?></button>
-				</div>
-				<?php $parts['buttons'] = ob_get_clean(); ?>
-			<?php endif; ?>
-			<?php if ( ! $s['past'] ) : ?>
-				<?php ob_start(); ?>
-				<?php
-				$acc = LAMTD_Show::access();
-				if ( $s['access'] || ( $s['age'] && 'all' !== $s['age'] ) ) :
-					?>
-					<ul class="lamtd-facts">
-						<?php foreach ( $s['access'] as $a ) : ?>
-							<li><?php echo esc_html( $acc[ $a ] ); ?></li>
-						<?php endforeach; ?>
-						<?php if ( $s['age'] && 'all' !== $s['age'] ) : ?>
-							<li><?php echo esc_html( LAMTD_Show::ages()[ $s['age'] ] ); ?></li>
-						<?php endif; ?>
-					</ul>
-				<?php endif; ?>
-				<?php $parts['facts'] = ob_get_clean(); ?>
-			<?php endif; ?>
 			<?php $parts['running'] = LAMTD_Running::html( $s ); ?>
-			<?php if ( $s['past'] ) : ?>
-				<?php ob_start(); ?>
-				<?php LAMTD_Kses::out( self::setlist_html( $s ) ); ?>
-				<?php $parts['setlist'] = ob_get_clean(); ?>
+			<?php $parts['setlist'] = self::setlist_html( $s ); ?>
+			<?php ob_start(); ?>
+			<?php if ( $s['playlist'] ) : ?>
+				<p><a class="lamtd-btn lamtd-btn--line" href="<?php echo esc_url( $s['playlist'] ); ?>" target="_blank" rel="noopener"><?php echo esc_html( LAMTD_Layout::name( 'playlist', __( 'Play as playlist', 'laminate-tour-dates' ) ) ); ?></a></p>
 			<?php endif; ?>
-			<?php if ( $s['past'] ) : ?>
-				<?php ob_start(); ?>
-				<?php if ( $s['playlist'] ) : ?>
-					<p><a class="lamtd-btn lamtd-btn--line" href="<?php echo esc_url( $s['playlist'] ); ?>" target="_blank" rel="noopener"><?php echo esc_html( LAMTD_Layout::name( 'playlist', __( 'Play as playlist', 'laminate-tour-dates' ) ) ); ?></a></p>
-				<?php endif; ?>
-				<?php $parts['playlist'] = ob_get_clean(); ?>
-			<?php endif; ?>
-			<?php if ( $s['past'] ) : ?>
-				<?php ob_start(); ?>
-				<?php LAMTD_Kses::out( self::gallery( $s ) ); ?>
-				<?php $parts['photos'] = ob_get_clean(); ?>
-			<?php endif; ?>
+			<?php $parts['playlist'] = ob_get_clean(); ?>
+			<?php $parts['photos'] = self::gallery( $s ); ?>
 			<?php
 			/**
 			 * Filters the sections of a show page before they are put in the artist's order
@@ -1206,7 +1151,7 @@ class LAMTD_Render {
 			 * @param array $s     Show.
 			 */
 			$parts = apply_filters( 'lamtd_single_sections', $parts, $s );
-			foreach ( LAMTD_Settings::section_order( (bool) $s['past'] ) as $lamtd_part ) {
+			foreach ( LAMTD_Settings::section_order( true ) as $lamtd_part ) {
 				if ( ! empty( $parts[ $lamtd_part ] ) ) {
 					LAMTD_Kses::out( LAMTD_Layout::mark( $lamtd_part, $parts[ $lamtd_part ] ) );
 				}
