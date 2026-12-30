@@ -20,6 +20,11 @@ class LAMTDP_Street {
 	const HOOK = 'lamtdp_street_check';
 
 	/**
+	 * Goes through the upcoming shows placed before we noted how well.
+	 */
+	const SWEEP = 'lamtdp_street_sweep';
+
+	/**
 	 * Hooks.
 	 */
 	public static function init() {
@@ -31,6 +36,10 @@ class LAMTDP_Street {
 		add_filter( 'lamtd_layout_sections', array( __CLASS__, 'bits' ), 20 );
 		add_action( 'wp_enqueue_scripts', array( __CLASS__, 'register_assets' ) );
 		add_action( self::HOOK, array( __CLASS__, 'check' ) );
+		add_action( self::SWEEP, array( __CLASS__, 'sweep' ) );
+		if ( ! get_option( 'lamtdp_street_swept' ) && ! wp_next_scheduled( self::SWEEP ) ) {
+			wp_schedule_single_event( time(), self::SWEEP );
+		}
 	}
 
 	/**
@@ -111,6 +120,55 @@ class LAMTDP_Street {
 	}
 
 	/**
+	 * Check every show placed by an older version, a few at a time, so its page doesn't have to wait for a visit.
+	 */
+	public static function sweep() {
+		$after = (int) get_option( 'lamtdp_street_at', 0 );
+		$ids   = get_posts(
+			array(
+				'post_type'      => LAMTD_Post_Types::SHOW,
+				'post_status'    => array( 'publish', 'future' ),
+				'posts_per_page' => -1,
+				'fields'         => 'ids',
+				'orderby'        => 'ID',
+				'order'          => 'ASC',
+				// phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_query -- runs once, in the background.
+				'meta_query'     => array(
+					array(
+						'key'     => '_lamtdp_lat',
+						'compare' => 'EXISTS',
+					),
+					array(
+						'key'     => self::META,
+						'compare' => 'NOT EXISTS',
+					),
+				),
+			)
+		);
+		$ids = array_values(
+			array_filter(
+				$ids,
+				function ( $id ) use ( $after ) {
+					return $id > $after;
+				}
+			)
+		);
+		foreach ( array_slice( $ids, 0, 8 ) as $i => $id ) {
+			if ( $i ) {
+				sleep( 1 );
+			}
+			self::check( $id );
+			update_option( 'lamtdp_street_at', $id, false );
+		}
+		if ( count( $ids ) > 8 ) {
+			wp_schedule_single_event( time() + 15, self::SWEEP );
+			return;
+		}
+		delete_option( 'lamtdp_street_at' );
+		update_option( 'lamtdp_street_swept', 1 );
+	}
+
+	/**
 	 * Find out whether a show's coordinates are its venue's or only its city's.
 	 *
 	 * @param int $id Show.
@@ -127,6 +185,10 @@ class LAMTDP_Street {
 		}
 		$lng  = (float) get_post_meta( $id, '_lamtdp_lng', true );
 		$same = abs( (float) $lat - $city[0] ) < 0.0005 && abs( $lng - $city[1] ) < 0.0005;
+		if ( $same && LAMTDP_Map::locate( $id ) ) {
+			// Only the city was known. That looked for the venue once more and noted what it found.
+			return;
+		}
 		update_post_meta( $id, self::META, $same ? 'city' : 'venue' );
 	}
 

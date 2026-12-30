@@ -4,7 +4,7 @@ Tags: tour dates, gigs, events, concerts, bands
 Requires at least: 6.5
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 0.1.26
+Stable tag: 0.1.27
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -142,6 +142,10 @@ Tidier list rows on phones and smoother buttons as rows appear.
 First version.
 
 == Changelog ==
+
+= 0.1.27 =
+* Show pages: the price, the status and the buttons now sit on one line at the same height, in line with the photo above and the sections below. Checked in every layout and for every ticket status.
+* Phones: the status and the Tickets button are the same width in every row of the tour list.
 
 = 0.1.26 =
 * Upcoming show pages have a new, calmer design: a big photo, one Buy tickets button, the price and status beside it, and calendar, share and directions as quiet links.

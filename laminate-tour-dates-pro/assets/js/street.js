@@ -116,7 +116,7 @@
 			pin.style.transform = 'translate(' + ( f.x + ( home.x - at.x ) * size ) + 'px,' + ( f.y + ( home.y - at.y ) * size ) + 'px)';
 			canvas.classList.add( 'is-in' );
 		}
-		// The same recipe as the tour map: grey first, dark designs turn the map over, then the map's colours.
+		// Grey first, dark designs turn the map over, then the map's colours. Quieter than the tour map: the pin leads.
 		function wash( how, colour, alpha, w, h ) {
 			g.globalCompositeOperation = how;
 			g.globalAlpha = alpha;
@@ -130,7 +130,11 @@
 				wash( 'difference', '#e6e6e6', 1, w, h );
 				g.globalCompositeOperation = 'lighter';
 				g.drawImage( tc, 0, 0 );
+				// Parks, buildings and water step back; names and lines stay readable.
+				g.globalCompositeOperation = 'multiply';
+				g.globalAlpha = 0.65;
 				g.drawImage( tc, 0, 0 );
+				g.globalAlpha = 1;
 				wash( 'multiply', C.land, 1, w, h );
 				wash( 'lighter', C.globe, 1, w, h );
 			} else {
