@@ -48,6 +48,8 @@ class LAMTD_Post_Types {
 			'secret'       => 'bool',
 			'setlist'      => 'textarea',
 			'gallery'      => 'ids',
+			'media'        => 'ids',
+			'video'        => 'url',
 			'playlist'     => 'url',
 			'running'      => 'running',
 			'run_show'     => 'choice:,now,week,eve,day,after,off',

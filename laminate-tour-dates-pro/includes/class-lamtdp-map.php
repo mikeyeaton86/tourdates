@@ -596,10 +596,12 @@ class LAMTDP_Map {
 			if ( is_numeric( $lat ) && is_numeric( $lng ) ) {
 				update_post_meta( $post_id, '_lamtdp_lat', (string) round( (float) $lat, 5 ) );
 				update_post_meta( $post_id, '_lamtdp_lng', (string) round( (float) $lng, 5 ) );
+				update_post_meta( $post_id, LAMTDP_Street::META, 'venue' );
 				return;
 			}
 			delete_post_meta( $post_id, '_lamtdp_lat' );
 			delete_post_meta( $post_id, '_lamtdp_lng' );
+			delete_post_meta( $post_id, LAMTDP_Street::META );
 		}
 		if ( class_exists( 'LAMTD_Backstage' ) && LAMTD_Backstage::is_saving() ) {
 			return; // LAMTDP_Backstage finds these in the background.
@@ -624,11 +626,13 @@ class LAMTDP_Map {
 			implode( ', ', array_filter( array( $s['title'], $s['city'], $s['country'] ) ) ),
 			implode( ', ', array_filter( array( $s['city'], $s['country'] ) ) ),
 		);
-		foreach ( $tries as $q ) {
+		foreach ( $tries as $i => $q ) {
 			$hit = self::geocode( $q );
 			if ( $hit ) {
 				update_post_meta( $post_id, '_lamtdp_lat', (string) $hit[0] );
 				update_post_meta( $post_id, '_lamtdp_lng', (string) $hit[1] );
+				// The second try only knows the city.
+				update_post_meta( $post_id, LAMTDP_Street::META, $i ? 'city' : 'venue' );
 				return true;
 			}
 		}

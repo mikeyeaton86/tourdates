@@ -163,6 +163,10 @@
 		run: [ __( 'Running order', 'laminate-tour-dates' ), '.lamtd-run', [ 'run_time', 'run_name', 'run_note', 'run_info', 'run_line' ], [], [ 'run_title', 'run_line', 'run_info', 'run_note', 'run_soon' ] ],
 		songs: [ __( 'Set list', 'laminate-tour-dates' ), '.lamtd-setlist', [ 'text', 'accent', 'muted' ], [ 'size_body' ], [ 'sl_numbers', 'sl_notes', 'sl_count' ] ],
 		merch: [ __( 'Merch', 'laminate-tour-dates' ), '.lamtd-merch', [], [ 'merch_buy', 'merch_cutout', 'merch_discount' ], [ 'merch_title', 'merch_label', 'merch_off', 'merch_price', 'merch_buy' ] ],
+		hero: [ __( 'Big photo', 'laminate-tour-dates' ), '.lamtd-show__photo, .lamtd-show__top', [ 'hero_text', 'hero_fade' ], [ 'show_look', 'hero_h' ], [ 'show_photo' ] ],
+		where: [ __( 'Getting there', 'laminate-tour-dates' ), '.lamtd-venue-box', [ 'card_bg', 'text', 'accent' ], [ 'radius' ], [ 'show_map', 'show_map_zoom', 'show_directions', 'show_streetview' ] ],
+		shots: [ __( 'Photos and video', 'laminate-tour-dates' ), '.lamtd-media', [ 'text', 'accent' ], [ 'radius', 'head' ], [] ],
+		card: [ __( 'Ticket card', 'laminate-tour-dates' ), '.lamtd-show__card', [ 'card_bg', 'text', 'muted' ], [ 'show_look', 'radius' ], [ 'show_price', 'countdown' ] ],
 		page: [ __( 'Background', 'laminate-tour-dates' ), '.lamtd', [ 'bg', 'surface', 'text', 'muted', 'line', 'accent' ], [ 'radius', 'grad' ], [] ]
 	};
 	const frame = () => $( '#live iframe.on' ), stageDoc = () => {
@@ -358,7 +362,7 @@
 		if ( L.tab !== 'layout' || L.thing || ! L.part ) {
 			return;
 		}
-		const r = partNodes( doc, L.part ).map( ( n ) => n.getBoundingClientRect() ).filter( ( x ) => x.width && x.height ), list = pageParts().filter( isOn ).map( ( p ) => p.id ), i = list.indexOf( L.part ), p = pageParts().find( ( x ) => x.id === L.part );
+		const r = partNodes( doc, L.part ).map( ( n ) => n.getBoundingClientRect() ).filter( ( x ) => x.width && x.height ), list = pageParts().filter( ( x ) => isOn( x ) && ! ( x.pin && L.page === 'show' ) ).map( ( x ) => x.id ), i = list.indexOf( L.part ), p = pageParts().find( ( x ) => x.id === L.part );
 		if ( ! r.length || ! p ) {
 			return;
 		}
@@ -368,7 +372,7 @@
 		o.className = t < 70 ? 'low' : '';
 		o.style.cssText = `left:${ Math.max( 2, l - 8 ) }px;top:${ Math.max( 2, t - 8 ) }px;width:${ Math.min( doc.documentElement.clientWidth - 4, e - l + 16 ) }px;height:${ b - t + 16 }px`;
 		const name = h( p.label );
-		o.innerHTML = `<div id="lbs-tool" role="group" aria-label="${ name }"><b>${ name }</b><button type="button" data-by="-1" ${ i > 0 ? '' : 'disabled' } aria-label="${ __( 'Move up', 'laminate-tour-dates' ) }">${ ico( 'down' ) }</button><button type="button" data-by="1" ${ i < list.length - 1 ? '' : 'disabled' } aria-label="${ __( 'Move down', 'laminate-tour-dates' ) }">${ ico( 'down' ) }</button>${ p.keep ? '' : `<button type="button" data-by="0">${ __( 'Hide', 'laminate-tour-dates' ) }</button>` }</div>`;
+		o.innerHTML = `<div id="lbs-tool" role="group" aria-label="${ name }"><b>${ name }</b>${ p.pin && L.page === 'show' ? '' : `<button type="button" data-by="-1" ${ i > 0 ? '' : 'disabled' } aria-label="${ __( 'Move up', 'laminate-tour-dates' ) }">${ ico( 'down' ) }</button><button type="button" data-by="1" ${ i < list.length - 1 ? '' : 'disabled' } aria-label="${ __( 'Move down', 'laminate-tour-dates' ) }">${ ico( 'down' ) }</button>` }${ p.keep ? '' : `<button type="button" data-by="0">${ __( 'Hide', 'laminate-tour-dates' ) }</button>` }</div>`;
 		doc.body.append( o );
 	}
 	function partTool( b ) {
@@ -414,6 +418,7 @@
 		[ 'notices', __( 'Notices', 'laminate-tour-dates' ), [ 'notice_look', 'size_notice', 'notice_write', 'lines_pct' ] ],
 		[ 'sellers', __( 'Ticket sellers menu', 'laminate-tour-dates' ), [ 'tix_look', 'tix_phone', 'tix_hint', 'tix_logos', 'tix_head', 'tix_notes', 'tix_anim' ] ],
 		[ 'festivals', __( 'Festivals', 'laminate-tour-dates' ), [ 'play_label', 'play_pos' ] ],
+		[ 'showpage', __( 'Upcoming show pages', 'laminate-tour-dates' ), [ 'show_look', 'hero_h' ] ],
 		[ 'photos', __( 'Photos after a show', 'laminate-tour-dates' ), [ 'gallery', 'sc_auto', 'sc_fx', 'sc_zoom', 'sc_crop', 'ig_look' ] ],
 		[ 'merch', __( 'Merch', 'laminate-tour-dates' ), [ 'merch_buy', 'merch_cutout', 'merch_discount' ] ],
 		[ 'movement', __( 'Movement', 'laminate-tour-dates' ), [ 'scroll_fade', 'arrive', 'play_in' ] ]
@@ -712,7 +717,8 @@
 	function nudge( kind, id, by, visible ) {
 		const a = idsOf( kind ), i = a.indexOf( id ), parts = visible && pageParts();
 		let j = i + by;
-		while ( visible && parts[ j ] && ! isOn( parts[ j ] ) ) {
+		const pinned = ( k ) => kind === 'sec' && L.page === 'show' && pageParts()[ k ]?.pin;
+		while ( ( visible && parts[ j ] && ! isOn( parts[ j ] ) ) || pinned( j ) ) {
 			j += by;
 		}
 		if ( ! a[ j ] ) {
@@ -726,15 +732,18 @@
 	const elementName = ( k ) => ( D.elements.find( ( e ) => e[ 0 ] === k ) || [] )[ 2 ] || '';
 	const bits = ( ks ) => [ ...new Set( ks ) ].filter( ( k ) => has( 'parts:' + k ) ).map( ( k ) => switchRow( val( 'parts:' + k ) !== '0', 'lkflip', 'parts:' + k, elementName( k ) ) ).join( '' );
 	function line( kind, id, name, on, o ) {
-		return `<li class="li ${ on ? '' : 'off' } ${ o.open ? 'open' : '' }" data-id="${ h( id ) }"><div class="lr"><button type="button" class="grip" data-grip="${ kind }" data-v="${ h( id ) }" id="${ slug( `gr-${ kind }-${ id }` ) }" aria-label="${ /* translators: %s: part of the page */ h( sprintf( __( 'Move %s. Use the up and down arrow keys', 'laminate-tour-dates' ), name ) ) }">${ dots }</button>${ o.mid }${ switchRow( on, o.act, id, /* translators: %s: part of the page */ sprintf( __( 'Show %s', 'laminate-tour-dates' ), name ), { bare: true, cls: 'mini', id: slug( `on-${ kind }-${ id }` ), more: `data-s="${ kind }" ${ o.keep ? 'disabled' : '' }` } ) }</div>${ o.open ? `<div class="lin">${ o.inside() }</div>` : '' }</li>`;
+		return `<li class="li ${ on ? '' : 'off' } ${ o.open ? 'open' : '' }" data-id="${ h( id ) }"><div class="lr ${ o.fixed ? 'fixed' : '' }">${ o.fixed ? '' : `<button type="button" class="grip" data-grip="${ kind }" data-v="${ h( id ) }" id="${ slug( `gr-${ kind }-${ id }` ) }" aria-label="${ /* translators: %s: part of the page */ h( sprintf( __( 'Move %s. Use the up and down arrow keys', 'laminate-tour-dates' ), name ) ) }">${ dots }</button>` }${ o.mid }${ switchRow( on, o.act, id, /* translators: %s: part of the page */ sprintf( __( 'Show %s', 'laminate-tour-dates' ), name ), { bare: true, cls: 'mini', id: slug( `on-${ kind }-${ id }` ), more: `data-s="${ kind }" ${ o.keep ? 'disabled' : '' }` } ) }</div>${ o.open ? `<div class="lin">${ o.inside() }</div>` : '' }</li>`;
 	}
 	const menuList = ( which ) => `<ul class="lay" data-list="${ which }">${ menuOf( which ).map( ( [ k, n, c ] ) => line( which, k, val( `page:${ which }_n_${ k }` ) || n, val( `page:${ which }_on_${ k }` ) !== '0', { act: 'lkmenu', keep: k === 'all', mid: `${ c && c[ 0 ] === '#' ? `<i class="dot" style="--c:${ h( c ) }"></i>` : '' }<label class="nm"><b>${ h( n ) }</b><input class="in" data-i="lkname" data-v="page:${ which }_n_${ h( k ) }" value="${ h( val( `page:${ which }_n_${ k }` ) ) }" placeholder="${ __( 'New name', 'laminate-tour-dates' ) }" maxlength="40" autocomplete="off"></label>` } ) ).join( '' ) }</ul>`;
 	function layoutPanel() {
 		const list = pageParts();
-		const inside = ( p ) => () => `${ p.name ? text( 'page:n_' + p.id, p.id === 'prompt' ? __( 'What it says', 'laminate-tour-dates' ) : __( 'Heading', 'laminate-tour-dates' ), { ph: p.name, max: p.max || 60 } ) : '' }${ L.page === 'tour' && ( p.id === 'tours' || p.id === 'filters' ) ? menuList( p.id ) : '' }${ ( p.fields || [] ).map( field ).join( '' ) }${ bits( p.bits || [] ) }<div class="chips lkmv"><button type="button" class="btn" data-a="lkmove" data-v="${ p.id }" data-s="-1">${ __( 'Move up', 'laminate-tour-dates' ) }</button><button type="button" class="btn" data-a="lkmove" data-v="${ p.id }" data-s="1">${ __( 'Move down', 'laminate-tour-dates' ) }</button></div>`;
-		return `<div class="seg full pgp" role="group" aria-label="${ __( 'Which page', 'laminate-tour-dates' ) }">${ pageButtons() }</div><p class="help">${ __( 'Drag to move. Tap a name for more.', 'laminate-tour-dates' ) }</p>${ L.page === 'tour' ? '' : `<div class="lfix"><b>${ __( 'Heading', 'laminate-tour-dates' ) }</b><span>${ __( 'Always first', 'laminate-tour-dates' ) }</span></div>` }
-			<ul class="lay" data-list="sec">${ list.map( ( p ) => line( 'sec', p.id, p.label, isOn( p ), { act: 'lkpart', keep: p.keep, open: L.part === p.id, inside: inside( p ), mid: `<button type="button" class="lname" id="${ slug( 'nm-' + p.id ) }" data-a="lkpartopen" data-v="${ p.id }" aria-expanded="${ L.part === p.id }">${ h( p.label ) }${ ico( 'down' ) }</button>` } ) ).join( '' ) }</ul>
-			${ L.page === 'tour' ? '' : `<h2>${ __( 'In the heading', 'laminate-tour-dates' ) }</h2>${ bits( [ 'crumbs', 'show_notice', 'show_kicker', 'show_place', 'show_times', 'show_days' ] ) }` }<button type="button" class="btn lkback" data-a="lkfresh">${ __( 'Put it all back', 'laminate-tour-dates' ) }</button>`;
+		const inside = ( p ) => () => `${ p.name ? text( 'page:n_' + p.id, p.id === 'prompt' ? __( 'What it says', 'laminate-tour-dates' ) : __( 'Heading', 'laminate-tour-dates' ), { ph: p.name, max: p.max || 60 } ) : '' }${ L.page === 'tour' && ( p.id === 'tours' || p.id === 'filters' ) ? menuList( p.id ) : '' }${ ( p.fields || [] ).map( field ).join( '' ) }${ bits( p.bits || [] ) }${ p.pin && L.page === 'show' ? '' : `<div class="chips lkmv"><button type="button" class="btn" data-a="lkmove" data-v="${ p.id }" data-s="-1">${ __( 'Move up', 'laminate-tour-dates' ) }</button><button type="button" class="btn" data-a="lkmove" data-v="${ p.id }" data-s="1">${ __( 'Move down', 'laminate-tour-dates' ) }</button></div>` }`;
+		const row = ( p, fixed ) => line( 'sec', p.id, p.label, isOn( p ), { act: 'lkpart', keep: p.keep, fixed, open: L.part === p.id, inside: inside( p ), mid: `<button type="button" class="lname" id="${ slug( 'nm-' + p.id ) }" data-a="lkpartopen" data-v="${ p.id }" aria-expanded="${ L.part === p.id }">${ h( p.label ) }${ ico( 'down' ) }</button>` } );
+		// On an upcoming show some parts stay under the heading: they can be hidden, but not moved.
+		const pins = L.page === 'show' ? list.filter( ( p ) => p.pin ) : [];
+		return `<div class="seg full pgp" role="group" aria-label="${ __( 'Which page', 'laminate-tour-dates' ) }">${ pageButtons() }</div>${ L.page === 'show' ? option( 'show_look' ) + option( 'hero_h' ) : '' }<p class="help">${ __( 'Drag to move. Tap a name for more.', 'laminate-tour-dates' ) }</p>${ L.page === 'tour' ? '' : `<div class="lfix"><b>${ __( 'Heading', 'laminate-tour-dates' ) }</b><span>${ __( 'Always first', 'laminate-tour-dates' ) }</span></div>` }${ pins.length ? `<ul class="lay pins">${ pins.map( ( p ) => row( p, true ) ).join( '' ) }</ul>` : '' }
+			<ul class="lay" data-list="sec">${ list.filter( ( p ) => ! pins.includes( p ) ).map( ( p ) => row( p ) ).join( '' ) }</ul>
+			${ L.page === 'tour' ? '' : `<h2>${ __( 'In the heading', 'laminate-tour-dates' ) }</h2>${ bits( [ ...( L.page === 'show' ? [ 'show_photo', 'show_venue' ] : [] ), 'crumbs', 'show_notice', 'show_kicker', 'show_place', 'show_times', 'show_days' ] ) }` }<button type="button" class="btn lkback" data-a="lkfresh">${ __( 'Put it all back', 'laminate-tour-dates' ) }</button>`;
 	}
 	A.lkpartopen = ( el ) => {
 		L.part = L.part === el.dataset.v ? '' : el.dataset.v;
@@ -812,7 +821,7 @@
 			window.removeEventListener( 'pointercancel', up );
 			li.classList.remove( 'drag' );
 			if ( moved ) {
-				setOrder( kind, [ ...ul.children ].map( ( x ) => x.dataset.id ) );
+				setOrder( kind, [ ...( kind === 'sec' ? $$( '#pn .pins > li' ) : [] ), ...ul.children ].map( ( x ) => x.dataset.id ) );
 				changed();
 				document.getElementById( g.id )?.focus( { preventScroll: true } );
 			}

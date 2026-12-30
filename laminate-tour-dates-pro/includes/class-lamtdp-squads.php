@@ -295,7 +295,7 @@ class LAMTDP_Squads {
 			$o .= '<p class="lamtdp-sq__proof">' . esc_html( sprintf( __( '%d squads already going to this show', 'laminate-tour-dates-pro' ), $n ) ) . '</p>';
 		}
 		$o .= '<div class="lamtdp-sq__mine" data-sq-mine hidden></div>';
-		$o .= '<button type="button" class="lamtd-btn" data-sq-new aria-expanded="false">' . esc_html__( 'Start a squad', 'laminate-tour-dates-pro' ) . '</button>';
+		$o .= '<button type="button" class="lamtd-btn lamtd-btn--line" data-sq-new aria-expanded="false">' . esc_html__( 'Start a squad', 'laminate-tour-dates-pro' ) . '</button>';
 		$o .= self::starter( $s ) . '</div></div></section>';
 		return $o;
 	}

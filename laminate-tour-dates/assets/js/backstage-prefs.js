@@ -11,7 +11,7 @@
 	if ( ! K ) {
 		return;
 	}
-	const { __, sprintf, _n } = window.wp.i18n, { A, I, F, P, $, $$, h, clone, ico, api, post, toast, pop, unpop, item, B, over, shut, library } = K;
+	const { __, sprintf, _n } = window.wp.i18n, { A, I, F, P, $, $$, h, clone, ico, api, post, toast, pop, unpop, item, B, over, shut, library, withPhotos, idsOf, strips, strip, plays, NOPLAY } = K;
 
 	/* D: what the server told us. open: folds that are open. */
 	let D = null, asked = false, failed = false;
@@ -101,8 +101,19 @@
 			<label class="f"><b>${ __( 'Change one Laminate knows', 'laminate-tour-dates' ) }</b><select class="in" id="p-known" data-c="pfknown"><option value="">${ __( 'Choose…', 'laminate-tour-dates' ) }</option>${ rest.map( ( k ) => `<option value="${ h( k[ 0 ] ) }">${ h( k[ 1 ] ) }</option>` ).join( '' ) }</select></label>`;
 	}
 	function photo() {
-		return `<div class="f vimg"><b>${ __( 'Your photo', 'laminate-tour-dates' ) }</b><div>${ D.photo ? `<img src="${ h( D.photo ) }" alt="">` : '<span class="nopic"></span>' }<button type="button" class="btn" id="p-photo" data-a="pfphoto">${ D.photo ? __( 'Change', 'laminate-tour-dates' ) : __( 'Choose a photo', 'laminate-tour-dates' ) }</button>${ D.photo ? `<button type="button" class="btn ghost" data-a="pfnophoto">${ __( 'Remove', 'laminate-tour-dates' ) }</button>` : '' }</div><small>${ __( 'For shows with no photo of their own. Portrait or square works best. Without one, cards show your gradient.', 'laminate-tour-dates' ) }</small></div>`;
+		return `<div class="f vimg"><b>${ __( 'Your photo', 'laminate-tour-dates' ) }</b><div>${ D.photo ? `<img src="${ h( D.photo ) }" alt="">` : '<span class="nopic"></span>' }<button type="button" class="btn" id="p-photo" data-a="pfphoto">${ D.photo ? __( 'Change', 'laminate-tour-dates' ) : __( 'Choose a photo', 'laminate-tour-dates' ) }</button>${ D.photo ? `<button type="button" class="btn ghost" data-a="pfnophoto">${ __( 'Remove', 'laminate-tour-dates' ) }</button>` : '' }</div><small>${ __( 'For shows with no photo of their own: on share cards, and big on the show’s page. Without one, cards show your gradient.', 'laminate-tour-dates' ) }</small></div>`;
 	}
+	/* Photos and a video for the shows to come */
+	strips.band = {
+		title: __( 'Photos for your show pages', 'laminate-tour-dates' ),
+		get: () => idsOf( v( 'media' ) ),
+		set( ids ) {
+			// Drawn right away: a photo that moves should not wait for the server.
+			save( { media: ids.join( ',' ) } );
+			again();
+		}
+	};
+	const band = () => `<div class="f"><b>${ __( 'Photos', 'laminate-tour-dates' ) }</b><small>${ __( 'For every show that has none of its own. Best size: 2400 × 1350 pixels, landscape.', 'laminate-tour-dates' ) }</small>${ strip( 'band' ) }</div>${ card( sw( 'media_auto', __( 'With none chosen, use photos from your last shows', 'laminate-tour-dates' ), __( 'They come from the photos you added after a show.', 'laminate-tour-dates' ) ) ) }${ text( 'video', __( 'Video', 'laminate-tour-dates' ), 'https://', 'type="url" inputmode="url"', plays( v( 'video' ) ) ? __( 'A YouTube or Vimeo link, or a video file from your site.', 'laminate-tour-dates' ) : NOPLAY ) }<div class="chips under"><button type="button" class="btn" id="p-vfile" data-a="pfvideo">${ __( 'Choose a video file', 'laminate-tour-dates' ) }</button>${ v( 'video' ) ? `<button type="button" class="btn ghost" data-a="pfnovideo">${ __( 'Remove the video', 'laminate-tour-dates' ) }</button>` : '' }${ go( 'look/layout', __( 'Choose the page’s layout', 'laminate-tour-dates' ) ) }</div>`;
 	const FONTS = () => [ [ '0', __( 'Don’t use Google fonts', 'laminate-tour-dates' ) ], [ '2', __( 'From your own site', 'laminate-tour-dates' ) ], [ '1', __( 'From Google', 'laminate-tour-dates' ) ] ];
 
 	function page() {
@@ -111,6 +122,7 @@
 		${ group( 'you', __( 'You', 'laminate-tour-dates' ), __( 'Used on your tour page, emails and share cards.', 'laminate-tour-dates' ), text( 'artist', __( 'Artist name', 'laminate-tour-dates' ) ) + pageBits() ) }
 		${ group( 'dates', __( 'Your dates', 'laminate-tour-dates' ), __( 'Tours, and bringing dates in from somewhere else.', 'laminate-tour-dates' ), `<div class="chips"><button type="button" class="btn" data-a="tours">${ __( 'Tours and their colours', 'laminate-tour-dates' ) }</button>${ B.import ? link( B.import.url, h( B.import.label ) ) : '' }</div>` ) }
 		${ group( 'pages', __( 'Your pages', 'laminate-tour-dates' ), __( 'What’s on them, in what order, and the menus fans use.', 'laminate-tour-dates' ), `<div class="chips">${ go( 'look/layout', __( 'Move or rename sections', 'laminate-tour-dates' ) ) }${ go( 'look/hide', __( 'Show or hide anything', 'laminate-tour-dates' ) ) }</div>${ makers() }${ card( sw( 'customize', __( 'Customize button on your tour pages', 'laminate-tour-dates' ), __( 'Only you see it, when you’re logged in.', 'laminate-tour-dates' ) ) ) }<p class="help">${ /* translators: %s: shortcode */ sprintf( __( 'Want your dates somewhere else too? Add the Laminate tour dates block to any page, or type %s.', 'laminate-tour-dates' ), '<code>[laminate_tour_dates]</code>' ) }</p>` ) }
+		${ group( 'band', __( 'Photos and video', 'laminate-tour-dates' ), __( 'On the pages of shows to come.', 'laminate-tour-dates' ), band() ) }
 		${ group( 'going', __( 'I’m going', 'laminate-tour-dates' ), __( 'Fans tap it, and you see who’s coming.', 'laminate-tour-dates' ), card( sw( 'going', __( 'Show it on show pages', 'laminate-tour-dates' ) ) + sw( 'going_list', __( 'Show it on every date in the list', 'laminate-tour-dates' ) ) ) + `<div class="chips under">${ go( 'look/layout', __( 'Change the banner’s words', 'laminate-tour-dates' ) ) }</div>` ) }
 		${ group( 'cards', __( 'Share cards', 'laminate-tour-dates' ), __( 'What fans post when they’re going.', 'laminate-tour-dates' ), photo() + card( sw( 'card_photo_use', __( 'Use this photo on every card', 'laminate-tour-dates' ), __( 'Also when a show has its own.', 'laminate-tour-dates' ), v( 'card_photo_use' ) === 'always' ) + ( D.branded ? sw( 'share_mark', __( 'A small Laminate mark on the card', 'laminate-tour-dates' ), __( 'Off unless you want it.', 'laminate-tour-dates' ) ) : '' ) ) ) }
 		${ group( 'tickets', __( 'Tickets', 'laminate-tour-dates' ), __( 'The names and colours fans see when a show has more than one seller.', 'laminate-tour-dates' ), sellers() + `<div class="two">${ text( 'tix_title', __( 'Heading above the sellers', 'laminate-tour-dates' ), __( 'Choose where to buy', 'laminate-tour-dates' ), 'maxlength="60"' ) }${ text( 'currency', __( 'Currency for the price filter', 'laminate-tour-dates' ), '£', 'maxlength="3"' ) }</div>` ) }
@@ -158,6 +170,7 @@
 		const m = $( '#lbs-main' );
 		if ( D ) {
 			m.innerHTML = page();
+			withPhotos( idsOf( v( 'media' ) ), again );
 			if ( jump ) {
 				$( '#set-' + jump )?.scrollIntoView( { block: 'start' } );
 				jump = '';
@@ -256,6 +269,8 @@
 	A.pflogo = ( el ) => library( __( 'Logo', 'laminate-tour-dates' ), false, ( [ id ], [ pic ] ) => id && save( { tix_custom: withSeller( el.dataset.v, { logo: pic.url } ) } ) );
 	A.pfnologo = ( el ) => save( { tix_custom: withSeller( el.dataset.v, { logo: '' } ) } );
 	A.pfphoto = () => library( __( 'Your photo for share cards', 'laminate-tour-dates' ), false, ( [ id ] ) => id && save( { card_photo: id } ) );
+	A.pfvideo = () => library( __( 'Video for your show pages', 'laminate-tour-dates' ), false, ( ids, [ f ] ) => f && save( { video: f.url } ), 'video' );
+	A.pfnovideo = () => save( { video: '' } );
 	A.pfnophoto = () => save( { card_photo: 0 } );
 	A.pffonts = () => save( { google_fonts: v( 'google_fonts' ) }, __( 'Your fonts are ready', 'laminate-tour-dates' ) );
 

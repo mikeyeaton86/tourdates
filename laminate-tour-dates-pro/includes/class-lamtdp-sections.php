@@ -75,7 +75,13 @@ class LAMTDP_Sections {
 	 */
 	public static function labels( $items ) {
 		$items = LAMTD_Settings::section_insert( $items, self::in( 'top' ), 'tickets' );
-		return LAMTD_Settings::section_insert( $items, self::in( 'end' ) );
+		$end   = self::in( 'end' );
+		// Before the band's own photos and video on upcoming shows. On past ones LAMTDP_Social puts it after the photos.
+		if ( isset( $end['social'], $items['media'] ) ) {
+			$items = LAMTD_Settings::section_insert( $items, array( 'social' => $end['social'] ), 'media' );
+			unset( $end['social'] );
+		}
+		return LAMTD_Settings::section_insert( $items, $end );
 	}
 
 	/**

@@ -26,7 +26,7 @@ class LAMTD_Prefs {
 	 * @return array
 	 */
 	private static function keys() {
-		return array( 'artist', 'list_page', 'customize', 'going', 'going_list', 'card_photo', 'card_photo_use', 'share_mark', 'badge', 'tix_title', 'tix_custom', 'currency', 'running_show', 'running_times', 'running_past', 'notice_words', 'passcode', 'google_fonts', 'preset' );
+		return array( 'artist', 'list_page', 'customize', 'going', 'going_list', 'card_photo', 'card_photo_use', 'media', 'media_auto', 'video', 'share_mark', 'badge', 'tix_title', 'tix_custom', 'currency', 'running_show', 'running_times', 'running_past', 'notice_words', 'passcode', 'google_fonts', 'preset' );
 	}
 
 	/**

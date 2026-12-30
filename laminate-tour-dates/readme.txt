@@ -4,7 +4,7 @@ Tags: tour dates, gigs, events, concerts, bands
 Requires at least: 6.5
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 0.1.25
+Stable tag: 0.1.26
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -102,6 +102,8 @@ Laminate works without any outside service. It only connects to these when you c
 
 * **Google Fonts** (fonts.googleapis.com and fonts.gstatic.com), only after you switch Google fonts on in Laminate → Settings (off by default). With "From your own site", the files are downloaded to your own site when you save your settings, and visitors never contact Google. If you choose "From Google", visitors' browsers load the fonts from Google, which receives their IP address and browser details. [Terms](https://developers.google.com/fonts/terms), [privacy policy](https://policies.google.com/privacy).
 * **Google Calendar** (calendar.google.com), only when a fan clicks a "Google Calendar" button. The show's name, date, time and venue are sent in the link so Google Calendar can fill in the event. [Terms](https://policies.google.com/terms), [privacy policy](https://policies.google.com/privacy).
+* **Google Maps** (www.google.com/maps), only when a fan clicks "Directions" on a show page. The venue and city are sent in the link. [Terms](https://policies.google.com/terms), [privacy policy](https://policies.google.com/privacy).
+* **YouTube** (www.youtube-nocookie.com) or **Vimeo** (player.vimeo.com), only if you add a video from there to your show pages, and only when a fan presses play. The player then loads from that service, which receives the fan's IP address. YouTube: [terms](https://www.youtube.com/t/terms), [privacy policy](https://policies.google.com/privacy). Vimeo: [terms](https://vimeo.com/terms), [privacy policy](https://vimeo.com/privacy).
 
 Links you add yourself (tickets, playlists, merch shops, Instagram handles) open those sites only when a fan clicks them.
 
@@ -140,6 +142,14 @@ Tidier list rows on phones and smoother buttons as rows appear.
 First version.
 
 == Changelog ==
+
+= 0.1.26 =
+* Upcoming show pages have a new, calmer design: a big photo, one Buy tickets button, the price and status beside it, and calendar, share and directions as quiet links.
+* Two layouts to pick from in Look > Layout: Photo, or Ticket, where the tickets stay beside the page as fans scroll. Past shows look the same as before.
+* New: photos and a video for shows that haven't happened yet. Add them once in Settings, or for one show. With none added, the page uses photos from your last shows. YouTube and Vimeo load only when a fan taps play.
+* New: Getting there, with the venue and a link for directions.
+* The two calendar buttons are now one menu.
+* Every new part can be moved, renamed, recoloured or switched off.
 
 = 0.1.25 =
 * The Add to calendar menu is no longer cut off by the show below it on iPads and other touch screens. It opens upwards when there's no room underneath.

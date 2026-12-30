@@ -264,7 +264,7 @@ class LAMTD_Show {
 		$post = get_post( $post );
 		$d    = array(
 			'id'    => $post->ID,
-			'title' => get_the_title( $post ),
+			'title' => LAMTD_Showpage::name( $post ),
 			'url'   => get_permalink( $post ),
 		);
 		foreach ( LAMTD_Post_Types::fields() as $key => $type ) {

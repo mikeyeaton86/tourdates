@@ -325,6 +325,9 @@
 			post( 'going/' + id, { undo: undo } )
 				.then( function ( j ) {
 					n.textContent = Number( j.count ).toLocaleString();
+					if ( btn.classList.contains( 'lamtd-show__going' ) ) {
+						n.hidden = ! j.count;
+					}
 					set( j.going );
 					try {
 						if ( j.going ) {
@@ -729,6 +732,59 @@
 			} );
 		} );
 	}
+	/* ---------- A video on a show page ----------
+	 * Nothing is asked of YouTube or Vimeo until a fan taps play. A video file plays silently
+	 * in its tile while it's on screen.
+	 */
+	function initVideo( btn ) {
+		var kind = btn.getAttribute( 'data-lamtd-video' ), src = btn.getAttribute( 'data-src' ), loop = btn.querySelector( 'video' );
+		var still = window.matchMedia && window.matchMedia( '(prefers-reduced-motion: reduce)' ).matches;
+		if ( loop && ! still && 'IntersectionObserver' in window && ! ( navigator.connection && navigator.connection.saveData ) ) {
+			new IntersectionObserver( function ( es ) {
+				loop.muted = true;
+				if ( es[ 0 ].isIntersecting ) {
+					var p = loop.play();
+					if ( p && p.catch ) {
+						p.catch( function () {} );
+					}
+				} else {
+					loop.pause();
+				}
+			}, { threshold: 0.4 } ).observe( loop );
+		}
+		btn.addEventListener( 'click', function () {
+			var d = document.createElement( 'dialog' ), x = document.createElement( 'button' ), v = document.createElement( 'file' === kind ? 'video' : 'iframe' );
+			d.className = 'lamtd-vid';
+			d.setAttribute( 'aria-label', btn.textContent.trim() );
+			x.type = 'button';
+			x.className = 'lamtd-vid__x';
+			x.setAttribute( 'aria-label', t( 'close' ) );
+			x.innerHTML = '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>';
+			if ( 'file' === kind ) {
+				v.controls = v.autoplay = v.playsInline = true;
+			} else {
+				v.allow = 'autoplay; fullscreen; picture-in-picture';
+				v.allowFullscreen = true;
+				v.referrerPolicy = 'strict-origin-when-cross-origin';
+				v.title = btn.textContent.trim();
+			}
+			v.src = src;
+			// The button first: it takes the focus, so Escape works while a video service has the frame.
+			d.append( x, v );
+			document.body.appendChild( d );
+			d.addEventListener( 'close', function () {
+				d.remove();
+				btn.focus( { preventScroll: true } );
+			} );
+			d.addEventListener( 'click', function ( e ) {
+				if ( e.target === d || x.contains( e.target ) ) {
+					d.close();
+				}
+			} );
+			d.showModal();
+		} );
+	}
+
 	/* ---------- Showcase: the band's photos from a past show as a cinematic slideshow ----------
 	 * One photo fills the stage; the next one sweeps, glides or dissolves in (style setting sc_fx)
 	 * while the current one drifts away. Story-style bars time each photo; it pauses on hover,
@@ -1215,7 +1271,7 @@
 					last.focus( { preventScroll: true } );
 				}
 			};
-			if ( reduce || ! th ) {
+			if ( reduce || ! th || ! th.offsetParent ) {
 				finish();
 				return;
 			}
@@ -1851,6 +1907,12 @@
 			el.style.removeProperty( '--rv' );
 		} );
 		$$( document, '.lamtd-single' ).forEach( function ( page ) {
+			if ( page.classList.contains( 'lamtd-show' ) ) {
+				playIn( $$( page, '.lamtd-show__title > *, .lamtd-show__bar, .lamtd-show .lamtd-countdown' ), { step: 80 } );
+				playIn( $$( page, '.lamtd-run .lamtd-gallery__head, .lamtd-run__list li, .lamtd-run__soon' ), { step: 60 } );
+				playIn( $$( page, '.lamtd-show__h, .lamtd-med > li:not(.is-extra), .lamtd-venue-box__row, .lamtd-facts' ), { step: 60 } );
+				return;
+			}
 			playIn( $$( page, ':scope > .lamtd-kicker, :scope > .lamtd-place, :scope > .lamtd-times, :scope > .lamtd-days' ), { step: 90 } );
 			playIn( $$( page, '.lamtd-setlist .lamtd-gallery__head, .lamtd-sl li, .lamtd-sl__enc > .lamtd-lbl' ), { step: 38 } );
 			playIn( $$( page, '.lamtd-run .lamtd-gallery__head, .lamtd-run__list li, .lamtd-run__soon' ), { step: 60 } );
@@ -2116,6 +2178,7 @@
 
 	function boot() {
 		$$( document, '[data-lamtd-photos]' ).forEach( initPhotos );
+		$$( document, '[data-lamtd-video]' ).forEach( initVideo );
 		$$( document, '[data-lamtd-showcase]' ).forEach( initShowcase );
 		$$( document, '[data-lamtd-list]' ).forEach( initList );
 		$$( document, '.lamtd-chips' ).forEach( initChips );

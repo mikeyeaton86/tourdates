@@ -142,6 +142,7 @@ class LAMTD_Admin {
 		add_meta_box( 'lamtd_notice', __( 'Notice', 'laminate-tour-dates' ), array( 'LAMTD_Notices', 'box' ), LAMTD_Post_Types::SHOW, 'normal', 'high' );
 		add_meta_box( 'lamtd_tour', __( 'Tour', 'laminate-tour-dates' ), array( __CLASS__, 'box_tour' ), LAMTD_Post_Types::SHOW, 'side' );
 		add_meta_box( 'lamtd_running', __( 'Running order', 'laminate-tour-dates' ), array( 'LAMTD_Running', 'box' ), LAMTD_Post_Types::SHOW, 'normal' );
+		add_meta_box( 'lamtd_media', __( 'Photos and video (before the show)', 'laminate-tour-dates' ), array( __CLASS__, 'box_media' ), LAMTD_Post_Types::SHOW, 'normal' );
 		add_meta_box( 'lamtd_setlist', __( 'Set list (after the show)', 'laminate-tour-dates' ), array( __CLASS__, 'box_setlist' ), LAMTD_Post_Types::SHOW, 'normal' );
 		add_meta_box( 'lamtd_gallery', __( 'Photos (after the show)', 'laminate-tour-dates' ), array( __CLASS__, 'box_gallery' ), LAMTD_Post_Types::SHOW, 'normal' );
 	}
@@ -346,6 +347,24 @@ class LAMTD_Admin {
 		echo '<p class="lamtd-hint">' . esc_html__( 'One song per line. Add a line with "Encore" before the encore songs. To add a note, put it after a | sign, such as "Kites | Live debut".', 'laminate-tour-dates' ) . '</p>';
 		printf( '<textarea name="lamtd[setlist]" rows="14" style="width:100%%">%s</textarea>', esc_textarea( self::v( $post->ID, 'setlist' ) ) );
 		printf( '<p><label><strong>%s</strong><br><input type="url" name="lamtd[playlist]" value="%s" placeholder="https://open.spotify.com/playlist/..." style="width:100%%"></label></p>', esc_html__( 'Playlist link (Spotify, Apple Music…)', 'laminate-tour-dates' ), esc_attr( self::v( $post->ID, 'playlist' ) ) );
+	}
+
+	/**
+	 * What fans see before the show.
+	 *
+	 * @param WP_Post $post Post.
+	 */
+	public static function box_media( $post ) {
+		$ids = array_filter( array_map( 'absint', explode( ',', (string) self::v( $post->ID, 'media' ) ) ) );
+		echo '<p class="lamtd-hint">' . esc_html__( 'Shown on this show\'s page until it has happened. Leave these empty to use the photos and video from Backstage > Settings. Drag photos into order. Best size: 2400 × 1350 pixels, landscape.', 'laminate-tour-dates' ) . '</p>';
+		echo '<ul class="lamtd-thumbs" data-lamtd-medialist>';
+		foreach ( $ids as $id ) {
+			echo '<li data-id="' . (int) $id . '">' . wp_get_attachment_image( $id, 'thumbnail' ) . '<button type="button" class="lamtd-thumb-x" aria-label="' . esc_attr__( 'Remove photo', 'laminate-tour-dates' ) . '">×</button></li>';
+		}
+		echo '</ul>';
+		printf( '<input type="hidden" name="lamtd[media]" value="%s" data-lamtd-media>', esc_attr( implode( ',', $ids ) ) );
+		printf( '<p><button type="button" class="button" data-lamtd-addmedia data-title="%1$s" data-remove="%2$s">%3$s</button></p>', esc_attr__( 'Photos for this show\'s page', 'laminate-tour-dates' ), esc_attr__( 'Remove photo', 'laminate-tour-dates' ), esc_html__( 'Add photos', 'laminate-tour-dates' ) );
+		printf( '<p><label for="lamtd-video"><strong>%1$s</strong></label><br><input type="url" class="large-text" id="lamtd-video" name="lamtd[video]" value="%2$s" placeholder="https://"><br><span class="description">%3$s</span></p>', esc_html__( 'Video', 'laminate-tour-dates' ), esc_attr( self::v( $post->ID, 'video' ) ), esc_html__( 'A YouTube or Vimeo link, or a video file from your site.', 'laminate-tour-dates' ) );
 	}
 
 	/**

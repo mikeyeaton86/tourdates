@@ -180,7 +180,13 @@ html.lamtdp-story-open, html.lamtdp-story-open body { overflow: hidden; }
 @media (prefers-reduced-motion: reduce) { .lamtdp-wl__dot::after, .lamtdp-wl__faces .lamtdp-wl__av, .lamtdp-wl__item.is-fresh { animation: none; } }
 
 /* ---------- Past shows: the hashtag is the headline ---------- */
+.lamtdp-wl__from { position: absolute; left: 8px; bottom: 8px; max-width: calc(100% - 16px); padding: 5px 10px; border-radius: 999px; background: color-mix(in srgb, var(--lamtd-bg) 82%, transparent); color: var(--lamtd-text); font-size: 12px; font-weight: 600; line-height: 1.2; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .lamtdp-wl--past { position: relative; margin-top: 18px; padding-top: 30px; border-top: 1px solid var(--lamtd-line); }
+/* Upcoming shows: whole rows only, so posts borrowed from the tour never leave a gap. */
+@container lamtd (min-width: 620px) { .lamtdp-wl--up:not(.lamtdp-wl--masonry) .lamtdp-wl__grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+@container lamtd (max-width: 619.9px) { .lamtdp-wl--up.is-filled .lamtdp-wl__item:nth-child(n+7) { display: none; } }
+.lamtdp-wl--up .lamtdp-sw__add { margin-top: 14px; }
+.lamtdp-wl--past.lamtdp-wl--up { margin-top: 0; padding-top: 0; border-top: 0; }
 .lamtdp-wl__hero { margin-bottom: 22px; }
 .lamtdp-wl__eyebrow { display: flex; align-items: center; gap: 10px; margin: 0 0 10px; font: 600 13px/1.2 var(--lamtd-font-btn); letter-spacing: .06em; text-transform: uppercase; color: var(--lamtd-muted); }
 .lamtdp-wl--past:not(:has(.lamtdp-wl__grid)) .lamtdp-wl__eyebrow .lamtdp-wl__dot { display: none; }

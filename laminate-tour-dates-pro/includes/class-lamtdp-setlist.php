@@ -18,7 +18,7 @@ class LAMTDP_Setlist {
 	public static function init() {
 		add_action( 'add_meta_boxes', array( __CLASS__, 'meta_box' ) );
 		add_action( 'save_post_' . LAMTD_Post_Types::SHOW, array( __CLASS__, 'save' ), 20 );
-		LAMTDP_Sections::add( 'songvote', __( 'Pick the songs voting (Pro)', 'laminate-tour-dates-pro' ), array( __CLASS__, 'section' ), 'top', 40 );
+		LAMTDP_Sections::add( 'songvote', __( 'Pick the songs voting (Pro)', 'laminate-tour-dates-pro' ), array( __CLASS__, 'section' ), 'end', 2 );
 		add_action( 'rest_api_init', array( __CLASS__, 'routes' ) );
 		add_action( 'wp_enqueue_scripts', array( __CLASS__, 'register_assets' ), 20 );
 	}

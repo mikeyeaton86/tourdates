@@ -158,18 +158,17 @@
 }
 
 /* Show page teaser */
-.lamtdp-sbt { display: grid; gap: 10px; }
+.lamtdp-sbt { container-type: inline-size; }
 .lamtdp-sbt__title { margin: 0; font-family: var(--lamtd-font-head); font-weight: var(--lamtd-head-weight); letter-spacing: var(--lamtd-tracking); text-transform: var(--lamtd-head-case); font-size: clamp(24px, 3.2vw, 34px); line-height: 1.05; color: var(--lamtd-text); }
-.lamtdp-sbt__sub { margin: 0; color: var(--lamtd-muted); font-size: 14px; }
-.lamtdp-sbt__list { list-style: none; margin: 4px 0 6px; padding: 0; display: grid; gap: 8px; }
-.lamtdp-sbt__song { display: grid; grid-template-columns: minmax(0, 1fr) minmax(80px, 34%) 44px; align-items: center; gap: 12px; font-weight: 600; }
-.lamtdp-sbt__song.is-wild { grid-template-columns: minmax(0, 1fr) minmax(80px, 34%) 44px; }
+.lamtdp-sbt__sub { margin: 8px 0 0; color: var(--lamtd-muted); font-size: 14px; }
+.lamtdp-sbt__list { list-style: none; margin: 14px 0 8px; padding: 0; columns: 1; column-gap: 44px; }
+@container (min-width: 700px) { .lamtdp-sbt__list { columns: 2; } }
+.lamtdp-sbt__song { display: grid; grid-template-columns: minmax(0, 1fr) clamp(64px, 24cqi, 120px) 44px; align-items: center; gap: 0 12px; margin: 0; padding: 9px 0; break-inside: avoid; font-weight: 600; font-size: 16px; line-height: 1.35; }
 .lamtdp-sbt__name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.lamtdp-sbt__bar { height: 6px; border-radius: 6px; background: color-mix(in srgb, var(--lamtd-text) 12%, transparent); overflow: hidden; }
+.lamtdp-sbt__bar { height: 5px; border-radius: 6px; background: color-mix(in srgb, var(--lamtd-text) 12%, transparent); overflow: hidden; }
 .lamtdp-sbt__bar i { display: block; width: var(--p); height: 100%; border-radius: inherit; background: var(--lamtd-grad); }
-.lamtdp-sbt__pct { text-align: right; font-variant-numeric: tabular-nums; }
-.lamtdp-sbt__tag { grid-column: 1; font-style: normal; font-size: 11px; font-weight: 700; color: var(--lamtd-accent); margin-top: -6px; text-transform: uppercase; letter-spacing: .06em; }
-.lamtdp-sbt__more { justify-self: start; }
+.lamtdp-sbt__pct { font-size: 14px; font-weight: 500; color: var(--lamtd-muted); text-align: right; font-variant-numeric: tabular-nums; }
+.lamtdp-sbt__tag { grid-column: 1; font-style: normal; font-size: 11px; font-weight: 700; color: var(--lamtd-accent); margin-top: 1px; }
 
 /* Songs in a show page's set list that open in the Songbook. The whole line is the tap target. */
 .lamtdp-songlinks .lamtd-sl li { position: relative; }

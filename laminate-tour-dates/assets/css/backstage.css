@@ -1838,6 +1838,9 @@ select.in {
 	grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
 	gap: 12px;
 }
+.f > small + .photos {
+	margin-top: 12px;
+}
 .photo {
 	border-radius: 20px;
 	overflow: hidden;
@@ -2530,6 +2533,12 @@ select.in {
 	touch-action: none;
 	flex: none;
 	border-radius: 12px;
+}
+.lr.fixed {
+	padding-left: 4px;
+}
+.lay.pins {
+	border-bottom: 6px solid var(--hair);
 }
 .grip svg {
 	width: 22px;

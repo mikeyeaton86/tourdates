@@ -3,7 +3,7 @@ Requires at least: 6.5
 Tested up to: 7.2
 Requires PHP: 7.4
 Requires Plugins: laminate-tour-dates
-Stable tag: 0.1.25
+Stable tag: 0.1.26
 License: GPLv2 or later
 
 Pro add-on for Laminate Tour Dates. Needs the free Laminate Tour Dates plugin.
@@ -28,6 +28,10 @@ Laminate finds each show on the map from its venue, city and country when you sa
 Under Tour dates > Tour map you can choose the map area: the whole world as a globe, one continent, or one country (for example just the UK), with a live preview. A continent or country shows on its own, tilted in 3D, with the shows inside it. Set a different area on one list with `[laminate_tour_dates map_area="GB"]` or `map_area="europe"`, or in the block settings.
 
 Hide the map on one list with `[laminate_tour_dates map="no"]`, or switch off "Show map" on the block.
+
+= Street map on show pages =
+
+An upcoming show's page has a street map around the venue, in the colours of your look, with zoom, directions and a link to Google Street View. For a big map on top of the page, choose the Map layout in Look > Layout > Show page. The map's pictures come from OpenStreetMap (tile.openstreetmap.org) when a fan scrolls to it, so OpenStreetMap receives the fan's IP address ([privacy policy](https://osmfoundation.org/wiki/Privacy_Policy)). Switch the map off under Look > Show or hide. A show found only by its city shows an area instead of a pin; set the exact spot from the show, under Map location.
 
 = Tour alerts and your email list =
 
@@ -62,6 +66,12 @@ More Pro features (map, alerts, fan features, merch shop sync, fan insights) are
 The files in assets/logos are the services' own artwork, made smaller. They belong to their owners and are not covered by this plugin's licence. Follow each service's brand rules when you use them. Apple and Apple Music are trademarks of Apple Inc., registered in the U.S. and other countries and regions.
 
 == Changelog ==
+
+= 0.1.26 =
+* New: a street map on upcoming show pages, in the colours of your look. Fans can zoom, drag, open directions or look around in Street View. Needs Laminate Tour Dates 0.1.26.
+* New: the Map layout for show pages, with a big street map on top.
+* The social wall now builds hype before a show: it sits high on the page, and until fans post for that city it fills with the best posts you approved from other shows, each with its city on it. You can switch this off.
+* Songs you might hear is shorter, and Start a squad no longer competes with Buy tickets.
 
 = 0.1.25 =
 * Boxes on the Tour map, Social wall, Fan insights and Songbook screens have their names beside them.

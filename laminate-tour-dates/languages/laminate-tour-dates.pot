@@ -2,30 +2,33 @@
 # This file is distributed under the GPL-2.0-or-later.
 msgid ""
 msgstr ""
-"Content-Transfer-Encoding: 8bit\n"
-"Content-Type: text/plain; charset=UTF-8\n"
-"Language-Team: LANGUAGE <LL@li.org>\n"
-"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
-"MIME-Version: 1.0\n"
-"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2026-12-28T18:27:25+00:00\n"
-"Project-Id-Version: Laminate Tour Dates 0.1.24\n"
+"Project-Id-Version: Laminate Tour Dates 0.1.26\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/laminate-tour-dates\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"POT-Creation-Date: 2026-12-30T07:59:05+00:00\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: laminate-tour-dates\n"
-"X-Generator: WP-CLI 3.0.1\n"
 
 #. Plugin Name of the plugin
 #: laminate-tour-dates.php:3
+#: laminate-tour-dates.php
 msgid "Laminate Tour Dates"
 msgstr ""
 
 #. Plugin URI of the plugin
 #: laminate-tour-dates.php:8
+#: laminate-tour-dates.php
 msgid "https://laminatetourdates.com/"
 msgstr ""
 
 #. Description of the plugin
 #: laminate-tour-dates.php:4
+#: laminate-tour-dates.php
 msgid "Beautiful tour dates for bands, comedians and theatre companies: named tours, festivals, ticket badges, filters, show pages and past shows."
 msgstr ""
 
@@ -36,6 +39,8 @@ msgstr ""
 #: includes/class-lamtd-elementor.php:32
 #: includes/class-lamtd-post-types.php:95
 #: includes/class-lamtd-shell.php:235
+#: laminate-tour-dates.php
+#: includes/class-lamtd-post-types.php:97
 msgid "Laminate"
 msgstr ""
 
@@ -72,12 +77,15 @@ msgstr ""
 #: includes/class-lamtd-customize.php:651
 #: includes/class-lamtd-shell.php:172
 #: assets/js/backstage-look.js:1053
+#: includes/class-lamtd-customize.php:657
+#: assets/js/backstage-look.js:1062
 msgid "Cancel"
 msgstr ""
 
 #: includes/class-lamtd-admin.php:111
 #: includes/class-lamtd-render.php:856
 #: assets/js/backstage.js:1625
+#: assets/js/backstage.js:1634
 msgid "Encore"
 msgstr ""
 
@@ -97,6 +105,10 @@ msgstr ""
 #: assets/js/backstage-prefs.js:110
 #: assets/js/backstage-prefs.js:167
 #: assets/js/backstage-prefs.js:177
+#: includes/class-lamtd-admin.php:582
+#: assets/js/backstage-prefs.js:121
+#: assets/js/backstage-prefs.js:180
+#: assets/js/backstage-prefs.js:190
 msgid "Settings"
 msgstr ""
 
@@ -116,6 +128,8 @@ msgstr ""
 #: includes/class-lamtd-prefs.php:235
 #: includes/elementor/class-lamtd-widget-tour-dates.php:94
 #: assets/js/backstage.js:1459
+#: includes/class-lamtd-post-types.php:116
+#: assets/js/backstage.js:1467
 msgid "Tour"
 msgstr ""
 
@@ -125,23 +139,31 @@ msgstr ""
 #: includes/class-lamtd-running.php:233
 #: includes/class-lamtd-settings.php:489
 #: assets/js/backstage-look.js:163
+#: includes/class-lamtd-layout.php:187
+#: includes/class-lamtd-layout.php:188
+#: includes/class-lamtd-settings.php:494
 msgid "Running order"
 msgstr ""
 
 #: includes/class-lamtd-admin.php:145
+#: includes/class-lamtd-admin.php:146
 msgid "Set list (after the show)"
 msgstr ""
 
 #: includes/class-lamtd-admin.php:146
+#: includes/class-lamtd-admin.php:147
 msgid "Photos (after the show)"
 msgstr ""
 
 #: includes/class-lamtd-admin.php:183
+#: includes/class-lamtd-admin.php:184
 msgid "The title is the venue or festival name, for example \"Wembley Stadium\" or \"Glastonbury Festival\"."
 msgstr ""
 
 #: includes/class-lamtd-admin.php:185
 #: assets/js/backstage-look.js:405
+#: includes/class-lamtd-admin.php:186
+#: assets/js/backstage-look.js:409
 msgid "Type"
 msgstr ""
 
@@ -155,49 +177,67 @@ msgstr ""
 #: assets/js/backstage.js:1415
 #: assets/js/backstage.js:1436
 #: blocks/tour-dates/editor.js:32
+#: includes/class-lamtd-admin.php:191
+#: includes/class-lamtd-post-types.php:92
+#: includes/class-lamtd-settings.php:552
+#: includes/class-lamtd-settings.php:591
+#: includes/class-lamtd-settings.php:598
+#: assets/js/backstage.js:1444
 msgid "Show"
 msgstr ""
 
 #: includes/class-lamtd-admin.php:191
+#: includes/class-lamtd-admin.php:192
 msgid "Festival appearance"
 msgstr ""
 
 #: includes/class-lamtd-admin.php:197
+#: includes/class-lamtd-admin.php:198
 msgid "Date"
 msgstr ""
 
 #: includes/class-lamtd-admin.php:197
+#: includes/class-lamtd-admin.php:198
 msgid "(first day for festivals)"
 msgstr ""
 
 #: includes/class-lamtd-admin.php:198
+#: includes/class-lamtd-admin.php:199
 msgid "Last day"
 msgstr ""
 
 #: includes/class-lamtd-admin.php:199
+#: includes/class-lamtd-admin.php:200
 msgid "The day you play"
 msgstr ""
 
 #: includes/class-lamtd-admin.php:200
+#: includes/class-lamtd-admin.php:201
 msgid "Other days you play"
 msgstr ""
 
 #: includes/class-lamtd-admin.php:205
+#: includes/class-lamtd-admin.php:206
 msgid "Another day you play"
 msgstr ""
 
 #: includes/class-lamtd-admin.php:207
+#: includes/class-lamtd-admin.php:208
 msgid "+ Add another day"
 msgstr ""
 
 #: includes/class-lamtd-admin.php:209
 #: assets/js/backstage.js:1436
+#: includes/class-lamtd-admin.php:210
+#: assets/js/backstage.js:1444
 msgid "Stage"
 msgstr ""
 
 #: includes/class-lamtd-admin.php:209
 #: includes/class-lamtd-sample.php:256
 #: assets/js/backstage.js:1436
+#: includes/class-lamtd-admin.php:210
+#: assets/js/backstage.js:1444
 msgid "Main stage"
 msgstr ""
 
@@ -209,6 +249,9 @@ msgstr ""
 #: assets/js/backstage.js:1254
 #: assets/js/backstage.js:1436
 #: assets/js/backstage.js:1621
+#: includes/class-lamtd-admin.php:211
+#: assets/js/backstage.js:1444
+#: assets/js/backstage.js:1630
 msgid "Doors"
 msgstr ""
 
@@ -218,10 +261,13 @@ msgstr ""
 #: assets/js/backstage.js:1212
 #: assets/js/backstage.js:1254
 #: assets/js/backstage.js:1436
+#: includes/class-lamtd-admin.php:212
+#: assets/js/backstage.js:1444
 msgid "Show time"
 msgstr ""
 
 #: includes/class-lamtd-admin.php:211
+#: includes/class-lamtd-admin.php:212
 msgid "(leave empty for \"Set time TBA\")"
 msgstr ""
 
@@ -230,14 +276,19 @@ msgstr ""
 #: assets/js/backstage.js:1105
 #: assets/js/backstage.js:1216
 #: assets/js/backstage.js:1439
+#: includes/class-lamtd-admin.php:213
+#: includes/class-lamtd-admin.php:460
+#: assets/js/backstage.js:1447
 msgid "City"
 msgstr ""
 
 #: includes/class-lamtd-admin.php:213
+#: includes/class-lamtd-admin.php:214
 msgid "Country"
 msgstr ""
 
 #: includes/class-lamtd-admin.php:214
+#: includes/class-lamtd-admin.php:215
 msgid "Region"
 msgstr ""
 
@@ -251,14 +302,19 @@ msgstr ""
 #: assets/js/backstage.js:741
 #: assets/js/backstage.js:1210
 #: assets/js/backstage.js:1387
+#: includes/class-lamtd-admin.php:217
+#: includes/class-lamtd-admin.php:461
+#: assets/js/backstage-prefs.js:128
 msgid "Tickets"
 msgstr ""
 
 #: includes/class-lamtd-admin.php:218
+#: includes/class-lamtd-admin.php:219
 msgid "On-sale date and time"
 msgstr ""
 
 #: includes/class-lamtd-admin.php:218
+#: includes/class-lamtd-admin.php:219
 msgid "shows a countdown"
 msgstr ""
 
@@ -270,24 +326,32 @@ msgstr ""
 #: assets/js/backstage.js:1254
 #: assets/js/backstage.js:1446
 #: assets/js/backstage.js:1447
+#: includes/class-lamtd-admin.php:221
+#: assets/js/backstage.js:1454
+#: assets/js/backstage.js:1455
 msgid "Ticket link"
 msgstr ""
 
 #: includes/class-lamtd-admin.php:220
+#: includes/class-lamtd-admin.php:221
 msgid "(the festival's own ticket page)"
 msgstr ""
 
 #: includes/class-lamtd-admin.php:222
+#: includes/class-lamtd-admin.php:223
 msgid "Price text"
 msgstr ""
 
 #: includes/class-lamtd-admin.php:223
+#: includes/class-lamtd-admin.php:224
 msgid "Lowest price (number, for the price filter)"
 msgstr ""
 
 #: includes/class-lamtd-admin.php:224
 #: includes/class-lamtd-settings.php:265
 #: assets/js/backstage.js:1462
+#: includes/class-lamtd-admin.php:225
+#: assets/js/backstage.js:1471
 msgid "Venue size"
 msgstr ""
 
@@ -297,16 +361,21 @@ msgstr ""
 #: assets/js/backstage.js:1214
 #: assets/js/backstage.js:1254
 #: assets/js/backstage.js:1460
+#: includes/class-lamtd-admin.php:227
+#: assets/js/backstage.js:1468
 msgid "Age"
 msgstr ""
 
 #: includes/class-lamtd-admin.php:228
 #: includes/class-lamtd-settings.php:266
 #: assets/js/backstage.js:1462
+#: includes/class-lamtd-admin.php:229
+#: assets/js/backstage.js:1471
 msgid "Accessibility"
 msgstr ""
 
 #: includes/class-lamtd-admin.php:233
+#: includes/class-lamtd-admin.php:234
 msgid "Secret show: only fans with the passcode can see it"
 msgstr ""
 
@@ -314,65 +383,86 @@ msgstr ""
 #: assets/js/backstage.js:1099
 #: assets/js/backstage.js:1171
 #: assets/js/backstage.js:1459
+#: includes/class-lamtd-admin.php:253
+#: assets/js/backstage.js:1467
 msgid "No tour"
 msgstr ""
 
 #: includes/class-lamtd-admin.php:259
+#: includes/class-lamtd-admin.php:260
 msgid "Add or edit tours"
 msgstr ""
 
 #: includes/class-lamtd-admin.php:274
+#: includes/class-lamtd-admin.php:275
 msgid "Photographer's Instagram"
 msgstr ""
 
 #: includes/class-lamtd-admin.php:277
+#: includes/class-lamtd-admin.php:278
 msgid "Shown with the photo on show pages, such as @anaruiz.photo"
 msgstr ""
 
 #: includes/class-lamtd-admin.php:346
+#: includes/class-lamtd-admin.php:347
 msgid "One song per line. Add a line with \"Encore\" before the encore songs. To add a note, put it after a | sign, such as \"Kites | Live debut\"."
 msgstr ""
 
 #: includes/class-lamtd-admin.php:348
+#: includes/class-lamtd-admin.php:349
 msgid "Playlist link (Spotify, Apple Music…)"
 msgstr ""
 
 #: includes/class-lamtd-admin.php:358
+#: includes/class-lamtd-admin.php:377
 msgid "Photos from the night, shown on the show page once it has passed. Pick as many as you like at once, drag them into order (the first is shown largest), use each image's caption as the photo credit, and add the photographer's Instagram handle in the image details. Choose the layout in Settings."
 msgstr ""
 
 #: includes/class-lamtd-admin.php:359
+#: includes/class-lamtd-admin.php:378
 msgid "Best size: 2400 × 1350 pixels, landscape (16:9)."
 msgstr ""
 
 #: includes/class-lamtd-admin.php:359
+#: includes/class-lamtd-admin.php:378
 msgid "Photos fill the full width of the slideshow. Other shapes work too and are cropped to fit: anything 1600 pixels wide or more stays sharp. Phones show a taller crop, so keep faces away from the left and right edges. Press Crop on a photo to choose the part that always stays in view."
 msgstr ""
 
 #: includes/class-lamtd-admin.php:366
 #: includes/class-lamtd-admin.php:386
+#: includes/class-lamtd-admin.php:385
+#: includes/class-lamtd-admin.php:405
 msgid "Crop"
 msgstr ""
 
 #: includes/class-lamtd-admin.php:369
+#: includes/class-lamtd-admin.php:362
+#: includes/class-lamtd-admin.php:366
+#: includes/class-lamtd-admin.php:388
 msgid "Remove photo"
 msgstr ""
 
 #: includes/class-lamtd-admin.php:375
+#: includes/class-lamtd-admin.php:394
 msgid "Click the part of the photo to keep in view"
 msgstr ""
 
 #: includes/class-lamtd-admin.php:376
+#: includes/class-lamtd-admin.php:395
 msgid "Focus point. Move it with the arrow keys."
 msgstr ""
 
 #: includes/class-lamtd-admin.php:379
 #: assets/js/backstage.js:1674
+#: includes/class-lamtd-admin.php:398
+#: assets/js/backstage.js:1699
 msgid "Computers and tablets"
 msgstr ""
 
 #: includes/class-lamtd-admin.php:380
 #: assets/js/backstage.js:1674
+#: includes/class-lamtd-admin.php:399
+#: assets/js/backstage.js:1699
 msgid "Phones"
 msgstr ""
 
@@ -380,36 +470,47 @@ msgstr ""
 #: assets/js/backstage.js:637
 #: assets/js/backstage.js:843
 #: assets/js/backstage.js:1217
+#: includes/class-lamtd-admin.php:401
 msgid "Done"
 msgstr ""
 
 #: includes/class-lamtd-admin.php:382
+#: includes/class-lamtd-admin.php:401
 msgid "Back to automatic"
 msgstr ""
 
 #: includes/class-lamtd-admin.php:382
+#: includes/class-lamtd-admin.php:401
 msgid "Saved when you update the show."
 msgstr ""
 
 #: includes/class-lamtd-admin.php:386
 #: assets/js/backstage.js:1644
+#: includes/class-lamtd-admin.php:405
+#: assets/js/backstage.js:1660
 msgid "Photos from the night (best size: 2400 × 1350 pixels, landscape)"
 msgstr ""
 
 #: includes/class-lamtd-admin.php:386
+#: includes/class-lamtd-admin.php:405
 msgid "Add to show"
 msgstr ""
 
 #: includes/class-lamtd-admin.php:386
 #: assets/js/backstage.js:1432
+#: includes/class-lamtd-admin.php:366
+#: includes/class-lamtd-admin.php:405
+#: assets/js/backstage.js:1434
 msgid "Add photos"
 msgstr ""
 
 #: includes/class-lamtd-admin.php:440
+#: includes/class-lamtd-admin.php:459
 msgid "Show date"
 msgstr ""
 
 #: includes/class-lamtd-admin.php:443
+#: includes/class-lamtd-admin.php:462
 msgid "Going"
 msgstr ""
 
@@ -420,157 +521,200 @@ msgstr ""
 #: assets/js/backstage.js:1105
 #: assets/js/backstage.js:1436
 #: assets/js/backstage.js:1439
+#: includes/class-lamtd-admin.php:480
+#: assets/js/backstage.js:1444
+#: assets/js/backstage.js:1447
 msgid "Festival"
 msgstr ""
 
 #: includes/class-lamtd-admin.php:464
+#: includes/class-lamtd-admin.php:483
 msgid "Secret"
 msgstr ""
 
 #: includes/class-lamtd-admin.php:522
 #: includes/class-lamtd-admin.php:535
+#: includes/class-lamtd-admin.php:541
+#: includes/class-lamtd-admin.php:554
 msgid "Subtitle"
 msgstr ""
 
 #: includes/class-lamtd-admin.php:522
+#: includes/class-lamtd-admin.php:541
 msgid "Stadiums 2027"
 msgstr ""
 
 #: includes/class-lamtd-admin.php:523
 #: includes/class-lamtd-admin.php:536
+#: includes/class-lamtd-admin.php:542
+#: includes/class-lamtd-admin.php:555
 msgid "Tag colour"
 msgstr ""
 
 #: includes/class-lamtd-admin.php:563
+#: includes/class-lamtd-admin.php:582
 msgid "Laminate settings"
 msgstr ""
 
 #: includes/class-lamtd-admin.php:574
 #: includes/class-lamtd-admin.php:600
+#: includes/class-lamtd-admin.php:593
+#: includes/class-lamtd-admin.php:619
 msgid "Laminate Pro"
 msgstr ""
 
 #: includes/class-lamtd-admin.php:574
+#: includes/class-lamtd-admin.php:593
 msgid "Upgrade to Pro"
 msgstr ""
 
 #: includes/class-lamtd-admin.php:583
+#: includes/class-lamtd-admin.php:602
 msgid "Animated tour map"
 msgstr ""
 
 #: includes/class-lamtd-admin.php:583
+#: includes/class-lamtd-admin.php:602
 msgid "Pins, routes and Play the tour."
 msgstr ""
 
 #: includes/class-lamtd-admin.php:584
+#: includes/class-lamtd-admin.php:603
 msgid "Near me and My shows filters"
 msgstr ""
 
 #: includes/class-lamtd-admin.php:584
+#: includes/class-lamtd-admin.php:603
 msgid "Fans find the closest show."
 msgstr ""
 
 #: includes/class-lamtd-admin.php:585
+#: includes/class-lamtd-admin.php:604
 msgid "Alerts and email list"
 msgstr ""
 
 #: includes/class-lamtd-admin.php:585
+#: includes/class-lamtd-admin.php:604
 msgid "On-sale and near-you emails, with Mailchimp and Klaviyo sync."
 msgstr ""
 
 #: includes/class-lamtd-admin.php:586
+#: includes/class-lamtd-admin.php:605
 msgid "Waitlist for sold-out shows"
 msgstr ""
 
 #: includes/class-lamtd-admin.php:586
+#: includes/class-lamtd-admin.php:605
 msgid "Returned tickets offered in order."
 msgstr ""
 
 #: includes/class-lamtd-admin.php:587
+#: includes/class-lamtd-admin.php:606
 msgid "Super-fan tiers"
 msgstr ""
 
 #: includes/class-lamtd-admin.php:587
+#: includes/class-lamtd-admin.php:606
 msgid "One-time codes, verified fans and Patreon members."
 msgstr ""
 
 #: includes/class-lamtd-admin.php:588
+#: includes/class-lamtd-admin.php:607
 msgid "Bring us to your city"
 msgstr ""
 
 #: includes/class-lamtd-admin.php:588
+#: includes/class-lamtd-admin.php:607
 msgid "Fan votes on a demand map."
 msgstr ""
 
 #: includes/class-lamtd-admin.php:589
+#: includes/class-lamtd-admin.php:608
 msgid "Set list voting"
 msgstr ""
 
 #: includes/class-lamtd-admin.php:589
+#: includes/class-lamtd-admin.php:608
 msgid "Fans pick songs for upcoming shows."
 msgstr ""
 
 #: includes/class-lamtd-admin.php:590
+#: includes/class-lamtd-admin.php:609
 msgid "I was there and memories"
 msgstr ""
 
 #: includes/class-lamtd-admin.php:590
+#: includes/class-lamtd-admin.php:609
 msgid "Gig history and shareable fan memories."
 msgstr ""
 
 #: includes/class-lamtd-admin.php:591
+#: includes/class-lamtd-admin.php:610
 msgid "Fan photo uploads"
 msgstr ""
 
 #: includes/class-lamtd-admin.php:591
+#: includes/class-lamtd-admin.php:610
 msgid "Per-show uploads with an approval queue."
 msgstr ""
 
 #: includes/class-lamtd-admin.php:592
+#: includes/class-lamtd-admin.php:611
 msgid "Merch shop"
 msgstr ""
 
 #: includes/class-lamtd-admin.php:592
+#: includes/class-lamtd-admin.php:611
 msgid "Shopify and WooCommerce sync, with discounts."
 msgstr ""
 
 #: includes/class-lamtd-admin.php:593
+#: includes/class-lamtd-admin.php:612
 msgid "Photo share cards"
 msgstr ""
 
 #: includes/class-lamtd-admin.php:593
+#: includes/class-lamtd-admin.php:612
 msgid "Your live photos and logo on share cards."
 msgstr ""
 
 #: includes/class-lamtd-admin.php:594
+#: includes/class-lamtd-admin.php:613
 msgid "Fan insights"
 msgstr ""
 
 #: includes/class-lamtd-admin.php:594
+#: includes/class-lamtd-admin.php:613
 msgid "Where fans are, where to add a date, smart emails and promoter reports."
 msgstr ""
 
 #: includes/class-lamtd-admin.php:595
+#: includes/class-lamtd-admin.php:614
 msgid "One-click import"
 msgstr ""
 
 #: includes/class-lamtd-admin.php:595
+#: includes/class-lamtd-admin.php:614
 msgid "From Bandsintown, Songkick, Ticketmaster or Eventbrite."
 msgstr ""
 
 #: includes/class-lamtd-admin.php:596
+#: includes/class-lamtd-admin.php:615
 msgid "Roster mode"
 msgstr ""
 
 #: includes/class-lamtd-admin.php:596
+#: includes/class-lamtd-admin.php:615
 msgid "Many artists on one site."
 msgstr ""
 
 #: includes/class-lamtd-admin.php:601
+#: includes/class-lamtd-admin.php:620
 msgid "Pro is an add-on that sits on top of Laminate. It is a separate plugin that adds these features. Everything in this plugin stays free and fully working without it."
 msgstr ""
 
 #: includes/class-lamtd-admin.php:609
+#: includes/class-lamtd-admin.php:628
 msgid "Get Laminate Pro"
 msgstr ""
 
@@ -580,6 +724,7 @@ msgstr ""
 #: includes/class-lamtd-post-types.php:89
 #: assets/js/backstage.js:598
 #: assets/js/backstage.js:618
+#: includes/class-lamtd-post-types.php:91
 msgid "Shows"
 msgstr ""
 
@@ -619,6 +764,9 @@ msgstr ""
 #: assets/js/backstage-merch.js:108
 #: assets/js/backstage-merch.js:118
 #: blocks/merch/editor.js:21
+#: includes/class-lamtd-layout.php:128
+#: includes/class-lamtd-layout.php:369
+#: assets/js/backstage-look.js:423
 msgid "Merch"
 msgstr ""
 
@@ -627,6 +775,9 @@ msgstr ""
 #: assets/js/backstage-look.js:1048
 #: assets/js/backstage-look.js:1053
 #: assets/js/backstage-look.js:1091
+#: assets/js/backstage-look.js:1057
+#: assets/js/backstage-look.js:1062
+#: assets/js/backstage-look.js:1100
 msgid "Look"
 msgstr ""
 
@@ -651,6 +802,7 @@ msgstr ""
 
 #: includes/class-lamtd-backstage.php:793
 #: assets/js/backstage.js:1769
+#: assets/js/backstage.js:1794
 msgid "A show needs a date and a venue before fans can see it."
 msgstr ""
 
@@ -696,22 +848,27 @@ msgstr ""
 
 #: includes/class-lamtd-customize.php:489
 #: assets/js/backstage-look.js:422
+#: assets/js/backstage-look.js:427
 msgid "Date size"
 msgstr ""
 
 #: includes/class-lamtd-customize.php:499
 #: includes/class-lamtd-settings.php:809
+#: includes/class-lamtd-settings.php:830
 msgid "Headlines"
 msgstr ""
 
 #: includes/class-lamtd-customize.php:500
 #: includes/class-lamtd-settings.php:434
+#: includes/class-lamtd-settings.php:439
 msgid "Text"
 msgstr ""
 
 #: includes/class-lamtd-customize.php:501
 #: includes/class-lamtd-settings.php:441
 #: assets/js/backstage-look.js:410
+#: includes/class-lamtd-settings.php:446
+#: assets/js/backstage-look.js:414
 msgid "Buttons"
 msgstr ""
 
@@ -719,6 +876,9 @@ msgstr ""
 #: includes/class-lamtd-customize.php:674
 #: assets/js/backstage-look.js:525
 #: assets/js/backstage-prefs.js:120
+#: includes/class-lamtd-customize.php:680
+#: assets/js/backstage-look.js:530
+#: assets/js/backstage-prefs.js:132
 msgid "Google fonts"
 msgstr ""
 
@@ -740,11 +900,13 @@ msgstr ""
 
 #: includes/class-lamtd-customize.php:529
 #: assets/js/backstage-look.js:428
+#: assets/js/backstage-look.js:433
 msgid "Bold stamp"
 msgstr ""
 
 #: includes/class-lamtd-customize.php:530
 #: assets/js/backstage-look.js:428
+#: assets/js/backstage-look.js:433
 msgid "Quiet badge"
 msgstr ""
 
@@ -755,6 +917,7 @@ msgstr ""
 #: includes/class-lamtd-customize.php:541
 #: includes/class-lamtd-render.php:287
 #: assets/js/backstage-look.js:487
+#: assets/js/backstage-look.js:492
 msgid "We play"
 msgstr ""
 
@@ -764,22 +927,26 @@ msgstr ""
 
 #: includes/class-lamtd-customize.php:552
 #: assets/js/backstage-look.js:429
+#: assets/js/backstage-look.js:434
 msgid "Before the date"
 msgstr ""
 
 #: includes/class-lamtd-customize.php:553
 #: assets/js/backstage-look.js:429
+#: assets/js/backstage-look.js:434
 msgid "After the date"
 msgstr ""
 
 #: includes/class-lamtd-customize.php:564
 #: assets/js/backstage-look.js:405
+#: assets/js/backstage-look.js:409
 msgid "Colours"
 msgstr ""
 
 #: includes/class-lamtd-customize.php:570
 #: assets/js/backstage-look.js:156
 #: assets/js/backstage-look.js:412
+#: assets/js/backstage-look.js:416
 msgid "Dates"
 msgstr ""
 
@@ -789,11 +956,13 @@ msgstr ""
 
 #: includes/class-lamtd-customize.php:582
 #: assets/js/backstage-look.js:422
+#: assets/js/backstage-look.js:427
 msgid "Venue name size"
 msgstr ""
 
 #: includes/class-lamtd-customize.php:583
 #: assets/js/backstage-look.js:422
+#: assets/js/backstage-look.js:427
 msgid "Text size"
 msgstr ""
 
@@ -803,53 +972,67 @@ msgstr ""
 
 #: includes/class-lamtd-customize.php:595
 #: assets/js/backstage-look.js:423
+#: assets/js/backstage-look.js:428
 msgid "Gradient angle"
 msgstr ""
 
 #: includes/class-lamtd-customize.php:607
+#: includes/class-lamtd-customize.php:613
 msgid "Badges, notices and festivals"
 msgstr ""
 
 #: includes/class-lamtd-customize.php:614
 #: assets/js/backstage-look.js:423
+#: includes/class-lamtd-customize.php:620
+#: assets/js/backstage-look.js:428
 msgid "Notice size"
 msgstr ""
 
 #: includes/class-lamtd-customize.php:615
 #: assets/js/backstage-look.js:423
+#: includes/class-lamtd-customize.php:621
+#: assets/js/backstage-look.js:428
 msgid "Lines on cancelled shows"
 msgstr ""
 
 #: includes/class-lamtd-customize.php:637
+#: includes/class-lamtd-customize.php:643
 msgid "Customize"
 msgstr ""
 
 #: includes/class-lamtd-customize.php:638
+#: includes/class-lamtd-customize.php:644
 msgid "Customize your dates"
 msgstr ""
 
 #: includes/class-lamtd-customize.php:639
+#: includes/class-lamtd-customize.php:645
 msgid "Only you can see this. Fans see your changes once you press Save."
 msgstr ""
 
 #: includes/class-lamtd-customize.php:640
+#: includes/class-lamtd-customize.php:646
 msgid "Presets"
 msgstr ""
 
 #: includes/class-lamtd-customize.php:641
+#: includes/class-lamtd-customize.php:647
 msgid "A preset changes your colours. Your fonts, dates and buttons stay as they are."
 msgstr ""
 
 #: includes/class-lamtd-customize.php:642
+#: includes/class-lamtd-customize.php:648
 msgid "Style to change"
 msgstr ""
 
 #: includes/class-lamtd-customize.php:643
+#: includes/class-lamtd-customize.php:649
 msgid "Your main style. Saving changes every page, except lists that use their own saved style."
 msgstr ""
 
 #. translators: %s: name of a saved style
 #: includes/class-lamtd-customize.php:645
+#: includes/class-lamtd-customize.php:651
 #, php-format
 msgid "A list on this page uses the saved style \"%s\". Saving changes it on every page that uses it."
 msgstr ""
@@ -860,85 +1043,110 @@ msgstr ""
 #: assets/js/backstage-look.js:1053
 #: assets/js/backstage.js:1415
 #: assets/js/backstage.js:1677
+#: includes/class-lamtd-customize.php:652
+#: assets/js/backstage-look.js:673
+#: assets/js/backstage-look.js:1062
+#: assets/js/backstage.js:1702
 msgid "Save"
 msgstr ""
 
 #: includes/class-lamtd-customize.php:647
 #: assets/js/backstage-look.js:994
+#: includes/class-lamtd-customize.php:653
+#: assets/js/backstage-look.js:1003
 msgid "Saving…"
 msgstr ""
 
 #: includes/class-lamtd-customize.php:648
 #: assets/js/backstage-look.js:1008
+#: includes/class-lamtd-customize.php:654
+#: assets/js/backstage-look.js:1017
 msgid "Saved. Fans see it now."
 msgstr ""
 
 #: includes/class-lamtd-customize.php:649
 #: assets/js/backstage.js:248
 #: assets/js/backstage.js:1372
+#: includes/class-lamtd-customize.php:655
 msgid "Undo"
 msgstr ""
 
 #: includes/class-lamtd-customize.php:650
 #: assets/js/backstage-look.js:1008
+#: includes/class-lamtd-customize.php:656
+#: assets/js/backstage-look.js:1017
 msgid "Undone. Fans see your earlier look again."
 msgstr ""
 
 #: includes/class-lamtd-customize.php:652
+#: includes/class-lamtd-customize.php:658
 msgid "Nothing changed yet"
 msgstr ""
 
 #: includes/class-lamtd-customize.php:653
+#: includes/class-lamtd-customize.php:659
 msgid "Not saved yet"
 msgstr ""
 
 #. translators: %s: names of the styles that were changed
 #: includes/class-lamtd-customize.php:655
+#: includes/class-lamtd-customize.php:661
 #, php-format
 msgid "Not saved yet: %s"
 msgstr ""
 
 #: includes/class-lamtd-customize.php:656
+#: includes/class-lamtd-customize.php:662
 msgid "Your unsaved changes are still here."
 msgstr ""
 
 #: includes/class-lamtd-customize.php:657
+#: includes/class-lamtd-customize.php:663
 msgid "You have changes that are not saved."
 msgstr ""
 
 #: includes/class-lamtd-customize.php:658
+#: includes/class-lamtd-customize.php:664
 msgid "You have changes that are not saved. Leave this site without them?"
 msgstr ""
 
 #: includes/class-lamtd-customize.php:659
+#: includes/class-lamtd-customize.php:665
 msgid "Keep editing"
 msgstr ""
 
 #: includes/class-lamtd-customize.php:660
+#: includes/class-lamtd-customize.php:666
 msgid "Throw them away"
 msgstr ""
 
 #: includes/class-lamtd-customize.php:661
+#: includes/class-lamtd-customize.php:667
 msgid "Leave"
 msgstr ""
 
 #: includes/class-lamtd-customize.php:662
+#: includes/class-lamtd-customize.php:668
 msgid "That didn't save. Check your connection and try again. Your changes are still here."
 msgstr ""
 
 #: includes/class-lamtd-customize.php:663
+#: includes/class-lamtd-customize.php:669
 msgid "You were signed out or this page is too old to save. Reload it and sign in. Your changes will still be here."
 msgstr ""
 
 #: includes/class-lamtd-customize.php:664
+#: includes/class-lamtd-customize.php:670
 msgid "This can't be shown here right now, but it will still be saved."
 msgstr ""
 
 #: includes/class-lamtd-customize.php:665
+#: includes/class-lamtd-customize.php:671
 msgid "Nothing on this page uses this."
 msgstr ""
 
 #: includes/class-lamtd-customize.php:666
+#: includes/class-lamtd-customize.php:672
 msgid "Open my tour dates"
 msgstr ""
 
@@ -946,38 +1154,51 @@ msgstr ""
 #: assets/js/backstage-look.js:1034
 #: assets/js/backstage-look.js:1037
 #: assets/js/backstage-look.js:1053
+#: includes/class-lamtd-customize.php:673
+#: assets/js/backstage-look.js:1043
+#: assets/js/backstage-look.js:1046
+#: assets/js/backstage-look.js:1062
 msgid "Earlier looks"
 msgstr ""
 
 #: includes/class-lamtd-customize.php:668
+#: includes/class-lamtd-customize.php:674
 msgid "Every time you save, the look you had before is kept here. Pick one to see it, then press Save to bring it back."
 msgstr ""
 
 #. translators: %s: date and time
 #: includes/class-lamtd-customize.php:670
 #: assets/js/backstage-look.js:1036
+#: includes/class-lamtd-customize.php:676
+#: assets/js/backstage-look.js:1045
 #, js-format,php-format
 msgid "Until %s"
 msgstr ""
 
 #: includes/class-lamtd-customize.php:671
+#: includes/class-lamtd-customize.php:677
 msgid "Back to the preset colour"
 msgstr ""
 
 #: includes/class-lamtd-customize.php:672
+#: includes/class-lamtd-customize.php:678
 msgid "My theme's font"
 msgstr ""
 
 #: includes/class-lamtd-customize.php:673
+#: includes/class-lamtd-customize.php:679
 msgid "Google fonts are off, so fans would see your theme's font instead. Choose how to load them below."
 msgstr ""
 
 #: includes/class-lamtd-customize.php:675
 #: assets/js/backstage-look.js:525
+#: includes/class-lamtd-customize.php:681
+#: assets/js/backstage-look.js:530
 msgid "No Google font matches. You can still use this name for a theme or uploaded font."
 msgstr ""
 
 #: includes/class-lamtd-customize.php:676
+#: includes/class-lamtd-customize.php:682
 msgid "Every choice, in Backstage"
 msgstr ""
 
@@ -987,22 +1208,27 @@ msgstr ""
 #: includes/class-lamtd-render.php:996
 #: assets/js/backstage.js:912
 #: assets/js/backstage.js:1415
+#: includes/class-lamtd-customize.php:683
 msgid "Close"
 msgstr ""
 
 #: includes/class-lamtd-customize.php:678
+#: includes/class-lamtd-customize.php:684
 msgid "Shrink the panel"
 msgstr ""
 
 #: includes/class-lamtd-customize.php:679
+#: includes/class-lamtd-customize.php:685
 msgid "Show the settings"
 msgstr ""
 
 #: includes/class-lamtd-customize.php:680
+#: includes/class-lamtd-customize.php:686
 msgid "Move the panel. Use the arrow keys."
 msgstr ""
 
 #: includes/class-lamtd-customize.php:681
+#: includes/class-lamtd-customize.php:687
 msgid "Resize the panel. Use the up and down arrow keys."
 msgstr ""
 
@@ -1092,6 +1318,7 @@ msgstr ""
 #: assets/js/backstage.js:1105
 #: assets/js/backstage.js:1216
 #: assets/js/backstage.js:1254
+#: includes/class-lamtd-elements.php:113
 msgid "Price"
 msgstr ""
 
@@ -1127,6 +1354,7 @@ msgstr ""
 
 #: includes/class-lamtd-elements.php:71
 #: includes/class-lamtd-elements.php:81
+#: includes/class-lamtd-elements.php:84
 msgid "Ticket badge"
 msgstr ""
 
@@ -1137,6 +1365,7 @@ msgstr ""
 
 #: includes/class-lamtd-elements.php:73
 #: includes/class-lamtd-elements.php:83
+#: includes/class-lamtd-elements.php:86
 msgid "\"I'm going\" button"
 msgstr ""
 
@@ -1158,10 +1387,12 @@ msgid "Doors, show time and price"
 msgstr ""
 
 #: includes/class-lamtd-elements.php:80
+#: includes/class-lamtd-elements.php:83
 msgid "Festival days"
 msgstr ""
 
 #: includes/class-lamtd-elements.php:82
+#: includes/class-lamtd-elements.php:85
 msgid "On-sale countdown"
 msgstr ""
 
@@ -1174,75 +1405,94 @@ msgid "Share button"
 msgstr ""
 
 #: includes/class-lamtd-elements.php:87
+#: includes/class-lamtd-elements.php:92
 msgid "Running order: heading"
 msgstr ""
 
 #: includes/class-lamtd-elements.php:88
+#: includes/class-lamtd-elements.php:93
 msgid "Running order: dots and line"
 msgstr ""
 
 #: includes/class-lamtd-elements.php:89
+#: includes/class-lamtd-elements.php:94
 msgid "Running order: doors and curfew"
 msgstr ""
 
 #: includes/class-lamtd-elements.php:90
+#: includes/class-lamtd-elements.php:95
 msgid "Running order: labels (Support, Special guest)"
 msgstr ""
 
 #: includes/class-lamtd-elements.php:91
+#: includes/class-lamtd-elements.php:96
 msgid "Running order: \"Stage times will be here…\" note"
 msgstr ""
 
 #: includes/class-lamtd-elements.php:92
+#: includes/class-lamtd-elements.php:97
 msgid "Song numbers"
 msgstr ""
 
 #: includes/class-lamtd-elements.php:93
+#: includes/class-lamtd-elements.php:98
 msgid "Song notes"
 msgstr ""
 
 #: includes/class-lamtd-elements.php:94
+#: includes/class-lamtd-elements.php:99
 msgid "Number of songs"
 msgstr ""
 
 #: includes/class-lamtd-elements.php:95
+#: includes/class-lamtd-elements.php:100
 msgid "Photo tabs (All, Band, Fans)"
 msgstr ""
 
 #: includes/class-lamtd-elements.php:96
+#: includes/class-lamtd-elements.php:101
 msgid "Showcase: progress bars"
 msgstr ""
 
 #: includes/class-lamtd-elements.php:97
+#: includes/class-lamtd-elements.php:102
 msgid "Showcase: photo number (03 / 12)"
 msgstr ""
 
 #: includes/class-lamtd-elements.php:98
+#: includes/class-lamtd-elements.php:103
 msgid "Showcase: previous / next arrows"
 msgstr ""
 
 #: includes/class-lamtd-elements.php:99
+#: includes/class-lamtd-elements.php:104
 msgid "Showcase: pause button"
 msgstr ""
 
 #: includes/class-lamtd-elements.php:100
+#: includes/class-lamtd-elements.php:105
 msgid "Showcase: thumbnails"
 msgstr ""
 
 #: includes/class-lamtd-elements.php:101
+#: includes/class-lamtd-elements.php:106
 msgid "Band / Fan tag on photos"
 msgstr ""
 
 #: includes/class-lamtd-elements.php:102
+#: includes/class-lamtd-elements.php:107
 msgid "Photo credits"
 msgstr ""
 
 #: includes/class-lamtd-elements.php:103
 #: includes/class-lamtd-settings.php:725
+#: includes/class-lamtd-elements.php:108
+#: includes/class-lamtd-settings.php:746
 msgid "Photographer Instagram tags"
 msgstr ""
 
 #: includes/class-lamtd-elements.php:104
+#: includes/class-lamtd-elements.php:109
 msgid "\"Set list\" button in the list"
 msgstr ""
 
@@ -1251,18 +1501,24 @@ msgstr ""
 #: assets/js/backstage-look.js:734
 #: assets/js/backstage-look.js:735
 #: blocks/merch/editor.js:25
+#: includes/class-lamtd-elements.php:110
+#: assets/js/backstage-look.js:740
+#: assets/js/backstage-look.js:744
 msgid "Heading"
 msgstr ""
 
 #: includes/class-lamtd-elements.php:106
+#: includes/class-lamtd-elements.php:111
 msgid "Labels (Tour exclusive, Limited)"
 msgstr ""
 
 #: includes/class-lamtd-elements.php:107
+#: includes/class-lamtd-elements.php:112
 msgid "Discount tag"
 msgstr ""
 
 #: includes/class-lamtd-elements.php:109
+#: includes/class-lamtd-elements.php:114
 msgid "Buy button"
 msgstr ""
 
@@ -1289,6 +1545,7 @@ msgstr ""
 #: includes/class-lamtd-layout.php:106
 #: includes/elementor/class-lamtd-widget-tour-dates.php:113
 #: blocks/tour-dates/editor.js:63
+#: includes/class-lamtd-layout.php:107
 msgid "Tour buttons"
 msgstr ""
 
@@ -1297,48 +1554,63 @@ msgstr ""
 #: includes/class-lamtd-render.php:558
 #: includes/elementor/class-lamtd-widget-tour-dates.php:122
 #: blocks/tour-dates/editor.js:71
+#: includes/class-lamtd-layout.php:111
 msgid "Filters"
 msgstr ""
 
 #: includes/class-lamtd-layout.php:115
+#: includes/class-lamtd-layout.php:116
 msgid "\"I'm going\" banner"
 msgstr ""
 
 #: includes/class-lamtd-layout.php:121
 #: assets/js/backstage-prefs.js:112
+#: includes/class-lamtd-layout.php:122
+#: assets/js/backstage-prefs.js:123
 msgid "Your dates"
 msgstr ""
 
 #: includes/class-lamtd-layout.php:135
 #: assets/js/backstage-look.js:430
+#: includes/class-lamtd-layout.php:136
+#: assets/js/backstage-look.js:435
 msgid "Show a discount as"
 msgstr ""
 
 #: includes/class-lamtd-layout.php:138
 #: assets/js/backstage-look.js:430
+#: includes/class-lamtd-layout.php:139
+#: assets/js/backstage-look.js:435
 msgid "Percent off"
 msgstr ""
 
 #: includes/class-lamtd-layout.php:139
 #: assets/js/backstage-look.js:430
+#: includes/class-lamtd-layout.php:140
+#: assets/js/backstage-look.js:435
 msgid "Amount saved"
 msgstr ""
 
 #: includes/class-lamtd-layout.php:140
 #: assets/js/backstage-look.js:430
+#: includes/class-lamtd-layout.php:141
+#: assets/js/backstage-look.js:435
 msgid "Old price crossed out"
 msgstr ""
 
 #: includes/class-lamtd-layout.php:153
+#: includes/class-lamtd-layout.php:154
 msgid "Tickets and countdown"
 msgstr ""
 
 #: includes/class-lamtd-layout.php:158
+#: includes/class-lamtd-layout.php:160
 msgid "I'm going, calendar and share"
 msgstr ""
 
 #: includes/class-lamtd-layout.php:163
 #: includes/class-lamtd-settings.php:282
+#: includes/class-lamtd-layout.php:166
 msgid "Accessibility and age"
 msgstr ""
 
@@ -1346,11 +1618,15 @@ msgstr ""
 #: includes/class-lamtd-render.php:796
 #: assets/js/backstage-look.js:162
 #: assets/js/backstage.js:1432
+#: includes/class-lamtd-layout.php:170
+#: assets/js/backstage-prefs.js:116
+#: assets/js/backstage.js:1440
 msgid "Photos"
 msgstr ""
 
 #: includes/class-lamtd-layout.php:168
 #: includes/class-lamtd-render.php:796
+#: includes/class-lamtd-layout.php:171
 msgid "From the stage"
 msgstr ""
 
@@ -1361,22 +1637,30 @@ msgstr ""
 #: includes/class-lamtd-render.php:849
 #: assets/js/backstage-look.js:164
 #: assets/js/backstage.js:1431
+#: includes/class-lamtd-layout.php:192
+#: includes/class-lamtd-layout.php:193
+#: assets/js/backstage.js:1439
 msgid "Set list"
 msgstr ""
 
 #: includes/class-lamtd-layout.php:184
 #: assets/js/backstage.js:1432
+#: includes/class-lamtd-layout.php:198
+#: assets/js/backstage.js:1440
 msgid "Playlist link"
 msgstr ""
 
 #: includes/class-lamtd-layout.php:185
 #: includes/class-lamtd-render.php:1191
+#: includes/class-lamtd-layout.php:199
+#: includes/class-lamtd-render.php:1141
 msgid "Play as playlist"
 msgstr ""
 
 #: includes/class-lamtd-layout.php:390
 #: includes/class-lamtd-render.php:439
 #: includes/elementor/class-lamtd-widget-tour-dates.php:64
+#: includes/class-lamtd-layout.php:404
 msgid "Everything"
 msgstr ""
 
@@ -1384,16 +1668,20 @@ msgstr ""
 #: includes/class-lamtd-render.php:439
 #: includes/class-lamtd-render.php:491
 #: assets/js/backstage-look.js:416
+#: includes/class-lamtd-layout.php:414
+#: assets/js/backstage-look.js:420
 msgid "Festivals"
 msgstr ""
 
 #: includes/class-lamtd-look.php:55
 #: assets/js/backstage-look.js:405
+#: assets/js/backstage-look.js:409
 msgid "Layout"
 msgstr ""
 
 #: includes/class-lamtd-look.php:61
 #: assets/js/backstage-look.js:406
+#: assets/js/backstage-look.js:410
 msgid "Show or hide"
 msgstr ""
 
@@ -1584,12 +1872,14 @@ msgstr ""
 #: includes/class-lamtd-notices.php:39
 #: includes/class-lamtd-settings.php:461
 #: includes/class-lamtd-show.php:27
+#: includes/class-lamtd-settings.php:466
 msgid "Cancelled"
 msgstr ""
 
 #: includes/class-lamtd-notices.php:50
 #: includes/class-lamtd-notices.php:63
 #: includes/class-lamtd-settings.php:464
+#: includes/class-lamtd-settings.php:469
 msgid "News and extra shows"
 msgstr ""
 
@@ -1601,6 +1891,7 @@ msgstr ""
 #: includes/class-lamtd-notices.php:52
 #: includes/class-lamtd-notices.php:65
 #: includes/class-lamtd-settings.php:466
+#: includes/class-lamtd-settings.php:471
 msgid "Special moments"
 msgstr ""
 
@@ -1614,6 +1905,7 @@ msgstr ""
 msgid "was"
 msgstr ""
 
+#. translators: read aloud before the old date or venue
 #: includes/class-lamtd-notices.php:209
 msgid "now"
 msgstr ""
@@ -1624,6 +1916,7 @@ msgstr ""
 
 #: includes/class-lamtd-notices.php:247
 #: includes/class-lamtd-settings.php:790
+#: includes/class-lamtd-settings.php:811
 msgid "None"
 msgstr ""
 
@@ -1640,11 +1933,14 @@ msgstr ""
 #: assets/js/backstage-prefs.js:94
 #: assets/js/backstage.js:843
 #: assets/js/backstage.js:1452
+#: assets/js/backstage-look.js:565
+#: assets/js/backstage.js:1460
 msgid "Colour"
 msgstr ""
 
 #: includes/class-lamtd-notices.php:263
 #: assets/js/backstage.js:1452
+#: assets/js/backstage.js:1460
 msgid "Old date"
 msgstr ""
 
@@ -1655,6 +1951,7 @@ msgstr ""
 
 #: includes/class-lamtd-notices.php:264
 #: assets/js/backstage.js:1452
+#: assets/js/backstage.js:1460
 msgid "Old venue"
 msgstr ""
 
@@ -1665,6 +1962,7 @@ msgstr ""
 #: includes/class-lamtd-notices.php:265
 #: includes/class-lamtd-sample.php:213
 #: assets/js/backstage.js:1452
+#: assets/js/backstage.js:1460
 msgid "Original tickets are still valid"
 msgstr ""
 
@@ -1696,6 +1994,7 @@ msgstr ""
 #: includes/class-lamtd-notices.php:288
 #: includes/class-lamtd-settings.php:457
 #: includes/class-lamtd-show.php:25
+#: includes/class-lamtd-settings.php:462
 msgid "Nearly sold out"
 msgstr ""
 
@@ -1727,6 +2026,7 @@ msgstr ""
 #: includes/class-lamtd-notices.php:295
 #: assets/js/backstage.js:706
 #: assets/js/backstage.js:1444
+#: assets/js/backstage.js:1452
 msgid "How full it looks"
 msgstr ""
 
@@ -1761,6 +2061,7 @@ msgstr ""
 
 #: includes/class-lamtd-outlets.php:233
 #: assets/js/backstage-prefs.js:116
+#: assets/js/backstage-prefs.js:128
 msgid "Choose where to buy"
 msgstr ""
 
@@ -1774,6 +2075,8 @@ msgstr ""
 #: includes/class-lamtd-outlets.php:266
 #: assets/js/backstage.js:1446
 #: assets/js/backstage.js:1447
+#: assets/js/backstage.js:1454
+#: assets/js/backstage.js:1455
 msgid "Spot it from the link"
 msgstr ""
 
@@ -1811,6 +2114,7 @@ msgstr ""
 #: assets/js/backstage-prefs.js:104
 #: assets/js/backstage.js:881
 #: assets/js/backstage.js:1461
+#: assets/js/backstage.js:1469
 msgid "Remove"
 msgstr ""
 
@@ -1819,26 +2123,32 @@ msgid "Add another outlet"
 msgstr ""
 
 #: includes/class-lamtd-post-types.php:91
+#: includes/class-lamtd-post-types.php:93
 msgid "Add show"
 msgstr ""
 
 #: includes/class-lamtd-post-types.php:92
+#: includes/class-lamtd-post-types.php:94
 msgid "Add show or festival"
 msgstr ""
 
 #: includes/class-lamtd-post-types.php:93
+#: includes/class-lamtd-post-types.php:95
 msgid "Edit show"
 msgstr ""
 
 #: includes/class-lamtd-post-types.php:94
+#: includes/class-lamtd-post-types.php:96
 msgid "All shows"
 msgstr ""
 
 #: includes/class-lamtd-post-types.php:96
+#: includes/class-lamtd-post-types.php:98
 msgid "Search shows"
 msgstr ""
 
 #: includes/class-lamtd-post-types.php:97
+#: includes/class-lamtd-post-types.php:99
 msgid "No shows yet."
 msgstr ""
 
@@ -1847,10 +2157,13 @@ msgstr ""
 #: includes/class-lamtd-render.php:444
 #: assets/js/backstage.js:843
 #: assets/js/backstage.js:845
+#: includes/class-lamtd-post-types.php:115
+#: includes/class-lamtd-post-types.php:118
 msgid "Tours"
 msgstr ""
 
 #: includes/class-lamtd-post-types.php:115
+#: includes/class-lamtd-post-types.php:117
 msgid "Add tour"
 msgstr ""
 
@@ -1898,11 +2211,13 @@ msgstr ""
 
 #: includes/class-lamtd-render.php:49
 #: includes/class-lamtd-render.php:992
+#: includes/class-lamtd-showpage.php:343
 msgid "Share"
 msgstr ""
 
 #: includes/class-lamtd-render.php:50
 #: assets/js/backstage-prefs.js:325
+#: assets/js/backstage-prefs.js:340
 msgid "Not now"
 msgstr ""
 
@@ -1958,6 +2273,7 @@ msgstr ""
 #: includes/class-lamtd-render.php:217
 #: includes/class-lamtd-render.php:631
 #: assets/js/backstage-look.js:406
+#: assets/js/backstage-look.js:410
 msgid "Details"
 msgstr ""
 
@@ -1979,6 +2295,7 @@ msgstr ""
 #: includes/class-lamtd-render.php:255
 #: includes/class-lamtd-render.php:1102
 #: assets/js/backstage-look.js:729
+#: assets/js/backstage-look.js:735
 #, js-format,php-format
 msgid "Show %s"
 msgstr ""
@@ -2043,6 +2360,7 @@ msgstr ""
 #: includes/class-lamtd-render.php:602
 #: assets/js/backstage.js:547
 #: assets/js/backstage.js:1460
+#: assets/js/backstage.js:1468
 msgid "Secret show"
 msgstr ""
 
@@ -2064,6 +2382,7 @@ msgstr ""
 
 #: includes/class-lamtd-render.php:647
 #: assets/js/backstage-prefs.js:119
+#: assets/js/backstage-prefs.js:131
 msgid "Passcode"
 msgstr ""
 
@@ -2128,6 +2447,7 @@ msgstr ""
 msgid "slideshow"
 msgstr ""
 
+#. translators: %d: number of songs
 #: includes/class-lamtd-render.php:849
 #, php-format
 msgid "%d song"
@@ -2144,6 +2464,7 @@ msgstr ""
 #: includes/class-lamtd-render.php:982
 #: includes/class-lamtd-render.php:1045
 #: includes/class-lamtd-render.php:1155
+#: includes/class-lamtd-showpage.php:340
 msgid "I'm going"
 msgstr ""
 
@@ -2173,6 +2494,7 @@ msgstr ""
 
 #: includes/class-lamtd-render.php:1060
 #: includes/class-lamtd-render.php:1158
+#: includes/class-lamtd-showpage.php:354
 msgid "Add to calendar"
 msgstr ""
 
@@ -2183,11 +2505,13 @@ msgid "Add %s to your calendar"
 msgstr ""
 
 #: includes/class-lamtd-render.php:1064
+#: includes/class-lamtd-showpage.php:357
 msgid "Apple / Outlook"
 msgstr ""
 
 #: includes/class-lamtd-render.php:1064
 #: includes/class-lamtd-render.php:1159
+#: includes/class-lamtd-showpage.php:360
 msgid "Google Calendar"
 msgstr ""
 
@@ -2209,6 +2533,7 @@ msgid "Doors %s"
 msgstr ""
 
 #: includes/class-lamtd-render.php:1143
+#: includes/class-lamtd-showpage.php:326
 msgid "Tickets on sale in"
 msgstr ""
 
@@ -2285,6 +2610,7 @@ msgstr ""
 #: includes/class-lamtd-running.php:267
 #: assets/js/backstage.js:1105
 #: assets/js/backstage.js:1455
+#: assets/js/backstage.js:1463
 msgid "Time"
 msgstr ""
 
@@ -2294,6 +2620,7 @@ msgstr ""
 
 #: includes/class-lamtd-running.php:268
 #: assets/js/backstage.js:1455
+#: assets/js/backstage.js:1463
 msgid "Who or what"
 msgstr ""
 
@@ -2319,6 +2646,7 @@ msgstr ""
 
 #: includes/class-lamtd-running.php:275
 #: assets/js/backstage.js:1455
+#: assets/js/backstage.js:1463
 msgid "Remove this line"
 msgstr ""
 
@@ -2328,6 +2656,7 @@ msgstr ""
 
 #: includes/class-lamtd-running.php:298
 #: assets/js/backstage-prefs.js:117
+#: assets/js/backstage-prefs.js:129
 msgid "Show the times"
 msgstr ""
 
@@ -2350,38 +2679,47 @@ msgstr ""
 #: assets/js/backstage.js:1254
 #: assets/js/backstage.js:1455
 #: assets/js/backstage.js:1620
+#: assets/js/backstage.js:1463
+#: assets/js/backstage.js:1629
 msgid "Support"
 msgstr ""
 
 #: includes/class-lamtd-running.php:312
 #: assets/js/backstage.js:1455
+#: assets/js/backstage.js:1463
 msgid "Special guest"
 msgstr ""
 
 #: includes/class-lamtd-running.php:312
 #: assets/js/backstage.js:1455
 #: assets/js/backstage.js:1621
+#: assets/js/backstage.js:1463
+#: assets/js/backstage.js:1630
 msgid "Headliner"
 msgstr ""
 
 #: includes/class-lamtd-running.php:312
 #: assets/js/backstage.js:1455
+#: assets/js/backstage.js:1463
 msgid "DJ set"
 msgstr ""
 
 #: includes/class-lamtd-running.php:317
 #: assets/js/backstage.js:1455
+#: assets/js/backstage.js:1463
 msgid "Add a line"
 msgstr ""
 
 #: includes/class-lamtd-running.php:318
 #: includes/class-lamtd-sample.php:283
 #: assets/js/backstage.js:1621
+#: assets/js/backstage.js:1630
 msgid "Curfew"
 msgstr ""
 
 #: includes/class-lamtd-running.php:318
 #: assets/js/backstage.js:1455
+#: assets/js/backstage.js:1463
 msgid "Start with a typical night"
 msgstr ""
 
@@ -2454,6 +2792,7 @@ msgstr ""
 #: includes/class-lamtd-sample.php:219
 #: assets/js/backstage.js:831
 #: assets/js/backstage.js:1445
+#: assets/js/backstage.js:1453
 msgid "Refunds from your ticket seller"
 msgstr ""
 
@@ -2558,106 +2897,132 @@ msgid "Playlist link (past shows)"
 msgstr ""
 
 #: includes/class-lamtd-settings.php:431
+#: includes/class-lamtd-settings.php:436
 msgid "Page"
 msgstr ""
 
 #: includes/class-lamtd-settings.php:432
 #: assets/js/backstage-look.js:166
+#: includes/class-lamtd-settings.php:437
+#: assets/js/backstage-look.js:170
 msgid "Background"
 msgstr ""
 
 #: includes/class-lamtd-settings.php:433
+#: includes/class-lamtd-settings.php:438
 msgid "Panels and menus"
 msgstr ""
 
 #: includes/class-lamtd-settings.php:435
+#: includes/class-lamtd-settings.php:440
 msgid "Quiet text"
 msgstr ""
 
 #: includes/class-lamtd-settings.php:436
+#: includes/class-lamtd-settings.php:441
 msgid "Lines and borders"
 msgstr ""
 
 #: includes/class-lamtd-settings.php:437
+#: includes/class-lamtd-settings.php:442
 msgid "Highlights (months, links)"
 msgstr ""
 
 #: includes/class-lamtd-settings.php:438
+#: includes/class-lamtd-settings.php:443
 msgid "Focus ring"
 msgstr ""
 
 #: includes/class-lamtd-settings.php:439
+#: includes/class-lamtd-settings.php:444
 msgid "Written-out dates"
 msgstr ""
 
 #: includes/class-lamtd-settings.php:442
+#: includes/class-lamtd-settings.php:447
 msgid "Main button"
 msgstr ""
 
 #: includes/class-lamtd-settings.php:443
+#: includes/class-lamtd-settings.php:448
 msgid "Main button text"
 msgstr ""
 
 #: includes/class-lamtd-settings.php:444
+#: includes/class-lamtd-settings.php:449
 msgid "Second button fill"
 msgstr ""
 
 #: includes/class-lamtd-settings.php:445
+#: includes/class-lamtd-settings.php:450
 msgid "Second button text"
 msgstr ""
 
 #: includes/class-lamtd-settings.php:446
+#: includes/class-lamtd-settings.php:451
 msgid "Gradient colour 1"
 msgstr ""
 
 #: includes/class-lamtd-settings.php:447
+#: includes/class-lamtd-settings.php:452
 msgid "Gradient colour 2"
 msgstr ""
 
 #: includes/class-lamtd-settings.php:448
+#: includes/class-lamtd-settings.php:453
 msgid "Gradient colour 3"
 msgstr ""
 
 #: includes/class-lamtd-settings.php:449
+#: includes/class-lamtd-settings.php:454
 msgid "Gradient colour 4"
 msgstr ""
 
 #: includes/class-lamtd-settings.php:450
+#: includes/class-lamtd-settings.php:455
 msgid "Selected tour button"
 msgstr ""
 
 #: includes/class-lamtd-settings.php:451
+#: includes/class-lamtd-settings.php:456
 msgid "Selected tour button text"
 msgstr ""
 
 #: includes/class-lamtd-settings.php:453
+#: includes/class-lamtd-settings.php:458
 msgid "Ticket badges"
 msgstr ""
 
 #: includes/class-lamtd-settings.php:454
 #: includes/class-lamtd-show.php:22
+#: includes/class-lamtd-settings.php:459
 msgid "On sale"
 msgstr ""
 
 #: includes/class-lamtd-settings.php:455
 #: includes/class-lamtd-show.php:24
+#: includes/class-lamtd-settings.php:460
 msgid "Pre-sale"
 msgstr ""
 
 #: includes/class-lamtd-settings.php:456
 #: includes/class-lamtd-show.php:23
+#: includes/class-lamtd-settings.php:461
 msgid "Coming soon"
 msgstr ""
 
 #: includes/class-lamtd-settings.php:458
+#: includes/class-lamtd-settings.php:463
 msgid "% left bar fill"
 msgstr ""
 
 #: includes/class-lamtd-settings.php:459
+#: includes/class-lamtd-settings.php:464
 msgid "Sold out (quiet badge)"
 msgstr ""
 
 #: includes/class-lamtd-settings.php:460
+#: includes/class-lamtd-settings.php:465
 msgid "Sold out stamp"
 msgstr ""
 
@@ -2665,171 +3030,216 @@ msgstr ""
 #: assets/js/backstage-look.js:155
 #: assets/js/backstage-look.js:414
 #: assets/js/backstage-prefs.js:118
+#: includes/class-lamtd-settings.php:468
+#: assets/js/backstage-look.js:418
+#: assets/js/backstage-prefs.js:130
 msgid "Notices"
 msgstr ""
 
 #: includes/class-lamtd-settings.php:465
+#: includes/class-lamtd-settings.php:470
 msgid "Changes (postponed, rescheduled, new venue)"
 msgstr ""
 
 #: includes/class-lamtd-settings.php:467
+#: includes/class-lamtd-settings.php:472
 msgid "Notice text"
 msgstr ""
 
 #: includes/class-lamtd-settings.php:468
+#: includes/class-lamtd-settings.php:473
 msgid "Icon, and text on tags"
 msgstr ""
 
 #: includes/class-lamtd-settings.php:469
+#: includes/class-lamtd-settings.php:474
 msgid "Old date, old venue and extra line"
 msgstr ""
 
 #: includes/class-lamtd-settings.php:470
+#: includes/class-lamtd-settings.php:475
 msgid "Diagonal lines on cancelled shows"
 msgstr ""
 
 #: includes/class-lamtd-settings.php:471
+#: includes/class-lamtd-settings.php:476
 msgid "Glow around a new date as it drops in"
 msgstr ""
 
 #: includes/class-lamtd-settings.php:473
+#: includes/class-lamtd-settings.php:478
 msgid "Festivals, merch and extras"
 msgstr ""
 
 #: includes/class-lamtd-settings.php:474
+#: includes/class-lamtd-settings.php:479
 msgid "Festival colour"
 msgstr ""
 
 #: includes/class-lamtd-settings.php:475
+#: includes/class-lamtd-settings.php:480
 msgid "Text on \"We play\" day"
 msgstr ""
 
 #: includes/class-lamtd-settings.php:476
 #: assets/js/backstage-prefs.js:119
+#: includes/class-lamtd-settings.php:481
+#: assets/js/backstage-prefs.js:131
 msgid "Secret shows"
 msgstr ""
 
 #: includes/class-lamtd-settings.php:477
+#: includes/class-lamtd-settings.php:482
 msgid "Merch photo background"
 msgstr ""
 
 #: includes/class-lamtd-settings.php:478
+#: includes/class-lamtd-settings.php:483
 msgid "Merch discount tag"
 msgstr ""
 
 #: includes/class-lamtd-settings.php:479
+#: includes/class-lamtd-settings.php:484
 msgid "Merch discount tag text"
 msgstr ""
 
 #: includes/class-lamtd-settings.php:481
+#: includes/class-lamtd-settings.php:486
 msgid "Ticket outlets menu"
 msgstr ""
 
 #: includes/class-lamtd-settings.php:482
+#: includes/class-lamtd-settings.php:487
 msgid "Menu background"
 msgstr ""
 
 #: includes/class-lamtd-settings.php:483
+#: includes/class-lamtd-settings.php:488
 msgid "Menu text"
 msgstr ""
 
 #: includes/class-lamtd-settings.php:484
+#: includes/class-lamtd-settings.php:489
 msgid "Outlet row"
 msgstr ""
 
 #: includes/class-lamtd-settings.php:485
+#: includes/class-lamtd-settings.php:490
 msgid "Outlet row on hover"
 msgstr ""
 
 #: includes/class-lamtd-settings.php:486
+#: includes/class-lamtd-settings.php:491
 msgid "Outlet badges (Match my style)"
 msgstr ""
 
 #: includes/class-lamtd-settings.php:487
+#: includes/class-lamtd-settings.php:492
 msgid "\"Buy\" label"
 msgstr ""
 
 #: includes/class-lamtd-settings.php:490
+#: includes/class-lamtd-settings.php:495
 msgid "Dots and line"
 msgstr ""
 
 #: includes/class-lamtd-settings.php:491
+#: includes/class-lamtd-settings.php:496
 msgid "Times"
 msgstr ""
 
 #: includes/class-lamtd-settings.php:492
+#: includes/class-lamtd-settings.php:497
 msgid "Acts"
 msgstr ""
 
 #: includes/class-lamtd-settings.php:493
+#: includes/class-lamtd-settings.php:498
 msgid "Doors and curfew"
 msgstr ""
 
 #: includes/class-lamtd-settings.php:494
+#: includes/class-lamtd-settings.php:499
 msgid "Labels (Support, Special guest)"
 msgstr ""
 
 #: includes/class-lamtd-settings.php:507
+#: includes/class-lamtd-settings.php:517
 msgid "Date format"
 msgstr ""
 
 #: includes/class-lamtd-settings.php:511
+#: includes/class-lamtd-settings.php:521
 msgid "Between the numbers"
 msgstr ""
 
 #: includes/class-lamtd-settings.php:513
+#: includes/class-lamtd-settings.php:523
 msgid "Dots: 29.09.26"
 msgstr ""
 
 #: includes/class-lamtd-settings.php:514
+#: includes/class-lamtd-settings.php:524
 msgid "Slashes: 29/09/26"
 msgstr ""
 
 #: includes/class-lamtd-settings.php:515
+#: includes/class-lamtd-settings.php:525
 msgid "Dashes: 29-09-26"
 msgstr ""
 
 #: includes/class-lamtd-settings.php:516
+#: includes/class-lamtd-settings.php:526
 msgid "Spaces: 29 09 26"
 msgstr ""
 
 #: includes/class-lamtd-settings.php:520
+#: includes/class-lamtd-settings.php:530
 msgid "Date layout in the tour list"
 msgstr ""
 
 #: includes/class-lamtd-settings.php:522
+#: includes/class-lamtd-settings.php:532
 msgid "Automatic: stacked for the standard format, written out for the others"
 msgstr ""
 
 #: includes/class-lamtd-settings.php:523
+#: includes/class-lamtd-settings.php:533
 msgid "Stacked: month, big day, weekday"
 msgstr ""
 
 #: includes/class-lamtd-settings.php:524
+#: includes/class-lamtd-settings.php:534
 msgid "Stacked: big day, month, weekday"
 msgstr ""
 
 #: includes/class-lamtd-settings.php:525
+#: includes/class-lamtd-settings.php:535
 msgid "Written out above the venue"
 msgstr ""
 
 #: includes/class-lamtd-settings.php:526
+#: includes/class-lamtd-settings.php:536
 msgid "Written out in its own column"
 msgstr ""
 
 #: includes/class-lamtd-settings.php:530
+#: includes/class-lamtd-settings.php:540
 msgid "Weekday"
 msgstr ""
 
 #: includes/class-lamtd-settings.php:532
+#: includes/class-lamtd-settings.php:542
 msgid "Automatic: short in the list, full on show pages"
 msgstr ""
 
 #: includes/class-lamtd-settings.php:533
+#: includes/class-lamtd-settings.php:543
 msgid "Short: Tue"
 msgstr ""
 
 #: includes/class-lamtd-settings.php:534
+#: includes/class-lamtd-settings.php:544
 msgid "Full: Tuesday"
 msgstr ""
 
@@ -2838,177 +3248,230 @@ msgstr ""
 #: includes/class-lamtd-settings.php:582
 #: includes/class-lamtd-settings.php:589
 #: assets/js/backstage-look.js:371
+#: includes/class-lamtd-settings.php:545
+#: includes/class-lamtd-settings.php:553
+#: includes/class-lamtd-settings.php:592
+#: includes/class-lamtd-settings.php:599
+#: assets/js/backstage-look.js:375
 msgid "Hide"
 msgstr ""
 
 #: includes/class-lamtd-settings.php:539
+#: includes/class-lamtd-settings.php:549
 msgid "Year in the tour list"
 msgstr ""
 
 #: includes/class-lamtd-settings.php:541
+#: includes/class-lamtd-settings.php:551
 msgid "Automatic: only when the date is written out"
 msgstr ""
 
 #: includes/class-lamtd-settings.php:547
+#: includes/class-lamtd-settings.php:557
 msgid "Date letters"
 msgstr ""
 
 #: includes/class-lamtd-settings.php:549
 #: includes/class-lamtd-settings.php:772
 #: includes/class-lamtd-settings.php:811
+#: includes/class-lamtd-settings.php:559
+#: includes/class-lamtd-settings.php:793
+#: includes/class-lamtd-settings.php:832
 msgid "As written"
 msgstr ""
 
 #: includes/class-lamtd-settings.php:550
 #: includes/class-lamtd-settings.php:773
 #: includes/class-lamtd-settings.php:812
+#: includes/class-lamtd-settings.php:560
+#: includes/class-lamtd-settings.php:794
+#: includes/class-lamtd-settings.php:833
 msgid "CAPITALS"
 msgstr ""
 
 #: includes/class-lamtd-settings.php:551
+#: includes/class-lamtd-settings.php:561
 msgid "lower case"
 msgstr ""
 
 #: includes/class-lamtd-settings.php:555
+#: includes/class-lamtd-settings.php:565
 msgid "With several sellers"
 msgstr ""
 
 #: includes/class-lamtd-settings.php:557
+#: includes/class-lamtd-settings.php:567
 msgid "Opens out into a menu of outlets"
 msgstr ""
 
 #: includes/class-lamtd-settings.php:558
+#: includes/class-lamtd-settings.php:568
 msgid "Opens a pop-up in the middle of the screen"
 msgstr ""
 
 #: includes/class-lamtd-settings.php:559
 #: includes/class-lamtd-settings.php:567
+#: includes/class-lamtd-settings.php:569
+#: includes/class-lamtd-settings.php:577
 msgid "Off: go straight to the main ticket link"
 msgstr ""
 
 #: includes/class-lamtd-settings.php:563
+#: includes/class-lamtd-settings.php:573
 msgid "On phones"
 msgstr ""
 
 #: includes/class-lamtd-settings.php:565
+#: includes/class-lamtd-settings.php:575
 msgid "Slide-up sheet from the bottom"
 msgstr ""
 
 #: includes/class-lamtd-settings.php:566
+#: includes/class-lamtd-settings.php:576
 msgid "Pop-up in the middle of the screen"
 msgstr ""
 
 #: includes/class-lamtd-settings.php:571
+#: includes/class-lamtd-settings.php:581
 msgid "Outlet badges"
 msgstr ""
 
 #: includes/class-lamtd-settings.php:573
+#: includes/class-lamtd-settings.php:583
 msgid "Each outlet's colour"
 msgstr ""
 
 #: includes/class-lamtd-settings.php:574
+#: includes/class-lamtd-settings.php:584
 msgid "Match my style"
 msgstr ""
 
 #: includes/class-lamtd-settings.php:575
+#: includes/class-lamtd-settings.php:585
 msgid "Off: names only"
 msgstr ""
 
 #: includes/class-lamtd-settings.php:579
+#: includes/class-lamtd-settings.php:589
 msgid "Menu heading"
 msgstr ""
 
 #: includes/class-lamtd-settings.php:586
+#: includes/class-lamtd-settings.php:596
 msgid "Outlet notes (e.g. \"Resale\", \"VIP\")"
 msgstr ""
 
 #: includes/class-lamtd-settings.php:593
+#: includes/class-lamtd-settings.php:603
 msgid "Sellers on the button"
 msgstr ""
 
 #: includes/class-lamtd-settings.php:595
+#: includes/class-lamtd-settings.php:605
 msgid "Stacked button with a little arrow"
 msgstr ""
 
 #: includes/class-lamtd-settings.php:596
+#: includes/class-lamtd-settings.php:606
 msgid "Little arrow only"
 msgstr ""
 
 #: includes/class-lamtd-settings.php:597
+#: includes/class-lamtd-settings.php:607
 msgid "Number of outlets"
 msgstr ""
 
 #: includes/class-lamtd-settings.php:598
+#: includes/class-lamtd-settings.php:608
 msgid "Off: looks like a normal button"
 msgstr ""
 
 #: includes/class-lamtd-settings.php:602
+#: includes/class-lamtd-settings.php:612
 msgid "Outlet menu animation"
 msgstr ""
 
 #: includes/class-lamtd-settings.php:604
+#: includes/class-lamtd-settings.php:614
 msgid "Button grows into the menu"
 msgstr ""
 
 #: includes/class-lamtd-settings.php:605
+#: includes/class-lamtd-settings.php:615
 msgid "Off: just appear"
 msgstr ""
 
 #: includes/class-lamtd-settings.php:609
+#: includes/class-lamtd-settings.php:619
 msgid "Button shape"
 msgstr ""
 
 #: includes/class-lamtd-settings.php:611
+#: includes/class-lamtd-settings.php:621
 msgid "Pill"
 msgstr ""
 
 #: includes/class-lamtd-settings.php:612
+#: includes/class-lamtd-settings.php:622
 msgid "Rounded"
 msgstr ""
 
 #: includes/class-lamtd-settings.php:613
+#: includes/class-lamtd-settings.php:623
 msgid "Square"
 msgstr ""
 
 #: includes/class-lamtd-settings.php:617
+#: includes/class-lamtd-settings.php:627
 msgid "Main button fill"
 msgstr ""
 
 #: includes/class-lamtd-settings.php:619
+#: includes/class-lamtd-settings.php:629
 msgid "Solid colour"
 msgstr ""
 
 #: includes/class-lamtd-settings.php:620
 #: assets/js/backstage-look.js:411
 #: assets/js/backstage-look.js:471
+#: includes/class-lamtd-settings.php:630
+#: assets/js/backstage-look.js:415
+#: assets/js/backstage-look.js:476
 msgid "Gradient"
 msgstr ""
 
 #: includes/class-lamtd-settings.php:624
+#: includes/class-lamtd-settings.php:634
 msgid "Gradient colours"
 msgstr ""
 
 #: includes/class-lamtd-settings.php:626
+#: includes/class-lamtd-settings.php:636
 msgid "2 colours"
 msgstr ""
 
 #: includes/class-lamtd-settings.php:627
+#: includes/class-lamtd-settings.php:637
 msgid "3 colours"
 msgstr ""
 
 #: includes/class-lamtd-settings.php:628
+#: includes/class-lamtd-settings.php:638
 msgid "4 colours"
 msgstr ""
 
 #: includes/class-lamtd-settings.php:632
+#: includes/class-lamtd-settings.php:642
 msgid "Fade dates while scrolling"
 msgstr ""
 
 #: includes/class-lamtd-settings.php:634
+#: includes/class-lamtd-settings.php:644
 msgid "On phones and tablets"
 msgstr ""
 
 #: includes/class-lamtd-settings.php:635
+#: includes/class-lamtd-settings.php:645
 msgid "On all screens"
 msgstr ""
 
@@ -3019,315 +3482,403 @@ msgstr ""
 #: includes/class-lamtd-settings.php:674
 #: includes/class-lamtd-settings.php:707
 #: includes/class-lamtd-settings.php:721
+#: includes/class-lamtd-settings.php:646
+#: includes/class-lamtd-settings.php:654
+#: includes/class-lamtd-settings.php:661
+#: includes/class-lamtd-settings.php:688
+#: includes/class-lamtd-settings.php:695
+#: includes/class-lamtd-settings.php:728
+#: includes/class-lamtd-settings.php:742
 msgid "Off"
 msgstr ""
 
 #: includes/class-lamtd-settings.php:640
+#: includes/class-lamtd-settings.php:650
 msgid "% left marker line"
 msgstr ""
 
 #: includes/class-lamtd-settings.php:642
+#: includes/class-lamtd-settings.php:652
 msgid "Animated gradient"
 msgstr ""
 
 #: includes/class-lamtd-settings.php:643
+#: includes/class-lamtd-settings.php:653
 msgid "Plain flicker"
 msgstr ""
 
 #: includes/class-lamtd-settings.php:648
+#: includes/class-lamtd-settings.php:658
 msgid "% left fill animation"
 msgstr ""
 
 #: includes/class-lamtd-settings.php:650
+#: includes/class-lamtd-settings.php:660
 msgid "Fill up when it comes into view"
 msgstr ""
 
 #: includes/class-lamtd-settings.php:655
+#: includes/class-lamtd-settings.php:665
 msgid "Notice style"
 msgstr ""
 
 #: includes/class-lamtd-settings.php:657
+#: includes/class-lamtd-settings.php:667
 msgid "Icon and words above the venue"
 msgstr ""
 
 #: includes/class-lamtd-settings.php:658
+#: includes/class-lamtd-settings.php:668
 msgid "The same, with a soft glow of colour across the date"
 msgstr ""
 
 #: includes/class-lamtd-settings.php:659
+#: includes/class-lamtd-settings.php:669
 msgid "Solid tag"
 msgstr ""
 
 #: includes/class-lamtd-settings.php:663
+#: includes/class-lamtd-settings.php:684
 msgid "New dates drop into the list"
 msgstr ""
 
 #: includes/class-lamtd-settings.php:665
+#: includes/class-lamtd-settings.php:686
 msgid "The first time each fan sees them"
 msgstr ""
 
 #: includes/class-lamtd-settings.php:666
+#: includes/class-lamtd-settings.php:687
 msgid "On every visit"
 msgstr ""
 
 #: includes/class-lamtd-settings.php:671
+#: includes/class-lamtd-settings.php:692
 msgid "Notices write themselves on"
 msgstr ""
 
 #: includes/class-lamtd-settings.php:673
+#: includes/class-lamtd-settings.php:694
 msgid "On, as each date comes into view"
 msgstr ""
 
 #: includes/class-lamtd-settings.php:678
+#: includes/class-lamtd-settings.php:699
 msgid "Past show photos"
 msgstr ""
 
 #: includes/class-lamtd-settings.php:680
+#: includes/class-lamtd-settings.php:701
 msgid "Showcase: a big cinematic slideshow with thumbnails"
 msgstr ""
 
 #: includes/class-lamtd-settings.php:681
+#: includes/class-lamtd-settings.php:702
 msgid "Natural rows, every photo keeps its shape"
 msgstr ""
 
 #: includes/class-lamtd-settings.php:682
+#: includes/class-lamtd-settings.php:703
 msgid "Mosaic, first photo large"
 msgstr ""
 
 #: includes/class-lamtd-settings.php:683
+#: includes/class-lamtd-settings.php:704
 msgid "Even grid"
 msgstr ""
 
 #: includes/class-lamtd-settings.php:684
+#: includes/class-lamtd-settings.php:705
 msgid "Swipeable strip"
 msgstr ""
 
 #: includes/class-lamtd-settings.php:688
+#: includes/class-lamtd-settings.php:709
 msgid "Showcase: plays by itself"
 msgstr ""
 
 #: includes/class-lamtd-settings.php:690
+#: includes/class-lamtd-settings.php:711
 msgid "On, a new photo every 6 seconds"
 msgstr ""
 
 #: includes/class-lamtd-settings.php:691
+#: includes/class-lamtd-settings.php:712
 msgid "Slow, every 10 seconds"
 msgstr ""
 
 #: includes/class-lamtd-settings.php:692
+#: includes/class-lamtd-settings.php:713
 msgid "Off: fans move through the photos"
 msgstr ""
 
 #: includes/class-lamtd-settings.php:696
+#: includes/class-lamtd-settings.php:717
 msgid "Showcase: change between photos"
 msgstr ""
 
 #: includes/class-lamtd-settings.php:698
+#: includes/class-lamtd-settings.php:719
 msgid "Wipe: the next photo sweeps across"
 msgstr ""
 
 #: includes/class-lamtd-settings.php:699
+#: includes/class-lamtd-settings.php:720
 msgid "Slide: photos glide past"
 msgstr ""
 
 #: includes/class-lamtd-settings.php:700
+#: includes/class-lamtd-settings.php:721
 msgid "Dissolve"
 msgstr ""
 
 #: includes/class-lamtd-settings.php:704
+#: includes/class-lamtd-settings.php:725
 msgid "Showcase: slow zoom on each photo"
 msgstr ""
 
 #: includes/class-lamtd-settings.php:706
+#: includes/class-lamtd-settings.php:727
 msgid "On"
 msgstr ""
 
 #: includes/class-lamtd-settings.php:711
+#: includes/class-lamtd-settings.php:732
 msgid "Showcase: upright photos"
 msgstr ""
 
 #: includes/class-lamtd-settings.php:713
+#: includes/class-lamtd-settings.php:734
 msgid "Full width: fill the frame, cropped around the part you choose"
 msgstr ""
 
 #: includes/class-lamtd-settings.php:714
+#: includes/class-lamtd-settings.php:735
 msgid "Whole photo over a soft blur of itself"
 msgstr ""
 
 #: includes/class-lamtd-settings.php:718
+#: includes/class-lamtd-settings.php:739
 msgid "Pages play in"
 msgstr ""
 
 #: includes/class-lamtd-settings.php:720
+#: includes/class-lamtd-settings.php:741
 msgid "On: dates, songs and photos fade up as they appear"
 msgstr ""
 
 #: includes/class-lamtd-settings.php:727
+#: includes/class-lamtd-settings.php:748
 msgid "Match my style (colours, font and button shape)"
 msgstr ""
 
 #: includes/class-lamtd-settings.php:728
+#: includes/class-lamtd-settings.php:749
 msgid "Frosted glass"
 msgstr ""
 
 #: includes/class-lamtd-settings.php:729
+#: includes/class-lamtd-settings.php:750
 msgid "Instagram colours"
 msgstr ""
 
 #: includes/class-lamtd-settings.php:733
+#: includes/class-lamtd-settings.php:754
 msgid "Merch Buy button"
 msgstr ""
 
 #: includes/class-lamtd-settings.php:735
+#: includes/class-lamtd-settings.php:756
 msgid "On the photo"
 msgstr ""
 
 #: includes/class-lamtd-settings.php:736
+#: includes/class-lamtd-settings.php:757
 msgid "Under the price"
 msgstr ""
 
 #: includes/class-lamtd-settings.php:740
+#: includes/class-lamtd-settings.php:761
 msgid "Merch photo backgrounds"
 msgstr ""
 
 #: includes/class-lamtd-settings.php:742
+#: includes/class-lamtd-settings.php:763
 msgid "Match them all to my merch colour"
 msgstr ""
 
 #: includes/class-lamtd-settings.php:743
+#: includes/class-lamtd-settings.php:764
 msgid "Show photos as they are"
 msgstr ""
 
 #: includes/class-lamtd-settings.php:747
+#: includes/class-lamtd-settings.php:768
 msgid "Second button style"
 msgstr ""
 
 #: includes/class-lamtd-settings.php:749
+#: includes/class-lamtd-settings.php:770
 msgid "Gradient outline"
 msgstr ""
 
 #: includes/class-lamtd-settings.php:750
+#: includes/class-lamtd-settings.php:771
 msgid "Plain outline"
 msgstr ""
 
 #: includes/class-lamtd-settings.php:751
 #: includes/class-lamtd-settings.php:797
+#: includes/class-lamtd-settings.php:772
+#: includes/class-lamtd-settings.php:818
 msgid "Filled"
 msgstr ""
 
 #: includes/class-lamtd-settings.php:755
+#: includes/class-lamtd-settings.php:776
 msgid "Button size"
 msgstr ""
 
 #: includes/class-lamtd-settings.php:757
+#: includes/class-lamtd-settings.php:778
 msgid "Small"
 msgstr ""
 
 #: includes/class-lamtd-settings.php:758
+#: includes/class-lamtd-settings.php:779
 msgid "Medium"
 msgstr ""
 
 #: includes/class-lamtd-settings.php:759
+#: includes/class-lamtd-settings.php:780
 msgid "Large"
 msgstr ""
 
 #: includes/class-lamtd-settings.php:763
+#: includes/class-lamtd-settings.php:784
 msgid "Button width"
 msgstr ""
 
 #: includes/class-lamtd-settings.php:765
+#: includes/class-lamtd-settings.php:786
 msgid "All the same width"
 msgstr ""
 
 #: includes/class-lamtd-settings.php:766
+#: includes/class-lamtd-settings.php:787
 msgid "Fit the text"
 msgstr ""
 
 #: includes/class-lamtd-settings.php:770
+#: includes/class-lamtd-settings.php:791
 msgid "Button text"
 msgstr ""
 
 #: includes/class-lamtd-settings.php:777
+#: includes/class-lamtd-settings.php:798
 msgid "Button text weight"
 msgstr ""
 
 #: includes/class-lamtd-settings.php:779
 #: includes/class-lamtd-settings.php:818
+#: includes/class-lamtd-settings.php:800
+#: includes/class-lamtd-settings.php:839
 msgid "Regular"
 msgstr ""
 
 #: includes/class-lamtd-settings.php:780
 #: includes/class-lamtd-settings.php:819
+#: includes/class-lamtd-settings.php:801
+#: includes/class-lamtd-settings.php:840
 msgid "Semibold"
 msgstr ""
 
 #: includes/class-lamtd-settings.php:781
 #: includes/class-lamtd-settings.php:820
+#: includes/class-lamtd-settings.php:802
+#: includes/class-lamtd-settings.php:841
 msgid "Bold"
 msgstr ""
 
 #: includes/class-lamtd-settings.php:782
 #: includes/class-lamtd-settings.php:821
+#: includes/class-lamtd-settings.php:803
+#: includes/class-lamtd-settings.php:842
 msgid "Extra bold"
 msgstr ""
 
 #: includes/class-lamtd-settings.php:786
+#: includes/class-lamtd-settings.php:807
 msgid "Hover effect"
 msgstr ""
 
 #: includes/class-lamtd-settings.php:788
+#: includes/class-lamtd-settings.php:809
 msgid "Lift and shine"
 msgstr ""
 
 #: includes/class-lamtd-settings.php:789
+#: includes/class-lamtd-settings.php:810
 msgid "Glow"
 msgstr ""
 
 #: includes/class-lamtd-settings.php:794
+#: includes/class-lamtd-settings.php:815
 msgid "Badge style"
 msgstr ""
 
 #: includes/class-lamtd-settings.php:796
+#: includes/class-lamtd-settings.php:817
 msgid "Outline"
 msgstr ""
 
 #: includes/class-lamtd-settings.php:801
+#: includes/class-lamtd-settings.php:822
 msgid "Corners"
 msgstr ""
 
 #: includes/class-lamtd-settings.php:803
+#: includes/class-lamtd-settings.php:824
 msgid "Round"
 msgstr ""
 
 #: includes/class-lamtd-settings.php:804
+#: includes/class-lamtd-settings.php:825
 msgid "Soft"
 msgstr ""
 
 #: includes/class-lamtd-settings.php:805
+#: includes/class-lamtd-settings.php:826
 msgid "Sharp"
 msgstr ""
 
 #: includes/class-lamtd-settings.php:816
+#: includes/class-lamtd-settings.php:837
 msgid "Headline weight"
 msgstr ""
 
 #: includes/class-lamtd-settings.php:822
+#: includes/class-lamtd-settings.php:843
 msgid "Black"
 msgstr ""
 
 #: includes/class-lamtd-settings.php:826
+#: includes/class-lamtd-settings.php:847
 msgid "Headline spacing"
 msgstr ""
 
 #: includes/class-lamtd-settings.php:828
+#: includes/class-lamtd-settings.php:849
 msgid "Tight"
 msgstr ""
 
 #: includes/class-lamtd-settings.php:829
+#: includes/class-lamtd-settings.php:850
 msgid "Normal"
 msgstr ""
 
 #: includes/class-lamtd-settings.php:830
+#: includes/class-lamtd-settings.php:851
 msgid "Wide"
 msgstr ""
 
@@ -3343,6 +3894,7 @@ msgstr ""
 #: assets/js/backstage-prefs.js:121
 #: assets/js/backstage.js:525
 #: assets/js/backstage.js:530
+#: assets/js/backstage-prefs.js:133
 msgid "Help"
 msgstr ""
 
@@ -3364,6 +3916,8 @@ msgstr ""
 #: assets/js/backstage.js:533
 #: assets/js/backstage.js:1105
 #: assets/js/backstage.js:1387
+#: assets/js/backstage-look.js:889
+#: assets/js/backstage-look.js:894
 msgid "More"
 msgstr ""
 
@@ -3498,6 +4052,7 @@ msgstr ""
 #: includes/elementor/class-lamtd-widget-tour-dates.php:131
 #: assets/js/backstage-look.js:405
 #: blocks/tour-dates/editor.js:79
+#: assets/js/backstage-look.js:409
 msgid "Style"
 msgstr ""
 
@@ -3543,158 +4098,199 @@ msgid "Tour buttons and filters"
 msgstr ""
 
 #: assets/js/backstage-look.js:175
+#: assets/js/backstage-look.js:179
 msgid "Tour page"
 msgstr ""
 
 #: assets/js/backstage-look.js:175
+#: assets/js/backstage-look.js:179
 msgid "Show page"
 msgstr ""
 
 #: assets/js/backstage-look.js:175
+#: assets/js/backstage-look.js:179
 msgid "After a show"
 msgstr ""
 
 #: assets/js/backstage-look.js:239
+#: assets/js/backstage-look.js:243
 msgid "Your page can’t be shown here right now. Your changes still save."
 msgstr ""
 
 #: assets/js/backstage-look.js:371
 #: assets/js/backstage-look.js:734
+#: assets/js/backstage-look.js:375
+#: assets/js/backstage-look.js:740
 msgid "Move up"
 msgstr ""
 
 #: assets/js/backstage-look.js:371
 #: assets/js/backstage-look.js:734
+#: assets/js/backstage-look.js:375
+#: assets/js/backstage-look.js:740
 msgid "Move down"
 msgstr ""
 
 #: assets/js/backstage-look.js:413
+#: assets/js/backstage-look.js:417
 msgid "Badges and boxes"
 msgstr ""
 
 #: assets/js/backstage-look.js:415
+#: assets/js/backstage-look.js:419
 msgid "Ticket sellers menu"
 msgstr ""
 
 #: assets/js/backstage-look.js:417
+#: assets/js/backstage-look.js:422
 msgid "Photos after a show"
 msgstr ""
 
 #: assets/js/backstage-look.js:419
+#: assets/js/backstage-look.js:424
 msgid "Movement"
 msgstr ""
 
 #: assets/js/backstage-look.js:428
+#: assets/js/backstage-look.js:433
 msgid "Sold out shows as"
 msgstr ""
 
 #: assets/js/backstage-look.js:429
+#: assets/js/backstage-look.js:434
 msgid "Where the words go"
 msgstr ""
 
 #: assets/js/backstage-look.js:452
+#: assets/js/backstage-look.js:457
 msgid "From the style"
 msgstr ""
 
 #: assets/js/backstage-look.js:487
+#: assets/js/backstage-look.js:492
 msgid "On the day you play"
 msgstr ""
 
 #: assets/js/backstage-look.js:498
+#: assets/js/backstage-look.js:503
 msgid "Your format"
 msgstr ""
 
 #: assets/js/backstage-look.js:498
+#: assets/js/backstage-look.js:503
 msgid "j day, S st/nd/th, M or F month, y or Y year, D or l weekday"
 msgstr ""
 
 #: assets/js/backstage-look.js:510
+#: assets/js/backstage-look.js:515
 msgid "Headline font"
 msgstr ""
 
 #: assets/js/backstage-look.js:510
+#: assets/js/backstage-look.js:515
 msgid "Text font"
 msgstr ""
 
 #: assets/js/backstage-look.js:510
+#: assets/js/backstage-look.js:515
 msgid "Button font"
 msgstr ""
 
 #: assets/js/backstage-look.js:513
+#: assets/js/backstage-look.js:518
 msgid "Font name"
 msgstr ""
 
 #: assets/js/backstage-look.js:513
 #: assets/js/backstage-look.js:515
+#: assets/js/backstage-look.js:518
+#: assets/js/backstage-look.js:520
 msgid "Same as text"
 msgstr ""
 
 #: assets/js/backstage-look.js:513
 #: assets/js/backstage-look.js:515
+#: assets/js/backstage-look.js:518
+#: assets/js/backstage-look.js:520
 msgid "My theme’s font"
 msgstr ""
 
 #. translators: %s: font name
 #: assets/js/backstage-look.js:514
+#: assets/js/backstage-look.js:519
 #, js-format
 msgid "%s comes from Google, and Google fonts are off. How should fans get it?"
 msgstr ""
 
 #: assets/js/backstage-look.js:514
+#: assets/js/backstage-look.js:519
 msgid "Keep a copy on my site"
 msgstr ""
 
 #: assets/js/backstage-look.js:514
+#: assets/js/backstage-look.js:519
 msgid "Load it from Google"
 msgstr ""
 
 #: assets/js/backstage-look.js:515
+#: assets/js/backstage-look.js:520
 msgid "Use your own font file"
 msgstr ""
 
 #: assets/js/backstage-look.js:536
+#: assets/js/backstage-look.js:541
 msgid "Choose a font file (.woff2, .woff, .ttf or .otf)"
 msgstr ""
 
 #: assets/js/backstage-look.js:540
+#: assets/js/backstage-look.js:545
 msgid "That file isn’t a font. Use a .woff2, .woff, .ttf or .otf file."
 msgstr ""
 
 #: assets/js/backstage-look.js:560
+#: assets/js/backstage-look.js:565
 msgid "Shade. The arrow keys change it"
 msgstr ""
 
 #: assets/js/backstage-look.js:560
+#: assets/js/backstage-look.js:565
 msgid "Colour code"
 msgstr ""
 
 #: assets/js/backstage-look.js:560
+#: assets/js/backstage-look.js:565
 msgid "Reset"
 msgstr ""
 
 #. translators: %s: name of a saved style
 #: assets/js/backstage-look.js:636
+#: assets/js/backstage-look.js:641
 #, js-format
 msgid "Your tour page has a look of its own, “%s”. Changes to your main look won’t show there."
 msgstr ""
 
 #: assets/js/backstage-look.js:636
+#: assets/js/backstage-look.js:641
 msgid "Change that one"
 msgstr ""
 
 #: assets/js/backstage-look.js:637
+#: assets/js/backstage-look.js:642
 msgid "Styles"
 msgstr ""
 
 #: assets/js/backstage-look.js:638
+#: assets/js/backstage-look.js:643
 msgid "A style changes your colours. Your fonts, dates and buttons stay as they are."
 msgstr ""
 
 #: assets/js/backstage-look.js:639
+#: assets/js/backstage-look.js:644
 msgid "Your saved styles"
 msgstr ""
 
 #: assets/js/backstage-look.js:639
+#: assets/js/backstage-look.js:644
 msgid "Use"
 msgstr ""
 
@@ -3705,11 +4301,13 @@ msgstr ""
 #: assets/js/backstage-merch.js:60
 #: assets/js/backstage.js:555
 #: assets/js/backstage.js:769
+#: assets/js/backstage-look.js:644
 #, js-format
 msgid "More for %s"
 msgstr ""
 
 #: assets/js/backstage-look.js:640
+#: assets/js/backstage-look.js:645
 msgid "Name for this look"
 msgstr ""
 
@@ -3718,153 +4316,190 @@ msgstr ""
 #: assets/js/backstage-prefs.js:304
 #: assets/js/backstage.js:760
 #: assets/js/backstage.js:881
+#: assets/js/backstage-look.js:645
+#: assets/js/backstage-look.js:687
+#: assets/js/backstage-prefs.js:319
 msgid "Keep it"
 msgstr ""
 
 #: assets/js/backstage-look.js:654
+#: assets/js/backstage-look.js:659
 msgid "On the page now. Tap Save to keep it."
 msgstr ""
 
 #: assets/js/backstage-look.js:664
+#: assets/js/backstage-look.js:669
 msgid "Change this style"
 msgstr ""
 
 #: assets/js/backstage-look.js:664
+#: assets/js/backstage-look.js:669
 msgid "Rename it"
 msgstr ""
 
 #: assets/js/backstage-look.js:664
 #: assets/js/backstage-look.js:682
 #: assets/js/backstage-merch.js:170
+#: assets/js/backstage-look.js:669
+#: assets/js/backstage-look.js:687
 msgid "Delete it"
 msgstr ""
 
 #: assets/js/backstage-look.js:668
+#: assets/js/backstage-look.js:673
 msgid "Rename this style"
 msgstr ""
 
 #: assets/js/backstage-look.js:668
 #: assets/js/backstage-merch.js:56
 #: assets/js/backstage-prefs.js:93
+#: assets/js/backstage-look.js:673
 msgid "Name"
 msgstr ""
 
 #: assets/js/backstage-look.js:678
+#: assets/js/backstage-look.js:683
 msgid "Renamed"
 msgstr ""
 
 #. translators: %s: name of a saved style
 #: assets/js/backstage-look.js:682
+#: assets/js/backstage-look.js:687
 #, js-format
 msgid "Delete “%s”?"
 msgstr ""
 
 #: assets/js/backstage-look.js:682
+#: assets/js/backstage-look.js:687
 msgid "Lists that use it will show your main look."
 msgstr ""
 
 #: assets/js/backstage-look.js:682
+#: assets/js/backstage-look.js:687
 msgid "Delete this style"
 msgstr ""
 
 #: assets/js/backstage-look.js:687
+#: assets/js/backstage-look.js:692
 msgid "Style deleted"
 msgstr ""
 
 #. translators: %s: name of a saved style
 #: assets/js/backstage-look.js:691
+#: assets/js/backstage-look.js:696
 #, js-format
 msgid "%s is kept"
 msgstr ""
 
 #: assets/js/backstage-look.js:691
+#: assets/js/backstage-look.js:696
 msgid "Kept"
 msgstr ""
 
 #. translators: %s: part of the page
 #: assets/js/backstage-look.js:729
+#: assets/js/backstage-look.js:735
 #, js-format
 msgid "Move %s. Use the up and down arrow keys"
 msgstr ""
 
 #: assets/js/backstage-look.js:731
+#: assets/js/backstage-look.js:737
 msgid "New name"
 msgstr ""
 
 #: assets/js/backstage-look.js:734
+#: assets/js/backstage-look.js:740
 msgid "What it says"
 msgstr ""
 
 #: assets/js/backstage-look.js:735
+#: assets/js/backstage-look.js:744
 msgid "Which page"
 msgstr ""
 
 #: assets/js/backstage-look.js:735
+#: assets/js/backstage-look.js:744
 msgid "Drag to move. Tap a name for more."
 msgstr ""
 
 #: assets/js/backstage-look.js:735
+#: assets/js/backstage-look.js:744
 msgid "Always first"
 msgstr ""
 
 #: assets/js/backstage-look.js:737
+#: assets/js/backstage-look.js:746
 msgid "In the heading"
 msgstr ""
 
 #: assets/js/backstage-look.js:737
+#: assets/js/backstage-look.js:746
 msgid "Put it all back"
 msgstr ""
 
 #: assets/js/backstage-look.js:770
+#: assets/js/backstage-look.js:779
 msgid "Back to how it came. Nothing is saved until you tap Save."
 msgstr ""
 
 #: assets/js/backstage-look.js:842
+#: assets/js/backstage-look.js:851
 msgid "Nothing by that name."
 msgstr ""
 
 #: assets/js/backstage-look.js:852
+#: assets/js/backstage-look.js:861
 msgid "Back to everything"
 msgstr ""
 
 #. translators: %s: part of the page
 #: assets/js/backstage-look.js:852
+#: assets/js/backstage-look.js:861
 #, js-format
 msgid "Move “%s”"
 msgstr ""
 
 #: assets/js/backstage-look.js:852
+#: assets/js/backstage-look.js:861
 #, js-format
 msgid "Move or hide “%s”"
 msgstr ""
 
 #: assets/js/backstage-look.js:873
+#: assets/js/backstage-look.js:882
 msgid "This isn’t on your tour page. Switch it on in Layout."
 msgstr ""
 
 #: assets/js/backstage-look.js:882
+#: assets/js/backstage-look.js:891
 msgid "Find a switch"
 msgstr ""
 
 #: assets/js/backstage-look.js:882
+#: assets/js/backstage-look.js:891
 msgid "Find something to hide"
 msgstr ""
 
 #. translators: %s: name of a saved style
 #: assets/js/backstage-look.js:885
+#: assets/js/backstage-look.js:894
 #, js-format
 msgid "Changing “%s”"
 msgstr ""
 
 #: assets/js/backstage-look.js:885
+#: assets/js/backstage-look.js:894
 msgid "Back to my main look"
 msgstr ""
 
 #: assets/js/backstage-look.js:885
+#: assets/js/backstage-look.js:894
 msgid "What to change"
 msgstr ""
 
 #: assets/js/backstage-look.js:899
+#: assets/js/backstage-look.js:908
 msgid "Not saved"
 msgstr ""
 
@@ -3873,35 +4508,44 @@ msgstr ""
 #: assets/js/backstage-prefs.js:45
 #: assets/js/backstage.js:1368
 #: assets/js/backstage.js:1756
+#: assets/js/backstage-look.js:908
+#: assets/js/backstage.js:1781
 msgid "Saved"
 msgstr ""
 
 #: assets/js/backstage-look.js:973
 #: assets/js/backstage.js:223
+#: assets/js/backstage-look.js:982
 msgid "You’re offline, so that wasn’t saved. Try again when you’re back."
 msgstr ""
 
 #: assets/js/backstage-look.js:973
+#: assets/js/backstage-look.js:982
 msgid "That wasn’t saved. Try again in a moment. Your changes are still here."
 msgstr ""
 
 #: assets/js/backstage-look.js:1015
+#: assets/js/backstage-look.js:1024
 msgid "You were signed out. Open WordPress in another tab, sign in, and save again."
 msgstr ""
 
 #: assets/js/backstage-look.js:1034
+#: assets/js/backstage-look.js:1043
 msgid "Pick one to see it, then tap Save to bring it back."
 msgstr ""
 
 #: assets/js/backstage-look.js:1037
+#: assets/js/backstage-look.js:1046
 msgid "Every time you save, the look you had before is kept here, so you can always go back."
 msgstr ""
 
 #: assets/js/backstage-look.js:1048
+#: assets/js/backstage-look.js:1057
 msgid "This didn’t load"
 msgstr ""
 
 #: assets/js/backstage-look.js:1048
+#: assets/js/backstage-look.js:1057
 msgid "Check your connection and try again."
 msgstr ""
 
@@ -3909,30 +4553,39 @@ msgstr ""
 #: assets/js/backstage-merch.js:108
 #: assets/js/backstage-prefs.js:120
 #: assets/js/backstage-prefs.js:167
+#: assets/js/backstage-look.js:1057
+#: assets/js/backstage-prefs.js:132
+#: assets/js/backstage-prefs.js:180
 msgid "Try again"
 msgstr ""
 
 #: assets/js/backstage-look.js:1048
+#: assets/js/backstage-look.js:1057
 msgid "Getting your page…"
 msgstr ""
 
 #: assets/js/backstage-look.js:1053
+#: assets/js/backstage-look.js:1062
 msgid "Your page"
 msgstr ""
 
 #: assets/js/backstage-look.js:1053
+#: assets/js/backstage-look.js:1062
 msgid "See it on a phone"
 msgstr ""
 
 #: assets/js/backstage-look.js:1053
+#: assets/js/backstage-look.js:1062
 msgid "Tap anything to change it. To move things, open Layout."
 msgstr ""
 
 #: assets/js/backstage-look.js:1053
+#: assets/js/backstage-look.js:1062
 msgid "Choices"
 msgstr ""
 
 #: assets/js/backstage-look.js:1105
+#: assets/js/backstage-look.js:1114
 msgid "Your new look isn’t saved yet. It’s waiting for you in Look."
 msgstr ""
 
@@ -4022,6 +4675,7 @@ msgstr ""
 
 #: assets/js/backstage-merch.js:108
 #: assets/js/backstage-prefs.js:167
+#: assets/js/backstage-prefs.js:180
 msgid "One moment…"
 msgstr ""
 
@@ -4047,11 +4701,13 @@ msgstr ""
 
 #: assets/js/backstage-merch.js:170
 #: assets/js/backstage.js:1426
+#: assets/js/backstage.js:1428
 msgid "Move earlier"
 msgstr ""
 
 #: assets/js/backstage-merch.js:170
 #: assets/js/backstage.js:1426
+#: assets/js/backstage.js:1428
 msgid "Move later"
 msgstr ""
 
@@ -4071,6 +4727,7 @@ msgstr ""
 
 #: assets/js/backstage-merch.js:191
 #: assets/js/backstage-prefs.js:277
+#: assets/js/backstage-prefs.js:292
 msgid "Your page is ready. Add it to your site’s menu when you like it."
 msgstr ""
 
@@ -4144,12 +4801,14 @@ msgstr ""
 
 #: assets/js/backstage-prefs.js:94
 #: assets/js/backstage-prefs.js:256
+#: assets/js/backstage-prefs.js:269
 msgid "Logo"
 msgstr ""
 
 #: assets/js/backstage-prefs.js:94
 #: assets/js/backstage-prefs.js:104
 #: assets/js/backstage.js:1461
+#: assets/js/backstage.js:1469
 msgid "Change"
 msgstr ""
 
@@ -4160,6 +4819,7 @@ msgstr ""
 #: assets/js/backstage-prefs.js:95
 #: assets/js/backstage.js:1221
 #: assets/js/backstage.js:1447
+#: assets/js/backstage.js:1455
 msgid "Remove this seller"
 msgstr ""
 
@@ -4200,6 +4860,7 @@ msgstr ""
 
 #: assets/js/backstage-prefs.js:104
 #: assets/js/backstage.js:1461
+#: assets/js/backstage.js:1469
 msgid "Choose a photo"
 msgstr ""
 
@@ -4208,159 +4869,199 @@ msgid "For shows with no photo of their own. Portrait or square works best. With
 msgstr ""
 
 #: assets/js/backstage-prefs.js:106
+#: assets/js/backstage-prefs.js:117
 msgid "Don’t use Google fonts"
 msgstr ""
 
 #: assets/js/backstage-prefs.js:106
+#: assets/js/backstage-prefs.js:117
 msgid "From your own site"
 msgstr ""
 
 #: assets/js/backstage-prefs.js:106
+#: assets/js/backstage-prefs.js:117
 msgid "From Google"
 msgstr ""
 
 #: assets/js/backstage-prefs.js:110
+#: assets/js/backstage-prefs.js:121
 msgid "Changes save as you make them."
 msgstr ""
 
 #: assets/js/backstage-prefs.js:111
+#: assets/js/backstage-prefs.js:122
 msgid "You"
 msgstr ""
 
 #: assets/js/backstage-prefs.js:111
+#: assets/js/backstage-prefs.js:122
 msgid "Used on your tour page, emails and share cards."
 msgstr ""
 
 #: assets/js/backstage-prefs.js:111
 #: assets/js/backstage-prefs.js:320
+#: assets/js/backstage-prefs.js:122
+#: assets/js/backstage-prefs.js:335
 msgid "Artist name"
 msgstr ""
 
 #: assets/js/backstage-prefs.js:112
+#: assets/js/backstage-prefs.js:123
 msgid "Tours, and bringing dates in from somewhere else."
 msgstr ""
 
 #: assets/js/backstage-prefs.js:112
+#: assets/js/backstage-prefs.js:123
 msgid "Tours and their colours"
 msgstr ""
 
 #: assets/js/backstage-prefs.js:113
+#: assets/js/backstage-prefs.js:124
 msgid "Your pages"
 msgstr ""
 
 #: assets/js/backstage-prefs.js:113
+#: assets/js/backstage-prefs.js:124
 msgid "What’s on them, in what order, and the menus fans use."
 msgstr ""
 
 #: assets/js/backstage-prefs.js:113
+#: assets/js/backstage-prefs.js:124
 msgid "Move or rename sections"
 msgstr ""
 
 #: assets/js/backstage-prefs.js:113
+#: assets/js/backstage-prefs.js:124
 msgid "Show or hide anything"
 msgstr ""
 
 #: assets/js/backstage-prefs.js:113
+#: assets/js/backstage-prefs.js:124
 msgid "Customize button on your tour pages"
 msgstr ""
 
 #: assets/js/backstage-prefs.js:113
+#: assets/js/backstage-prefs.js:124
 msgid "Only you see it, when you’re logged in."
 msgstr ""
 
 #. translators: %s: shortcode
 #: assets/js/backstage-prefs.js:113
+#: assets/js/backstage-prefs.js:124
 #, js-format
 msgid "Want your dates somewhere else too? Add the Laminate tour dates block to any page, or type %s."
 msgstr ""
 
 #: assets/js/backstage-prefs.js:114
+#: assets/js/backstage-prefs.js:126
 msgid "I’m going"
 msgstr ""
 
 #: assets/js/backstage-prefs.js:114
+#: assets/js/backstage-prefs.js:126
 msgid "Fans tap it, and you see who’s coming."
 msgstr ""
 
 #: assets/js/backstage-prefs.js:114
+#: assets/js/backstage-prefs.js:126
 msgid "Show it on show pages"
 msgstr ""
 
 #: assets/js/backstage-prefs.js:114
+#: assets/js/backstage-prefs.js:126
 msgid "Show it on every date in the list"
 msgstr ""
 
 #: assets/js/backstage-prefs.js:114
+#: assets/js/backstage-prefs.js:126
 msgid "Change the banner’s words"
 msgstr ""
 
 #: assets/js/backstage-prefs.js:115
+#: assets/js/backstage-prefs.js:127
 msgid "Share cards"
 msgstr ""
 
 #: assets/js/backstage-prefs.js:115
+#: assets/js/backstage-prefs.js:127
 msgid "What fans post when they’re going."
 msgstr ""
 
 #: assets/js/backstage-prefs.js:115
+#: assets/js/backstage-prefs.js:127
 msgid "Use this photo on every card"
 msgstr ""
 
 #: assets/js/backstage-prefs.js:115
+#: assets/js/backstage-prefs.js:127
 msgid "Also when a show has its own."
 msgstr ""
 
 #: assets/js/backstage-prefs.js:115
+#: assets/js/backstage-prefs.js:127
 msgid "A small Laminate mark on the card"
 msgstr ""
 
 #: assets/js/backstage-prefs.js:115
 #: assets/js/backstage-prefs.js:121
+#: assets/js/backstage-prefs.js:127
+#: assets/js/backstage-prefs.js:133
 msgid "Off unless you want it."
 msgstr ""
 
 #: assets/js/backstage-prefs.js:116
+#: assets/js/backstage-prefs.js:128
 msgid "The names and colours fans see when a show has more than one seller."
 msgstr ""
 
 #: assets/js/backstage-prefs.js:116
+#: assets/js/backstage-prefs.js:128
 msgid "Heading above the sellers"
 msgstr ""
 
 #: assets/js/backstage-prefs.js:116
+#: assets/js/backstage-prefs.js:128
 msgid "Currency for the price filter"
 msgstr ""
 
 #: assets/js/backstage-prefs.js:117
+#: assets/js/backstage-prefs.js:129
 msgid "Running orders"
 msgstr ""
 
 #: assets/js/backstage-prefs.js:117
+#: assets/js/backstage-prefs.js:129
 msgid "You can choose differently on any show."
 msgstr ""
 
 #: assets/js/backstage-prefs.js:117
+#: assets/js/backstage-prefs.js:129
 msgid "Show running orders"
 msgstr ""
 
 #: assets/js/backstage-prefs.js:117
+#: assets/js/backstage-prefs.js:129
 msgid "Keep them up after the show"
 msgstr ""
 
 #: assets/js/backstage-prefs.js:117
+#: assets/js/backstage-prefs.js:129
 msgid "Show who’s playing"
 msgstr ""
 
 #: assets/js/backstage-prefs.js:118
+#: assets/js/backstage-prefs.js:130
 msgid "The lines on your dates, like Just added."
 msgstr ""
 
 #: assets/js/backstage-prefs.js:118
+#: assets/js/backstage-prefs.js:130
 msgid "Use your own words"
 msgstr ""
 
 #. translators: %d: number of notices
 #: assets/js/backstage-prefs.js:118
+#: assets/js/backstage-prefs.js:130
 #, js-format
 msgid "%d is in your words"
 msgid_plural "%d are in your words"
@@ -4368,65 +5069,80 @@ msgstr[0] ""
 msgstr[1] ""
 
 #: assets/js/backstage-prefs.js:118
+#: assets/js/backstage-prefs.js:130
 msgid "You can still write something different on one show."
 msgstr ""
 
 #: assets/js/backstage-prefs.js:119
+#: assets/js/backstage-prefs.js:131
 msgid "Fans type this to see where a secret show is."
 msgstr ""
 
 #: assets/js/backstage-prefs.js:119
+#: assets/js/backstage-prefs.js:131
 msgid "No passcode yet"
 msgstr ""
 
 #: assets/js/backstage-prefs.js:120
+#: assets/js/backstage-prefs.js:132
 msgid "Only needed if you pick one in Look."
 msgstr ""
 
 #: assets/js/backstage-prefs.js:120
+#: assets/js/backstage-prefs.js:132
 msgid "Where they load from"
 msgstr ""
 
 #: assets/js/backstage-prefs.js:120
+#: assets/js/backstage-prefs.js:132
 msgid "Your visitors’ IP addresses go to Google. Say so in your privacy policy, or use your own site instead."
 msgstr ""
 
 #: assets/js/backstage-prefs.js:120
+#: assets/js/backstage-prefs.js:132
 msgid "Your site fetched them from Google once and keeps its own copy, so nothing about your visitors goes to Google."
 msgstr ""
 
 #: assets/js/backstage-prefs.js:120
+#: assets/js/backstage-prefs.js:132
 msgid "Your theme’s fonts and fonts you upload always work."
 msgstr ""
 
 #: assets/js/backstage-prefs.js:121
+#: assets/js/backstage-prefs.js:133
 msgid "“Made with Laminate” under your list"
 msgstr ""
 
 #: assets/js/backstage-prefs.js:121
+#: assets/js/backstage-prefs.js:133
 msgid "Run the set-up again"
 msgstr ""
 
 #: assets/js/backstage-prefs.js:121
+#: assets/js/backstage-prefs.js:133
 msgid "Remove the sample tour"
 msgstr ""
 
 #: assets/js/backstage-prefs.js:121
+#: assets/js/backstage-prefs.js:133
 msgid "Load a sample tour"
 msgstr ""
 
 #. translators: %d: number of shows
 #: assets/js/backstage-prefs.js:121
+#: assets/js/backstage-prefs.js:133
 #, js-format
 msgid "Bin, %d"
 msgstr ""
 
 #: assets/js/backstage-prefs.js:167
+#: assets/js/backstage-prefs.js:180
 msgid "Settings didn’t load"
 msgstr ""
 
 #. translators: %s: ticket company
 #: assets/js/backstage-prefs.js:244
+#: assets/js/backstage-prefs.js:257
 #, js-format
 msgid "%s is in"
 msgstr ""
@@ -4435,84 +5151,104 @@ msgstr ""
 #. translators: %s: tour
 #: assets/js/backstage-prefs.js:254
 #: assets/js/backstage.js:872
+#: assets/js/backstage-prefs.js:267
 #, js-format
 msgid "%s removed"
 msgstr ""
 
 #: assets/js/backstage-prefs.js:254
+#: assets/js/backstage-prefs.js:267
 msgid "Back how it was"
 msgstr ""
 
 #: assets/js/backstage-prefs.js:258
+#: assets/js/backstage-prefs.js:271
 msgid "Your photo for share cards"
 msgstr ""
 
 #: assets/js/backstage-prefs.js:260
+#: assets/js/backstage-prefs.js:275
 msgid "Your fonts are ready"
 msgstr ""
 
 #: assets/js/backstage-prefs.js:268
+#: assets/js/backstage-prefs.js:283
 msgid "Your dates are on the page"
 msgstr ""
 
 #: assets/js/backstage-prefs.js:291
+#: assets/js/backstage-prefs.js:306
 msgid "Adding the sample tour…"
 msgstr ""
 
 #: assets/js/backstage-prefs.js:295
+#: assets/js/backstage-prefs.js:310
 msgid "The sample tour is in. Have a play, and take it out again in Settings."
 msgstr ""
 
 #: assets/js/backstage-prefs.js:304
+#: assets/js/backstage-prefs.js:319
 msgid "Remove the sample tour?"
 msgstr ""
 
 #: assets/js/backstage-prefs.js:304
+#: assets/js/backstage-prefs.js:319
 msgid "Its shows, merch and page go for good. Your own shows stay."
 msgstr ""
 
 #: assets/js/backstage-prefs.js:304
+#: assets/js/backstage-prefs.js:319
 msgid "Remove it"
 msgstr ""
 
 #: assets/js/backstage-prefs.js:308
+#: assets/js/backstage-prefs.js:323
 msgid "The sample tour is gone. Your own shows are still here."
 msgstr ""
 
 #: assets/js/backstage-prefs.js:320
+#: assets/js/backstage-prefs.js:335
 msgid "Who’s on tour?"
 msgstr ""
 
 #: assets/js/backstage-prefs.js:320
+#: assets/js/backstage-prefs.js:335
 msgid "Artist or band"
 msgstr ""
 
 #: assets/js/backstage-prefs.js:321
+#: assets/js/backstage-prefs.js:336
 msgid "Pick a look"
 msgstr ""
 
 #: assets/js/backstage-prefs.js:321
+#: assets/js/backstage-prefs.js:336
 msgid "A place to start. You can change every colour and font in Look."
 msgstr ""
 
 #: assets/js/backstage-prefs.js:322
+#: assets/js/backstage-prefs.js:337
 msgid "Where should your dates go?"
 msgstr ""
 
 #: assets/js/backstage-prefs.js:322
+#: assets/js/backstage-prefs.js:337
 msgid "Pick a page you have, and your dates go under what’s there. Or get a fresh one."
 msgstr ""
 
 #: assets/js/backstage-prefs.js:322
+#: assets/js/backstage-prefs.js:337
 msgid "Make a new page"
 msgstr ""
 
 #: assets/js/backstage-prefs.js:322
+#: assets/js/backstage-prefs.js:337
 msgid "Your dates are here"
 msgstr ""
 
 #. translators: 1: this step, 2: number of steps
 #: assets/js/backstage-prefs.js:325
+#: assets/js/backstage-prefs.js:340
 #, js-format
 msgid "%1$d of %2$d"
 msgstr ""
@@ -4520,26 +5256,33 @@ msgstr ""
 #. translators: %s: next step, such as Tickets
 #: assets/js/backstage-prefs.js:325
 #: assets/js/backstage.js:1479
+#: assets/js/backstage-prefs.js:340
+#: assets/js/backstage.js:1488
 msgid "Back"
 msgstr ""
 
 #: assets/js/backstage-prefs.js:325
+#: assets/js/backstage-prefs.js:340
 msgid "Next: your shows"
 msgstr ""
 
 #: assets/js/backstage-prefs.js:325
+#: assets/js/backstage-prefs.js:340
 msgid "Next"
 msgstr ""
 
 #: assets/js/backstage-prefs.js:325
+#: assets/js/backstage-prefs.js:340
 msgid "Set-up"
 msgstr ""
 
 #: assets/js/backstage-prefs.js:331
+#: assets/js/backstage-prefs.js:346
 msgid "That didn’t load. Check your connection and try again."
 msgstr ""
 
 #: assets/js/backstage-prefs.js:380
+#: assets/js/backstage-prefs.js:395
 msgid "That page is made with a page builder. Settings says how to put your dates on it."
 msgstr ""
 
@@ -4823,6 +5566,7 @@ msgstr ""
 #: assets/js/backstage.js:639
 #: assets/js/backstage.js:769
 #: assets/js/backstage.js:1463
+#: assets/js/backstage.js:1472
 msgid "Move to the bin"
 msgstr ""
 
@@ -4897,6 +5641,7 @@ msgstr ""
 
 #: assets/js/backstage.js:768
 #: assets/js/backstage.js:1463
+#: assets/js/backstage.js:1472
 msgid "Postpone or move"
 msgstr ""
 
@@ -4994,6 +5739,7 @@ msgstr ""
 
 #: assets/js/backstage.js:831
 #: assets/js/backstage.js:1445
+#: assets/js/backstage.js:1453
 msgid "A note for fans"
 msgstr ""
 
@@ -5095,6 +5841,7 @@ msgstr ""
 #: assets/js/backstage.js:1310
 #: assets/js/backstage.js:1415
 #: assets/js/backstage.js:1479
+#: assets/js/backstage.js:1488
 msgid "What fans see"
 msgstr ""
 
@@ -5108,11 +5855,13 @@ msgstr ""
 
 #: assets/js/backstage.js:927
 #: assets/js/backstage.js:1718
+#: assets/js/backstage.js:1743
 msgid "Keep going"
 msgstr ""
 
 #: assets/js/backstage.js:927
 #: assets/js/backstage.js:1718
+#: assets/js/backstage.js:1743
 msgid "Don’t keep them"
 msgstr ""
 
@@ -5199,6 +5948,7 @@ msgstr ""
 
 #: assets/js/backstage.js:1105
 #: assets/js/backstage.js:1439
+#: assets/js/backstage.js:1447
 msgid "Venue"
 msgstr ""
 
@@ -5314,11 +6064,13 @@ msgstr ""
 
 #: assets/js/backstage.js:1216
 #: assets/js/backstage.js:1439
+#: assets/js/backstage.js:1447
 msgid "Venue or festival"
 msgstr ""
 
 #: assets/js/backstage.js:1216
 #: assets/js/backstage.js:1439
+#: assets/js/backstage.js:1447
 msgid "Start typing a city"
 msgstr ""
 
@@ -5408,6 +6160,7 @@ msgstr ""
 
 #: assets/js/backstage.js:1415
 #: assets/js/backstage.js:1718
+#: assets/js/backstage.js:1743
 msgid "Save as draft"
 msgstr ""
 
@@ -5424,244 +6177,305 @@ msgid "My usual (%s)"
 msgstr ""
 
 #: assets/js/backstage.js:1426
+#: assets/js/backstage.js:1428
 msgid "Take this photo off"
 msgstr ""
 
 #: assets/js/backstage.js:1431
+#: assets/js/backstage.js:1439
 msgid "How did it go?"
 msgstr ""
 
 #: assets/js/backstage.js:1431
+#: assets/js/backstage.js:1439
 msgid "One song on each line, or paste the lot"
 msgstr ""
 
 #: assets/js/backstage.js:1431
+#: assets/js/backstage.js:1439
 msgid "A line that says Encore starts the encore. Add a note after a | sign, like “Kites | Live debut”."
 msgstr ""
 
 #: assets/js/backstage.js:1431
+#: assets/js/backstage.js:1439
 msgid "Add “Encore”"
 msgstr ""
 
 #. translators: %d: the photo's place in the list
 #: assets/js/backstage.js:1432
+#: assets/js/backstage.js:1434
 #, js-format
 msgid "Photo %d: crop and credit"
 msgstr ""
 
 #: assets/js/backstage.js:1432
+#: assets/js/backstage.js:1434
 msgid "Crop and credit"
 msgstr ""
 
 #: assets/js/backstage.js:1432
+#: assets/js/backstage.js:1440
 msgid "Spotify, Apple Music or any other"
 msgstr ""
 
 #: assets/js/backstage.js:1436
+#: assets/js/backstage.js:1444
 msgid "When is it?"
 msgstr ""
 
 #: assets/js/backstage.js:1436
+#: assets/js/backstage.js:1444
 msgid "Kind of date"
 msgstr ""
 
 #: assets/js/backstage.js:1436
+#: assets/js/backstage.js:1444
 msgid "Tap the first day, then the last."
 msgstr ""
 
 #: assets/js/backstage.js:1436
+#: assets/js/backstage.js:1444
 msgid "Which days do you play?"
 msgstr ""
 
 #: assets/js/backstage.js:1439
+#: assets/js/backstage.js:1447
 msgid "Where is it?"
 msgstr ""
 
 #: assets/js/backstage.js:1439
+#: assets/js/backstage.js:1447
 msgid "Region, for the location menu"
 msgstr ""
 
 #: assets/js/backstage.js:1439
+#: assets/js/backstage.js:1447
 msgid "Work it out from the country"
 msgstr ""
 
 #: assets/js/backstage.js:1443
+#: assets/js/backstage.js:1451
 msgid "How are tickets looking?"
 msgstr ""
 
 #: assets/js/backstage.js:1444
+#: assets/js/backstage.js:1452
 msgid "What the badge says"
 msgstr ""
 
 #: assets/js/backstage.js:1444
+#: assets/js/backstage.js:1452
 msgid "Your words"
 msgstr ""
 
 #: assets/js/backstage.js:1444
+#: assets/js/backstage.js:1452
 msgid "% left"
 msgstr ""
 
 #: assets/js/backstage.js:1444
+#: assets/js/backstage.js:1452
 msgid "How much has sold"
 msgstr ""
 
 #: assets/js/backstage.js:1446
+#: assets/js/backstage.js:1454
 msgid "Who this link sells through"
 msgstr ""
 
 #. translators: %s: ticket seller
 #: assets/js/backstage.js:1446
+#: assets/js/backstage.js:1454
 #, js-format
 msgid "Spotted: %s"
 msgstr ""
 
 #: assets/js/backstage.js:1446
 #: assets/js/backstage.js:1447
+#: assets/js/backstage.js:1454
+#: assets/js/backstage.js:1455
 msgid "Note for fans"
 msgstr ""
 
 #: assets/js/backstage.js:1446
+#: assets/js/backstage.js:1454
 msgid "Like Official or VIP"
 msgstr ""
 
 #: assets/js/backstage.js:1446
+#: assets/js/backstage.js:1454
 msgid "Ticket price"
 msgstr ""
 
 #: assets/js/backstage.js:1446
+#: assets/js/backstage.js:1454
 msgid "On sale from"
 msgstr ""
 
 #: assets/js/backstage.js:1446
+#: assets/js/backstage.js:1454
 msgid "Shows a countdown"
 msgstr ""
 
 #: assets/js/backstage.js:1447
+#: assets/js/backstage.js:1455
 msgid "Other places to buy"
 msgstr ""
 
 #: assets/js/backstage.js:1447
+#: assets/js/backstage.js:1455
 msgid "Add more and the Tickets button opens a menu of sellers."
 msgstr ""
 
 #: assets/js/backstage.js:1447
+#: assets/js/backstage.js:1455
 msgid "Seller"
 msgstr ""
 
 #: assets/js/backstage.js:1447
+#: assets/js/backstage.js:1455
 msgid "Like Resale or VIP"
 msgstr ""
 
 #: assets/js/backstage.js:1447
+#: assets/js/backstage.js:1455
 msgid "Sold out here"
 msgstr ""
 
 #: assets/js/backstage.js:1447
+#: assets/js/backstage.js:1455
 msgid "Add a seller"
 msgstr ""
 
 #: assets/js/backstage.js:1451
+#: assets/js/backstage.js:1459
 msgid "Any news?"
 msgstr ""
 
 #: assets/js/backstage.js:1451
+#: assets/js/backstage.js:1459
 msgid "This show is cancelled, so fans see that instead."
 msgstr ""
 
 #: assets/js/backstage.js:1452
+#: assets/js/backstage.js:1460
 msgid "What should it say?"
 msgstr ""
 
 #: assets/js/backstage.js:1452
+#: assets/js/backstage.js:1460
 msgid "Doors moved to 6pm"
 msgstr ""
 
 #: assets/js/backstage.js:1452
+#: assets/js/backstage.js:1460
 msgid "What the notice says"
 msgstr ""
 
 #: assets/js/backstage.js:1452
+#: assets/js/backstage.js:1460
 msgid "Fans see these crossed out."
 msgstr ""
 
 #: assets/js/backstage.js:1452
+#: assets/js/backstage.js:1460
 msgid "An extra line under the notice"
 msgstr ""
 
 #: assets/js/backstage.js:1452
+#: assets/js/backstage.js:1460
 msgid "While it’s postponed, the Tickets button and calendar buttons are hidden."
 msgstr ""
 
 #: assets/js/backstage.js:1452
+#: assets/js/backstage.js:1460
 msgid "Stop showing it after"
 msgstr ""
 
 #: assets/js/backstage.js:1452
+#: assets/js/backstage.js:1460
 msgid "Leave it empty and it stays until the show."
 msgstr ""
 
 #: assets/js/backstage.js:1455
+#: assets/js/backstage.js:1463
 msgid "Who’s on, and when?"
 msgstr ""
 
 #: assets/js/backstage.js:1455
+#: assets/js/backstage.js:1463
 msgid "Support acts, doors and stage times. Leave a time empty until you know it."
 msgstr ""
 
 #: assets/js/backstage.js:1455
+#: assets/js/backstage.js:1463
 msgid "An act’s name, or Doors"
 msgstr ""
 
 #: assets/js/backstage.js:1455
+#: assets/js/backstage.js:1463
 msgid "This line is"
 msgstr ""
 
 #: assets/js/backstage.js:1455
+#: assets/js/backstage.js:1463
 msgid "An act"
 msgstr ""
 
 #: assets/js/backstage.js:1455
+#: assets/js/backstage.js:1463
 msgid "Doors etc."
 msgstr ""
 
 #: assets/js/backstage.js:1455
+#: assets/js/backstage.js:1463
 msgid "Label beside the name"
 msgstr ""
 
 #: assets/js/backstage.js:1455
+#: assets/js/backstage.js:1463
 msgid "Support, Special guest"
 msgstr ""
 
 #: assets/js/backstage.js:1455
+#: assets/js/backstage.js:1463
 msgid "Their website or Instagram, if you like"
 msgstr ""
 
 #: assets/js/backstage.js:1456
+#: assets/js/backstage.js:1464
 msgid "When fans see who’s on"
 msgstr ""
 
 #: assets/js/backstage.js:1456
+#: assets/js/backstage.js:1464
 msgid "When fans see the times"
 msgstr ""
 
 #: assets/js/backstage.js:1456
+#: assets/js/backstage.js:1464
 msgid "Running order after the show"
 msgstr ""
 
 #: assets/js/backstage.js:1459
+#: assets/js/backstage.js:1467
 msgid "Anything else?"
 msgstr ""
 
 #: assets/js/backstage.js:1459
+#: assets/js/backstage.js:1467
 msgid "New tour, or edit"
 msgstr ""
 
 #: assets/js/backstage.js:1460
+#: assets/js/backstage.js:1468
 msgid "Only fans with your passcode can see it"
 msgstr ""
 
 #: assets/js/backstage.js:1461
 #: assets/js/backstage.js:1641
+#: assets/js/backstage.js:1469
+#: assets/js/backstage.js:1652
 msgid "Photo for this show"
 msgstr ""
 
@@ -5670,75 +6484,93 @@ msgid "Used on the share cards fans post."
 msgstr ""
 
 #: assets/js/backstage.js:1462
+#: assets/js/backstage.js:1471
 msgid "Not said"
 msgstr ""
 
 #: assets/js/backstage.js:1462
+#: assets/js/backstage.js:1471
 msgid "Lowest price, just the number"
 msgstr ""
 
 #: assets/js/backstage.js:1462
+#: assets/js/backstage.js:1471
 msgid "Only used by the price filter."
 msgstr ""
 
 #: assets/js/backstage.js:1463
+#: assets/js/backstage.js:1472
 msgid "More for this show’s page"
 msgstr ""
 
 #. translators: %s: list of things, such as "VIP packages, Presale code"
 #: assets/js/backstage.js:1463
+#: assets/js/backstage.js:1472
 #, js-format
 msgid "Once it’s saved, this is also where you add: %s."
 msgstr ""
 
 #. translators: %s: next step, such as Tickets
 #: assets/js/backstage.js:1479
+#: assets/js/backstage.js:1488
 #, js-format
 msgid "Next: %s"
 msgstr ""
 
 #: assets/js/backstage.js:1672
 #: assets/js/backstage.js:1677
+#: assets/js/backstage.js:1697
+#: assets/js/backstage.js:1702
 msgid "This photo"
 msgstr ""
 
 #: assets/js/backstage.js:1672
+#: assets/js/backstage.js:1697
 msgid "Photos fill the full width, so some of a photo can be cropped away. Tap the part that should always stay in view."
 msgstr ""
 
 #: assets/js/backstage.js:1673
+#: assets/js/backstage.js:1698
 msgid "The part that stays in view. Move it with the arrow keys."
 msgstr ""
 
 #: assets/js/backstage.js:1675
+#: assets/js/backstage.js:1700
 msgid "Photographer’s Instagram"
 msgstr ""
 
 #: assets/js/backstage.js:1676
+#: assets/js/backstage.js:1701
 msgid "Credit or caption"
 msgstr ""
 
 #: assets/js/backstage.js:1677
+#: assets/js/backstage.js:1702
 msgid "Automatic crop"
 msgstr ""
 
 #: assets/js/backstage.js:1709
+#: assets/js/backstage.js:1734
 msgid "Photo saved"
 msgstr ""
 
 #: assets/js/backstage.js:1718
+#: assets/js/backstage.js:1743
 msgid "Keep your changes?"
 msgstr ""
 
 #: assets/js/backstage.js:1718
+#: assets/js/backstage.js:1743
 msgid "Save them"
 msgstr ""
 
 #: assets/js/backstage.js:1756
+#: assets/js/backstage.js:1781
 msgid "Draft saved"
 msgstr ""
 
 #: assets/js/backstage.js:1802
+#: assets/js/backstage.js:1827
 msgid "Pasted, without the numbers and times"
 msgstr ""
 
@@ -5818,4 +6650,214 @@ msgstr ""
 #: blocks/tour-dates/block.json
 msgctxt "block keyword"
 msgid "events"
+msgstr ""
+
+#: includes/class-lamtd-admin.php:145
+msgid "Photos and video (before the show)"
+msgstr ""
+
+#: includes/class-lamtd-admin.php:359
+msgid "Shown on this show's page until it has happened. Leave these empty to use the photos and video from Backstage > Settings. Drag photos into order. Best size: 2400 × 1350 pixels, landscape."
+msgstr ""
+
+#: includes/class-lamtd-admin.php:366
+msgid "Photos for this show's page"
+msgstr ""
+
+#: includes/class-lamtd-admin.php:367
+#: assets/js/backstage-prefs.js:116
+msgid "Video"
+msgstr ""
+
+#: includes/class-lamtd-admin.php:367
+#: assets/js/backstage-prefs.js:116
+msgid "A YouTube or Vimeo link, or a video file from your site."
+msgstr ""
+
+#: includes/class-lamtd-customize.php:607
+#: includes/class-lamtd-settings.php:501
+#: assets/js/backstage-look.js:421
+msgid "Upcoming show pages"
+msgstr ""
+
+#: includes/class-lamtd-elements.php:79
+msgid "Venue name under the city"
+msgstr ""
+
+#: includes/class-lamtd-elements.php:80
+msgid "Doors and show time"
+msgstr ""
+
+#: includes/class-lamtd-elements.php:81
+msgid "Big photo on top"
+msgstr ""
+
+#: includes/class-lamtd-elements.php:82
+msgid "Price beside the ticket button"
+msgstr ""
+
+#: includes/class-lamtd-elements.php:87
+msgid "Add to calendar: Apple and Outlook"
+msgstr ""
+
+#: includes/class-lamtd-elements.php:88
+msgid "Add to calendar: Google"
+msgstr ""
+
+#: includes/class-lamtd-elements.php:89
+msgid "Share link"
+msgstr ""
+
+#: includes/class-lamtd-elements.php:90
+msgid "Directions link"
+msgstr ""
+
+#: includes/class-lamtd-elements.php:91
+msgid "Street View link"
+msgstr ""
+
+#: includes/class-lamtd-layout.php:176
+#: includes/class-lamtd-layout.php:177
+#: includes/class-lamtd-showpage.php:431
+#: assets/js/backstage-look.js:167
+msgid "Getting there"
+msgstr ""
+
+#: includes/class-lamtd-layout.php:182
+#: assets/js/backstage-look.js:168
+#: assets/js/backstage-prefs.js:125
+msgid "Photos and video"
+msgstr ""
+
+#: includes/class-lamtd-layout.php:183
+#: includes/class-lamtd-showpage.php:602
+msgid "From the band"
+msgstr ""
+
+#: includes/class-lamtd-settings.php:287
+msgid "Getting there: the venue and directions (upcoming shows)"
+msgstr ""
+
+#: includes/class-lamtd-settings.php:288
+msgid "Photos and video from the band (upcoming shows)"
+msgstr ""
+
+#: includes/class-lamtd-settings.php:502
+msgid "Words on the big photo"
+msgstr ""
+
+#: includes/class-lamtd-settings.php:503
+msgid "Fade behind the words"
+msgstr ""
+
+#: includes/class-lamtd-settings.php:504
+#: assets/js/backstage-look.js:169
+msgid "Ticket card"
+msgstr ""
+
+#: includes/class-lamtd-settings.php:673
+msgid "Layout of upcoming show pages"
+msgstr ""
+
+#: includes/class-lamtd-settings.php:677
+msgid "Height of the big picture"
+msgstr ""
+
+#: includes/class-lamtd-settings.php:679
+msgid "Tall"
+msgstr ""
+
+#: includes/class-lamtd-settings.php:680
+msgid "Short"
+msgstr ""
+
+#: includes/class-lamtd-showpage.php:83
+msgid "Photo: a big picture on top"
+msgstr ""
+
+#: includes/class-lamtd-showpage.php:84
+msgid "Ticket: tickets stay beside the page"
+msgstr ""
+
+#: includes/class-lamtd-showpage.php:414
+msgid "Directions"
+msgstr ""
+
+#: includes/class-lamtd-showpage.php:417
+msgid "Street View"
+msgstr ""
+
+#: includes/class-lamtd-showpage.php:591
+msgid "Watch"
+msgstr ""
+
+#: assets/js/backstage-look.js:166
+msgid "Big photo"
+msgstr ""
+
+#: assets/js/backstage-prefs.js:104
+msgid "For shows with no photo of their own: on share cards, and big on the show’s page. Without one, cards show your gradient."
+msgstr ""
+
+#: assets/js/backstage-prefs.js:108
+msgid "Photos for your show pages"
+msgstr ""
+
+#: assets/js/backstage-prefs.js:116
+msgid "For every show that has none of its own. Best size: 2400 × 1350 pixels, landscape."
+msgstr ""
+
+#: assets/js/backstage-prefs.js:116
+msgid "With none chosen, use photos from your last shows"
+msgstr ""
+
+#: assets/js/backstage-prefs.js:116
+msgid "They come from the photos you added after a show."
+msgstr ""
+
+#: assets/js/backstage-prefs.js:116
+#: assets/js/backstage.js:1470
+msgid "Choose a video file"
+msgstr ""
+
+#: assets/js/backstage-prefs.js:116
+msgid "Remove the video"
+msgstr ""
+
+#: assets/js/backstage-prefs.js:116
+msgid "Choose the page’s layout"
+msgstr ""
+
+#: assets/js/backstage-prefs.js:125
+msgid "On the pages of shows to come."
+msgstr ""
+
+#: assets/js/backstage-prefs.js:272
+msgid "Video for your show pages"
+msgstr ""
+
+#: assets/js/backstage.js:1431
+msgid "Laminate can’t play that link. Use a YouTube or Vimeo video, or a video file."
+msgstr ""
+
+#: assets/js/backstage.js:1469
+msgid "Big on the show’s page, and on the share cards fans post. Best size: 2400 × 1350 pixels, landscape."
+msgstr ""
+
+#: assets/js/backstage.js:1470
+#: assets/js/backstage.js:1660
+msgid "Photos for this show’s page"
+msgstr ""
+
+#: assets/js/backstage.js:1470
+msgid "Fans see these before the show. Leave it empty to use the ones in Settings."
+msgstr ""
+
+#: assets/js/backstage.js:1470
+#: assets/js/backstage.js:1653
+msgid "Video for this show’s page"
+msgstr ""
+
+#: assets/js/backstage.js:1470
+msgid "A YouTube or Vimeo link, or a video file from your site. Empty uses the one in Settings."
 msgstr ""
