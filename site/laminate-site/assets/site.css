@@ -397,6 +397,9 @@ a { color: inherit; }
 .gs-film__card picture { display: contents; }
 @media (max-width: 640px) { .gs-film__card--tall { aspect-ratio: var(--gs-film-rp, 16 / 9); max-height: 82vh; max-height: 82svh; margin-inline: auto; } }
 @media (max-width: 640px) { .gs-film__card { border-radius: 14px; } .gs-film__txt { display: none; } }
+.gs-film__len--phone { display: none; }
+/* The tall phone card has room for its heading and its own length beside the play button. */
+@media (max-width: 640px) { .gs-film__card--tall .gs-film__txt { display: flex; } .gs-film__card--tall .gs-film__len--wide { display: none; } .gs-film__card--tall .gs-film__len--phone { display: inline; } .gs-film__card--tall .gs-film__txt b { font-size: 17px; } }
 
 /* Home page in a preset's colours (home-look.js). The logo mark and the film cover keep their own. */
 .gs-look .home { --gs-grad: var(--gs-look-fill); color: var(--gs-demo-text); }
