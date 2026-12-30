@@ -506,14 +506,14 @@
 	.lamtd-row { grid-template-columns: max(64px, calc(var(--lamtd-size-date) * 1.75 - 6px)) minmax(0,1fr); gap: 10px 16px; }
 	.lamtd-acts { grid-column: 2 / -1; justify-content: flex-start; }
 	.lamtd-row .lamtd-acts { flex-wrap: nowrap; }
-	.lamtd-row .lamtd-acts > * { flex: 1 1 0; min-width: 0; max-width: 200px; padding-left: 10px; padding-right: 10px; white-space: nowrap; }
+	.lamtd-row .lamtd-acts > * { flex: 1 1 40%; min-width: 0; max-width: 200px; padding-left: 10px; padding-right: 10px; white-space: nowrap; }
 }
 @container lamtd (max-width: 480px) {
 	/* Date sizes above the standard ones grow more slowly here, so the venue and the pills keep their room. */
 	.lamtd-row { --lamtd-dn: min(var(--lamtd-size-date), calc(34px + (var(--lamtd-size-date) - 34px) * .3)); --lamtd-dt: min(var(--lamtd-size-dtext, 17px), calc(20px + (var(--lamtd-size-dtext, 17px) - 20px) * .35)); grid-template-columns: max(54px, calc(var(--lamtd-dn) * 1.75 - 6px)) minmax(0,1fr); }
 	.lamtd-acts { grid-column: 1 / -1; }
 	.lamtd-btn, .lamtd-badge { min-width: 0; flex: 1 1 130px; }
-	.lamtd-row .lamtd-acts > * { flex: 1 1 0; max-width: none; }
+	.lamtd-row .lamtd-acts > * { flex: 1 1 40%; max-width: none; }
 	.lamtd-chips { flex-wrap: nowrap; overflow-x: auto; padding-bottom: 4px; }
 }
 @container lamtd (max-width: 250px) { .lamtd-row { --lamtd-dn: min(var(--lamtd-size-date), 34px); } }
@@ -835,7 +835,7 @@ html.lamtd-tix-lock { overflow: hidden; }
 }
 /* As wide as the button beside it, wider when the words need it, then onto a second line. */
 @container lamtd (max-width: 760px) {
-	.lamtd-row .lamtd-acts > .lamtd-badge--words { flex: 1 0 0; min-width: fit-content; max-width: min(220px, 60%); white-space: normal; }
+	.lamtd-row .lamtd-acts > .lamtd-badge--words { flex: 1 0 40%; min-width: fit-content; max-width: min(220px, 60%); white-space: normal; }
 }
 
 /* Where a notice sits in a row: over the venue on wide lists, across the whole row on phones.
@@ -892,8 +892,10 @@ html.lamtd-tix-lock { overflow: hidden; }
 .lamtd-show .lamtd-facts li + li::before { content: "·"; margin: 0 8px; }
 
 /* Price and status, two buttons, then quiet links. */
-.lamtd-show__bar { display: flex; flex-wrap: wrap; align-items: center; gap: 16px 12px; padding: 22px clamp(0px, 3.6cqi, 44px) 0; }
-.lamtd-show__state { display: flex; flex-direction: column; align-items: flex-start; gap: 3px; margin-right: 18px; }
+.lamtd-show__bar { display: flex; flex-wrap: wrap; align-items: center; gap: 16px 12px; padding: 24px 0 0; }
+.lamtd-show__state { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; min-height: max(50px, var(--lamtd-btn-h)); margin-right: 10px; }
+/* The stamp and the "almost gone" bar are as tall as the buttons beside them. */
+.lamtd-show__state :is(.lamtd-fill, .lamtd-stamp) { box-sizing: border-box; height: max(50px, var(--lamtd-btn-h)); margin: 0; }
 .lamtd-show__state:not(:has(*)) { display: none; }
 .lamtd-show__price { font-family: var(--lamtd-font-head); font-weight: var(--lamtd-head-weight); font-size: 24px; line-height: 1.15; letter-spacing: var(--lamtd-tracking); }
 .lamtd-show__state .lamtd-badge:not(.lamtd-fill):not(.lamtd-stamp) { min-width: 0; height: auto; min-height: 0; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; color: var(--lamtd-b); font-family: var(--lamtd-font-body); font-weight: 600; font-size: 15px; line-height: 1.35; letter-spacing: 0; text-transform: none; justify-content: flex-start; gap: 7px; }
@@ -903,6 +905,7 @@ html.lamtd-tix-lock { overflow: hidden; }
 .lamtd-show__going { gap: 8px; }
 .lamtd-show__links { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 22px; }
 .lamtd-show__bar .lamtd-show__links { margin-left: auto; }
+.lamtd-show__bar > .lamtd-show__links:first-child { margin-left: 0; }
 .lamtd .lamtd-lk, .lamtd .lamtd-cal__btn.lamtd-lk { display: inline-flex; align-items: center; justify-content: flex-start; gap: 9px; width: auto; height: auto; min-height: 44px; margin: 0; padding: 0; border: 0; border-radius: 6px; background: none; box-shadow: none; color: var(--lamtd-text); font-family: var(--lamtd-font-btn); font-weight: 600; font-size: 15px; line-height: 1.2; text-align: left; text-decoration: none; cursor: pointer; transform: none; }
 /* Some themes colour every button, with a rule this strong. */
 .lamtd .lamtd-lk.lamtd-lk.lamtd-lk { background-color: transparent; }
@@ -910,7 +913,7 @@ html.lamtd-tix-lock { overflow: hidden; }
 .lamtd-lk svg { flex: none; opacity: .85; }
 .lamtd .lamtd-lk:hover span, .lamtd .lamtd-cal.is-open > .lamtd-lk span { text-decoration: underline; text-underline-offset: 4px; }
 .lamtd .lamtd-lk:focus-visible { outline: 3px solid var(--lamtd-accent2); outline-offset: 3px; }
-.lamtd-show .lamtd-countdown { align-self: flex-start; margin: 22px clamp(0px, 3.6cqi, 44px) 0; background: var(--lamtd-card-bg); }
+.lamtd-show .lamtd-countdown { align-self: flex-start; margin: 24px 0 0; background: var(--lamtd-card-bg); }
 
 /* The big photo */
 .lamtd-show__photo img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: var(--fx, 50%) var(--fy, 35%); }
@@ -928,8 +931,6 @@ html.lamtd-tix-lock { overflow: hidden; }
 .lamtd-show__part { order: 3; }
 .lamtd-show__where { order: 4; }
 .lamtd-show__shots .lamtd-show__photo { aspect-ratio: 16 / 10; border-radius: var(--lamtd-shape); overflow: hidden; }
-.lamtd-show--plain .lamtd-show__bar { padding-left: 0; padding-right: 0; }
-.lamtd-show--plain .lamtd-countdown { margin-left: 0; }
 .lamtd-show__card .lamtd-show__bar { padding: 0; }
 .lamtd-show__card .lamtd-countdown { margin: 18px 0 0; padding: 0; background: none; }
 @container lamtd (min-width: 820px) {
@@ -937,7 +938,7 @@ html.lamtd-tix-lock { overflow: hidden; }
 	.lamtd-show__main { display: grid; gap: clamp(32px, 4.4cqi, 52px); min-width: 0; }
 	.lamtd-show__side { position: sticky; top: calc(var(--lamtd-sticky-top, var(--lamtdp-sticky-top, 24px)) + var(--wp-admin--admin-bar--height, 0px)); display: grid; gap: 28px; min-width: 0; }
 	.lamtd-show__card .lamtd-show__bar { flex-direction: column; align-items: stretch; gap: 14px; }
-	.lamtd-show__card .lamtd-show__state { margin: 0 0 4px; }
+	.lamtd-show__card .lamtd-show__state { min-height: 0; margin: 0 0 4px; }
 	.lamtd-show__card :is(.lamtd-show__buy, .lamtd-btn, .lamtd-tix) { width: 100%; }
 	.lamtd-show__card .lamtd-show__links { margin: 0; justify-content: space-between; }
 	.lamtd-show__card .lamtd-cal__menu { left: 0; }
@@ -988,15 +989,14 @@ html.lamtd-tix-lock { overflow: hidden; }
 	.lamtd-show--photo .lamtd-show__top { min-height: clamp(400px, 118cqi, 500px); }
 	.lamtd--hero-short.lamtd-show--photo .lamtd-show__top { min-height: 330px; }
 	.lamtd-show__bar { padding-top: 18px; gap: 14px 10px; }
-	.lamtd-show__state { flex: 1 0 100%; flex-direction: row; align-items: baseline; gap: 14px; margin: 0; }
+	.lamtd-show__state { flex: 1 0 100%; min-height: 0; margin: 0; }
 	.lamtd-show__state .lamtd-badge { flex: 0 1 auto; }
-	.lamtd-show__state :is(.lamtd-fill, .lamtd-stamp) { align-self: center; }
-	.lamtd-show__buy, .lamtd-show__bar .lamtd-show__going { flex: 1 1 0; width: 0; min-width: 0; }
-	.lamtd-show__buy { min-width: max-content; }
+	.lamtd-show__state :is(.lamtd-fill, .lamtd-stamp) { height: 40px; }
+	.lamtd-show__buy, .lamtd-show__bar .lamtd-show__going.lamtd-show__going { flex: 1 1 40%; width: 0; min-width: max-content; }
 	.lamtd-show__bar .lamtd-tix { flex: 1; }
 	.lamtd-show__bar .lamtd-btn { width: 100%; min-width: 0; padding: 0 10px; white-space: nowrap; }
 	.lamtd-show__bar .lamtd-show__links { flex: 1 0 100%; margin: 0; justify-content: space-between; }
-	.lamtd-show__card { padding: 20px; }
+	.lamtd-show__card { padding: clamp(14px, 5cqi, 20px); }
 	.lamtd-venue-box__row { flex-direction: column; align-items: flex-start; }
 }
 

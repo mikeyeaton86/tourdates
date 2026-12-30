@@ -3,7 +3,7 @@ Requires at least: 6.5
 Tested up to: 7.2
 Requires PHP: 7.4
 Requires Plugins: laminate-tour-dates
-Stable tag: 0.1.26
+Stable tag: 0.1.27
 License: GPLv2 or later
 
 Pro add-on for Laminate Tour Dates. Needs the free Laminate Tour Dates plugin.
@@ -66,6 +66,10 @@ More Pro features (map, alerts, fan features, merch shop sync, fan insights) are
 The files in assets/logos are the services' own artwork, made smaller. They belong to their owners and are not covered by this plugin's licence. Follow each service's brand rules when you use them. Apple and Apple Music are trademarks of Apple Inc., registered in the U.S. and other countries and regions.
 
 == Changelog ==
+
+= 0.1.27 =
+* The street map on show pages is calmer in dark designs, so the pin stands out.
+* Shows placed by an older version are looked up again in the background, so the map points at the venue and not just the city.
 
 = 0.1.26 =
 * New: a street map on upcoming show pages, in the colours of your look. Fans can zoom, drag, open directions or look around in Street View. Needs Laminate Tour Dates 0.1.26.
